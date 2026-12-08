@@ -1,0 +1,16 @@
+type P = { size?: number; className?: string }
+const base = (size = 20) => ({ width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const })
+
+export const Mic = ({ size, className }: P) => (<svg {...base(size)} className={className}><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>)
+export const Play = ({ size, className }: P) => (<svg {...base(size)} className={className}><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none" /></svg>)
+export const Check = ({ size, className }: P) => (<svg {...base(size)} className={className}><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>)
+export const Truck = ({ size, className }: P) => (<svg {...base(size)} className={className}><path d="M3 6h11v10H3zM14 10h4l3 3v3h-7" /><circle cx="7" cy="17.5" r="1.8" /><circle cx="17" cy="17.5" r="1.8" /></svg>)
+export const Store = ({ size, className }: P) => (<svg {...base(size)} className={className}><path d="M3 10l9-6 9 6v10H3z" /><path d="M8 20v-6h8v6" /></svg>)
+export const Rupee = ({ size, className }: P) => (<svg {...base(size)} className={className}><path d="M7 5h10M7 9h10M7 5c5 0 6 2 6 4s-2 4-6 4l7 7" /></svg>)
+export const Shield = ({ size, className }: P) => (<svg {...base(size)} className={className}><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z" /><path d="M8.5 12l2.5 2.5 4.5-5" /></svg>)
+export const Clock = ({ size, className }: P) => (<svg {...base(size)} className={className}><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></svg>)
+export const Bolt = ({ size, className }: P) => (<svg {...base(size)} className={className}><path d="M13 3L5 13.5h6L10 21l8-10.5h-6z" /></svg>)
+export const Users = ({ size, className }: P) => (<svg {...base(size)} className={className}><circle cx="9" cy="8.5" r="3.2" /><path d="M3 19.5c.8-3.2 3.2-5 6-5s5.2 1.8 6 5" /><circle cx="17" cy="9.5" r="2.4" /><path d="M16.5 14.6c2.1.3 3.8 1.9 4.5 4.4" /></svg>)
+export const Stop = ({ size, className }: P) => (<svg {...base(size)} className={className}><circle cx="12" cy="12" r="8.5" /><path d="M9 9l6 6M15 9l-6 6" /></svg>)
+export const Keyboard = ({ size, className }: P) => (<svg {...base(size)} className={className}><rect x="3" y="6" width="18" height="12" rx="2.5" /><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10" /></svg>)
+export const Leaf = ({ size, className }: P) => (<svg {...base(size)} className={className}><path d="M12 3c-4 5-6 9.5-6 13.5 0 2.5 2.7 4.5 6 4.5s6-2 6-4.5C18 12.5 16 8 12 3z" /><path d="M12 9v12" /></svg>)

@@ -1,0 +1,785 @@
+{
+  "protocol": "E-voice: how well Bele hears a farmer's listing in Kannada and mixed speech.\n\nEval set (pre-registered): 30 scripted listings below, written to cover what farmers actually say: number\nwords vs digits, quintal / tonne / bags, Kannada-English mixing, dues to a trader with a monthly rate in\n\"rupees per hundred\", a reserve price, and listings with no dues. Each script is spoken by a TTS voice\n(rotating 3 voices) and degraded to telephone quality: 8 kHz, band-limited, white noise at 15 dB SNR.\n\nHONEST LIMIT: synthetic speech is cleaner and more standard than a real farmer on a real phone. This measures\nthe pipeline (understanding + grounding checks), not field accuracy. A human-recorded set is the next step\n(eval/human_voice/README.md).\n\nMetrics: per-field exact accuracy (crop, quantity in quintal, has_dues, dues amount, trader name present,\nrate), share of lots fully correct, and the checker: of the wrong fields, how many did grounding flag for\nconfirmation (a wrong field that is flagged is asked back to the farmer, not acted on).\nUsage: uv run python eval/voice_eval.py [--limit N]",
+  "n": 30,
+  "errors": 21,
+  "field_accuracy": {
+    "crop": 1.0,
+    "quantity": 0.889,
+    "has_dues": 1.0,
+    "dues_amount": 1.0,
+    "trader_name": 0.333,
+    "rate": 1.0,
+    "reserve": 1.0
+  },
+  "field_counts": {
+    "crop": "9/9",
+    "quantity": "8/9",
+    "has_dues": "9/9",
+    "dues_amount": "3/3",
+    "trader_name": "1/3",
+    "rate": "2/2",
+    "reserve": "1/1"
+  },
+  "lots_fully_correct": "6/30",
+  "wrong_fields": 3,
+  "wrong_fields_flagged_by_checker": 0,
+  "rows": [
+    {
+      "i": 0,
+      "voice": "Charon",
+      "script": "ನಮಸ್ಕಾರ, ನನ್ನ ಹತ್ರ ಇಪ್ಪತ್ತು ಕ್ವಿಂಟಾಲ್ ಮೆಕ್ಕೆಜೋಳ ಇದೆ, ಗುರುವಾರ ರೆಡಿ.",
+      "truth": {
+        "crop": "maize",
+        "qty": 20,
+        "dues": null
+      },
+      "transcript": "ನಮಸ್ಕಾರ. ನನ್ನ ಹತ್ರ 20 ಕ್ವಿಂಟಲ್ ಮೆಕ್ಕೆಜೋಳ ಇದೆ. ಗುರುವಾರ ರೆಡಿ.",
+      "english": "Hello. I have 20 quintals of maize with me. Ready on Thursday.",
+      "model": "gemini-2.5-flash",
+      "unconfirmed": [],
+      "fields": {
+        "crop": true,
+        "quantity": true,
+        "has_dues": true
+      },
+      "wrong": [],
+      "caught_by_checker": [],
+      "raw": {
+        "transcript": "ನಮಸ್ಕಾರ. ನನ್ನ ಹತ್ರ 20 ಕ್ವಿಂಟಲ್ ಮೆಕ್ಕೆಜೋಳ ಇದೆ. ಗುರುವಾರ ರೆಡಿ.",
+        "english": "Hello. I have 20 quintals of maize with me. Ready on Thursday.",
+        "crop": "maize",
+        "crop_span": "ಮೆಕ್ಕೆಜೋಳ",
+        "quantity": 20,
+        "quantity_unit": "quintal",
+        "quantity_span": "20 ಕ್ವಿಂಟಲ್",
+        "has_dues": false,
+        "bag_kg": null,
+        "dues_months": null,
+        "dues_rupees": null,
+        "dues_span": "",
+        "interest_rate_pct_per_year": null,
+        "interest_span": "",
+        "ready_span": "ಗುರುವಾರ",
+        "ready_when": "Thursday",
+        "reserve_price_per_qtl": null,
+        "reserve_span": "",
+        "trader_name": null,
+        "trader_span": ""
+      }
+    },
+    {
+      "i": 1,
+      "voice": "Kore",
+      "script": "ಹನ್ನೆರಡು ಕ್ವಿಂಟಾಲ್ ಈರುಳ್ಳಿ ಮಾರಬೇಕು, ಮುಂದಿನ ವಾರ ಕೊಡ್ತೀನಿ.",
+      "truth": {
+        "crop": "onion",
+        "qty": 12,
+        "dues": null
+      },
+      "transcript": "12 ಕ್ವಿಂಟಾಲ್ ಈರುಳ್ಳಿ ಮಾರಬೇಕು. ಮುಂದಿನ ವಾರ ಕೊಡ್ತೀನಿ.",
+      "english": "I want to sell 12 quintals of onion. I will give it next week.",
+      "model": "gemini-2.5-flash",
+      "unconfirmed": [],
+      "fields": {
+        "crop": true,
+        "quantity": true,
+        "has_dues": true
+      },
+      "wrong": [],
+      "caught_by_checker": [],
+      "raw": {
+        "transcript": "12 ಕ್ವಿಂಟಾಲ್ ಈರುಳ್ಳಿ ಮಾರಬೇಕು. ಮುಂದಿನ ವಾರ ಕೊಡ್ತೀನಿ.",
+        "english": "I want to sell 12 quintals of onion. I will give it next week.",
+        "crop": "onion",
+        "crop_span": "ಈರುಳ್ಳಿ",
+        "quantity": 12,
+        "quantity_unit": "quintal",
+        "quantity_span": "12 ಕ್ವಿಂಟಾಲ್",
+        "has_dues": false,
+        "bag_kg": null,
+        "dues_months": null,
+        "dues_rupees": null,
+        "dues_span": "",
+        "interest_rate_pct_per_year": null,
+        "interest_span": "",
+        "ready_span": "ಮುಂದಿನ ವಾರ",
+        "ready_when": "next week",
+        "reserve_price_per_qtl": null,
+        "reserve_span": "",
+        "trader_name": null,
+        "trader_span": ""
+      }
+    },
+    {
+      "i": 2,
+      "voice": "Puck",
+      "script": "Sir, 35 quintal maize ready ಇದೆ, rate ಎಷ್ಟು ಸಿಗುತ್ತೆ ನೋಡಿ.",
+      "truth": {
+        "crop": "maize",
+        "qty": 35,
+        "dues": null
+      },
+      "transcript": "ಮೂರು ಐದು ಕ್ವಿಂಟಲ್ ಮೇಜೆ ರೆಡಿ ಇದೆ.",
+      "english": "35 quintal maize is ready.",
+      "model": "gemini-2.5-flash",
+      "unconfirmed": [
+        "quantity"
+      ],
+      "fields": {
+        "crop": true,
+        "quantity": true,
+        "has_dues": true
+      },
+      "wrong": [],
+      "caught_by_checker": [],
+      "raw": {
+        "transcript": "ಮೂರು ಐದು ಕ್ವಿಂಟಲ್ ಮೇಜೆ ರೆಡಿ ಇದೆ.",
+        "english": "35 quintal maize is ready.",
+        "crop": "maize",
+        "crop_span": "ಮೇಜೆ",
+        "quantity": 35,
+        "quantity_unit": "quintal",
+        "quantity_span": "ಮೂರು ಐದು ಕ್ವಿಂಟಲ್",
+        "has_dues": false,
+        "bag_kg": null,
+        "dues_months": null,
+        "dues_rupees": null,
+        "dues_span": "",
+        "interest_rate_pct_per_year": null,
+        "interest_span": "",
+        "ready_span": "ರೆಡಿ ಇದೆ",
+        "ready_when": "now",
+        "reserve_price_per_qtl": null,
+        "reserve_span": "",
+        "trader_name": null,
+        "trader_span": ""
+      }
+    },
+    {
+      "i": 3,
+      "voice": "Charon",
+      "script": "ಎರಡು ಟನ್ ಮೆಕ್ಕೆಜೋಳ ಇದೆ. ಮಂಜುನಾಥ್ ಅವರಿಗೆ ಹದಿನೈದು ಸಾವಿರ ಕೊಡಬೇಕು.",
+      "truth": {
+        "crop": "maize",
+        "qty": 20,
+        "dues": 15000,
+        "trader": "ಮಂಜುನಾಥ್"
+      },
+      "error": "all models failed: gemini-3.8-flash 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later | gemini-3.8-flash 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently ex",
+      "fields": {},
+      "wrong": [
+        "error"
+      ],
+      "caught_by_checker": []
+    },
+    {
+      "i": 4,
+      "voice": "Kore",
+      "script": "ಐವತ್ತು ಕ್ವಿಂಟಾಲ್ ಜೋಳ, ಅಂದ್ರೆ ಮೆಕ್ಕೆಜೋಳ. ಅಂಗಡಿ ಬಸವರಾಜಣ್ಣಂಗೆ ಮೂವತ್ತು ಸಾವಿರ ಸಾಲ ಇದೆ, ಎರಡು ರೂಪಾಯಿ ಬಡ್ಡಿ.",
+      "truth": {
+        "crop": "maize",
+        "qty": 50,
+        "dues": 30000,
+        "trader": "ಬಸವರಾಜ",
+        "rate": 24
+      },
+      "transcript": "ಐವತ್ತು ಕ್ವಿಂಟಾಲ್ ಜೋಳ ಅಂದ್ರೆ ಮೆಕ್ಕೆ ಜೋಳ ಅಂಗಡಿ ಬಸವರಾಜಣ್ಣಂಗೆ ಮೂವತ್ತು ಸಾವಿರ ಸಾಲ ಇದೆ ಎರಡು ರೂಪಾಯಿ ಬಡ್ಡಿ",
+      "english": "Fifty quintals of jowar, meaning maize. I have a loan of thirty thousand rupees with Basavarajanna at the shop, with two rupees interest.",
+      "model": "gemini-2.5-flash",
+      "unconfirmed": [],
+      "fields": {
+        "crop": true,
+        "quantity": true,
+        "has_dues": true,
+        "dues_amount": true,
+        "trader_name": true,
+        "rate": true
+      },
+      "wrong": [],
+      "caught_by_checker": [],
+      "raw": {
+        "transcript": "ಐವತ್ತು ಕ್ವಿಂಟಾಲ್ ಜೋಳ ಅಂದ್ರೆ ಮೆಕ್ಕೆ ಜೋಳ ಅಂಗಡಿ ಬಸವರಾಜಣ್ಣಂಗೆ ಮೂವತ್ತು ಸಾವಿರ ಸಾಲ ಇದೆ ಎರಡು ರೂಪಾಯಿ ಬಡ್ಡಿ",
+        "english": "Fifty quintals of jowar, meaning maize. I have a loan of thirty thousand rupees with Basavarajanna at the shop, with two rupees interest.",
+        "crop": "maize",
+        "crop_span": "ಜೋಳ",
+        "quantity": 50,
+        "quantity_unit": "quintal",
+        "quantity_span": "ಐವತ್ತು ಕ್ವಿಂಟಾಲ್",
+        "has_dues": true,
+        "bag_kg": null,
+        "dues_months": null,
+        "dues_rupees": 30000,
+        "dues_span": "ಮೂವತ್ತು ಸಾವಿರ ಸಾಲ",
+        "interest_rate_pct_per_year": 24,
+        "interest_span": "ಎರಡು ರೂಪಾಯಿ ಬಡ್ಡಿ",
+        "ready_span": "",
+        "ready_when": null,
+        "reserve_price_per_qtl": null,
+        "reserve_span": "",
+        "trader_name": "ಬಸವರಾಜಣ್ಣ",
+        "trader_span": "ಬಸವರಾಜಣ್ಣಂಗೆ"
+      }
+    },
+    {
+      "i": 5,
+      "voice": "Puck",
+      "script": "ಟೊಮೆಟೊ ಎಂಟು ಕ್ವಿಂಟಾಲ್, ಇವತ್ತೇ ಹೋಗಬೇಕು, ಹಾಳಾಗುತ್ತೆ.",
+      "truth": {
+        "crop": "tomato",
+        "qty": 8,
+        "dues": null
+      },
+      "transcript": "ಟೊಮೆಟೊ ಎಂಟು ಕ್ವಿಂಟಾಲ್ ಇವತ್ತೇ ಹೋಗ್ಬೇಕು ಹಾಳಾಗುತ್ತೆ",
+      "english": "Tomato eight quintal must go today itself, it will spoil",
+      "model": "gemini-2.5-flash",
+      "unconfirmed": [],
+      "fields": {
+        "crop": true,
+        "quantity": true,
+        "has_dues": true
+      },
+      "wrong": [],
+      "caught_by_checker": [],
+      "raw": {
+        "transcript": "ಟೊಮೆಟೊ ಎಂಟು ಕ್ವಿಂಟಾಲ್ ಇವತ್ತೇ ಹೋಗ್ಬೇಕು ಹಾಳಾಗುತ್ತೆ",
+        "english": "Tomato eight quintal must go today itself, it will spoil",
+        "crop": "tomato",
+        "crop_span": "ಟೊಮೆಟೊ",
+        "quantity": 8,
+        "quantity_unit": "quintal",
+        "quantity_span": "ಎಂಟು ಕ್ವಿಂಟಾಲ್",
+        "has_dues": false,
+        "bag_kg": null,
+        "dues_months": null,
+        "dues_rupees": null,
+        "dues_span": "",
+        "interest_rate_pct_per_year": null,
+        "interest_span": "",
+        "ready_span": "ಇವತ್ತೇ",
+        "ready_when": "today",
+        "reserve_price_per_qtl": null,
+        "reserve_span": "",
+        "trader_name": null,
+        "trader_span": ""
+      }
+    },
+    {
+      "i": 6,
+      "voice": "Charon",
+      "script": "ನಮ್ದು 25 ಕ್ವಿಂಟಾಲ್ ಮೆಕ್ಕೆಜೋಳ. ಕ್ವಿಂಟಾಲ್‌ಗೆ ಸಾವಿರದ ಐನೂರು ಕಡಿಮೆ ಆದ್ರೆ ಕೊಡಲ್ಲ.",
+      "truth": {
+        "crop": "maize",
+        "qty": 25,
+        "dues": null,
+        "reserve": 1500
+      },
+      "transcript": "ನಮ್ದು ಇಪ್ಪತ್ತೈದು ಕ್ವಿಂಟಾಲ್ ಮೆಕ್ಕೆಜೋಳ. ಕ್ವಿಂಟಾಲ್ ಗೆ 1500 ಕಡಿಮೆ ಆದ್ರೆ ಕೊಡಲ್ಲ.",
+      "english": "Our 25 quintals of maize. We won't give if less than 1500 per quintal.",
+      "model": "gemini-2.5-flash",
+      "unconfirmed": [],
+      "fields": {
+        "crop": true,
+        "quantity": true,
+        "has_dues": true,
+        "reserve": true
+      },
+      "wrong": [],
+      "caught_by_checker": [],
+      "raw": {
+        "transcript": "ನಮ್ದು ಇಪ್ಪತ್ತೈದು ಕ್ವಿಂಟಾಲ್ ಮೆಕ್ಕೆಜೋಳ. ಕ್ವಿಂಟಾಲ್ ಗೆ 1500 ಕಡಿಮೆ ಆದ್ರೆ ಕೊಡಲ್ಲ.",
+        "english": "Our 25 quintals of maize. We won't give if less than 1500 per quintal.",
+        "crop": "maize",
+        "crop_span": "ಮೆಕ್ಕೆಜೋಳ",
+        "quantity": 25,
+        "quantity_unit": "quintal",
+        "quantity_span": "ಇಪ್ಪತ್ತೈದು ಕ್ವಿಂಟಾಲ್",
+        "has_dues": false,
+        "bag_kg": null,
+        "dues_months": null,
+        "dues_rupees": null,
+        "dues_span": "",
+        "interest_rate_pct_per_year": null,
+        "interest_span": "",
+        "ready_span": "",
+        "ready_when": null,
+        "reserve_price_per_qtl": 1500,
+        "reserve_span": "1500",
+        "trader_name": null,
+        "trader_span": ""
+      }
+    },
+    {
+      "i": 7,
+      "voice": "Kore",
+      "script": "ನೂರು ಚೀಲ ಈರುಳ್ಳಿ, ಒಂದು ಚೀಲ ಐವತ್ತು ಕೆಜಿ.",
+      "truth": {
+        "crop": "onion",
+        "qty": 50,
+        "dues": null
+      },
+      "transcript": "ಮೂರು ಚೀಲ ಈರುಳ್ಳಿ ಒಂದು ಚೀಲ 50 ಕೆಜಿ",
+      "english": "Three bags of onion, one bag 50 kg",
+      "model": "gemini-2.5-flash",
+      "unconfirmed": [],
+      "fields": {
+        "crop": true,
+        "quantity": false,
+        "has_dues": true
+      },
+      "wrong": [
+        "quantity"
+      ],
+      "caught_by_checker": [],
+      "raw": {
+        "transcript": "ಮೂರು ಚೀಲ ಈರುಳ್ಳಿ ಒಂದು ಚೀಲ 50 ಕೆಜಿ",
+        "english": "Three bags of onion, one bag 50 kg",
+        "crop": "onion",
+        "crop_span": "ಈರುಳ್ಳಿ",
+        "quantity": 3,
+        "quantity_unit": "bag",
+        "quantity_span": "ಮೂರು ಚೀಲ",
+        "has_dues": false,
+        "bag_kg": 50,
+        "dues_months": null,
+        "dues_rupees": null,
+        "dues_span": "",
+        "interest_rate_pct_per_year": null,
+        "interest_span": "",
+        "ready_span": "",
+        "ready_when": null,
+        "reserve_price_per_qtl": null,
+        "reserve_span": "",
+        "trader_name": null,
+        "trader_span": ""
+      }
+    },
+    {
+      "i": 8,
+      "voice": "Puck",
+      "script": "Ragi ಹತ್ತು quintal ಇದೆ, Shivanna ಅವರಿಗೆ 8000 ಬಾಕಿ ಇದೆ.",
+      "truth": {
+        "crop": "ragi",
+        "qty": 10,
+        "dues": 8000,
+        "trader": "Shivanna"
+      },
+      "transcript": "ರಾಗಿ ಹತ್ತು ಕ್ವಿಂಟಲ್ ಇದೆ. ಶಿವಣ್ಣ ಅವರಿಗೆ 8000 ಬಾಕಿ ಇದೆ.",
+      "english": "I have ten quintals of ragi. Shivananna has a balance of 8000.",
+      "model": "gemini-2.5-flash",
+      "unconfirmed": [],
+      "fields": {
+        "crop": true,
+        "quantity": true,
+        "has_dues": true,
+        "dues_amount": true,
+        "trader_name": false
+      },
+      "wrong": [
+        "trader_name"
+      ],
+      "caught_by_checker": [],
+      "raw": {
+        "transcript": "ರಾಗಿ ಹತ್ತು ಕ್ವಿಂಟಲ್ ಇದೆ. ಶಿವಣ್ಣ ಅವರಿಗೆ 8000 ಬಾಕಿ ಇದೆ.",
+        "english": "I have ten quintals of ragi. Shivananna has a balance of 8000.",
+        "crop": "ragi",
+        "crop_span": "ರಾಗಿ",
+        "quantity": 10,
+        "quantity_unit": "quintal",
+        "quantity_span": "ಹತ್ತು ಕ್ವಿಂಟಲ್",
+        "has_dues": true,
+        "bag_kg": null,
+        "dues_months": null,
+        "dues_rupees": 8000,
+        "dues_span": "8000 ಬಾಕಿ ಇದೆ",
+        "interest_rate_pct_per_year": null,
+        "interest_span": "",
+        "ready_span": "",
+        "ready_when": null,
+        "reserve_price_per_qtl": null,
+        "reserve_span": "",
+        "trader_name": "ಶಿವಣ್ಣ",
+        "trader_span": "ಶಿವಣ್ಣ"
+      }
+    },
+    {
+      "i": 9,
+      "voice": "Charon",
+      "script": "ಮೆಕ್ಕೆಜೋಳ ಎಪ್ಪತ್ತು ಕ್ವಿಂಟಾಲ್. ಮಂಡಿ ಸೇಠ್‌ಗೆ ಅರವತ್ತು ಸಾವಿರ ಕೊಡಬೇಕು, ಮೂರು ರೂಪಾಯಿ ಬಡ್ಡಿ.",
+      "truth": {
+        "crop": "maize",
+        "qty": 70,
+        "dues": 60000,
+        "trader": "ಸೇಠ್",
+        "rate": 36
+      },
+      "transcript": "ಮೆಕ್ಕೆಜೊಳ 70 ಕ್ವಿಂಟಾಲ್ ಮಂಡಿ ಸೆಡ್ ಗೆ 60000 ಕೊಡಬೇಕು ಮೂರು ರೂಪಾಯಿ ಬಡ್ಡಿ",
+      "english": "70 quintals of maize. Must give 60,000 to Mandi shed. Three rupees interest.",
+      "model": "gemini-2.5-flash",
+      "unconfirmed": [],
+      "fields": {
+        "crop": true,
+        "quantity": true,
+        "has_dues": true,
+        "dues_amount": true,
+        "trader_name": false,
+        "rate": true
+      },
+      "wrong": [
+        "trader_name"
+      ],
+      "caught_by_checker": [],
+      "raw": {
+        "transcript": "ಮೆಕ್ಕೆಜೊಳ 70 ಕ್ವಿಂಟಾಲ್ ಮಂಡಿ ಸೆಡ್ ಗೆ 60000 ಕೊಡಬೇಕು ಮೂರು ರೂಪಾಯಿ ಬಡ್ಡಿ",
+        "english": "70 quintals of maize. Must give 60,000 to Mandi shed. Three rupees interest.",
+        "crop": "maize",
+        "crop_span": "ಮೆಕ್ಕೆಜೊಳ",
+        "quantity": 70,
+        "quantity_unit": "quintal",
+        "quantity_span": "70 ಕ್ವಿಂಟಾಲ್",
+        "has_dues": true,
+        "bag_kg": null,
+        "dues_months": null,
+        "dues_rupees": 60000,
+        "dues_span": "60000 ಕೊಡಬೇಕು",
+        "interest_rate_pct_per_year": 36,
+        "interest_span": "ಮೂರು ರೂಪಾಯಿ ಬಡ್ಡಿ",
+        "ready_span": "",
+        "ready_when": null,
+        "reserve_price_per_qtl": null,
+        "reserve_span": "",
+        "trader_name": null,
+        "trader_span": ""
+      }
+    },
+    {
+      "i": 10,
+      "voice": "Kore",
+      "script": "ಆಲೂಗಡ್ಡೆ ಮೂವತ್ತು ಕ್ವಿಂಟಾಲ್ ಇದೆ ಸರ್.",
+      "truth": {
+        "crop": "potato",
+        "qty": 30,
+        "dues": null
+      },
+      "error": "all models failed: gemini-2.5-flash-preview-tts 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, | gemini-2.5-flash-preview-tts 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Yo",
+      "fields": {},
+      "wrong": [
+        "error"
+      ],
+      "caught_by_checker": []
+    },
+    {
+      "i": 11,
+      "voice": "Puck",
+      "script": "ತೊಗರಿ ಆರು ಕ್ವಿಂಟಾಲ್, ಸೋಮವಾರದಿಂದ ರೆಡಿ.",
+      "truth": {
+        "crop": "tur",
+        "qty": 6,
+        "dues": null
+      },
+      "error": "all models failed: gemini-2.5-flash-preview-tts 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, | gemini-2.5-flash-preview-tts 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Yo",
+      "fields": {},
+      "wrong": [
+        "error"
+      ],
+      "caught_by_checker": []
+    },
+    {
+      "i": 12,
+      "voice": "Charon",
+      "script": "ಹದಿನೈದು ಕ್ವಿಂಟಾಲ್ ಮೆಕ್ಕೆಜೋಳ. ರಮೇಶ್ ಟ್ರೇಡರ್ಸ್‌ಗೆ ಇಪ್ಪತ್ತೈದು ಸಾವಿರ ಕೊಡೋದಿದೆ.",
+      "truth": {
+        "crop": "maize",
+        "qty": 15,
+        "dues": 25000,
+        "trader": "ರಮೇಶ್"
+      },
+      "error": "all models failed: gemini-2.5-flash-preview-tts 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, | gemini-2.5-flash-preview-tts 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Yo",
+      "fields": {},
+      "wrong": [
+        "error"
+      ],
+      "caught_by_checker": []
+    },
+    {
+      "i": 13,
+      "voice": "Kore",
+      "script": "Onion forty quintal, next Tuesday ready.",
+      "truth": {
+        "crop": "onion",
+        "qty": 40,
+        "dues": null
+      },
+      "error": "all models failed: gemini-2.5-flash-preview-tts 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, | gemini-2.5-flash-preview-tts 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Yo",
+      "fields": {},
+      "wrong": [
+        "error"
+      ],
+      "caught_by_checker": []
+    },
+    {
+      "i": 14,
+      "voice": "Puck",
+      "script": "ನಮ್ಮ ಹೊಲದಲ್ಲಿ ಮೂರು ಟನ್ ಮೆಕ್ಕೆಜೋಳ ಬಂದಿದೆ.",
+      "truth": {
+        "crop": "maize",
+        "qty": 30,
+        "dues": null
+      },
+      "error": "all models failed: gemini-2.5-flash-preview-tts 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, | gemini-2.5-flash-preview-tts 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Yo",
+      "fields": {},
+      "wrong": [
+        "error"
+      ],
+      "caught_by_checker": []
+    },
+    {
+      "i": 15,
+      "voice": "Charon",
+      "script": "ಈರುಳ್ಳಿ ಇಪ್ಪತ್ತು ಕ್ವಿಂಟಾಲ್. ಗೌಡ್ರಿಗೆ ಹತ್ತು ಸಾವಿರ ಬಾಕಿ, ಬೀಜ ಗೊಬ್ಬರಕ್ಕೆ ತಗೊಂಡಿದ್ದು.",
+      "truth": {
+        "crop": "onion",
+        "qty": 20,
+        "dues": 10000,
+        "trader": "ಗೌಡ"
+      },
+      "error": "all models failed: gemini-2.5-flash-preview-tts 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, | gemini-2.5-flash-preview-tts 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Yo",
+      "fields": {},
+      "wrong": [
+        "error"
+      ],
+      "caught_by_checker": []
+    },
+    {
+      "i": 16,
+      "voice": "Kore",
+      "script": "ಮೆಕ್ಕೆಜೋಳ ನಲವತ್ತು ಕ್ವಿಂಟಾಲ್, ಸಾಲ ಏನೂ ಇಲ್ಲ.",
+      "truth": {
+        "crop": "maize",
+        "qty": 40,
+        "dues": null
+      },
+      "error": "all models failed: gemini-2.5-flash-preview-tts 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, | gemini-2.5-flash-preview-tts 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Yo",
+      "fields": {},
+      "wrong": [
+        "error"
+      ],
+      "caught_by_checker": []
+    },
+    {
+      "i": 17,
+      "voice": "Puck",
+      "script": "ಟೊಮೆಟೊ ಐದು ಕ್ವಿಂಟಾಲ್, ಸಂಜೆ ಒಳಗೆ ಮಾರಬೇಕು.",
+      "truth": {
+        "crop": "tomato",
+        "qty": 5,
+        "dues": null
+      },
+      "error": "all models failed: gemini-2.5-flash-preview-tts 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, | gemini-2.5-flash-preview-tts 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Yo",
+      "fields": {},
+      "wrong": [
+        "error"
+      ],
+      "caught_by_checker": []
+    },
+    {
+      "i": 18,
+      "voice": "Charon",
+      "script": "ಹತ್ತು ಕ್ವಿಂಟಾಲ್ ರಾಗಿ ಮತ್ತೆ, ಅಲ್ಲ, ಹನ್ನೆರಡು ಕ್ವಿಂಟಾಲ್ ರಾಗಿ.",
+      "truth": {
+        "crop": "ragi",
+        "qty": 12,
+        "dues": null
+      },
+      "error": "all models failed: gemini-2.5-flash-preview-tts 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, | gemini-2.5-flash-preview-tts 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Yo",
+      "fields": {},
+      "wrong": [
+        "error"
+      ],
+      "caught_by_checker": []
+    },
+    {
+      "i": 19,
+      "voice": "Kore",
+      "script": "Maize 60 quintal. Trader Mahesh ಗೆ 40000 ಕೊಡಬೇಕು, ಎರಡು ವರೆ ರೂಪಾಯಿ ಬಡ್ಡಿ.",
+      "truth": {
+        "crop": "maize",
+        "qty": 60,
+        "dues": 40000,
+        "trader": "Mahesh",
+        "rate": 30
+      },
+      "error": "all models failed: gemini-2.5-flash-preview-tts 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, | gemini-2.5-flash-preview-tts 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Yo",
+      "fields": {},
+      "wrong": [
+        "error"
+      ],
+      "caught_by_checker": []
+    },
+    {
+      "i": 20,
+      "voice": "Puck",
+      "script": "ಒಂದೂವರೆ ಟನ್ ಈರುಳ್ಳಿ ಇದೆ.",
+      "truth": {
+        "crop": "onion",
+        "qty": 15,
+        "dues": null
+      },
+      "error": "all models failed: gemini-2.5-flash-preview-tts 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, | gemini-2.5-flash-preview-tts 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Yo",
+      "fields": {},
+      "wrong": [
+        "error"
+      ],
+      "caught_by_checker": []
+    },
+    {
+      "i": 21,
+      "voice": "Charon",
+      "script": "ಮೆಕ್ಕೆಜೋಳ ಎಂಬತ್ತು ಕ್ವಿಂಟಾಲ್, ರೇಟ್ ಎರಡು ಸಾವಿರಕ್ಕಿಂತ ಕಡಿಮೆ ಬೇಡ.",
+      "truth": {
+        "crop": "maize",
+        "qty": 80,
+        "dues": null,
+        "reserve": 2000
+      },
+      "error": "all models failed: gemini-2.5-flash-preview-tts 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, | gemini-2.5-flash-preview-tts 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Yo",
+      "fields": {},
+      "wrong": [
+        "error"
+      ],
+      "caught_by_checker": []
+    },
+    {
+      "i": 22,
+      "voice": "Kore",
+      "script": "ಆಲೂಗಡ್ಡೆ ಹತ್ತು ಕ್ವಿಂಟಾಲ್, ಪ್ರಕಾಶ್ ಅವರಿಗೆ ಐದು ಸಾವಿರ ಕೊಡಬೇಕು.",
+      "truth": {
+        "crop": "potato",
+        "qty": 10,
+        "dues": 5000,
+        "trader": "ಪ್ರಕಾಶ್"
+      },
+      "error": "all models failed: gemini-2.5-flash-preview-tts 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, | gemini-2.5-flash-preview-tts 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Yo",
+      "fields": {},
+      "wrong": [
+        "error"
+      ],
+      "caught_by_checker": []
+    },
+    {
+      "i": 23,
+      "voice": "Puck",
+      "script": "ನಾನು ದಾವಣಗೆರೆ ಹತ್ರ ಇದೀನಿ, ಮೂವತ್ತೈದು ಕ್ವಿಂಟಾಲ್ ಮೆಕ್ಕೆಜೋಳ ಇದೆ.",
+      "truth": {
+        "crop": "maize",
+        "qty": 35,
+        "dues": null
+      },
+      "error": "all models failed: gemini-2.5-flash-preview-tts 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, | gemini-2.5-flash-preview-tts 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Yo",
+      "fields": {},
+      "wrong": [
+        "error"
+      ],
+      "caught_by_checker": []
+    },
+    {
+      "i": 24,
+      "voice": "Charon",
+      "script": "ಇನ್ನೂರು ಕೆಜಿ ತೊಗರಿ ಇದೆ ಅಷ್ಟೇ.",
+      "truth": {
+        "crop": "tur",
+        "qty": 2,
+        "dues": null
+      },
+      "error": "all models failed: gemini-2.5-flash-preview-tts 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, | gemini-2.5-flash-preview-tts 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Yo",
+      "fields": {},
+      "wrong": [
+        "error"
+      ],
+      "caught_by_checker": []
+    },
+    {
+      "i": 25,
+      "voice": "Kore",
+      "script": "ಈರುಳ್ಳಿ ಹದಿನೆಂಟು ಕ್ವಿಂಟಾಲ್. ಕಮಿಷನ್ ಏಜೆಂಟ್ ನಾಗರಾಜ್‌ಗೆ ಹನ್ನೆರಡು ಸಾವಿರ ಬಾಕಿ.",
+      "truth": {
+        "crop": "onion",
+        "qty": 18,
+        "dues": 12000,
+        "trader": "ನಾಗರಾಜ್"
+      },
+      "error": "all models failed: gemini-2.5-flash-preview-tts 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, | gemini-2.5-flash-preview-tts 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Yo",
+      "fields": {},
+      "wrong": [
+        "error"
+      ],
+      "caught_by_checker": []
+    },
+    {
+      "i": 26,
+      "voice": "Puck",
+      "script": "Maize twenty five quintal, payment fast ಬೇಕು.",
+      "truth": {
+        "crop": "maize",
+        "qty": 25,
+        "dues": null
+      },
+      "error": "all models failed: gemini-2.5-flash-preview-tts 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, | gemini-2.5-flash-preview-tts 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Yo",
+      "fields": {},
+      "wrong": [
+        "error"
+      ],
+      "caught_by_checker": []
+    },
+    {
+      "i": 27,
+      "voice": "Charon",
+      "script": "ಮೆಕ್ಕೆಜೋಳ ನೂರು ಕ್ವಿಂಟಾಲ್, ಗೋದಾಮಲ್ಲಿ ಇಡಬಹುದಾ ಕೇಳಬೇಕು.",
+      "truth": {
+        "crop": "maize",
+        "qty": 100,
+        "dues": null
+      },
+      "error": "all models failed: gemini-2.5-flash-preview-tts 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, | gemini-2.5-flash-preview-tts 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Yo",
+      "fields": {},
+      "wrong": [
+        "error"
+      ],
+      "caught_by_checker": []
+    },
+    {
+      "i": 28,
+      "voice": "Kore",
+      "script": "ಟೊಮೆಟೊ ಹನ್ನೆರಡು ಕ್ವಿಂಟಾಲ್, ಶ್ರೀನಿವಾಸ್ ಅವರಿಗೆ ಏಳು ಸಾವಿರ ಕೊಡಬೇಕು.",
+      "truth": {
+        "crop": "tomato",
+        "qty": 12,
+        "dues": 7000,
+        "trader": "ಶ್ರೀನಿವಾಸ್"
+      },
+      "error": "all models failed: gemini-2.5-flash-preview-tts 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, | gemini-2.5-flash-preview-tts 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Yo",
+      "fields": {},
+      "wrong": [
+        "error"
+      ],
+      "caught_by_checker": []
+    },
+    {
+      "i": 29,
+      "voice": "Puck",
+      "script": "ನಲವತ್ತೈದು ಕ್ವಿಂಟಾಲ್ ಮೆಕ್ಕೆಜೋಳ, ಮಂಜಣ್ಣಂಗೆ ಐವತ್ತು ಸಾವಿರ ಸಾಲ, ಎರಡು ರೂಪಾಯಿ ಬಡ್ಡಿ, ಆರು ತಿಂಗಳಾಯ್ತು.",
+      "truth": {
+        "crop": "maize",
+        "qty": 45,
+        "dues": 50000,
+        "trader": "ಮಂಜ",
+        "rate": 24
+      },
+      "error": "all models failed: gemini-2.5-flash-preview-tts 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, | gemini-2.5-flash-preview-tts 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Yo",
+      "fields": {},
+      "wrong": [
+        "error"
+      ],
+      "caught_by_checker": []
+    }
+  ]
+}

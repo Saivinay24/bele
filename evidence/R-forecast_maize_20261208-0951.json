@@ -1,0 +1,125 @@
+{
+  "protocol": "R-forecast: rolling-origin backtest of Chronos-2 + conformal ranges on real Agmarknet history.\n\nProtocol (pre-registered before the first run, 2026-12-08):\n- Weekly modal price per market. Context = up to 156 weeks before the origin. Horizons 1, 2, 4, 8 weeks.\n- Calibration origins: every 2 weeks from 2012-01 to 2014-12. Held-out test origins: every 2 weeks from\n  2015-01 to the end of data minus 8 weeks. Test origins are never used to set anything.\n- Metrics on test: MAPE of q50 vs persistence and seasonal-naive; coverage and mean width of the raw\n  Chronos 10-90 band and of the calibrated band. Target coverage 80%.",
+  "data": {
+    "source": "Agmarknet via public mirror github.com/iancovert/Agmarknet",
+    "commodity": "maize",
+    "state": "Karnataka",
+    "markets": [
+      "Davangere",
+      "Harihara",
+      "Honnali",
+      "Shimoga",
+      "Shikaripura",
+      "H.B. Halli",
+      "Harappana Halli",
+      "Bangalore",
+      "Hassan"
+    ],
+    "date_range": [
+      "2008-01-06",
+      "2017-06-25"
+    ]
+  },
+  "model": "amazon/chronos-2",
+  "alpha": 0.2,
+  "calibration": {
+    "n_origins": 649,
+    "q_hat_rel": {
+      "1": 0.005817932216454177,
+      "2": 0.004683854867414193,
+      "4": 0.008364647214330225,
+      "8": 0.01678294830422501
+    }
+  },
+  "test_points": 2196,
+  "test_origins": 549,
+  "by_horizon_weeks": {
+    "1": {
+      "n": 549,
+      "mape_chronos": 0.033,
+      "mape_persistence": 0.0314,
+      "mape_seasonal_naive": 0.0623,
+      "coverage_raw": 0.796,
+      "coverage_calibrated": 0.847,
+      "width_raw": 0.1006999984,
+      "width_calibrated": 0.1123000011
+    },
+    "2": {
+      "n": 549,
+      "mape_chronos": 0.0411,
+      "mape_persistence": 0.0404,
+      "mape_seasonal_naive": 0.0605,
+      "coverage_raw": 0.7832,
+      "coverage_calibrated": 0.8197,
+      "width_raw": 0.1268000007,
+      "width_calibrated": 0.1361999959
+    },
+    "4": {
+      "n": 549,
+      "mape_chronos": 0.0544,
+      "mape_persistence": 0.0549,
+      "mape_seasonal_naive": 0.0708,
+      "coverage_raw": 0.7668,
+      "coverage_calibrated": 0.8106,
+      "width_raw": 0.1659000069,
+      "width_calibrated": 0.1826000065
+    },
+    "8": {
+      "n": 549,
+      "mape_chronos": 0.069,
+      "mape_persistence": 0.0738,
+      "mape_seasonal_naive": 0.0906,
+      "coverage_raw": 0.765,
+      "coverage_calibrated": 0.8288,
+      "width_raw": 0.2223999947,
+      "width_calibrated": 0.2560000122
+    }
+  },
+  "by_market_h4": {
+    "Bangalore": {
+      "coverage_calibrated": 0.7869,
+      "mape_chronos": 0.0602,
+      "mape_persistence": 0.055
+    },
+    "Davangere": {
+      "coverage_calibrated": 0.8033,
+      "mape_chronos": 0.0368,
+      "mape_persistence": 0.0402
+    },
+    "H.B. Halli": {
+      "coverage_calibrated": 0.8033,
+      "mape_chronos": 0.0586,
+      "mape_persistence": 0.0552
+    },
+    "Harappana Halli": {
+      "coverage_calibrated": 0.8361,
+      "mape_chronos": 0.0387,
+      "mape_persistence": 0.0427
+    },
+    "Harihara": {
+      "coverage_calibrated": 0.8197,
+      "mape_chronos": 0.0535,
+      "mape_persistence": 0.0518
+    },
+    "Hassan": {
+      "coverage_calibrated": 0.7869,
+      "mape_chronos": 0.1045,
+      "mape_persistence": 0.1086
+    },
+    "Honnali": {
+      "coverage_calibrated": 0.8525,
+      "mape_chronos": 0.0394,
+      "mape_persistence": 0.0396
+    },
+    "Shikaripura": {
+      "coverage_calibrated": 0.8525,
+      "mape_chronos": 0.054,
+      "mape_persistence": 0.0567
+    },
+    "Shimoga": {
+      "coverage_calibrated": 0.7541,
+      "mape_chronos": 0.044,
+      "mape_persistence": 0.044
+    }
+  }
+}

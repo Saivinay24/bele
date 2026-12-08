@@ -1,0 +1,45 @@
+{
+  "source": "Agmarknet maize, Davangere cluster, via github.com/iancovert/Agmarknet",
+  "protocol": "R-where and R-when: replay Bele's two decisions on real Agmarknet weeks.\n\nR-where (protocol fixed before the run): for each farmer home mandi in the Davangere cluster and every\nweek of 2015-01 to 2017-06 where at least 3 cluster mandis reported, the farmer has a 20 quintal maize lot.\nBaseline = sell at the home mandi at its modal price. Bele = the best take-home across cluster mandis\n(modal price as the bid, minus transport from the farm, weighment). Reported: mean and median gain in\nRs per quintal and per lot, share of weeks the best option is not the home mandi.\nCaveat stated in the output: a modal price is a market average, not a firm bid; real sealed bids vary.\n\nR-when: on the held-out forecast origins from forecast_backtest.py, the farmer can sell now at the\nhome-mandi price or follow Bele's recommendation (sell / store / split, decided on the calibrated range\nat 4 and 8 weeks). Realised value uses the actual price at the chosen horizon, net of storage, shrink and\nloan interest (same constants as the product). Reported: mean gain vs always-sell-now and vs\nalways-store-8-weeks, and how often a store decision lost money.",
+  "where": {
+    "lot_qtl": 20.0,
+    "farmer_weeks": 910,
+    "mean_gain_per_qtl": 71.9,
+    "median_gain_per_qtl": 24.0,
+    "p90_gain_per_qtl": 162.5,
+    "mean_gain_per_lot": 1438.0,
+    "share_weeks_better_elsewhere": 0.626,
+    "mean_local_take_home_per_qtl": 1328.9,
+    "by_home": {
+      "Davangere": 108.3,
+      "H.B. Halli": 54.4,
+      "Harappana Halli": 42.3,
+      "Harihara": 36.6,
+      "Honnali": 54.3,
+      "Shikaripura": 167.3,
+      "Shimoga": 40.2
+    },
+    "caveat": "Modal mandi prices stand in for bids. Real sealed bids differ; this measures the information gain from seeing nearby prices net of transport, not a guaranteed sale price."
+  },
+  "when": {
+    "decisions": 427,
+    "action_mix": {
+      "split": 294,
+      "sell_now": 127,
+      "store": 6
+    },
+    "mean_gain_vs_sell_now_per_qtl": 4.1,
+    "mean_gain_vs_always_store8_per_qtl": 22.2,
+    "always_store8_vs_sell_now_per_qtl": -18.1,
+    "store_decisions": 300,
+    "store_decisions_that_lost_money": 143,
+    "mean_gain_when_bele_said_wait_per_qtl": 5.8,
+    "worst_store_outcome_per_qtl": -103.2,
+    "costs_used": {
+      "storage_rs_qtl_month": 10.0,
+      "shrink_per_month": 0.005,
+      "loan_rate": 0.125,
+      "ltv": 0.7
+    }
+  }
+}

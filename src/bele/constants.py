@@ -1,0 +1,123 @@
+"""Every tunable number in Bele lives here, with where it came from.
+
+Provenance tags: [brief] = Tech4Bharat PS 6.1 text, [research] = bele-research/research/*.md
+(sources linked there), [ours] = a product choice we made and can defend, [assumed] = a
+placeholder we expect a field visit to replace. Domain code never hardcodes a number.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+# ---------------------------------------------------------------- money and credit
+
+INFORMAL_RATE_PA = 0.36
+"""[research] Modal informal interest rate for small and marginal farmers (RBI study, NSSO 70th round).
+Used as the farmer's opportunity cost of waiting for money."""
+
+WAREHOUSE_LOAN_RATE_PA = 0.125
+"""[research] Warehouse receipt pledge loan rate, about 12.5% a year (company-sourced, marked as such)."""
+
+WAREHOUSE_LOAN_TO_VALUE = 0.70
+"""[assumed] Loan to value on pledged produce. Banks lend 60 to 75% against eNWRs; we take a middle value."""
+
+DEFAULT_TRADER_RATE_PA = 0.24
+"""[research] Lower end of the 24 to 36% commission agents charge on input advances. Used only when the
+farmer does not state a rate; the farmer always confirms the dues before settlement."""
+
+COMMISSION_PCT_FARMER = 0.0
+"""[ours] Karnataka APMC rules put commission on the buyer; bids are quoted net of commission.
+Configurable per market because fruit and vegetable yards in the south often deduct it from the farmer."""
+
+WEIGHMENT_LOSS_PCT = 0.01
+"""[assumed] Weighment and handling deduction at pickup (1%). Field visit to confirm."""
+
+# ---------------------------------------------------------------- transport
+
+TRUCK_CAPACITY_QTL = 70.0
+"""[assumed] A 7-tonne light commercial truck, the common rural hire."""
+
+TRUCK_COST_PER_KM = 32.0
+"""[assumed] Rs per km for a 7 t truck, loaded one way (Karnataka 2026 hire rates are Rs 28 to 38/km)."""
+
+TRUCK_MIN_FARE = 1500.0
+"""[assumed] Minimum hire for a short trip."""
+
+KM_PER_TRANSIT_DAY = 300.0
+"""[ours] Distance a truck covers in a day on rural roads, for spoilage in transit."""
+
+# ---------------------------------------------------------------- crops
+
+
+@dataclass(frozen=True)
+class CropProfile:
+    name: str
+    kannada: str
+    storable: bool
+    spoilage_per_day_ambient: float  # fraction of value lost per day without storage
+    shrink_per_month_stored: float  # weight loss per month in a warehouse
+    storage_cost_per_qtl_month: float  # Rs per quintal per month
+
+
+CROPS: dict[str, CropProfile] = {
+    # [research]/[assumed] Onion: storable 3 to 5 months in ventilated storage; 1 to 2%/month shrink is the
+    # usual planning figure. Ambient spoilage after harvest is low for a few days.
+    "onion": CropProfile("onion", "ಈರುಳ್ಳಿ", True, 0.005, 0.02, 20.0),
+    "potato": CropProfile("potato", "ಆಲೂಗಡ್ಡೆ", True, 0.004, 0.015, 35.0),  # cold storage rate
+    "maize": CropProfile("maize", "ಮೆಕ್ಕೆಜೋಳ", True, 0.0005, 0.005, 10.0),
+    "ragi": CropProfile("ragi", "ರಾಗಿ", True, 0.0003, 0.003, 10.0),
+    "tur": CropProfile("tur", "ತೊಗರಿ", True, 0.0003, 0.003, 10.0),
+    # Tomato: not storable without cold chain; ambient losses of several percent per day.
+    "tomato": CropProfile("tomato", "ಟೊಮೆಟೊ", False, 0.06, 1.0, 0.0),
+}
+
+# ---------------------------------------------------------------- auction and agent
+
+MATCH_WINDOW_MINUTES = 120
+"""[research] design/04: the trader who advanced inputs gets a 2 hour last look."""
+
+MIN_BIDS_TO_RANK = 2
+"""[ours] With fewer than two firm bids there is no market signal; the agent widens the invite radius."""
+
+INVITE_RADIUS_KM = 60.0
+"""[ours] First invite ring: buyers within 60 km. Doubled once if too few bids arrive."""
+
+BID_ROUND_MINUTES = 240
+"""[ours] Sealed bid round length (4 hours) so the farmer gets a same-day answer."""
+
+APPROVAL_TTL_MINUTES = 60
+"""[ours] A spoken yes is valid for one hour and one exact action and amount. After that the agent asks again."""
+
+MAX_RECOVERY_ATTEMPTS = 3
+"""[ours] After 3 failed recoveries (buyers backing out, trucks cancelling) the agent stops and asks the farmer."""
+
+PAYMENT_CHASE_HOURS = (2, 24, 48)
+"""[ours] When the agent reminds a late payer before escalating to the Cafe operator."""
+
+# ---------------------------------------------------------------- forecast
+
+FORECAST_HORIZON_DAYS = (7, 14, 30, 60)
+"""[research] 7 to 14 days is where published errors are 10 to 15%; 30 to 60 days is what a storage
+decision needs, so we show it with its wider measured range."""
+
+INTERVAL_ALPHA = 0.20
+"""[brief] "every forecast states its uncertainty": we report an 80% range and measure its coverage."""
+
+SPLIT_MIN_FRACTION = 0.25
+"""[ours] A split recommendation never stores less than a quarter of the lot (smaller lots are not worth a warehouse trip)."""
+
+MIN_STORE_GAIN_PER_QTL = 50.0
+"""[harness] Storing must beat selling now by this much per quintal. Chosen on the 2012-2014 calibration
+period by eval/replay_where_when.py (policy sweep); never on the held-out years."""
+
+ALLOW_SPLIT = False
+"""[harness] Whether a "split" (store part, sell part) is offered when only the middle of the range beats
+today. Chosen on the calibration period with MIN_STORE_GAIN_PER_QTL."""
+
+
+# ---- voice plausibility (asked back to the farmer, never auto-rejected)
+# Lower bound: below ~2 qtl a farmer sells at the village shop, not through a mandi buyer; a 1 acre maize plot in
+# Davangere yields ~10-12 qtl (UAS Dharwad package of practices, 25-30 qtl/ha). Upper bound: 500 qtl is ~7 full
+# trucks, far beyond a smallholder (<2 ha, Agri Census 2015-16: 86% of holdings). Outside the band = confirm, not block.
+LOT_QTL_MIN = 2.0
+LOT_QTL_MAX = 500.0

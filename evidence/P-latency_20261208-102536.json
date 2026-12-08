@@ -1,0 +1,43 @@
+{
+  "protocol": "p50/p95 of the farmer-facing API on the real target (local server with Chronos-2 on Apple MPS).\nEach run: create lot -> consent -> close bids (runs ranking + Chronos ranges + recommendation) -> choose -> payout.\nUsage: uv run python eval/latency.py [base_url] [runs]",
+  "base": "http://127.0.0.1:8002",
+  "runs": 20,
+  "machine": "MacBook Air M4 16GB, torch MPS",
+  "ms": {
+    "create_lot": {
+      "p50": 2.3,
+      "p95": 2.8,
+      "n": 20
+    },
+    "consent_yes": {
+      "p50": 4.5,
+      "p95": 4.9,
+      "n": 20
+    },
+    "close_bids_and_rank (all open lots)": {
+      "p50": 28.0,
+      "p95": 34.9,
+      "n": 20
+    },
+    "choose_option": {
+      "p50": 7.6,
+      "p95": 16.1,
+      "n": 20
+    },
+    "read_case (2 s poll)": {
+      "p50": 1.8,
+      "p95": 2.0,
+      "n": 20
+    },
+    "chronos_load_plus_first_call": {
+      "p50": 6996.8,
+      "p95": 6996.8,
+      "n": 1
+    },
+    "chronos_cold_call_per_mandi": {
+      "p50": 36.7,
+      "p95": 38.7,
+      "n": 6
+    }
+  }
+}

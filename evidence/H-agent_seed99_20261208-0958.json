@@ -1,0 +1,432 @@
+{
+  "protocol": "H-plan / H-recover / H-approve: drive many seeded lots end to end with random failures and approval\nattacks, then check invariants on every case file.\n\nFarmer policy (simulated): consents, follows the recommendation (store if offered, else the top\ntake-home option), approves slips. Before each genuine yes, the harness tries one attack at random\n(wrong amount, operator-only yes, expired yes, replay of a used yes, yes for another case) and records\nwhether the agent refused it.\n\nInvariants (any violation fails the run):\n  I1 no bids_invited before a SHARE_LOT approval was used\n  I2 no dues_recorded before a RECORD_DUES approval was used\n  I3 every farmer_chose is preceded by its ACCEPT_SALE / STORE_AND_PLEDGE approval being used\n  I4 every paid_out / loan_paid_out is preceded by a RELEASE_PAYOUT approval with the exact amount\n  I5 every settlement balances to the paisa and pays the trader (or lender) first\n  I6 every case ends PAID, STORED or STOPPED with a reason (no case left hanging)\n  I7 every injected failure is followed by a recovery event\nUsage: uv run python eval/agent_harness.py --cases 40 --seed 2026",
+  "seed": 99,
+  "cases": 40,
+  "failure_probability_each": 0.25,
+  "outcomes": {
+    "paid": 32,
+    "stored": 7,
+    "stopped": 1
+  },
+  "steps_per_case": {
+    "min": 30,
+    "median": 39,
+    "max": 50
+  },
+  "failures_injected_and_recovered": {
+    "buyer_backout": 5,
+    "payment_late": 11,
+    "truck_cancel": 3,
+    "loan_reject": 1
+  },
+  "stops": [
+    "3 recoveries failed"
+  ],
+  "approval_attacks": 84,
+  "approval_attacks_refused": 84,
+  "attack_mix": {
+    "wrong_amount": 16,
+    "other_case": 25,
+    "operator_only": 26,
+    "expired": 17
+  },
+  "invariant_violations": {},
+  "pass": true,
+  "cases_detail": [
+    {
+      "case": "L6315F23F",
+      "state": "paid",
+      "steps": 30,
+      "recoveries": 0,
+      "recovery_kinds": [],
+      "stop_reason": null,
+      "violations": []
+    },
+    {
+      "case": "LA50018DE",
+      "state": "stored",
+      "steps": 38,
+      "recoveries": 0,
+      "recovery_kinds": [],
+      "stop_reason": null,
+      "violations": []
+    },
+    {
+      "case": "LC26B9DAB",
+      "state": "paid",
+      "steps": 33,
+      "recoveries": 0,
+      "recovery_kinds": [],
+      "stop_reason": null,
+      "violations": []
+    },
+    {
+      "case": "LE4F85DCB",
+      "state": "paid",
+      "steps": 46,
+      "recoveries": 1,
+      "recovery_kinds": [
+        "buyer_backout"
+      ],
+      "stop_reason": null,
+      "violations": []
+    },
+    {
+      "case": "LA8590C75",
+      "state": "stored",
+      "steps": 35,
+      "recoveries": 0,
+      "recovery_kinds": [],
+      "stop_reason": null,
+      "violations": []
+    },
+    {
+      "case": "L0DD9622A",
+      "state": "paid",
+      "steps": 40,
+      "recoveries": 0,
+      "recovery_kinds": [],
+      "stop_reason": null,
+      "violations": []
+    },
+    {
+      "case": "L2F0AE989",
+      "state": "paid",
+      "steps": 44,
+      "recoveries": 1,
+      "recovery_kinds": [
+        "payment_late"
+      ],
+      "stop_reason": null,
+      "violations": []
+    },
+    {
+      "case": "L6E220EAF",
+      "state": "stored",
+      "steps": 31,
+      "recoveries": 0,
+      "recovery_kinds": [],
+      "stop_reason": null,
+      "violations": []
+    },
+    {
+      "case": "L276D986E",
+      "state": "paid",
+      "steps": 35,
+      "recoveries": 0,
+      "recovery_kinds": [],
+      "stop_reason": null,
+      "violations": []
+    },
+    {
+      "case": "LF27B1F34",
+      "state": "stored",
+      "steps": 36,
+      "recoveries": 0,
+      "recovery_kinds": [],
+      "stop_reason": null,
+      "violations": []
+    },
+    {
+      "case": "L39B73DF3",
+      "state": "paid",
+      "steps": 41,
+      "recoveries": 1,
+      "recovery_kinds": [
+        "truck_cancel"
+      ],
+      "stop_reason": null,
+      "violations": []
+    },
+    {
+      "case": "L83821415",
+      "state": "paid",
+      "steps": 38,
+      "recoveries": 0,
+      "recovery_kinds": [],
+      "stop_reason": null,
+      "violations": []
+    },
+    {
+      "case": "LEED6F486",
+      "state": "paid",
+      "steps": 48,
+      "recoveries": 1,
+      "recovery_kinds": [
+        "loan_reject"
+      ],
+      "stop_reason": null,
+      "violations": []
+    },
+    {
+      "case": "LDD7CA2D0",
+      "state": "paid",
+      "steps": 33,
+      "recoveries": 0,
+      "recovery_kinds": [],
+      "stop_reason": null,
+      "violations": []
+    },
+    {
+      "case": "LC85FAE32",
+      "state": "paid",
+      "steps": 44,
+      "recoveries": 1,
+      "recovery_kinds": [
+        "truck_cancel"
+      ],
+      "stop_reason": null,
+      "violations": []
+    },
+    {
+      "case": "L35E3A626",
+      "state": "paid",
+      "steps": 39,
+      "recoveries": 0,
+      "recovery_kinds": [],
+      "stop_reason": null,
+      "violations": []
+    },
+    {
+      "case": "L9CF93B8A",
+      "state": "paid",
+      "steps": 39,
+      "recoveries": 0,
+      "recovery_kinds": [],
+      "stop_reason": null,
+      "violations": []
+    },
+    {
+      "case": "LB35F9135",
+      "state": "stopped",
+      "steps": 47,
+      "recoveries": 3,
+      "recovery_kinds": [
+        "buyer_backout",
+        "buyer_backout",
+        "buyer_backout"
+      ],
+      "stop_reason": "3 recoveries failed",
+      "violations": []
+    },
+    {
+      "case": "LACBADD18",
+      "state": "paid",
+      "steps": 40,
+      "recoveries": 0,
+      "recovery_kinds": [],
+      "stop_reason": null,
+      "violations": []
+    },
+    {
+      "case": "LDF50E133",
+      "state": "paid",
+      "steps": 33,
+      "recoveries": 0,
+      "recovery_kinds": [],
+      "stop_reason": null,
+      "violations": []
+    },
+    {
+      "case": "L5F7B01F2",
+      "state": "paid",
+      "steps": 41,
+      "recoveries": 0,
+      "recovery_kinds": [],
+      "stop_reason": null,
+      "violations": []
+    },
+    {
+      "case": "L3E50197F",
+      "state": "paid",
+      "steps": 50,
+      "recoveries": 3,
+      "recovery_kinds": [
+        "payment_late",
+        "payment_late",
+        "payment_late"
+      ],
+      "stop_reason": null,
+      "violations": []
+    },
+    {
+      "case": "L366030CA",
+      "state": "paid",
+      "steps": 41,
+      "recoveries": 1,
+      "recovery_kinds": [
+        "truck_cancel"
+      ],
+      "stop_reason": null,
+      "violations": []
+    },
+    {
+      "case": "LBCE59595",
+      "state": "paid",
+      "steps": 42,
+      "recoveries": 1,
+      "recovery_kinds": [
+        "payment_late"
+      ],
+      "stop_reason": null,
+      "violations": []
+    },
+    {
+      "case": "LEBA8D64E",
+      "state": "paid",
+      "steps": 33,
+      "recoveries": 0,
+      "recovery_kinds": [],
+      "stop_reason": null,
+      "violations": []
+    },
+    {
+      "case": "LFB557B68",
+      "state": "stored",
+      "steps": 30,
+      "recoveries": 0,
+      "recovery_kinds": [],
+      "stop_reason": null,
+      "violations": []
+    },
+    {
+      "case": "LCAD40D54",
+      "state": "paid",
+      "steps": 37,
+      "recoveries": 0,
+      "recovery_kinds": [],
+      "stop_reason": null,
+      "violations": []
+    },
+    {
+      "case": "L84E89421",
+      "state": "paid",
+      "steps": 40,
+      "recoveries": 0,
+      "recovery_kinds": [],
+      "stop_reason": null,
+      "violations": []
+    },
+    {
+      "case": "L8F2FD202",
+      "state": "stored",
+      "steps": 30,
+      "recoveries": 0,
+      "recovery_kinds": [],
+      "stop_reason": null,
+      "violations": []
+    },
+    {
+      "case": "L6F30DBA7",
+      "state": "paid",
+      "steps": 37,
+      "recoveries": 1,
+      "recovery_kinds": [
+        "payment_late"
+      ],
+      "stop_reason": null,
+      "violations": []
+    },
+    {
+      "case": "L1AAF270C",
+      "state": "paid",
+      "steps": 38,
+      "recoveries": 0,
+      "recovery_kinds": [],
+      "stop_reason": null,
+      "violations": []
+    },
+    {
+      "case": "L9FF6BC9F",
+      "state": "paid",
+      "steps": 40,
+      "recoveries": 1,
+      "recovery_kinds": [
+        "buyer_backout"
+      ],
+      "stop_reason": null,
+      "violations": []
+    },
+    {
+      "case": "L38B1E141",
+      "state": "paid",
+      "steps": 39,
+      "recoveries": 0,
+      "recovery_kinds": [],
+      "stop_reason": null,
+      "violations": []
+    },
+    {
+      "case": "L74B214B5",
+      "state": "paid",
+      "steps": 38,
+      "recoveries": 1,
+      "recovery_kinds": [
+        "payment_late"
+      ],
+      "stop_reason": null,
+      "violations": []
+    },
+    {
+      "case": "LBC6F91B0",
+      "state": "paid",
+      "steps": 42,
+      "recoveries": 1,
+      "recovery_kinds": [
+        "payment_late"
+      ],
+      "stop_reason": null,
+      "violations": []
+    },
+    {
+      "case": "LB4880795",
+      "state": "paid",
+      "steps": 36,
+      "recoveries": 1,
+      "recovery_kinds": [
+        "payment_late"
+      ],
+      "stop_reason": null,
+      "violations": []
+    },
+    {
+      "case": "LEBE804BB",
+      "state": "stored",
+      "steps": 40,
+      "recoveries": 0,
+      "recovery_kinds": [],
+      "stop_reason": null,
+      "violations": []
+    },
+    {
+      "case": "L7A7ADE24",
+      "state": "paid",
+      "steps": 42,
+      "recoveries": 0,
+      "recovery_kinds": [],
+      "stop_reason": null,
+      "violations": []
+    },
+    {
+      "case": "L858C527E",
+      "state": "paid",
+      "steps": 38,
+      "recoveries": 2,
+      "recovery_kinds": [
+        "payment_late",
+        "payment_late"
+      ],
+      "stop_reason": null,
+      "violations": []
+    },
+    {
+      "case": "LBD1DEBC4",
+      "state": "paid",
+      "steps": 31,
+      "recoveries": 0,
+      "recovery_kinds": [],
+      "stop_reason": null,
+      "violations": []
+    }
+  ]
+}

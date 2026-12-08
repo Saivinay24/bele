@@ -1,0 +1,236 @@
+import { CROP_EN, CROP_KN, rs, rsPaise, type Case, type Ranked } from './api'
+import { Shield, Truck } from './icons'
+
+const STEPS: { key: string; label: string; states: string[] }[] = [
+  { key: 'heard', label: 'Heard and agreed', states: ['draft'] },
+  { key: 'bids', label: 'Buyers bid', states: ['bidding', 'match_window'] },
+  { key: 'choice', label: 'Farmer chooses', states: ['awaiting_farmer'] },
+  { key: 'move', label: 'Truck or warehouse', states: ['sell_arranging', 'store_arranging', 'stored'] },
+  { key: 'money', label: 'Money settled', states: ['settling', 'awaiting_payout_ok', 'awaiting_loan_payout_ok'] },
+  { key: 'paid', label: 'Paid', states: ['paid'] },
+]
+
+const DEDUCTION_LABEL: Record<string, string> = {
+  transport: 'Truck', commission: 'Commission', weighment: 'Weighing loss', waiting_for_payment: 'Waiting for payment', spoilage_on_road: 'Spoilage',
+}
+
+export default function CaseFile({ c }: { c: Case | null }) {
+  if (!c) return (
+    <section className="casefile empty">
+      <h1>Every rupee, before he says yes.</h1>
+      <p>When a farmer lists a lot, this is where you watch Bele work: buyers bidding, the trader he owes getting a last look, the price range for waiting, and the exact slip of who gets paid what.</p>
+      <p className="muted">Speak a voice note on the phone, or use the sample farmer.</p>
+    </section>
+  )
+
+  const at = STEPS.findIndex((s) => s.states.includes(c.state))
+  return (
+    <section className="casefile" aria-label="Case file">
+      <div className="cf-head">
+        <div>
+          <div className="cf-crop"><span lang="kn">{CROP_KN[c.lot?.crop ?? ''] ?? c.lot?.crop}</span> {c.lot?.quantity_qtl} quintal</div>
+          <div className="muted">{CROP_EN[c.lot?.crop ?? '']} from {c.lot?.village_cluster}, near {c.lot?.home_mandi} · case {c.case_id}</div>
+        </div>
+        {c.dues && (() => {
+          const traderPaid = [...(c.loan?.payouts ?? []), ...(c.settlement?.paid_out ? c.settlement.payouts : [])]
+            .filter((p: any) => p.to.startsWith('trader:T')).reduce((a: number, p: any) => a + p.paise, 0)
+          const cleared = traderPaid > 0 && !(c.settlement?.dues_carried_forward_paise > 0)
+          return (
+            <div className={'dues-card' + (cleared ? ' cleared' : '')}>
+              <div className="muted">{cleared ? `Paid to ${c.dues.trader_name}` : `Owes ${c.dues.trader_name}`}</div>
+              <b>{cleared ? rsPaise(traderPaid) : rs(c.dues.principal_rupees)}</b>
+              <div className="muted">{cleared ? 'cleared with interest, before the farmer' : `${c.dues.rate_pa != null ? `${Math.round(c.dues.rate_pa * 100)}% a year` : 'rate not stated'} · ${c.dues.days_outstanding} days`}</div>
+            </div>
+          )
+        })()}
+      </div>
+
+      <ol className="track">
+        {STEPS.map((s, i) => (
+          <li key={s.key} className={i < at || c.state === 'paid' ? 'done' : i === at ? 'now' : ''}>
+            <span className="dot" />{s.label}
+          </li>
+        ))}
+      </ol>
+      {c.state === 'stopped' && <div className="stopped">Bele stopped and handed this back: {c.stop_reason}</div>}
+      {c.state === 'stored' && <div className="note">Crop is in the warehouse and the trader is cleared. Bele will re-list it when the price is right.</div>}
+
+      {(c.state === 'bidding' || c.state === 'match_window') && <Bidding c={c} />}
+      {c.ranking.length > 0 && <Ladder rows={c.ranking} qty={c.lot?.quantity_qtl ?? 0} />}
+      {c.recommendation?.ranges?.length > 0 && <WaitOrSell r={c.recommendation} />}
+      {c.loan?.paid_out && c.ranking.length > 0 && c.state !== 'stored' && (
+        <div className="note">Selling from storage. The warehouse loan is repaid from this sale first, then the farmer is paid.</div>
+      )}
+      {c.settlement && <Slip s={c.settlement} truck={c.truck} />}
+      {c.loan && <Loan loan={c.loan} wh={c.warehouse} />}
+      <Log c={c} />
+    </section>
+  )
+}
+
+function Bidding({ c }: { c: Case }) {
+  const rounds = c.events.filter((e) => e.type === 'bids_invited')
+  const round = rounds[rounds.length - 1]
+  const since = round?.seq ?? 0
+  const bids = c.events.filter((e) => e.type === 'bid_received' && e.seq > since).length
+  const match = c.events.filter((e) => e.type === 'match_offered' && e.seq > since).pop()
+  return (
+    <div className="block">
+      <div className="block-head">
+        <h2>{match ? `${c.dues?.trader_name ?? 'The trader'} gets a last look` : 'Sealed bids are coming in'}</h2>
+        <span className="muted">
+          {match
+            ? `He can match the best price (₹${match.data.best_price}) until ${match.data.closes_at.slice(11, 16)}. If he does, his dues are netted off at that price; if not, the farmer sells to the best bidder and still pays him first.`
+            : `Sent to ${round?.data.invited?.length ?? 0} buyers within ${round?.data.radius_km ?? 60} km. ${bids} bid${bids === 1 ? '' : 's'} in so far. Closes at ${round?.data.closes_at?.slice(11, 16)}. No buyer sees the farmer's name, village, debts, or another buyer's bid.`}
+        </span>
+      </div>
+    </div>
+  )
+}
+
+function Ladder({ rows, qty }: { rows: Ranked[]; qty: number }) {
+  const top = rows.slice(0, 6)
+  const hi = Math.max(...top.map((r) => r.price_per_qtl))
+  const lo = Math.min(...top.map((r) => r.net_per_qtl))
+  const floor = Math.floor((lo - (hi - lo) * 0.6 - 20) / 10) * 10
+  const x = (v: number) => ((v - floor) / (hi - floor)) * 100
+  return (
+    <div className="block">
+      <div className="block-head">
+        <h2>The take-home ladder</h2>
+        <span className="muted">Price offered minus every cost the farmer actually pays. Ranked by what reaches his hand.</span>
+      </div>
+      <div className="ladder">
+        {top.map((r, i) => {
+          let cursor = r.net_per_qtl
+          return (
+            <div key={r.bid_id} className={'rung' + (i === 0 ? ' best' : '')}>
+              <div className="rung-who">
+                <b>{r.buyer_name}</b>
+                <span className="muted">{r.mandi} · {r.distance_km} km · paid in {r.payment_delay_days} days{r.pickup_by_buyer ? ' · buyer picks up' : ''}</span>
+              </div>
+              <div className="bar" role="img" aria-label={`Offered ${rs(r.price_per_qtl)}, keeps ${rs(r.net_per_qtl)} per quintal`}>
+                <div className="keep" style={{ width: x(r.net_per_qtl) + '%' }} />
+                {Object.entries(r.deductions).filter(([, v]) => v > 0.5).map(([k, v]) => {
+                  const left = x(cursor); cursor += v
+                  return <div key={k} className={'cut ' + k} style={{ left: left + '%', width: (x(cursor) - left) + '%' }} title={`${DEDUCTION_LABEL[k] ?? k}: ${rs(v)}`} />
+                })}
+                <div className="offer-tick" style={{ left: x(r.price_per_qtl) + '%' }} />
+              </div>
+              <div className="rung-num">
+                <b>{rs(r.net_per_qtl)}</b><span className="muted">of {rs(r.price_per_qtl)}</span>
+              </div>
+            </div>
+          )
+        })}
+      </div>
+      <div className="legend">
+        <span><i className="sw keep" />Reaches the farmer</span>
+        {['transport', 'commission', 'weighment', 'waiting_for_payment'].map((k) => <span key={k}><i className={'sw ' + k} />{DEDUCTION_LABEL[k]}</span>)}
+        <span className="muted">Scale starts at {rs(floor)}. Best lot total {rs(top[0].net_per_qtl * qty)}.</span>
+      </div>
+    </div>
+  )
+}
+
+function WaitOrSell({ r }: { r: any }) {
+  const ranges: any[] = r.ranges ?? []
+  const vals = [r.best_now_per_qtl, ...ranges.flatMap((g) => [g.low, g.high])]
+  const lo = Math.min(...vals) * 0.98, hi = Math.max(...vals) * 1.02
+  const y = (v: number) => 100 - ((v - lo) / (hi - lo)) * 100
+  const store = r.action === 'store'
+  return (
+    <div className="block">
+      <div className="block-head">
+        <h2>{store ? 'Waiting looks worth it' : 'Sell now'}</h2>
+        <span className="muted">{r.reason}</span>
+      </div>
+      {ranges.length > 0 && (
+        <div className="wait">
+          <div className="wait-chart">
+            <div className="now-line" style={{ top: y(r.best_now_per_qtl) + '%' }}><span>Best today {rs(r.best_now_per_qtl)}</span></div>
+            {ranges.map((g) => (
+              <div key={g.horizon_days} className="range-col">
+                <div className="range" style={{ top: y(g.high) + '%', height: (y(g.low) - y(g.high)) + '%' }}>
+                  <div className="mid" style={{ top: ((g.high - g.mid) / (g.high - g.low)) * 100 + '%' }} />
+                </div>
+                <div className="range-lab">{Math.round(g.horizon_days / 7)} weeks</div>
+              </div>
+            ))}
+          </div>
+          <div className="wait-text">
+            {ranges.map((g) => (
+              <p key={g.horizon_days}><b>In {Math.round(g.horizon_days / 7)} weeks</b>: {rs(g.low)} to {rs(g.high)} at the mandi, most likely {rs(g.mid)}. On past years this kind of range held {Math.round(g.measured_coverage * 100)}% of the time.</p>
+            ))}
+            {r.storage_cost != null && (
+              <p><b>After costs</b>: storage rent and shrinkage {rs(r.storage_cost)} plus loan interest {rs(r.loan_interest)} per quintal leave {rs(r.low)} to {rs(r.high)} at {Math.round(r.horizon_days / 7)} weeks, against {rs(r.best_now_per_qtl)} in hand today.</p>
+            )}
+            <p className="muted">Bele says wait only when even the low end, after costs, beats today's best by {rs(r.min_gain_per_qtl ?? 50)} a quintal. A likely gain is not enough if the farmer could end up worse off. Forecast: {r.forecast?.model}, price history to {r.forecast?.as_of}.</p>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function Slip({ s, truck }: { s: any; truck: any }) {
+  return (
+    <div className="block slip">
+      <div className="block-head">
+        <h2>Settlement slip</h2>
+        <span className={'pill ' + (s.balanced ? 'ok' : 'off')}><Shield size={14} /> {s.balanced ? 'Every paisa accounted for' : 'Does not balance'}</span>
+      </div>
+      <table>
+        <tbody>
+          <tr><td>Buyer paid</td><td className="num">{rsPaise(s.gross_paise)}</td><td className="muted">UTR {s.utr}</td></tr>
+          {s.payouts.map((p: any, i: number) => (
+            <tr key={i} className={p.to === 'farmer' ? 'farmer' : ''}>
+              <td>{p.to === 'farmer' ? 'To the farmer' : p.to === 'trader:lender' ? 'Warehouse loan repaid to the bank' : p.to.startsWith('trader') ? 'To the trader he owes' : p.to.startsWith('transport') ? 'To the truck' : p.to}</td>
+              <td className="num">{rsPaise(p.paise)}</td><td className="muted">{p.reason}</td>
+            </tr>
+          ))}
+          {s.dues_carried_forward_paise > 0 && <tr><td>Dues still owed</td><td className="num">{rsPaise(s.dues_carried_forward_paise)}</td><td className="muted">carried forward, told to the farmer first</td></tr>}
+        </tbody>
+      </table>
+      {truck && <p className="muted"><Truck size={14} /> {truck.vehicle}{truck.shared_with?.length ? `, shared with ${truck.shared_with.length} other lot(s)` : ''}</p>}
+    </div>
+  )
+}
+
+function Loan({ loan, wh }: { loan: any; wh: any }) {
+  return (
+    <div className="block slip">
+      <div className="block-head"><h2>Warehouse and loan</h2></div>
+      <table><tbody>
+        {wh && <tr><td>Warehouse receipt</td><td className="num">{wh.ewr_no}</td><td className="muted">{wh.warehouse}, slot {wh.slot}</td></tr>}
+        {loan.approved === false
+          ? <tr><td>Loan</td><td className="num">declined</td><td className="muted">{loan.reason}</td></tr>
+          : <tr><td>Loan against the receipt</td><td className="num">{rsPaise(loan.amount_paise ?? 0)}</td><td className="muted">{loan.lender} at {Math.round((loan.rate_pa ?? 0) * 1000) / 10}% a year</td></tr>}
+        {loan.payouts?.map((p: any, i: number) => (
+          <tr key={i}><td>{p.to === 'farmer' ? 'To the farmer' : 'To the trader he owes'}</td><td className="num">{rsPaise(p.paise)}</td><td className="muted">{p.reason}</td></tr>
+        ))}
+      </tbody></table>
+    </div>
+  )
+}
+
+const ACTOR = (a: string) => a === 'agent' ? 'Bele' : a === 'farmer' ? 'Farmer' : a === 'operator' ? 'Cafe' : a.replace(/^(buyer|trader|system):/, '')
+
+function Log({ c }: { c: Case }) {
+  const ev = [...c.events].reverse().filter((e) => e.type !== 'plan')
+  return (
+    <details className="block log">
+      <summary><h2>Everything that happened</h2><span className="muted">{c.events.length} events, append-only</span></summary>
+      <ul>
+        {ev.map((e) => (
+          <li key={e.seq}>
+            <span className="t">{e.at.slice(11, 16)}</span>
+            <span className="a">{ACTOR(e.actor)}</span>
+            <span className="e">{e.type.replace(/_/g, ' ')}</span>
+            {e.simulated && <span className="sim-tag">simulated</span>}
+          </li>
+        ))}
+      </ul>
+    </details>
+  )
+}
