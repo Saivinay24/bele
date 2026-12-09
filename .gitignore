@@ -6,3 +6,4 @@ dist/
 *.sqlite3
 data/raw/
 .DS_Store
+data/voice_cache/

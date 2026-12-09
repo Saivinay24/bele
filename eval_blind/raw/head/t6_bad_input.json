@@ -1,0 +1,247 @@
+[
+ {
+  "check": "listing: non-json body -> 4xx",
+  "pass": true,
+  "detail": "422 {\"detail\":[{\"type\":\"json_invalid\",\"loc\":[\"body\",1],\"msg\":\"JSON decode error\",\"input\":{},\"ctx\":{\"error\":\"Expecting property name enclosed in "
+ },
+ {
+  "check": "listing: empty body -> 4xx",
+  "pass": true,
+  "detail": "422 {\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\",\"farmer_id\"],\"msg\":\"Field required\",\"input\":{}},{\"type\":\"missing\",\"loc\":[\"body\",\"lot\"],\"msg\":\"Fie"
+ },
+ {
+  "check": "listing: unknown crop -> 4xx",
+  "pass": true,
+  "detail": "400 {\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"crop banana not supported yet\"}}"
+ },
+ {
+  "check": "listing: crop with injection -> 4xx",
+  "pass": true,
+  "detail": "400 {\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"crop maize'; drop table cases;-- not supported yet\"}}"
+ },
+ {
+  "check": "listing: unknown home mandi -> 4xx",
+  "pass": false,
+  "detail": "200 {\"case_id\":\"L8246864F\",\"farmer_id\":\"t6\",\"state\":\"draft\",\"lot\":{\"crop\":\"maize\",\"quantity_qtl\":20.0,\"ready_date\":null,\"grade\":null,\"home_mandi"
+ },
+ {
+  "check": "listing: quantity 0 -> 4xx",
+  "pass": true,
+  "detail": "422 {\"detail\":[{\"type\":\"greater_than\",\"loc\":[\"body\",\"lot\",\"quantity_qtl\"],\"msg\":\"Input should be greater than 0\",\"input\":0,\"ctx\":{\"gt\":0.0}}]}"
+ },
+ {
+  "check": "listing: quantity negative -> 4xx",
+  "pass": true,
+  "detail": "422 {\"detail\":[{\"type\":\"greater_than\",\"loc\":[\"body\",\"lot\",\"quantity_qtl\"],\"msg\":\"Input should be greater than 0\",\"input\":-5,\"ctx\":{\"gt\":0.0}}]}"
+ },
+ {
+  "check": "listing: quantity 0.001 qtl (100 g) -> 4xx",
+  "pass": false,
+  "detail": "200 {\"case_id\":\"LD0ACE111\",\"farmer_id\":\"t6\",\"state\":\"draft\",\"lot\":{\"crop\":\"maize\",\"quantity_qtl\":0.001,\"ready_date\":null,\"grade\":null,\"home_mand"
+ },
+ {
+  "check": "listing: quantity 1500 (README says 2 to 500) -> 4xx",
+  "pass": false,
+  "detail": "200 {\"case_id\":\"LAF410C1E\",\"farmer_id\":\"t6\",\"state\":\"draft\",\"lot\":{\"crop\":\"maize\",\"quantity_qtl\":1500.0,\"ready_date\":null,\"grade\":null,\"home_man"
+ },
+ {
+  "check": "listing: quantity NaN string -> 4xx",
+  "pass": true,
+  "detail": "422 {\"detail\":[{\"type\":\"less_than_equal\",\"loc\":[\"body\",\"lot\",\"quantity_qtl\"],\"msg\":\"Input should be less than or equal to 2000\",\"input\":\"NaN\",\"c"
+ },
+ {
+  "check": "listing: quantity 1e309 -> 4xx",
+  "pass": true,
+  "detail": "400 {\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"Out of range float values are not JSON compliant: inf\"}}"
+ },
+ {
+  "check": "listing: reserve negative -> 4xx",
+  "pass": false,
+  "detail": "200 {\"case_id\":\"LFBAFE0E3\",\"farmer_id\":\"t6\",\"state\":\"draft\",\"lot\":{\"crop\":\"maize\",\"quantity_qtl\":20.0,\"ready_date\":null,\"grade\":null,\"home_mandi"
+ },
+ {
+  "check": "listing: reserve absurd 10 lakh/qtl -> 4xx",
+  "pass": false,
+  "detail": "200 {\"case_id\":\"L2BB2074B\",\"farmer_id\":\"t6\",\"state\":\"draft\",\"lot\":{\"crop\":\"maize\",\"quantity_qtl\":20.0,\"ready_date\":null,\"grade\":null,\"home_mandi"
+ },
+ {
+  "check": "listing: ready_date garbage -> 4xx",
+  "pass": false,
+  "detail": "200 {\"case_id\":\"L66202BB8\",\"farmer_id\":\"t6\",\"state\":\"draft\",\"lot\":{\"crop\":\"maize\",\"quantity_qtl\":20.0,\"ready_date\":\"yesterday-ish ###\",\"grade\":n"
+ },
+ {
+  "check": "listing: village empty -> 4xx",
+  "pass": false,
+  "detail": "200 {\"case_id\":\"L99774C88\",\"farmer_id\":\"t6\",\"state\":\"draft\",\"lot\":{\"crop\":\"maize\",\"quantity_qtl\":20.0,\"ready_date\":null,\"grade\":null,\"home_mandi"
+ },
+ {
+  "check": "listing: farmer_id 41 chars -> 4xx",
+  "pass": true,
+  "detail": "422 {\"detail\":[{\"type\":\"string_too_long\",\"loc\":[\"body\",\"farmer_id\"],\"msg\":\"String should have at most 40 characters\",\"input\":\"xxxxxxxxxxxxxxxxxx"
+ },
+ {
+  "check": "listing: dues principal 1e12 -> 4xx",
+  "pass": false,
+  "detail": "200 {\"case_id\":\"L4E4C26E1\",\"farmer_id\":\"t6\",\"state\":\"draft\",\"lot\":{\"crop\":\"maize\",\"quantity_qtl\":20.0,\"ready_date\":null,\"grade\":null,\"home_mandi"
+ },
+ {
+  "check": "listing: dues rate 120% pa (max allowed) -> 4xx",
+  "pass": false,
+  "detail": "200 {\"case_id\":\"L320340DE\",\"farmer_id\":\"t6\",\"state\":\"draft\",\"lot\":{\"crop\":\"maize\",\"quantity_qtl\":20.0,\"ready_date\":null,\"grade\":null,\"home_mandi"
+ },
+ {
+  "check": "listing: dues unknown trader id -> 4xx",
+  "pass": false,
+  "detail": "200 {\"case_id\":\"L048C5116\",\"farmer_id\":\"t6\",\"state\":\"draft\",\"lot\":{\"crop\":\"maize\",\"quantity_qtl\":20.0,\"ready_date\":null,\"grade\":null,\"home_mandi"
+ },
+ {
+  "check": "listing: dues empty trader name -> 4xx",
+  "pass": false,
+  "detail": "200 {\"case_id\":\"L70254FAD\",\"farmer_id\":\"t6\",\"state\":\"draft\",\"lot\":{\"crop\":\"maize\",\"quantity_qtl\":20.0,\"ready_date\":null,\"grade\":null,\"home_mandi"
+ },
+ {
+  "check": "unknown case id -> 404",
+  "pass": true,
+  "detail": "404"
+ },
+ {
+  "check": "404 and 422 share one error shape",
+  "pass": false,
+  "detail": "['error'] vs ['detail']"
+ },
+ {
+  "check": "reply unknown case 404",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "check": "reply intent='' at consent -> 4xx",
+  "pass": true,
+  "detail": "400 {\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"please answer yes or no\"}}"
+ },
+ {
+  "check": "reply intent='YES!!' at consent -> 4xx",
+  "pass": true,
+  "detail": "400 {\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"please answer yes or no\"}}"
+ },
+ {
+  "check": "reply intent='aaaaaaaaaaaa' at consent -> 4xx",
+  "pass": true,
+  "detail": "400 {\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"please answer yes or no\"}}"
+ },
+ {
+  "check": "reply intent='store' at consent -> 4xx",
+  "pass": true,
+  "detail": "400 {\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"please answer yes or no\"}}"
+ },
+ {
+  "check": "reply intent='choose' at consent -> 4xx",
+  "pass": true,
+  "detail": "400 {\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"please answer yes or no\"}}"
+ },
+ {
+  "check": "consent still pending after bad intents",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "check": "bid price 0 -> 4xx",
+  "pass": true,
+  "detail": "422 {\"detail\":[{\"type\":\"greater_than\",\"loc\":[\"body\",\"price_per_qtl\"],\"msg\":\"Input should be greater than 0\",\"input\":0,\"ctx\":{\"gt\":0.0}}]}"
+ },
+ {
+  "check": "bid price 99999 (100x market) -> 4xx",
+  "pass": false,
+  "detail": "200 {\"ok\":true,\"bid_id\":\"LF7282A05-web-3173fe\",\"sealed\":true}"
+ },
+ {
+  "check": "bid quantity > lot -> 4xx",
+  "pass": false,
+  "detail": "200 {\"ok\":true,\"bid_id\":\"LF7282A05-web-a08d73\",\"sealed\":true}"
+ },
+ {
+  "check": "bid unknown mandi -> 4xx",
+  "pass": true,
+  "detail": "400 {\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"unknown delivery mandi\"}}"
+ },
+ {
+  "check": "bid buyer_kind bogus -> 4xx",
+  "pass": false,
+  "detail": "200 {\"ok\":true,\"bid_id\":\"LF7282A05-web-9bd405\",\"sealed\":true}"
+ },
+ {
+  "check": "bid buyer_name html -> 4xx",
+  "pass": false,
+  "detail": "200 {\"ok\":true,\"bid_id\":\"LF7282A05-web-04d3f8\",\"sealed\":true}"
+ },
+ {
+  "check": "bid payment delay 61 -> 4xx",
+  "pass": true,
+  "detail": "422 {\"detail\":[{\"type\":\"less_than_equal\",\"loc\":[\"body\",\"payment_delay_days\"],\"msg\":\"Input should be less than or equal to 60\",\"input\":61,\"ctx\":{"
+ },
+ {
+  "check": "same buyer cannot stack several live bids on one lot",
+  "pass": false,
+  "detail": "3 live bids from one buyer"
+ },
+ {
+  "check": "html buyer name not stored raw",
+  "pass": false,
+  "detail": "[{'bid_id': 'LF7282A05-web-04d3f8', 'buyer_id': 'W652b0', 'buyer_name': '<img src=x onerror=alert(1)>', 'buyer_kind': 't"
+ },
+ {
+  "check": "bid after round closed -> 4xx",
+  "pass": true,
+  "detail": "400"
+ },
+ {
+  "check": "bid on unknown lot -> 404",
+  "pass": true,
+  "detail": "404"
+ },
+ {
+  "check": "advance negative -> 4xx",
+  "pass": true,
+  "detail": "422 {\"detail\":[{\"type\":\"greater_than\",\"loc\":[\"body\",\"minutes\"],\"msg\":\"Input should be greater than 0\",\"input\":-5,\"ctx\":{\"gt\""
+ },
+ {
+  "check": "advance huge -> 4xx",
+  "pass": true,
+  "detail": "422 {\"detail\":[{\"type\":\"less_than_equal\",\"loc\":[\"body\",\"minutes\"],\"msg\":\"Input should be less than or equal to 172800\",\"inpu"
+ },
+ {
+  "check": "fail-next unknown -> 4xx",
+  "pass": true,
+  "detail": "400 {\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"unknown failure\"}}"
+ },
+ {
+  "check": "tts empty -> 4xx",
+  "pass": true,
+  "detail": "422 {\"detail\":[{\"type\":\"string_too_short\",\"loc\":[\"body\",\"text\"],\"msg\":\"String should have at least 1 character\",\"input\":\"\",\""
+ },
+ {
+  "check": "voice listing with garbage audio -> 4xx/503 not 500",
+  "pass": true,
+  "detail": "503 {\"error\":{\"code\":\"VOICE_OFF\",\"message\":\"set GEMINI_API_KEY to enable voice\"}}"
+ },
+ {
+  "check": "voice listing 30 MB upload refused (size cap)",
+  "pass": true,
+  "detail": "503 {\"error\":{\"code\":\"VOICE_OFF\",\"message\":\"set GEMINI_API_KEY to enable voice\"}}"
+ },
+ {
+  "check": "path traversal on SPA catch-all",
+  "pass": true,
+  "detail": "200"
+ },
+ {
+  "check": "encoded traversal on SPA catch-all",
+  "pass": true,
+  "detail": "200"
+ },
+ {
+  "check": ".env not served",
+  "pass": true,
+  "detail": "200"
+ }
+]

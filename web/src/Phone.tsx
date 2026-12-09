@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { api, CROP_EN, CROP_KN, rs, rsPaise, type Case } from './api'
+import { api, CROP_EN, CROP_KN, keys, rsPaise, type Case } from './api'
 import { useRecorder } from './recorder'
 import { Check, Mic, Play, Stop, Store } from './icons'
 
@@ -16,13 +16,13 @@ const SAMPLE = {
 
 const audioCache = new Map<string, string>()
 
-function Speak({ text }: { text: string }) {
+function Speak({ text, id }: { text: string; id: string }) {
   const [busy, setBusy] = useState(false)
   const play = async () => {
     setBusy(true)
     try {
       let url = audioCache.get(text)
-      if (!url) { url = await api.tts(text); audioCache.set(text, url) }
+      if (!url) { url = await api.tts(text, id); audioCache.set(text, url) }
       await new Audio(url).play()
     } catch { /* voice off: the text is on screen */ } finally { setBusy(false) }
   }
@@ -146,10 +146,12 @@ function Chat({ c, act, onNew }: { c: Case; act: Props['act']; onNew: () => void
     const r = await act(api.replyVoice(c.case_id, blob))
     setBusy(false)
     if (r?.heard) setHeardNote(r.heard.intent === 'unclear' || r.heard.intent === 'question'
-      ? `Heard "${r.heard.transcript}". Not sure what you meant, so nothing was done.` : null)
+      ? `Heard "${r.heard.transcript}". Not sure what you meant, so nothing was done.`
+      : r.note ? `Heard "${r.heard.transcript}". ${r.note[0].toUpperCase() + r.note.slice(1)}.` : null)
   }
 
-  const p = c.pending
+  const p = keys.isFarmer(c.case_id) ? c.pending : null
+  const mine = keys.isFarmer(c.case_id)
   return (
     <div className="screen">
       <div className="thread">
@@ -157,28 +159,29 @@ function Chat({ c, act, onNew }: { c: Case; act: Props['act']; onNew: () => void
           <div key={l.seq} className={'bubble ' + l.who}>
             <p lang="kn">{l.kn}</p>
             {l.en && <p className="en">{l.en}</p>}
-            {l.who === 'agent' && <Speak text={l.kn} />}
+            {l.who === 'agent' && <Speak text={l.kn} id={c.case_id} />}
           </div>
         ))}
-        {!p && !c.terminal && <div className="working"><span className="dots"><i /><i /><i /></span>Bele is working on it</div>}
+        {!mine && <p className="hint">This lot was listed from another phone. Only that farmer's phone can answer for it; the Cafe sees it read-only.</p>}
+        {mine && !p && !c.terminal && c.state !== 'stored' && <div className="working"><span className="dots"><i /><i /><i /></span>Bele is working on it</div>}
         <div ref={end} />
       </div>
       {heardNote && <p className="hint">{heardNote}</p>}
       <div className="actions">
         {p?.kind === 'consent' && (
           <div className="row">
-            <button className="big yes" disabled={busy} onClick={() => reply({ intent: 'yes', utterance: 'ಹೌದು' })}><Check /><span lang="kn">ಹೌದು</span><small>Yes, share it</small></button>
-            <button className="big no" disabled={busy} onClick={() => reply({ intent: 'no', utterance: 'ಬೇಡ' })}><span lang="kn">ಬೇಡ</span><small>No</small></button>
+            <button className="big yes" disabled={busy} onClick={() => reply({ intent: 'yes' })}><Check /><span lang="kn">ಹೌದು</span><small>Yes, share it</small></button>
+            <button className="big no" disabled={busy} onClick={() => reply({ intent: 'no' })}><span lang="kn">ಬೇಡ</span><small>No</small></button>
           </div>
         )}
         {p?.kind === 'choose' && (
           <div className="choices">
             {p.options.map((o) => (
               <button key={o.n} className={'choice' + (p.recommended === 'sell_now' && o.n === 1 ? ' rec' : '')} disabled={busy}
-                onClick={() => reply({ intent: 'choose_option', option: o.n, utterance: `${o.n}` })}>
+                onClick={() => reply({ intent: 'choose_option', option: o.n })}>
                 <span className="n">{o.n}</span>
-                <span className="who">{o.buyer_name}</span>
-                <span className="amt">{rs(o.net_per_qtl * (c.lot?.quantity_qtl ?? 0))}<small>you keep</small></span>
+                <span className="who">{o.buyer_name}<small>{o.payment_delay_days ? `pays in ${o.payment_delay_days} day${o.payment_delay_days === 1 ? '' : 's'}` : 'pays same day'}{o.below_reserve ? ' · below your minimum' : ''}</small></span>
+                <span className="amt">{rsPaise(o.cash_paise)}<small>to you after truck</small></span>
               </button>
             ))}
             {p.store && !p.store.operator_signed && c.approvals.some((a) => a.by === 'farmer' && a.gate === 'store_and_pledge') && (
@@ -186,7 +189,7 @@ function Chat({ c, act, onNew }: { c: Case; act: Props['act']; onNew: () => void
             )}
             {p.store && (
               <button className="choice store" disabled={busy || c.approvals.some((a) => a.by === 'farmer' && a.gate === 'store_and_pledge')}
-                onClick={() => reply({ intent: 'store', utterance: 'ಗೋದಾಮಿನಲ್ಲಿ ಇಡಿ' })}>
+                onClick={() => reply({ intent: 'store' })}>
                 <span className="n"><Store size={16} /></span>
                 <span className="who">Store and take a loan<small>Cafe operator must co-sign</small></span>
                 <span className="amt">{rsPaise(p.store.amount_paise)}<small>loan now</small></span>
@@ -195,9 +198,9 @@ function Chat({ c, act, onNew }: { c: Case; act: Props['act']; onNew: () => void
           </div>
         )}
         {(p?.kind === 'payout' || p?.kind === 'loan_payout') && (
-          <button className="big yes" disabled={busy} onClick={() => reply({ intent: 'yes', utterance: 'ಹೌದು, ಕಳಿಸಿ' })}>
+          <button className="big yes" disabled={busy} onClick={() => reply({ intent: 'yes' })}>
             <Check /><span lang="kn">ಹೌದು, ಕಳಿಸಿ</span>
-            <small>Yes, send {rsPaise(p.to_farmer_paise ?? p.amount_paise ?? 0)} to my account{p.to_trader_paise ? ` and ${rsPaise(p.to_trader_paise)} to ${c.dues?.trader_name ?? 'the trader'}` : ''}</small>
+            <small>Yes, send {rsPaise(p.to_farmer_paise ?? p.amount_paise ?? 0)} to my account{p.to_trader_paise ? ` and ${rsPaise(p.to_trader_paise)} to ${c.dues?.trader_name ?? 'the trader'}` : ''}{p.still_owed_paise ? `. ${rsPaise(p.still_owed_paise)} stays owed` : ''}</small>
           </button>
         )}
         {p && (

@@ -1,0 +1,149 @@
+{
+ "draft": {
+  "cid": "LF84C63CC",
+  "state": "draft",
+  "pending": {
+   "kind": "consent",
+   "gates": [
+    "share_lot",
+    "record_dues"
+   ],
+   "amount_paise": null
+  },
+  "n_events": 3,
+  "bids": 0,
+  "approvals": 0,
+  "settlement": null
+ },
+ "bidding": {
+  "cid": "L1732E7EA",
+  "state": "awaiting_farmer",
+  "pending": {
+   "kind": "choose",
+   "options": [
+    {
+     "n": 1,
+     "bid_id": "L1732E7EA-r1-B02",
+     "buyer_name": "Harihara Feed Mills",
+     "net_per_qtl": 1494.22,
+     "price_per_qtl": 1520.0,
+     "amount_paise": 3040000
+    },
+    {
+     "n": 2,
+     "bid_id": "L1732E7EA-r1-B01",
+     "buyer_name": "Sri Basaveshwara Traders",
+     "net_per_qtl": 1476.16,
+     "price_per_qtl": 1570.0,
+     "amount_paise": 3140000
+    },
+    {
+     "n": 3,
+     "bid_id": "L1732E7EA-r1-B03",
+     "buyer_name": "Tungabhadra Raitha FPO",
+     "net_per_qtl": 1405.37,
+     "price_per_qtl": 1530.0,
+     "amount_paise": 3060000
+    }
+   ],
+   "store": {
+    "amount_paise": 2128000,
+    "needs_operator_cosign": true,
+    "operator_signed": false
+   },
+   "recommended": "store"
+  },
+  "n_events": 20,
+  "bids": 3,
+  "approvals": 2,
+  "settlement": null
+ },
+ "choose": {
+  "cid": "L6C5D146F",
+  "state": "awaiting_farmer",
+  "pending": {
+   "kind": "choose",
+   "options": [
+    {
+     "n": 1,
+     "bid_id": "L6C5D146F-match-T01",
+     "buyer_name": "Manjunath (matched)",
+     "net_per_qtl": 1543.38,
+     "price_per_qtl": 1570.0,
+     "amount_paise": 3140000
+    },
+    {
+     "n": 2,
+     "bid_id": "L6C5D146F-r1-B02",
+     "buyer_name": "Harihara Feed Mills",
+     "net_per_qtl": 1543.38,
+     "price_per_qtl": 1570.0,
+     "amount_paise": 3140000
+    },
+    {
+     "n": 3,
+     "bid_id": "L6C5D146F-r1-B10",
+     "buyer_name": "Honnali Commission Mandi",
+     "net_per_qtl": 1517.16,
+     "price_per_qtl": 1640.0,
+     "amount_paise": 3280000
+    }
+   ],
+   "store": {
+    "amount_paise": 2198000,
+    "needs_operator_cosign": true,
+    "operator_signed": false
+   },
+   "recommended": "sell_now"
+  },
+  "n_events": 22,
+  "bids": 4,
+  "approvals": 2,
+  "settlement": null
+ },
+ "payout": {
+  "cid": "LCA3FC657",
+  "state": "awaiting_payout_ok",
+  "pending": {
+   "kind": "payout",
+   "gates": [
+    "release_payout"
+   ],
+   "amount_paise": 182466,
+   "to_farmer_paise": 182466,
+   "to_trader_paise": 0
+  },
+  "n_events": 33,
+  "bids": 6,
+  "approvals": 3,
+  "settlement": {
+   "buyer_paid": true,
+   "utr": "SIMUTR741067361",
+   "gross_paise": 3360000,
+   "path": "release",
+   "payouts": [
+    {
+     "to": "trader:T01",
+     "paise": 3177534,
+     "reason": "dues repaid first from the sale"
+    },
+    {
+     "to": "farmer",
+     "paise": 182466,
+     "reason": "balance to the farmer"
+    }
+   ],
+   "farmer_paise": 182466,
+   "balanced": true,
+   "dues_carried_forward_paise": 0
+  }
+ },
+ "health": {
+  "ok": true,
+  "now": "2027-01-05T17:59:04",
+  "demo_offset_min": 40201.0,
+  "voice": false,
+  "forecast": true,
+  "price_reference": "Agmarknet modal price, week of 2017-06-25 (real, public mirror)"
+ }
+}

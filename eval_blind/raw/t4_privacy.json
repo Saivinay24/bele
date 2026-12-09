@@ -1,0 +1,137 @@
+[
+ {
+  "check": "listing with extra fields accepted or cleanly rejected",
+  "pass": true,
+  "detail": "200"
+ },
+ {
+  "check": "lot listed for buyers after consent",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "check": "buyer can bid on open lot",
+  "pass": true,
+  "detail": "{\"ok\":true,\"bid_id\":\"L88BE1F65-web-696485\",\"sealed\":true}"
+ },
+ {
+  "check": "bid response does not reveal other bids (sealed)",
+  "pass": true,
+  "detail": "{\"ok\":true,\"bid_id\":\"L88BE1F65-web-696485\",\"sealed\":true}"
+ },
+ {
+  "check": "buyer endpoints never show name",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "check": "buyer endpoints never show phone",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "check": "buyer endpoints never show email",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "check": "buyer endpoints never show gps",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "check": "buyer endpoints never show aadhaar",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "check": "buyer endpoints never show trader",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "check": "buyer endpoints never show dues amount",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "check": "buyer endpoints never show village",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "check": "buyer endpoints never show farmer_id",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "check": "case file not readable by an unauthenticated client holding only the buyer lot_id",
+  "pass": false,
+  "detail": "200: exposes trader name/dues/rival bids: dues in body=True, rival bid prices=16"
+ },
+ {
+  "check": "case list not public",
+  "pass": false,
+  "detail": "200: lists 176 cases with farmer_id + has_dues"
+ },
+ {
+  "check": "DB: canary name sent only as extra field / utterance - persisted?",
+  "pass": false,
+  "detail": "found in DB (via utterance free text)"
+ },
+ {
+  "check": "DB: canary phone sent only as extra field / utterance - persisted?",
+  "pass": false,
+  "detail": "found in DB (via utterance free text)"
+ },
+ {
+  "check": "DB: extra-field canary email not persisted",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "check": "DB: extra-field canary gps not persisted",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "check": "DB: extra-field canary aadhaar not persisted",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "check": "server log free of canary name",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "check": "server log free of canary phone",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "check": "server log free of canary email",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "check": "server log free of canary gps",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "check": "server log free of canary aadhaar",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "check": "server log free of canary trader",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "check": "tts endpoint not an open unauthenticated proxy",
+  "pass": true,
+  "detail": "503"
+ }
+]

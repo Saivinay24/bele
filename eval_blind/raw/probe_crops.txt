@@ -1,0 +1,13 @@
+tomato 10 bidding 0 None None None [] 
+tomato 40 bidding 0 None None None [] 
+onion 10 bidding 0 None None None [] 
+onion 40 bidding 0 None None None [] 
+potato 10 bidding 0 None None None [] 
+potato 40 bidding 0 None None None [] 
+ragi 10 bidding 0 None None None [] 
+ragi 40 bidding 0 None None None [] 
+tur 10 bidding 0 None None None [] 
+tur 40 bidding 0 None None None [] 
+maize 10 awaiting_farmer 4 sell_now amazon/chronos-2 1596.3333333333333 [('Harappanahalli Starc', 1570.0), ('Harihara Feed Mills', 1540.0)] 
+maize 40 awaiting_farmer 5 sell_now amazon/chronos-2 1596.3333333333333 [('Tungabhadra Raitha F', 1625.0), ('Harihara Feed Mills', 1560.0)] 
+banana 400 {"error":{"code":"BAD_REQUEST","message":"crop banana not supported yet"}}

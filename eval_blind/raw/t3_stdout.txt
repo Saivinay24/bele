@@ -1,0 +1,179 @@
+PASS L9108C69D loan split conserves  :: {'kind': 'loan_payout', 'gates': ['release_payout'], 'amount_paise': 4042500, 'to_farmer_paise': 3512911, 'to_trader_paise': 529589}
+PASS L9108C69D loan clears full dues  :: 529589 vs dues 529589
+PASS L9108C69D loan message amounts match gate  :: Warehouse receipt EWR-KA-80870928. Loan of ₹40,425 approved. First Manjunath's dues of ₹5,296 are cleared. You get ₹35,129. Shall I release it?
+PASS L6262A0E8 payouts sum == gross  :: 3250000 vs 3250000
+PASS L6262A0E8 farmer >= 0  :: 1511233
+PASS L6262A0E8 trader paid first  :: ['trader:T01', 'transporter', 'farmer']
+PASS L6262A0E8 'stays owed' told at choice ~ actual carried forward (option 1)  :: told owed ₹0, actual carried forward ₹0, farmer gets ₹15112
+PASS L6262A0E8 slip 'to your account' == farmer_paise  :: 1511233 vs Total sale ₹32,500. Manjunath's dues with interest, ₹15,888, are paid first. Truck ₹1,500. To your account ₹15,112. Shall I release the money?
+PASS L6262A0E8 paid  :: paid
+PASS L281D0563 payouts sum == gross  :: 5512500 vs 5512500
+PASS L281D0563 farmer >= 0  :: 3773733
+PASS L281D0563 trader paid first  :: ['trader:T01', 'transporter', 'farmer']
+PASS L281D0563 'stays owed' told at choice ~ actual carried forward (option 1)  :: told owed ₹0, actual carried forward ₹0, farmer gets ₹37737
+PASS L281D0563 slip 'to your account' == farmer_paise  :: 3773733 vs Total sale ₹55,125. Manjunath's dues with interest, ₹15,888, are paid first. Truck ₹1,500. To your account ₹37,737. Shall I release the money?
+PASS L281D0563 paid  :: paid
+PASS LCA315DF2 payouts sum == gross  :: 5670000 vs 5670000
+PASS LCA315DF2 farmer >= 0  :: 2492466
+PASS LCA315DF2 trader paid first  :: ['trader:T01', 'farmer']
+PASS LCA315DF2 'stays owed' told at choice ~ actual carried forward (option 1)  :: told owed ₹0, actual carried forward ₹0, farmer gets ₹24924
+PASS LCA315DF2 slip 'to your account' == farmer_paise  :: 2492466 vs Total sale ₹56,700. Manjunath's dues with interest, ₹31,775, are paid first. To your account ₹24,925. Shall I release the money?
+PASS LCA315DF2 paid  :: paid
+PASS LF3121D9D payouts sum == gross  :: 3120000 vs 3120000
+PASS LF3121D9D farmer >= 0  :: 0
+PASS LF3121D9D trader paid first  :: ['trader:T01', 'farmer']
+FAIL LF3121D9D 'stays owed' told at choice ~ actual carried forward (option 1)  :: told owed ₹64626, actual carried forward ₹64126, farmer gets ₹0
+FAIL LF3121D9D payout slip tells farmer dues remain  :: carried forward ₹64126 but slip says: Total sale ₹31,200. Manjunath's dues with interest, ₹31,200, are paid first. To your account ₹0. Shall I release the money?
+FAIL LF3121D9D slip states true dues  :: slip says dues ₹31200, true dues ₹95326
+PASS LF3121D9D slip 'to your account' == farmer_paise  :: 0 vs Total sale ₹31,200. Manjunath's dues with interest, ₹31,200, are paid first. To your account ₹0. Shall I release the money?
+PASS LF3121D9D paid  :: paid
+PASS L090F9CAD payouts sum == gross  :: 19980000 vs 19980000
+PASS L090F9CAD farmer >= 0  :: 19150411
+PASS L090F9CAD 'stays owed' told at choice ~ actual carried forward (option 1)  :: told owed ₹0, actual carried forward ₹0, farmer gets ₹191504
+PASS L090F9CAD slip 'to your account' == farmer_paise  :: 19150411 vs Total sale ₹1,99,800. Manjunath's dues with interest, ₹5,296, are paid first. Truck ₹3,000. To your account ₹1,91,504. Shall I release the money?
+PASS L090F9CAD paid  :: paid
+PASS L5E9D83E8 payouts sum == gross  :: 5547500 vs 5547500
+PASS L5E9D83E8 farmer >= 0  :: 4808631
+PASS L5E9D83E8 trader paid first  :: ['trader:T01', 'transporter', 'farmer']
+PASS L5E9D83E8 slip 'to your account' == farmer_paise  :: 4808631 vs Total sale ₹55,475. Manjunath's dues with interest, ₹5,296, are paid first. Truck ₹2,093. To your account ₹48,086. Shall I release the money?
+PASS L5E9D83E8 paid  :: paid
+PASS L629EAFAC loan split conserves  :: {'kind': 'loan_payout', 'gates': ['release_payout'], 'amount_paise': 2422000, 'to_farmer_paise': 833233, 'to_trader_paise': 1588767}
+PASS L629EAFAC loan clears full dues  :: 1588767 vs dues 1588767
+PASS L629EAFAC loan message amounts match gate  :: Warehouse receipt EWR-KA-28292170. Loan of ₹24,220 approved. First Manjunath's dues of ₹15,888 are cleared. You get ₹8,332. Shall I release it?
+PASS L685D8D99 loan split conserves  :: {'kind': 'loan_payout', 'gates': ['release_payout'], 'amount_paise': 4030250, 'to_farmer_paise': 2441483, 'to_trader_paise': 1588767}
+PASS L685D8D99 loan clears full dues  :: 1588767 vs dues 1588767
+PASS L685D8D99 loan message amounts match gate  :: Warehouse receipt EWR-KA-00561876. Loan of ₹40,302 approved. First Manjunath's dues of ₹15,888 are cleared. You get ₹24,415. Shall I release it?
+PASS L342A6C96 payouts sum == gross  :: 18900000 vs 18900000
+PASS L342A6C96 farmer >= 0  :: 9367398
+PASS L342A6C96 trader paid first  :: ['trader:T01', 'farmer']
+PASS L342A6C96 slip 'to your account' == farmer_paise  :: 9367398 vs Total sale ₹1,89,000. Manjunath's dues with interest, ₹95,326, are paid first. To your account ₹93,674. Shall I release the money?
+PASS L342A6C96 paid  :: paid
+PASS L75C0409F payouts sum == gross  :: 5775000 vs 5775000
+PASS L75C0409F farmer >= 0  :: 2388186
+PASS L75C0409F 'stays owed' told at choice ~ actual carried forward (option 1)  :: told owed ₹0, actual carried forward ₹0, farmer gets ₹23881
+PASS L75C0409F slip 'to your account' == farmer_paise  :: 2388186 vs Total sale ₹57,750. Manjunath's dues with interest, ₹31,775, are paid first. Truck ₹2,093. To your account ₹23,882. Shall I release the money?
+PASS L75C0409F paid  :: paid
+PASS L71EB3FD2 loan split conserves  :: {'kind': 'loan_payout', 'gates': ['release_payout'], 'amount_paise': 1113000, 'to_farmer_paise': 1113000, 'to_trader_paise': 0}
+PASS L71EB3FD2 loan message amounts match gate  :: Warehouse receipt EWR-KA-22017012. Loan of ₹11,130 approved. You get ₹11,130. Shall I release it?
+PASS LC6866AD9 loan split conserves  :: {'kind': 'loan_payout', 'gates': ['release_payout'], 'amount_paise': 4079250, 'to_farmer_paise': 4079250, 'to_trader_paise': 0}
+PASS LC6866AD9 loan message amounts match gate  :: Warehouse receipt EWR-KA-17963080. Loan of ₹40,792 approved. You get ₹40,792. Shall I release it?
+PASS L91EF0AB6 payouts sum == gross  :: 827500 vs 827500
+PASS L91EF0AB6 farmer >= 0  :: 0
+PASS L91EF0AB6 trader paid first  :: ['trader:T01', 'transporter', 'farmer']
+FAIL L91EF0AB6 payout slip tells farmer dues remain  :: carried forward ₹9112 but slip says: Total sale ₹8,275. Manjunath's dues with interest, ₹6,775, are paid first. Truck ₹1,500. To your account ₹0. Shall I release the money?
+FAIL L91EF0AB6 slip states true dues  :: slip says dues ₹6775, true dues ₹15887
+PASS L91EF0AB6 slip 'to your account' == farmer_paise  :: 0 vs Total sale ₹8,275. Manjunath's dues with interest, ₹6,775, are paid first. Truck ₹1,500. To your account ₹0. Shall I release the money?
+PASS L91EF0AB6 paid  :: paid
+PASS LC8B00A9E payouts sum == gross  :: 1645000 vs 1645000
+PASS LC8B00A9E farmer >= 0  :: 1495000
+PASS LC8B00A9E slip 'to your account' == farmer_paise  :: 1495000 vs Total sale ₹16,450. Truck ₹1,500. To your account ₹14,950. Shall I release the money?
+PASS LC8B00A9E paid  :: paid
+PASS L6C1712FA payouts sum == gross  :: 19440000 vs 19440000
+PASS L6C1712FA farmer >= 0  :: 19140000
+PASS L6C1712FA slip 'to your account' == farmer_paise  :: 19140000 vs Total sale ₹1,94,400. Truck ₹3,000. To your account ₹1,91,400. Shall I release the money?
+PASS L6C1712FA paid  :: paid
+PASS LCF08DD52 payouts sum == gross  :: 760000 vs 760000
+PASS LCF08DD52 farmer >= 0  :: 0
+PASS LCF08DD52 trader paid first  :: ['trader:T01', 'farmer']
+FAIL LCF08DD52 payout slip tells farmer dues remain  :: carried forward ₹55950 but slip says: Total sale ₹7,600. Manjunath's dues with interest, ₹7,600, are paid first. To your account ₹0. Shall I release the money?
+FAIL LCF08DD52 slip states true dues  :: slip says dues ₹7600, true dues ₹63550
+PASS LCF08DD52 slip 'to your account' == farmer_paise  :: 0 vs Total sale ₹7,600. Manjunath's dues with interest, ₹7,600, are paid first. To your account ₹0. Shall I release the money?
+PASS LCF08DD52 paid  :: paid
+PASS LD1072F26 payouts sum == gross  :: 815000 vs 815000
+PASS LD1072F26 farmer >= 0  :: 0
+PASS LD1072F26 trader paid first  :: ['trader:T01', 'transporter', 'farmer']
+FAIL LD1072F26 payout slip tells farmer dues remain  :: carried forward ₹25718 but slip says: Total sale ₹8,150. Manjunath's dues with interest, ₹6,057, are paid first. Truck ₹2,093. To your account ₹0. Shall I release the money?
+FAIL LD1072F26 slip states true dues  :: slip says dues ₹6057, true dues ₹31775
+PASS LD1072F26 slip 'to your account' == farmer_paise  :: 0 vs Total sale ₹8,150. Manjunath's dues with interest, ₹6,057, are paid first. Truck ₹2,093. To your account ₹0. Shall I release the money?
+PASS LD1072F26 paid  :: paid
+PASS L300FEE73 payouts sum == gross  :: 5442500 vs 5442500
+PASS L300FEE73 farmer >= 0  :: 4912911
+PASS L300FEE73 trader paid first  :: ['trader:T01', 'farmer']
+PASS L300FEE73 'stays owed' told at choice ~ actual carried forward (option 1)  :: told owed ₹0, actual carried forward ₹0, farmer gets ₹49129
+PASS L300FEE73 slip 'to your account' == farmer_paise  :: 4912911 vs Total sale ₹54,425. Manjunath's dues with interest, ₹5,296, are paid first. To your account ₹49,129. Shall I release the money?
+PASS L300FEE73 paid  :: paid
+PASS L2A5CD5B0 payouts sum == gross  :: 5617500 vs 5617500
+PASS L2A5CD5B0 farmer >= 0  :: 2289966
+PASS L2A5CD5B0 trader paid first  :: ['trader:T01', 'transporter', 'farmer']
+PASS L2A5CD5B0 slip 'to your account' == farmer_paise  :: 2289966 vs Total sale ₹56,175. Manjunath's dues with interest, ₹31,775, are paid first. Truck ₹1,500. To your account ₹22,900. Shall I release the money?
+PASS L2A5CD5B0 paid  :: paid
+PASS L1B916D32 loan split conserves  :: {'kind': 'loan_payout', 'gates': ['release_payout'], 'amount_paise': 13902000, 'to_farmer_paise': 10724466, 'to_trader_paise': 3177534}
+PASS L1B916D32 loan clears full dues  :: 3177534 vs dues 3177534
+PASS L1B916D32 loan message amounts match gate  :: Warehouse receipt EWR-KA-03828260. Loan of ₹1,39,020 approved. First Manjunath's dues of ₹31,775 are cleared. You get ₹1,07,245. Shall I release it?
+PASS L2F31BBB7 loan split conserves  :: {'kind': 'loan_payout', 'gates': ['release_payout'], 'amount_paise': 553000, 'to_farmer_paise': 0, 'to_trader_paise': 553000}
+PASS L2F31BBB7 loan message amounts match gate  :: Warehouse receipt EWR-KA-17144468. Loan of ₹5,530 approved. First Manjunath's dues of ₹5,530 are cleared. You get ₹0. Shall I release it?
+PASS LD36D77BF payouts sum == gross  :: 18900000 vs 18900000
+PASS LD36D77BF farmer >= 0  :: 17311233
+PASS LD36D77BF trader paid first  :: ['trader:T01', 'farmer']
+PASS LD36D77BF slip 'to your account' == farmer_paise  :: 17311233 vs Total sale ₹1,89,000. Manjunath's dues with interest, ₹15,888, are paid first. To your account ₹1,73,112. Shall I release the money?
+PASS LD36D77BF paid  :: paid
+PASS LEE043C18 payouts sum == gross  :: 5792500 vs 5792500
+PASS LEE043C18 farmer >= 0  :: 5642500
+PASS LEE043C18 slip 'to your account' == farmer_paise  :: 5642500 vs Total sale ₹57,925. Truck ₹1,500. To your account ₹56,425. Shall I release the money?
+PASS LEE043C18 paid  :: paid
+PASS L1E5749F8 loan split conserves  :: {'kind': 'loan_payout', 'gates': ['release_payout'], 'amount_paise': 1074500, 'to_farmer_paise': 1074500, 'to_trader_paise': 0}
+PASS L1E5749F8 loan message amounts match gate  :: Warehouse receipt EWR-KA-17422080. Loan of ₹10,745 approved. You get ₹10,745. Shall I release it?
+PASS L32FE1D29 payouts sum == gross  :: 18420000 vs 18420000
+PASS L32FE1D29 farmer >= 0  :: 15242466
+PASS L32FE1D29 trader paid first  :: ['trader:T01', 'farmer']
+PASS L32FE1D29 'stays owed' told at choice ~ actual carried forward (option 1)  :: told owed ₹0, actual carried forward ₹0, farmer gets ₹152424
+PASS L32FE1D29 slip 'to your account' == farmer_paise  :: 15242466 vs Total sale ₹1,84,200. Manjunath's dues with interest, ₹31,775, are paid first. To your account ₹1,52,425. Shall I release the money?
+PASS L32FE1D29 paid  :: paid
+PASS L25F40E8D payouts sum == gross  :: 3140000 vs 3140000
+PASS L25F40E8D farmer >= 0  :: 0
+PASS L25F40E8D trader paid first  :: ['trader:T01', 'transporter', 'farmer']
+FAIL L25F40E8D payout slip tells farmer dues remain  :: carried forward ₹34243 but slip says: Total sale ₹31,400. Manjunath's dues with interest, ₹29,307, are paid first. Truck ₹2,093. To your account ₹0. Shall I release the money?
+FAIL L25F40E8D slip states true dues  :: slip says dues ₹29307, true dues ₹63550
+PASS L25F40E8D slip 'to your account' == farmer_paise  :: 0 vs Total sale ₹31,400. Manjunath's dues with interest, ₹29,307, are paid first. Truck ₹2,093. To your account ₹0. Shall I release the money?
+PASS L25F40E8D paid  :: paid
+PASS LF239ACF6 payouts sum == gross  :: 3220000 vs 3220000
+PASS LF239ACF6 farmer >= 0  :: 42466
+PASS LF239ACF6 trader paid first  :: ['trader:T01', 'farmer']
+PASS LF239ACF6 slip 'to your account' == farmer_paise  :: 42466 vs Total sale ₹32,200. Manjunath's dues with interest, ₹31,775, are paid first. To your account ₹425. Shall I release the money?
+PASS LF239ACF6 paid  :: paid
+PASS L5AD9E292 payouts sum == gross  :: 1535000 vs 1535000
+PASS L5AD9E292 farmer >= 0  :: 1005411
+PASS L5AD9E292 trader paid first  :: ['trader:T01', 'farmer']
+PASS L5AD9E292 'stays owed' told at choice ~ actual carried forward (option 1)  :: told owed ₹0, actual carried forward ₹0, farmer gets ₹10054
+PASS L5AD9E292 slip 'to your account' == farmer_paise  :: 1005411 vs Total sale ₹15,350. Manjunath's dues with interest, ₹5,296, are paid first. To your account ₹10,054. Shall I release the money?
+PASS L5AD9E292 paid  :: paid
+PASS L12CD3A79 payouts sum == gross  :: 5442500 vs 5442500
+PASS L12CD3A79 farmer >= 0  :: 2264966
+PASS L12CD3A79 trader paid first  :: ['trader:T01', 'farmer']
+PASS L12CD3A79 slip 'to your account' == farmer_paise  :: 2264966 vs Total sale ₹54,425. Manjunath's dues with interest, ₹31,775, are paid first. To your account ₹22,650. Shall I release the money?
+PASS L12CD3A79 paid  :: paid
+PASS LB71ED3A3 payouts sum == gross  :: 1545000 vs 1545000
+PASS LB71ED3A3 farmer >= 0  :: 0
+PASS LB71ED3A3 trader paid first  :: ['trader:T01', 'farmer']
+FAIL LB71ED3A3 'stays owed' told at choice ~ actual carried forward (option 1)  :: told owed ₹48363, actual carried forward ₹48100, farmer gets ₹0
+FAIL LB71ED3A3 payout slip tells farmer dues remain  :: carried forward ₹48100 but slip says: Total sale ₹15,450. Manjunath's dues with interest, ₹15,450, are paid first. To your account ₹0. Shall I release the money?
+FAIL LB71ED3A3 slip states true dues  :: slip says dues ₹15450, true dues ₹63550
+PASS LB71ED3A3 slip 'to your account' == farmer_paise  :: 0 vs Total sale ₹15,450. Manjunath's dues with interest, ₹15,450, are paid first. To your account ₹0. Shall I release the money?
+PASS LB71ED3A3 paid  :: paid
+PASS L601E35D5 payouts sum == gross  :: 9510000 vs 9510000
+PASS L601E35D5 farmer >= 0  :: 0
+PASS L601E35D5 trader paid first  :: ['trader:T01', 'farmer']
+FAIL L601E35D5 'stays owed' told at choice ~ actual carried forward (option 1)  :: told owed ₹1750, actual carried forward ₹226, farmer gets ₹0
+FAIL L601E35D5 payout slip tells farmer dues remain  :: carried forward ₹226 but slip says: Total sale ₹95,100. Manjunath's dues with interest, ₹95,100, are paid first. To your account ₹0. Shall I release the money?
+FAIL L601E35D5 slip states true dues  :: slip says dues ₹95100, true dues ₹95326
+PASS L601E35D5 slip 'to your account' == farmer_paise  :: 0 vs Total sale ₹95,100. Manjunath's dues with interest, ₹95,100, are paid first. To your account ₹0. Shall I release the money?
+PASS L601E35D5 paid  :: paid
+PASS L66D07BEC payouts sum == gross  :: 3050000 vs 3050000
+PASS L66D07BEC farmer >= 0  :: 3050000
+PASS L66D07BEC slip 'to your account' == farmer_paise  :: 3050000 vs Total sale ₹30,500. To your account ₹30,500. Shall I release the money?
+PASS L66D07BEC paid  :: paid
+PASS LF57E86B2 payouts sum == gross  :: 5635000 vs 5635000
+PASS LF57E86B2 farmer >= 0  :: 5485000
+PASS LF57E86B2 slip 'to your account' == farmer_paise  :: 5485000 vs Total sale ₹56,350. Truck ₹1,500. To your account ₹54,850. Shall I release the money?
+PASS LF57E86B2 paid  :: paid
+PASS L8736C2A0 payouts sum == gross  :: 5390000 vs 5390000
+PASS L8736C2A0 farmer >= 0  :: 4710411
+PASS L8736C2A0 trader paid first  :: ['trader:T01', 'transporter', 'farmer']
+PASS L8736C2A0 slip 'to your account' == farmer_paise  :: 4710411 vs Total sale ₹53,900. Manjunath's dues with interest, ₹5,296, are paid first. Truck ₹1,500. To your account ₹47,104. Shall I release the money?
+PASS L8736C2A0 paid  :: paid
+PASS LD241092E loan split conserves  :: {'kind': 'loan_payout', 'gates': ['release_payout'], 'amount_paise': 13734000, 'to_farmer_paise': 4201398, 'to_trader_paise': 9532602}
+PASS LD241092E loan clears full dues  :: 9532602 vs dues 9532602
+PASS LD241092E loan message amounts match gate  :: Warehouse receipt EWR-KA-22694801. Loan of ₹1,37,340 approved. First Manjunath's dues of ₹95,326 are cleared. You get ₹42,014. Shall I release it?
+take-home shown vs realised (Rs, + means farmer side got more than shown): [390, 553, 909, 500, 2003, 725, 3029, 755, 99, 197, 1949, 122, 90, 872, 563, 3029, 581, 2951, 348, 516, 246, 872, 262, 1524, 489, 565, 540]
+
+t3_money: 159/176 pass -> /Users/saivinay/Desktop/hackathons/2026-tech4bharat-gavs/bele-app/eval_blind/raw/t3_money.json

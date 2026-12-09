@@ -7,6 +7,8 @@ templated.
 
 from __future__ import annotations
 
+from datetime import datetime
+
 from bele.constants import MIN_STORE_GAIN_PER_QTL
 
 
@@ -54,13 +56,32 @@ def widened() -> tuple[str, str]:
             "Too few bids. I am asking buyers a little further away.")
 
 
-def options(rows: list[dict], rec: dict | None, matched_by: str | None) -> tuple[str, str]:
+def _days_kn(d: float) -> str:
+    return "ಅದೇ ದಿನ" if not d else f"{int(d)} ದಿನದಲ್ಲಿ"
+
+
+def _days_en(d: float) -> str:
+    return "same day" if not d else f"in {int(d)} day{'s' if d != 1 else ''}"
+
+
+def options(rows: list[dict], rec: dict | None, matched_by: str | None,
+            reserve: float | None = None) -> tuple[str, str]:
+    """The offers, best take-home first. The amount read out is the exact money settlement will pay for the lot
+    after the truck (before any dues), and when it is paid; the order also prices the wait for payment."""
     kn_parts, en_parts = [], []
     for i, r in enumerate(rows[:3], 1):
-        kn_parts.append(f"{i}. {r['buyer_name']}: ಕೈಗೆ ಸಿಗುವುದು ಕ್ವಿಂಟಾಲ್‌ಗೆ {rs(r['net_per_qtl'])}")
-        en_parts.append(f"{i}. {r['buyer_name']}: you keep {rs(r['net_per_qtl'])} per quintal")
-    kn = "ಸಾರಿಗೆ ಮತ್ತು ಕಡಿತ ಕಳೆದು ನಿಮ್ಮ ಕೈಗೆ ಸಿಗುವ ಹಣ: " + ". ".join(kn_parts) + "."
-    en = "After transport and deductions, what you keep: " + ". ".join(en_parts) + "."
+        cash = r.get("cash_paise", r["net_per_qtl"] * r["quantity_qtl"] * 100) / 100
+        low_kn = " (ನಿಮ್ಮ ಕನಿಷ್ಠ ಬೆಲೆಗಿಂತ ಕಡಿಮೆ)" if r.get("below_reserve") else ""
+        low_en = " (below your minimum)" if r.get("below_reserve") else ""
+        kn_parts.append(f"{i}. {r['buyer_name']}: ಕ್ವಿಂಟಾಲ್‌ಗೆ {rs(r['price_per_qtl'])}, ಲಾರಿ ಕಳೆದು ನಿಮಗೆ {rs(cash)}, "
+                        f"{_days_kn(r['payment_delay_days'])}{low_kn}")
+        en_parts.append(f"{i}. {r['buyer_name']}: {rs(r['price_per_qtl'])} a quintal, {rs(cash)} to you after the truck, "
+                        f"paid {_days_en(r['payment_delay_days'])}{low_en}")
+    kn = "ಉತ್ತಮ ಆಯ್ಕೆ ಮೊದಲು: " + ". ".join(kn_parts) + "."
+    en = "Best take-home first: " + ". ".join(en_parts) + "."
+    if reserve and rows and all(r.get("below_reserve") for r in rows[:3]):
+        kn += f" ಯಾವ ಬೆಲೆಯೂ ನೀವು ಹೇಳಿದ ಕನಿಷ್ಠ {rs(reserve)} ತಲುಪಿಲ್ಲ. ಬೇಕಾದರೆ ಆರಿಸಬಹುದು, ಅಥವಾ 'ಬೇಡ' ಎಂದು ಹೇಳಿ."
+        en += f" None of these reaches the minimum of {rs(reserve)} you set. You can still pick one, or say no."
     if matched_by:
         kn += f" {matched_by} ಅವರು ಅತ್ಯುತ್ತಮ ಬೆಲೆಗೆ ಸಮ ಮಾಡಿದ್ದಾರೆ."
         en += f" {matched_by} matched the best price."
@@ -82,14 +103,21 @@ def options(rows: list[dict], rec: dict | None, matched_by: str | None) -> tuple
 
 
 def buyer_backed_out(name: str) -> tuple[str, str]:
-    return (f"{name} ಹಿಂದೆ ಸರಿದರು. ಮುಂದಿನ ಉತ್ತಮ ಆಯ್ಕೆಗಳನ್ನು ಮತ್ತೆ ಹೇಳುತ್ತೇನೆ.",
-            f"{name} backed out. Here are the next best options again.")
+    return (f"{name} ಹಿಂದೆ ಸರಿದರು. ಉಳಿದ ಆಯ್ಕೆಗಳನ್ನು ಮತ್ತೆ ಹೇಳುತ್ತೇನೆ, ನೀವೇ ಆರಿಸಿ.",
+            f"{name} backed out. Here are the remaining options again; you choose.")
 
 
-def truck_booked(vehicle: str, shared: int) -> tuple[str, str]:
+def offers_expired() -> tuple[str, str]:
+    return ("ಈ ಬೆಲೆಗಳು ಎರಡು ದಿನಕ್ಕಿಂತ ಹಳೆಯವು. ಖರೀದಿದಾರರನ್ನು ಮತ್ತೆ ಕೇಳುತ್ತಿದ್ದೇನೆ.",
+            "These offers are more than two days old. I am asking buyers again.")
+
+
+def truck_booked(vehicle: str, shared: int, pickup_at: datetime | None = None) -> tuple[str, str]:
     extra_kn = f" ನಿಮ್ಮ ಊರಿನ ಇನ್ನೂ {shared} ಜನರ ಜೊತೆ ಹಂಚಿಕೊಂಡು ಖರ್ಚು ಕಡಿಮೆ." if shared else ""
-    extra_en = f" Shared with {shared} neighbours to cut the cost." if shared else ""
-    return (f"ಲಾರಿ ಬುಕ್ ಆಗಿದೆ ({vehicle}).{extra_kn}", f"Truck booked ({vehicle}).{extra_en}")
+    extra_en = f" Shared with {shared} neighbour{'s' if shared != 1 else ''} to cut the cost." if shared else ""
+    when_kn = f" {pickup_at:%H:%M} ಕ್ಕೆ ಬರುತ್ತದೆ." if pickup_at else ""
+    when_en = f" Pickup at {pickup_at:%H:%M}." if pickup_at else ""
+    return (f"ಲಾರಿ ಬುಕ್ ಆಗಿದೆ ({vehicle}).{when_kn}{extra_kn}", f"Truck booked ({vehicle}).{when_en}{extra_en}")
 
 
 def truck_rebooked() -> tuple[str, str]:
@@ -97,20 +125,37 @@ def truck_rebooked() -> tuple[str, str]:
             "The truck cancelled. I booked another one; nothing for you to do.")
 
 
-def payment_chased(n: int) -> tuple[str, str]:
-    return (f"ಖರೀದಿದಾರರ ಹಣ ಇನ್ನೂ ಬಂದಿಲ್ಲ. ನೆನಪಿಸಿದ್ದೇನೆ ({n}).", f"The buyer's money has not arrived. Reminder sent ({n}).")
+def payment_chased(n: int, hours: int | None = None) -> tuple[str, str]:
+    after_kn = f" (ಲಾರಿ ಹೊರಟು {hours} ಗಂಟೆ)" if hours else ""
+    after_en = f" ({hours} hours after pickup)" if hours else ""
+    return (f"ಖರೀದಿದಾರರ ಹಣ ಇನ್ನೂ ಬಂದಿಲ್ಲ. ನೆನಪಿಸಿದ್ದೇನೆ ({n}){after_kn}.",
+            f"The buyer's money has not arrived. Reminder {n} sent{after_en}.")
 
 
 def settlement_slip(gross: float, trader: str | None, trader_amt: float, transport: float, farmer: float,
-                    loan: bool = False) -> tuple[str, str]:
+                    loan: bool = False, dues_total: float = 0.0, still_owed: float = 0.0,
+                    trader_after_loan: str | None = None, trader_after_loan_paid: float = 0.0,
+                    trader_after_loan_owed: float = 0.0) -> tuple[str, str]:
+    """Every line the farmer hears adds up to the sale, and any debt the sale does not clear is said out loud."""
     kn = f"ಒಟ್ಟು ಮಾರಾಟ {rs(gross)}."
     en = f"Total sale {rs(gross)}."
     if loan:
         kn += f" ಗೋದಾಮಿನ ಸಾಲ ಬಡ್ಡಿ ಸೇರಿ {rs(trader_amt)} ಬ್ಯಾಂಕಿಗೆ ಮೊದಲು ತೀರಿಸಲಾಗುವುದು."
         en += f" The warehouse loan with interest, {rs(trader_amt)}, is repaid to the bank first."
+    elif trader and still_owed > 0:
+        kn += (f" {trader} ಅವರ ಬಾಕಿ ಬಡ್ಡಿ ಸೇರಿ {rs(dues_total)}. ಈ ಮಾರಾಟದಿಂದ {rs(trader_amt)} ಅವರಿಗೆ ಕೊಡಲಾಗುವುದು; "
+               f"ಇನ್ನೂ {rs(still_owed)} ಬಾಕಿ ಉಳಿಯುತ್ತದೆ.")
+        en += (f" {trader}'s dues with interest are {rs(dues_total)}. {rs(trader_amt)} goes to him from this sale; "
+               f"{rs(still_owed)} is still owed.")
     elif trader:
-        kn += f" {trader} ಅವರ ಬಾಕಿ ಬಡ್ಡಿ ಸೇರಿ {rs(trader_amt)} ಮೊದಲು ತೀರಿಸಲಾಗುವುದು."
-        en += f" {trader}'s dues with interest, {rs(trader_amt)}, are paid first."
+        kn += f" {trader} ಅವರ ಬಾಕಿ ಬಡ್ಡಿ ಸೇರಿ {rs(trader_amt)} ಮೊದಲು ಪೂರ್ತಿ ತೀರಿಸಲಾಗುವುದು."
+        en += f" {trader}'s dues with interest, {rs(trader_amt)}, are paid first, in full."
+    if trader_after_loan and trader_after_loan_paid:
+        kn += f" ಸಾಲದ ನಂತರ ಉಳಿದ {trader_after_loan} ಅವರ ಬಾಕಿ {rs(trader_after_loan_paid)} ಕೂಡ ತೀರಿಸಲಾಗುವುದು."
+        en += f" The rest of {trader_after_loan}'s dues left after the loan, {rs(trader_after_loan_paid)}, is paid too."
+    if trader_after_loan and trader_after_loan_owed > 0:
+        kn += f" {trader_after_loan} ಅವರಿಗೆ ಇನ್ನೂ {rs(trader_after_loan_owed)} ಬಾಕಿ ಉಳಿಯುತ್ತದೆ."
+        en += f" {rs(trader_after_loan_owed)} is still owed to {trader_after_loan}."
     if transport:
         kn += f" ಲಾರಿ {rs(transport)}."
         en += f" Truck {rs(transport)}."
@@ -123,18 +168,29 @@ def paid(farmer: float) -> tuple[str, str]:
     return (f"{rs(farmer)} ನಿಮ್ಮ ಖಾತೆಗೆ ಜಮೆಯಾಗಿದೆ. ಧನ್ಯವಾದಗಳು.", f"{rs(farmer)} credited to your account. Thank you.")
 
 
-def loan_slip(loan: float, trader: str | None, trader_amt: float, farmer: float, ewr: str) -> tuple[str, str]:
+def loan_slip(loan: float, trader: str | None, trader_amt: float, farmer: float, ewr: str,
+              still_owed: float = 0.0) -> tuple[str, str]:
     kn = f"ಗೋದಾಮಿನ ರಸೀದಿ {ewr}. ಸಾಲ {rs(loan)} ಮಂಜೂರಾಗಿದೆ."
     en = f"Warehouse receipt {ewr}. Loan of {rs(loan)} approved."
-    if trader:
-        kn += f" ಮೊದಲು {trader} ಅವರ ಬಾಕಿ {rs(trader_amt)} ತೀರಿಸಲಾಗುವುದು."
-        en += f" First {trader}'s dues of {rs(trader_amt)} are cleared."
+    if trader and still_owed > 0:
+        kn += (f" ಮೊದಲು {trader} ಅವರಿಗೆ {rs(trader_amt)}. ಇನ್ನೂ {rs(still_owed)} ಬಾಕಿ ಉಳಿಯುತ್ತದೆ; "
+               f"ಬೆಳೆ ಮಾರಿದಾಗ ಬ್ಯಾಂಕಿನ ನಂತರ ಅದನ್ನು ತೀರಿಸಲಾಗುವುದು.")
+        en += (f" First {rs(trader_amt)} goes to {trader}. {rs(still_owed)} is still owed to him; it is paid from "
+               f"the sale of the stored crop, after the bank.")
+    elif trader:
+        kn += f" ಮೊದಲು {trader} ಅವರ ಬಾಕಿ {rs(trader_amt)} ಪೂರ್ತಿ ತೀರಿಸಲಾಗುವುದು."
+        en += f" First {trader}'s dues of {rs(trader_amt)} are cleared in full."
     kn += f" ನಿಮಗೆ {rs(farmer)}. ಬಿಡುಗಡೆ ಮಾಡಲೇ?"
     en += f" You get {rs(farmer)}. Shall I release it?"
     return kn, en
 
 
-def stored() -> tuple[str, str]:
+def stored(trader_still_owed: float = 0.0) -> tuple[str, str]:
+    if trader_still_owed > 0:
+        return (f"ಬೆಳೆ ಗೋದಾಮಿನಲ್ಲಿ ಸುರಕ್ಷಿತ. ವ್ಯಾಪಾರಿಗೆ ಇನ್ನೂ {rs(trader_still_owed)} ಬಾಕಿ ಇದೆ, ಮಾರಾಟದಿಂದ ತೀರಿಸುತ್ತೇವೆ. "
+                "ಬೆಲೆ ಏರಿದಾಗ ನಾನೇ ತಿಳಿಸುತ್ತೇನೆ.",
+                f"The crop is safe in the warehouse. {rs(trader_still_owed)} is still owed to the trader and comes off "
+                "the sale. I will tell you when the price is right.")
     return ("ಬೆಳೆ ಗೋದಾಮಿನಲ್ಲಿ ಸುರಕ್ಷಿತ. ವ್ಯಾಪಾರಿಯ ಬಾಕಿ ತೀರಿದೆ. ಬೆಲೆ ಏರಿದಾಗ ನಾನೇ ತಿಳಿಸುತ್ತೇನೆ.",
             "The crop is safe in the warehouse and the trader is cleared. I will tell you when the price is right.")
 

@@ -1,0 +1,36 @@
+PASS create case 200  :: {"case_id":"L74B68969","farmer_id":"t1-sell","state":"draft","lot":{"crop":"maize","quantity_qtl":20.0,"ready_date":null,"grade":null,"home_mandi":"Davangere","village_cluster":"Mayakonda","reserve_pr
+PASS starts in draft with consent pending, nothing sent
+PASS kannada message present
+PASS L74B68969 consent yes accepted  :: {"case_id":"L74B68969","farmer_id":"t1-sell","state":"bidding","lot":{"crop":"maize","quantity_qtl":20.0,"ready_date":null,"grade":null,"home_mandi":"Davangere","village_cluster":"Mayakonda","reserve_
+PASS after bid close farmer gets options  :: {'kind': 'choose', 'options': [{'n': 1, 'bid_id': 'L74B68969-r1-B01', 'buyer_name': 'Sri Basaveshwara Traders', 'net_per_qtl': 1584.84, 'price_per_qtl': 1680.0, 'amount_paise': 3360000}, {'n': 2, 'bid_id': 'L74B68969-r1-B02', 'buyer_name': 'Harihara Feed Mills', 'net_per_qtl': 1567.95, 'price_per_qt
+PASS options ranked by take-home (desc)  :: [1584.84, 1567.95, 1517.16]
+PASS net = price - deductions for L74B68969-r1-B01  :: 1584.85 vs 1584.84
+PASS net = price - deductions for L74B68969-r1-B02  :: 1567.95 vs 1567.95
+PASS net = price - deductions for L74B68969-r1-B10  :: 1517.16 vs 1517.16
+PASS net = price - deductions for L74B68969-r1-B08  :: 1484.21 vs 1484.21
+PASS trader got a last look  :: {'offered_price': 1680.0, 'status': 'declined', 'simulated': True, 'matched': False, 'price_per_qtl': None}
+PASS recommendation carries a range  :: {'action': 'sell_now', 'reason': "waiting 56 days might pay (likely +Rs 145/qtl after costs) but the low end is Rs 26/qtl below today's best, so waiting is a gamble; sell now", 'horizon_days': 56, 'be
+PASS choose option 1  :: {"case_id":"L74B68969","farmer_id":"t1-sell","state":"awaiting_payout_ok","lot":{"crop":"maize","quantity_qtl":20.0,"ready_date":null,"grade":null,"home_mandi":"Davangere","village_cluster":"Mayakonda
+PASS reaches payout gate  :: awaiting_payout_ok{'kind': 'payout', 'gates': ['release_payout'], 'amount_paise': 2150822, 'to_farmer_paise': 2150822, 'to_trader_paise': 0}
+PASS no paid_out before farmer payout yes
+PASS paid terminal  :: paid
+PASS every external-system event labelled simulated  :: []
+PASS no-dues consent asks only share_lot  :: {'kind': 'consent', 'gates': ['share_lot'], 'amount_paise': None}
+PASS LCF4FFFB7 consent yes accepted  :: {"case_id":"LCF4FFFB7","farmer_id":"t1-nodues","state":"bidding","lot":{"crop":"maize","quantity_qtl":15.0,"ready_date":null,"grade":null,"home_mandi":"Davangere","village_cluster":"Mayakonda","reserv
+PASS no-dues reaches choose
+PASS L71610F23 consent yes accepted  :: {"case_id":"L71610F23","farmer_id":"t1-tomato","state":"bidding","lot":{"crop":"tomato","quantity_qtl":10.0,"ready_date":null,"grade":null,"home_mandi":"Davangere","village_cluster":"Mayakonda","reser
+PASS tomato: no store option offered  :: {}
+FAIL tomato: recommendation sell_now  :: None
+PASS tomato: store request refused  :: {"error":{"code":"BAD_REQUEST","message":"nothing is waiting for your answer right now"}}
+PASS L5210BEB9 consent yes accepted  :: {"case_id":"L5210BEB9","farmer_id":"t1-store","state":"bidding","lot":{"crop":"maize","quantity_qtl":50.0,"ready_date":null,"grade":null,"home_mandi":"Davangere","village_cluster":"Mayakonda","reserve
+PASS store request 200  :: {"case_id":"L5210BEB9","farmer_id":"t1-store","state":"awaiting_farmer","lot":{"crop":"maize","quantity_qtl":50.0,"ready_date":null,"grade":null,"home_mandi":"Davangere","village_cluster":"Mayakonda",
+PASS store waits for operator cosign before loan  :: None
+PASS after cosign: loan payout gate  :: {'kind': 'loan_payout', 'gates': ['release_payout'], 'amount_paise': 5880000, 'to_farmer_paise': 3761644, 'to_trader_paise': 2118356}
+PASS loan payout splits trader first + farmer = loan  :: {'kind': 'loan_payout', 'gates': ['release_payout'], 'amount_paise': 5880000, 'to_farmer_paise': 3761644, 'to_trader_paise': 2118356}
+PASS stored state after loan yes  :: stored
+PASS relist stored crop 200  :: {"case_id":"L5210BEB9","farmer_id":"t1-store","state":"bidding","lot":{"crop":"maize","quantity_qtl":50.0,"ready_date":null,"grade":null,"home_mandi":"Davangere","village_cluster":"Mayakonda","reserve_price_per_qtl":null},"dues":{"trader_id":"T01","trader_name":"Manjunath","principal_rupees":20000.0
+PASS relisted lot returns to choose  :: awaiting_farmer{'kind': 'choose', 'options': [{'n': 1, 'bid_id': 'L5210BEB9-r2-B07', 'buyer_name': 'Harappanahalli Starch Works', 'net_per_qtl': 1569.44, 'price_per_qtl': 1595.0, 'amount_paise': 7975000}, {'n': 2, '
+PASS stored sale repays bank first  :: ['trader:lender', 'farmer']
+PASS stored sale paid  :: paid
+
+t1_farmer_flow: 33/34 pass -> /Users/saivinay/Desktop/hackathons/2026-tech4bharat-gavs/bele-app/eval_blind/raw/t1_farmer_flow.json

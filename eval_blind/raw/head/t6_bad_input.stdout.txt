@@ -1,0 +1,51 @@
+PASS listing: non-json body -> 4xx  :: 422 {"detail":[{"type":"json_invalid","loc":["body",1],"msg":"JSON decode error","input":{},"ctx":{"error":"Expecting property name enclosed in 
+PASS listing: empty body -> 4xx  :: 422 {"detail":[{"type":"missing","loc":["body","farmer_id"],"msg":"Field required","input":{}},{"type":"missing","loc":["body","lot"],"msg":"Fie
+PASS listing: unknown crop -> 4xx  :: 400 {"error":{"code":"BAD_REQUEST","message":"crop banana not supported yet"}}
+PASS listing: crop with injection -> 4xx  :: 400 {"error":{"code":"BAD_REQUEST","message":"crop maize'; drop table cases;-- not supported yet"}}
+FAIL listing: unknown home mandi -> 4xx  :: 200 {"case_id":"L8246864F","farmer_id":"t6","state":"draft","lot":{"crop":"maize","quantity_qtl":20.0,"ready_date":null,"grade":null,"home_mandi
+PASS listing: quantity 0 -> 4xx  :: 422 {"detail":[{"type":"greater_than","loc":["body","lot","quantity_qtl"],"msg":"Input should be greater than 0","input":0,"ctx":{"gt":0.0}}]}
+PASS listing: quantity negative -> 4xx  :: 422 {"detail":[{"type":"greater_than","loc":["body","lot","quantity_qtl"],"msg":"Input should be greater than 0","input":-5,"ctx":{"gt":0.0}}]}
+FAIL listing: quantity 0.001 qtl (100 g) -> 4xx  :: 200 {"case_id":"LD0ACE111","farmer_id":"t6","state":"draft","lot":{"crop":"maize","quantity_qtl":0.001,"ready_date":null,"grade":null,"home_mand
+FAIL listing: quantity 1500 (README says 2 to 500) -> 4xx  :: 200 {"case_id":"LAF410C1E","farmer_id":"t6","state":"draft","lot":{"crop":"maize","quantity_qtl":1500.0,"ready_date":null,"grade":null,"home_man
+PASS listing: quantity NaN string -> 4xx  :: 422 {"detail":[{"type":"less_than_equal","loc":["body","lot","quantity_qtl"],"msg":"Input should be less than or equal to 2000","input":"NaN","c
+PASS listing: quantity 1e309 -> 4xx  :: 400 {"error":{"code":"BAD_REQUEST","message":"Out of range float values are not JSON compliant: inf"}}
+FAIL listing: reserve negative -> 4xx  :: 200 {"case_id":"LFBAFE0E3","farmer_id":"t6","state":"draft","lot":{"crop":"maize","quantity_qtl":20.0,"ready_date":null,"grade":null,"home_mandi
+FAIL listing: reserve absurd 10 lakh/qtl -> 4xx  :: 200 {"case_id":"L2BB2074B","farmer_id":"t6","state":"draft","lot":{"crop":"maize","quantity_qtl":20.0,"ready_date":null,"grade":null,"home_mandi
+FAIL listing: ready_date garbage -> 4xx  :: 200 {"case_id":"L66202BB8","farmer_id":"t6","state":"draft","lot":{"crop":"maize","quantity_qtl":20.0,"ready_date":"yesterday-ish ###","grade":n
+FAIL listing: village empty -> 4xx  :: 200 {"case_id":"L99774C88","farmer_id":"t6","state":"draft","lot":{"crop":"maize","quantity_qtl":20.0,"ready_date":null,"grade":null,"home_mandi
+PASS listing: farmer_id 41 chars -> 4xx  :: 422 {"detail":[{"type":"string_too_long","loc":["body","farmer_id"],"msg":"String should have at most 40 characters","input":"xxxxxxxxxxxxxxxxxx
+FAIL listing: dues principal 1e12 -> 4xx  :: 200 {"case_id":"L4E4C26E1","farmer_id":"t6","state":"draft","lot":{"crop":"maize","quantity_qtl":20.0,"ready_date":null,"grade":null,"home_mandi
+FAIL listing: dues rate 120% pa (max allowed) -> 4xx  :: 200 {"case_id":"L320340DE","farmer_id":"t6","state":"draft","lot":{"crop":"maize","quantity_qtl":20.0,"ready_date":null,"grade":null,"home_mandi
+FAIL listing: dues unknown trader id -> 4xx  :: 200 {"case_id":"L048C5116","farmer_id":"t6","state":"draft","lot":{"crop":"maize","quantity_qtl":20.0,"ready_date":null,"grade":null,"home_mandi
+FAIL listing: dues empty trader name -> 4xx  :: 200 {"case_id":"L70254FAD","farmer_id":"t6","state":"draft","lot":{"crop":"maize","quantity_qtl":20.0,"ready_date":null,"grade":null,"home_mandi
+PASS unknown case id -> 404  :: 404
+FAIL 404 and 422 share one error shape  :: ['error'] vs ['detail']
+PASS reply unknown case 404
+PASS reply intent='' at consent -> 4xx  :: 400 {"error":{"code":"BAD_REQUEST","message":"please answer yes or no"}}
+PASS reply intent='YES!!' at consent -> 4xx  :: 400 {"error":{"code":"BAD_REQUEST","message":"please answer yes or no"}}
+PASS reply intent='aaaaaaaaaaaa' at consent -> 4xx  :: 400 {"error":{"code":"BAD_REQUEST","message":"please answer yes or no"}}
+PASS reply intent='store' at consent -> 4xx  :: 400 {"error":{"code":"BAD_REQUEST","message":"please answer yes or no"}}
+PASS reply intent='choose' at consent -> 4xx  :: 400 {"error":{"code":"BAD_REQUEST","message":"please answer yes or no"}}
+PASS consent still pending after bad intents
+PASS bid price 0 -> 4xx  :: 422 {"detail":[{"type":"greater_than","loc":["body","price_per_qtl"],"msg":"Input should be greater than 0","input":0,"ctx":{"gt":0.0}}]}
+FAIL bid price 99999 (100x market) -> 4xx  :: 200 {"ok":true,"bid_id":"LF7282A05-web-3173fe","sealed":true}
+FAIL bid quantity > lot -> 4xx  :: 200 {"ok":true,"bid_id":"LF7282A05-web-a08d73","sealed":true}
+PASS bid unknown mandi -> 4xx  :: 400 {"error":{"code":"BAD_REQUEST","message":"unknown delivery mandi"}}
+FAIL bid buyer_kind bogus -> 4xx  :: 200 {"ok":true,"bid_id":"LF7282A05-web-9bd405","sealed":true}
+FAIL bid buyer_name html -> 4xx  :: 200 {"ok":true,"bid_id":"LF7282A05-web-04d3f8","sealed":true}
+PASS bid payment delay 61 -> 4xx  :: 422 {"detail":[{"type":"less_than_equal","loc":["body","payment_delay_days"],"msg":"Input should be less than or equal to 60","input":61,"ctx":{
+FAIL same buyer cannot stack several live bids on one lot  :: 3 live bids from one buyer
+FAIL html buyer name not stored raw  :: [{'bid_id': 'LF7282A05-web-04d3f8', 'buyer_id': 'W652b0', 'buyer_name': '<img src=x onerror=alert(1)>', 'buyer_kind': 't
+PASS bid after round closed -> 4xx  :: 400
+PASS bid on unknown lot -> 404  :: 404
+PASS advance negative -> 4xx  :: 422 {"detail":[{"type":"greater_than","loc":["body","minutes"],"msg":"Input should be greater than 0","input":-5,"ctx":{"gt"
+PASS advance huge -> 4xx  :: 422 {"detail":[{"type":"less_than_equal","loc":["body","minutes"],"msg":"Input should be less than or equal to 172800","inpu
+PASS fail-next unknown -> 4xx  :: 400 {"error":{"code":"BAD_REQUEST","message":"unknown failure"}}
+PASS tts empty -> 4xx  :: 422 {"detail":[{"type":"string_too_short","loc":["body","text"],"msg":"String should have at least 1 character","input":"","
+PASS voice listing with garbage audio -> 4xx/503 not 500  :: 503 {"error":{"code":"VOICE_OFF","message":"set GEMINI_API_KEY to enable voice"}}
+PASS voice listing 30 MB upload refused (size cap)  :: 503 {"error":{"code":"VOICE_OFF","message":"set GEMINI_API_KEY to enable voice"}}
+PASS path traversal on SPA catch-all  :: 200
+PASS encoded traversal on SPA catch-all  :: 200
+PASS .env not served  :: 200
+
+t6_bad_input: 31/49 pass -> /Users/saivinay/Desktop/hackathons/2026-tech4bharat-gavs/bele-app/eval_blind/raw/t6_bad_input.json

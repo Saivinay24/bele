@@ -129,8 +129,19 @@ def test_worked_example_release():
     s = settle(path=Path.RELEASE, buyer_id="FPO7", price_per_qtl_paise=1850_00, quantity_qtl=20,
                transport_paise=1500_00, dues=d)
     assert s.gross_paise == 37_000_00
-    assert d.interest_paise == 1972_60  # 25,000 x 0.24 x 120/365 = 1,972.60
-    assert s.farmer_paise == 37_000_00 - 26_972_60 - 1500_00
+    # 25,000 x 0.24 x 120/365 = 1,972.60, rounded down to a whole rupee in the farmer's favour
+    assert d.interest_paise == 1972_00
+    assert s.farmer_paise == 37_000_00 - 26_972_00 - 1500_00
+
+
+def test_slip_lines_are_whole_rupees_and_add_up():
+    """What the farmer hears must add up: every payout is whole rupees when the sale is (found on
+    screen: Rs 16,184 + 2,093 + 15,024 was read out against a Rs 33,300 sale)."""
+    d = Dues("T01", 15_000_00, 0.24, 120)  # interest 1,183.56 before rounding
+    s = settle(path=Path.RELEASE, buyer_id="B1", price_per_qtl_paise=1665_00, quantity_qtl=20,
+               transport_paise=2093_00, dues=d)
+    assert all(p.paise % 100 == 0 for p in s.payouts)
+    assert sum(p.paise // 100 for p in s.payouts) == s.gross_paise // 100
 
 
 # ------------------------------------------------------------------ T-pool
@@ -209,3 +220,12 @@ def test_partial_dues_carried_forward_only_when_allowed():
                dues=d, allow_partial_dues=True)
     assert s.balanced() and s.farmer_paise == 0
     assert s.payouts[0].paise == 29_000_00 and s.dues_carried_forward_paise == 21_000_00
+
+
+def test_wait_rule_compares_take_home_to_take_home():
+    """S35: the range is a market price and today's best is a take-home. Without taking the same selling
+    costs off the range, a range only Rs 50 above today looked like a safe wait."""
+    rng = [PriceRange(30, 1650, 1750, 1850)]
+    assert recommend("maize", 1540, rng).action is Action.STORE  # gross comparison flatters waiting
+    rec = recommend("maize", 1540, rng, sale_cost_per_qtl=60)  # truck + weighment come off later too
+    assert rec.action is Action.SELL_NOW

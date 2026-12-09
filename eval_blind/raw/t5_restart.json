@@ -1,0 +1,102 @@
+[
+ {
+  "check": "demo clock offset survives restart (else bid windows/approval expiry shift)",
+  "pass": false,
+  "detail": "before 40201.0 after 0.0"
+ },
+ {
+  "check": "draft: same state",
+  "pass": true,
+  "detail": "draft -> draft"
+ },
+ {
+  "check": "draft: same pending",
+  "pass": true,
+  "detail": "{'kind': 'consent', 'gates': ['share_lot', 'record_dues'], 'amount_paise': None} -> {'kind': 'consent', 'gates': ['share_lot', 'record_dues'], 'amount_paise': None}"
+ },
+ {
+  "check": "draft: no events lost",
+  "pass": true,
+  "detail": "3 -> 3"
+ },
+ {
+  "check": "draft: same bids/approvals",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "check": "bidding: same state",
+  "pass": true,
+  "detail": "awaiting_farmer -> awaiting_farmer"
+ },
+ {
+  "check": "bidding: same pending",
+  "pass": true,
+  "detail": "{'kind': 'choose', 'options': [{'n': 1, 'bid_id': 'L1732E7EA-r1-B02', 'buyer_name': 'Harihara Feed Mills', 'net_per_qtl': 1494.22, 'price_per_qtl': 1520.0, 'amount_paise': 3040000}, {'n': 2, 'bid_id': 'L1732E7EA-r1-B01', 'buyer_name': 'Sri Basaveshwara Traders', 'net_per_qtl': 1476.16, 'price_per_qtl': 1570.0, 'amount_paise': 3140000}, {'n': 3, 'bid_id': 'L1732E7EA-r1-B03', 'buyer_name': 'Tungabhadra Raitha FPO', 'net_per_qtl': 1405.37, 'price_per_qtl': 1530.0, 'amount_paise': 3060000}], 'store': {'amount_paise': 2128000, 'needs_operator_cosign': True, 'operator_signed': False}, 'recommended': 'store'} -> {'kind': 'choose', 'options': [{'n': 1, 'bid_id': 'L1732E7EA-r1-B02', 'buyer_name': 'Harihara Feed Mills', 'net_per_qtl': 1494.22, 'price_per_qtl': 1520.0, 'amount_paise': 3040000}, {'n': 2, 'bid_id': 'L1732E7EA-r1-B01', 'buyer_name': 'Sri Basaveshwara Traders', 'net_per_qtl': 1476.16, 'price_per_qtl': 1570.0, 'amount_paise': 3140000}, {'n': 3, 'bid_id': 'L1732E7EA-r1-B03', 'buyer_name': 'Tungabhadra Raitha FPO', 'net_per_qtl': 1405.37, 'price_per_qtl': 1530.0, 'amount_paise': 3060000}], 'store': {'amount_paise': 2128000, 'needs_operator_cosign': True, 'operator_signed': False}, 'recommended': 'store'}"
+ },
+ {
+  "check": "bidding: no events lost",
+  "pass": true,
+  "detail": "20 -> 20"
+ },
+ {
+  "check": "bidding: same bids/approvals",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "check": "choose: same state",
+  "pass": true,
+  "detail": "awaiting_farmer -> awaiting_farmer"
+ },
+ {
+  "check": "choose: same pending",
+  "pass": true,
+  "detail": "{'kind': 'choose', 'options': [{'n': 1, 'bid_id': 'L6C5D146F-match-T01', 'buyer_name': 'Manjunath (matched)', 'net_per_qtl': 1543.38, 'price_per_qtl': 1570.0, 'amount_paise': 3140000}, {'n': 2, 'bid_id': 'L6C5D146F-r1-B02', 'buyer_name': 'Harihara Feed Mills', 'net_per_qtl': 1543.38, 'price_per_qtl': 1570.0, 'amount_paise': 3140000}, {'n': 3, 'bid_id': 'L6C5D146F-r1-B10', 'buyer_name': 'Honnali Commission Mandi', 'net_per_qtl': 1517.16, 'price_per_qtl': 1640.0, 'amount_paise': 3280000}], 'store': {'amount_paise': 2198000, 'needs_operator_cosign': True, 'operator_signed': False}, 'recommended': 'sell_now'} -> {'kind': 'choose', 'options': [{'n': 1, 'bid_id': 'L6C5D146F-match-T01', 'buyer_name': 'Manjunath (matched)', 'net_per_qtl': 1543.38, 'price_per_qtl': 1570.0, 'amount_paise': 3140000}, {'n': 2, 'bid_id': 'L6C5D146F-r1-B02', 'buyer_name': 'Harihara Feed Mills', 'net_per_qtl': 1543.38, 'price_per_qtl': 1570.0, 'amount_paise': 3140000}, {'n': 3, 'bid_id': 'L6C5D146F-r1-B10', 'buyer_name': 'Honnali Commission Mandi', 'net_per_qtl': 1517.16, 'price_per_qtl': 1640.0, 'amount_paise': 3280000}], 'store': {'amount_paise': 2198000, 'needs_operator_cosign': True, 'operator_signed': False}, 'recommended': 'sell_now'}"
+ },
+ {
+  "check": "choose: no events lost",
+  "pass": true,
+  "detail": "22 -> 22"
+ },
+ {
+  "check": "choose: same bids/approvals",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "check": "payout: same state",
+  "pass": true,
+  "detail": "awaiting_payout_ok -> awaiting_payout_ok"
+ },
+ {
+  "check": "payout: same pending",
+  "pass": true,
+  "detail": "{'kind': 'payout', 'gates': ['release_payout'], 'amount_paise': 182466, 'to_farmer_paise': 182466, 'to_trader_paise': 0} -> {'kind': 'payout', 'gates': ['release_payout'], 'amount_paise': 182466, 'to_farmer_paise': 182466, 'to_trader_paise': 0}"
+ },
+ {
+  "check": "payout: no events lost",
+  "pass": true,
+  "detail": "33 -> 33"
+ },
+ {
+  "check": "payout: same bids/approvals",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "check": "payout case finishes after restart",
+  "pass": true,
+  "detail": "{\"case_id\":\"LCA3FC657\",\"farmer_id\":\"t5-payout\",\"state\":\"paid\",\"lot\":{\"crop\":\"maize\",\"quantity_qtl\":20.0,\"ready_date\":null,\"grade\":null,\"home_mandi\":\"Davangere\",\"village_cluster\":\"Mayakonda\",\"reserve_p"
+ },
+ {
+  "check": "exactly one paid_out after restart",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "check": "choose case continues after restart",
+  "pass": true,
+  "detail": "{\"case_id\":\"L6C5D146F\",\"farmer_id\":\"t5-choose\",\"state\":\"awaiting_payout_ok\",\"lot\":{\"crop\":\"maize\",\"quantity_qtl\":20.0,\"ready_date\":null,\"grade\":null,\"home_mandi\":\"Davangere\",\"village_cluster\":\"Mayakon"
+ }
+]

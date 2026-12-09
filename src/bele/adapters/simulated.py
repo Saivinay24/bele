@@ -12,6 +12,7 @@ import hashlib
 import random
 from dataclasses import dataclass, field
 
+from bele import constants as C
 from bele.geo import MANDIS, road_km
 
 
@@ -23,12 +24,15 @@ class FailurePlan:
     truck_cancel: float = 0.0
     loan_reject: float = 0.0
     payment_late: float = 0.0
-    forced: set[str] = field(default_factory=set)  # e.g. {"truck_cancel", "buyer_backout"} one-shot
+    # one-shot forced failures: "truck_cancel" fires on the next case that reaches that step,
+    # "truck_cancel@L1234ABCD" only on that case (so a demo operator hits the lot he meant)
+    forced: set[str] = field(default_factory=set)
 
-    def hit(self, kind: str, rng: random.Random) -> bool:
-        if kind in self.forced:
-            self.forced.discard(kind)
-            return True
+    def hit(self, kind: str, rng: random.Random, case_id: str | None = None) -> bool:
+        for key in (f"{kind}@{case_id}", kind):
+            if key in self.forced:
+                self.forced.discard(key)
+                return True
         return rng.random() < getattr(self, kind)
 
 
@@ -47,19 +51,24 @@ class Buyer:
     pickup: bool  # sends own truck
     appetite_qtl: float
     premium_sd: float  # how much this buyer's bids vary around the market
+    crops: tuple[str, ...] = ("maize",)  # what this buyer actually buys
 
 
 BUYERS: list[Buyer] = [
-    Buyer("B01", "Sri Basaveshwara Traders", "trader", "Davangere", 2, False, 300, 0.03),
+    Buyer("B01", "Sri Basaveshwara Traders", "trader", "Davangere", 2, False, 300, 0.03, ("maize", "onion", "potato", "ragi", "tur", "tomato")),
     Buyer("B02", "Harihara Feed Mills", "processor", "Harihara", 7, True, 500, 0.02),
-    Buyer("B03", "Tungabhadra Raitha FPO", "fpo", "Honnali", 3, False, 200, 0.025),
+    Buyer("B03", "Tungabhadra Raitha FPO", "fpo", "Honnali", 3, False, 200, 0.025, ("maize", "onion", "potato", "ragi", "tur", "tomato")),
     Buyer("B04", "Shivamogga Poultry Feeds", "processor", "Shimoga", 10, True, 400, 0.03),
-    Buyer("B05", "Malnad Agro Bulk", "bulk", "Shikaripura", 5, False, 800, 0.035),
-    Buyer("B06", "Vijayanagara Grains", "trader", "H.B. Halli", 1, False, 150, 0.04),
+    Buyer("B05", "Malnad Agro Bulk", "bulk", "Shikaripura", 5, False, 800, 0.035, ("maize", "ragi", "tur", "onion", "potato")),
+    Buyer("B06", "Vijayanagara Grains", "trader", "H.B. Halli", 1, False, 150, 0.04, ("maize", "ragi", "tur")),
     Buyer("B07", "Harappanahalli Starch Works", "processor", "Harappana Halli", 6, True, 600, 0.025),
     Buyer("B08", "Davangere Maize Merchants", "trader", "Davangere", 0, False, 250, 0.03),
     Buyer("B09", "KMF Cattle Feed Plant (Shikaripura)", "processor", "Shikaripura", 14, True, 1000, 0.02),
-    Buyer("B10", "Honnali Commission Mandi", "trader", "Honnali", 1, False, 200, 0.04),
+    Buyer("B10", "Honnali Commission Mandi", "trader", "Honnali", 1, False, 200, 0.04, ("maize", "onion", "potato", "ragi", "tur", "tomato")),
+    # vegetable buyers: they never bid on grain, so the maize market (and its evidence) is unchanged
+    Buyer("B11", "Davangere Vegetable Commission Mandi", "trader", "Davangere", 1, False, 300, 0.05, ("onion", "tomato", "potato")),
+    Buyer("B12", "Harihara Onion and Potato Traders", "trader", "Harihara", 2, False, 250, 0.04, ("onion", "potato")),
+    Buyer("B13", "Shivamogga Fresh Tomato Aggregators", "fpo", "Shimoga", 0, True, 150, 0.06, ("tomato",)),
 ]
 
 TRADERS = {
@@ -74,7 +83,8 @@ class BuyerNetwork:
         self.seed, self.failures, self.prices = seed, failures, price_book
 
     def invite(self, case_id: str, round_no: int, crop: str, qty: float, home_mandi: str, radius_km: float) -> dict:
-        near = [b for b in BUYERS if road_km(home_mandi, b.mandi) <= radius_km and b.appetite_qtl >= qty * 0.5]
+        near = [b for b in BUYERS if crop in b.crops and road_km(home_mandi, b.mandi) <= radius_km
+                and b.appetite_qtl >= qty * 0.5]
         bids = []
         for b in near:
             r = _rng(self.seed, case_id, round_no, b.buyer_id)
@@ -99,13 +109,13 @@ class BuyerNetwork:
     def confirm(self, case_id: str, bid_id: str, attempt: int) -> dict:
         """The winning buyer confirms the purchase, or backs out (an injected failure)."""
         r = _rng(self.seed, case_id, "confirm", bid_id, attempt)
-        if self.failures.hit("buyer_backout", r):
+        if self.failures.hit("buyer_backout", r, case_id):
             return {"simulated": True, "confirmed": False, "reason": "buyer backed out after winning"}
         return {"simulated": True, "confirmed": True}
 
     def pay(self, case_id: str, bid_id: str, amount_paise: int, attempt: int) -> dict:
         r = _rng(self.seed, case_id, "pay", bid_id, attempt)
-        if self.failures.hit("payment_late", r):
+        if self.failures.hit("payment_late", r, case_id):
             return {"simulated": True, "paid": False, "reason": "payment not received yet"}
         return {"simulated": True, "paid": True, "amount_paise": amount_paise, "utr": f"SIMUTR{r.randrange(10**9):09d}"}
 
@@ -136,7 +146,7 @@ class Transport:
 
     def status(self, case_id: str, booking_id: str) -> dict:
         r = _rng(self.seed, case_id, "truck-status", booking_id)
-        if self.failures.hit("truck_cancel", r):
+        if self.failures.hit("truck_cancel", r, case_id):
             return {"simulated": True, "ok": False, "reason": "truck cancelled by transporter"}
         return {"simulated": True, "ok": True, "picked_up": True}
 
@@ -157,9 +167,9 @@ class Lender:
 
     def pledge_loan(self, case_id: str, ewr_no: str, amount_paise: int) -> dict:
         r = _rng(self.seed, case_id, "loan")
-        if self.failures.hit("loan_reject", r):
+        if self.failures.hit("loan_reject", r, case_id):
             return {"simulated": True, "approved": False, "reason": "lender declined the pledge"}
-        return {"simulated": True, "approved": True, "amount_paise": amount_paise, "rate_pa": 0.125,
+        return {"simulated": True, "approved": True, "amount_paise": amount_paise, "rate_pa": C.WAREHOUSE_LOAN_RATE_PA,
                 "lender": "Vasavi Co-op Bank (simulated)", "loan_no": f"PLG{r.randrange(10**7):07d}"}
 
 
@@ -175,6 +185,12 @@ class PriceBook:
 
     def source(self, crop: str) -> str:
         return self.sources.get(crop, "none")
+
+    def merged(self, other: "PriceBook") -> "PriceBook":
+        """Fill crops this book has no data for from another (labelled) book; real data always wins."""
+        table = {**other.table, **self.table}
+        sources = {**other.sources, **self.sources}
+        return PriceBook(table, sources)
 
     @classmethod
     def from_agmarknet(cls, df, crop: str, state: str = "Karnataka") -> "PriceBook":

@@ -20,7 +20,13 @@ export default function App() {
     try { setC(await api.get(caseId)); setErr(null) } catch (e: any) { setErr(e.message); if (/not found|404/i.test(e.message)) select(null) }
   }, [caseId, select])
 
-  useEffect(() => { api.health().then(setHealth).catch(() => setErr('The Bele server is not reachable on port 8000.')) }, [])
+  const [stage, setStage] = useState(false)
+  useEffect(() => {
+    api.health().then(async (h) => {
+      setHealth(h)
+      if (h.demo_controls) { try { await api.session(); setStage(true) } catch { /* not in demo mode */ } }
+    }).catch(() => setErr('The Bele server is not reachable.'))
+  }, [])
   useEffect(() => { refresh(); const t = setInterval(refresh, 2000); return () => clearInterval(t) }, [refresh])
 
   const act = async (p: Promise<any>) => {
@@ -50,7 +56,7 @@ export default function App() {
       <main className="grid">
         <Phone c={c} act={act} onCreated={(x) => { select(x.case_id); setC(x) }} onNew={() => select(null)} />
         <CaseFile c={c} />
-        <Side c={c} act={act} select={select} refresh={refresh} />
+        <Side key={stage ? 'stage' : 'plain'} c={c} act={act} select={select} refresh={refresh} />
       </main>
     </div>
   )

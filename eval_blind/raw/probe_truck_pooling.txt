@@ -1,0 +1,1 @@
+121 cases; states {'paid': 42, 'draft': 24, 'awaiting_farmer': 13, 'awaiting_payout_ok': 15, 'stored': 12, 'awaiting_loan_payout_ok': 3, 'stopped': 12} ; own trucks 29 ; shared 0

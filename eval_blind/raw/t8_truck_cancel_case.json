@@ -1,0 +1,877 @@
+{
+ "case_id": "LCE0AFEA8",
+ "farmer_id": "t8-truck_cancel",
+ "state": "awaiting_payout_ok",
+ "lot": {
+  "crop": "maize",
+  "quantity_qtl": 20.0,
+  "ready_date": null,
+  "grade": null,
+  "home_mandi": "Davangere",
+  "village_cluster": "Mayakonda",
+  "reserve_price_per_qtl": null
+ },
+ "dues": {
+  "trader_id": "T01",
+  "trader_name": "Manjunath",
+  "principal_rupees": 30000.0,
+  "rate_pa": null,
+  "days_outstanding": 90
+ },
+ "bids": [
+  {
+   "bid_id": "LCE0AFEA8-r1-B02",
+   "buyer_id": "B02",
+   "buyer_name": "Harihara Feed Mills",
+   "buyer_kind": "processor",
+   "mandi": "Harihara",
+   "price_per_qtl": 1585.0,
+   "quantity_qtl": 20.0,
+   "distance_km": 32.6,
+   "payment_delay_days": 7,
+   "pickup_by_buyer": true,
+   "firm": true
+  },
+  {
+   "bid_id": "LCE0AFEA8-r1-B08",
+   "buyer_id": "B08",
+   "buyer_name": "Davangere Maize Merchants",
+   "buyer_kind": "trader",
+   "mandi": "Davangere",
+   "price_per_qtl": 1575.0,
+   "quantity_qtl": 20.0,
+   "distance_km": 15.0,
+   "payment_delay_days": 0,
+   "pickup_by_buyer": false,
+   "firm": true
+  }
+ ],
+ "withdrawn_bid_ids": [],
+ "ranking": [
+  {
+   "bid_id": "LCE0AFEA8-r1-B02",
+   "buyer_id": "B02",
+   "buyer_name": "Harihara Feed Mills",
+   "buyer_kind": "processor",
+   "mandi": "Harihara",
+   "price_per_qtl": 1585.0,
+   "quantity_qtl": 20.0,
+   "net_per_qtl": 1558.12,
+   "deductions": {
+    "transport": 0.0,
+    "commission": 0.0,
+    "weighment": 15.85,
+    "waiting_for_payment": 10.94,
+    "spoilage_on_road": 0.09
+   },
+   "payment_delay_days": 7,
+   "pickup_by_buyer": true,
+   "distance_km": 32.6
+  },
+  {
+   "bid_id": "LCE0AFEA8-r1-B08",
+   "buyer_id": "B08",
+   "buyer_name": "Davangere Maize Merchants",
+   "buyer_kind": "trader",
+   "mandi": "Davangere",
+   "price_per_qtl": 1575.0,
+   "quantity_qtl": 20.0,
+   "net_per_qtl": 1484.21,
+   "deductions": {
+    "transport": 75.0,
+    "commission": 0.0,
+    "weighment": 15.75,
+    "waiting_for_payment": 0.0,
+    "spoilage_on_road": 0.04
+   },
+   "payment_delay_days": 0,
+   "pickup_by_buyer": false,
+   "distance_km": 15.0
+  }
+ ],
+ "match": {
+  "offered_price": 1585.0,
+  "status": "declined",
+  "simulated": true,
+  "matched": false,
+  "price_per_qtl": null
+ },
+ "recommendation": {
+  "action": "sell_now",
+  "reason": "waiting 56 days might pay (likely +Rs 172/qtl after costs) and even the low end is Rs 1/qtl above today's best, but that is under the Rs 50/qtl margin Bele needs before advising a wait; sell now",
+  "horizon_days": 56,
+  "best_now_per_qtl": 1558.12,
+  "store_available": true,
+  "ranges": [
+   {
+    "horizon_days": 28,
+    "low": 1521.8,
+    "mid": 1627.9,
+    "high": 1728.8,
+    "measured_coverage": 0.8106
+   },
+   {
+    "horizon_days": 56,
+    "low": 1613.6,
+    "mid": 1786.8,
+    "high": 1944.2,
+    "measured_coverage": 0.8288
+   }
+  ],
+  "forecast": {
+   "model": "amazon/chronos-2",
+   "as_of": "2017-06-25",
+   "last_price": 1596.3333333333333,
+   "history_weeks": 156,
+   "series": [
+    1610.0,
+    1638.8,
+    1656.7,
+    1636.0,
+    1689.6,
+    1701.8,
+    1637.5,
+    1555.5,
+    1555.5,
+    1775.0,
+    1415.0,
+    1565.0,
+    1393.3,
+    1451.2,
+    1534.5,
+    1460.0,
+    1415.3,
+    1368.8,
+    1386.0,
+    1382.5,
+    1428.4,
+    1454.3,
+    1447.2,
+    1430.8,
+    1403.4,
+    1410.0,
+    1418.2,
+    1436.2,
+    1430.0,
+    1443.2,
+    1451.5,
+    1460.8,
+    1516.0,
+    1488.2,
+    1499.3,
+    1527.0,
+    1505.8,
+    1498.4,
+    1492.5,
+    1479.6,
+    1520.8,
+    1542.3,
+    1528.5,
+    1567.4,
+    1545.6,
+    1571.2,
+    1576.2,
+    1585.5,
+    1572.0,
+    1599.3,
+    1587.6,
+    1596.3
+   ],
+   "calibrated_on": "2012-2014 origins",
+   "coverage_held_out": {
+    "4": 0.8106,
+    "8": 0.8288
+   }
+  },
+  "min_gain_per_qtl": 50.0,
+  "low": 1559.0,
+  "mid": 1730.5,
+  "high": 1886.5,
+  "storage_cost": 18.7,
+  "loan_interest": 20.9,
+  "dues_check": {
+   "dues_paise": 3177500,
+   "best_sale_net_paise": 3116240,
+   "covers": false,
+   "carried_forward_paise": 61260
+  }
+ },
+ "chosen": {
+  "action": "sell",
+  "bid_id": "LCE0AFEA8-r1-B02",
+  "attempt": 0
+ },
+ "truck": {
+  "booking_id": "BUYER-PICKUP",
+  "vehicle": "buyer's own truck",
+  "transport_paise": 0,
+  "shared_with": [],
+  "picked_up": true
+ },
+ "warehouse": null,
+ "loan": null,
+ "settlement": {
+  "buyer_paid": true,
+  "utr": "SIMUTR973690688",
+  "gross_paise": 3170000,
+  "path": "release",
+  "payouts": [
+   {
+    "to": "trader:T01",
+    "paise": 3170000,
+    "reason": "dues repaid first from the sale; 7500 paise still owed"
+   },
+   {
+    "to": "farmer",
+    "paise": 0,
+    "reason": "balance to the farmer"
+   }
+  ],
+  "farmer_paise": 0,
+  "balanced": true,
+  "dues_carried_forward_paise": 7500
+ },
+ "approvals": [
+  {
+   "approval_id": "Aeac07353",
+   "gate": "share_lot",
+   "amount_paise": null,
+   "by": "farmer",
+   "channel": "tap",
+   "at": "2026-12-31T08:03:51",
+   "utterance": ""
+  },
+  {
+   "approval_id": "Ae2068aa0",
+   "gate": "record_dues",
+   "amount_paise": null,
+   "by": "farmer",
+   "channel": "tap",
+   "at": "2026-12-31T08:03:51",
+   "utterance": ""
+  },
+  {
+   "approval_id": "Addd33a72",
+   "gate": "accept_sale",
+   "amount_paise": 3170000,
+   "by": "farmer",
+   "channel": "tap",
+   "at": "2026-12-31T13:03:51",
+   "utterance": ""
+  }
+ ],
+ "used_approval_ids": [
+  "Aeac07353",
+  "Ae2068aa0",
+  "Addd33a72"
+ ],
+ "invite_round": 1,
+ "bid_round_closes_at": "2026-12-31T12:03:51",
+ "match_window_closes_at": "2026-12-31T15:03:51",
+ "recovery_attempts": 0,
+ "payment_chases": 0,
+ "plan": [
+  "farmer approves the slip",
+  "trader first, then farmer"
+ ],
+ "last_message_kn": "ಒಟ್ಟು ಮಾರಾಟ ₹31,700. Manjunath ಅವರ ಬಾಕಿ ಬಡ್ಡಿ ಸೇರಿ ₹31,700 ಮೊದಲು ತೀರಿಸಲಾಗುವುದು. ನಿಮ್ಮ ಖಾತೆಗೆ ₹0. ಹಣ ಬಿಡುಗಡೆ ಮಾಡಲೇ?",
+ "last_message_en": "Total sale ₹31,700. Manjunath's dues with interest, ₹31,700, are paid first. To your account ₹0. Shall I release the money?",
+ "stop_reason": null,
+ "events": [
+  {
+   "seq": 0,
+   "case_id": "LCE0AFEA8",
+   "type": "lot_drafted",
+   "at": "2026-12-31T08:03:51",
+   "actor": "farmer",
+   "data": {
+    "lot": {
+     "crop": "maize",
+     "quantity_qtl": 20.0,
+     "ready_date": null,
+     "grade": null,
+     "home_mandi": "Davangere",
+     "village_cluster": "Mayakonda",
+     "reserve_price_per_qtl": null
+    },
+    "dues": {
+     "trader_id": "T01",
+     "trader_name": "Manjunath",
+     "principal_rupees": 30000.0,
+     "rate_pa": null,
+     "days_outstanding": 90
+    },
+    "utterance": ""
+   },
+   "simulated": false
+  },
+  {
+   "seq": 1,
+   "case_id": "LCE0AFEA8",
+   "type": "plan",
+   "at": "2026-12-31T08:03:51",
+   "actor": "agent",
+   "data": {
+    "steps": [
+     "get the farmer's consent",
+     "invite nearby buyers",
+     "rank sealed bids by take-home",
+     "offer the trader a last look",
+     "farmer chooses",
+     "truck and settlement",
+     "pay the farmer"
+    ]
+   },
+   "simulated": false
+  },
+  {
+   "seq": 2,
+   "case_id": "LCE0AFEA8",
+   "type": "said",
+   "at": "2026-12-31T08:03:51",
+   "actor": "agent",
+   "data": {
+    "kn": "20 ಕ್ವಿಂಟಾಲ್ ಮೆಕ್ಕೆಜೋಳ. ನಿಮ್ಮ ಊರಿನ ಹೆಸರು ಮತ್ತು ಫೋನ್ ನಂಬರ್ ಕೊಡದೆ, ಹತ್ತಿರದ ಖರೀದಿದಾರರಿಗೆ ತಿಳಿಸಲೇ? Manjunath ಅವರಿಗೆ ನೀವು ಕೊಡಬೇಕಾದ ಬಾಕಿಯನ್ನು ಕೂಡ ಬರೆದುಕೊಳ್ಳಲೇ? ಅದು ಖರೀದಿದಾರರಿಗೆ ಕಾಣುವುದಿಲ್ಲ.",
+    "en": "20 quintal maize. Shall I tell nearby buyers, without your village name or phone number? Shall I also note what you owe Manjunath? Buyers will not see it."
+   },
+   "simulated": false
+  },
+  {
+   "seq": 3,
+   "case_id": "LCE0AFEA8",
+   "type": "approval",
+   "at": "2026-12-31T08:03:51",
+   "actor": "farmer",
+   "data": {
+    "approval_id": "Aeac07353",
+    "gate": "share_lot",
+    "amount_paise": null,
+    "by": "farmer",
+    "channel": "tap",
+    "at": "2026-12-31T08:03:51",
+    "utterance": ""
+   },
+   "simulated": false
+  },
+  {
+   "seq": 4,
+   "case_id": "LCE0AFEA8",
+   "type": "approval",
+   "at": "2026-12-31T08:03:51",
+   "actor": "farmer",
+   "data": {
+    "approval_id": "Ae2068aa0",
+    "gate": "record_dues",
+    "amount_paise": null,
+    "by": "farmer",
+    "channel": "tap",
+    "at": "2026-12-31T08:03:51",
+    "utterance": ""
+   },
+   "simulated": false
+  },
+  {
+   "seq": 5,
+   "case_id": "LCE0AFEA8",
+   "type": "approval_used",
+   "at": "2026-12-31T08:03:51",
+   "actor": "agent",
+   "data": {
+    "approval_id": "Aeac07353",
+    "gate": "share_lot"
+   },
+   "simulated": false
+  },
+  {
+   "seq": 6,
+   "case_id": "LCE0AFEA8",
+   "type": "approval_used",
+   "at": "2026-12-31T08:03:51",
+   "actor": "agent",
+   "data": {
+    "approval_id": "Ae2068aa0",
+    "gate": "record_dues"
+   },
+   "simulated": false
+  },
+  {
+   "seq": 7,
+   "case_id": "LCE0AFEA8",
+   "type": "dues_recorded",
+   "at": "2026-12-31T08:03:51",
+   "actor": "agent",
+   "data": {
+    "dues": {
+     "trader_id": "T01",
+     "trader_name": "Manjunath",
+     "principal_rupees": 30000.0,
+     "rate_pa": null,
+     "days_outstanding": 90
+    }
+   },
+   "simulated": false
+  },
+  {
+   "seq": 8,
+   "case_id": "LCE0AFEA8",
+   "type": "bids_invited",
+   "at": "2026-12-31T08:03:51",
+   "actor": "agent",
+   "data": {
+    "round": 1,
+    "radius_km": 60.0,
+    "invited": [
+     "B01",
+     "B02",
+     "B03",
+     "B07",
+     "B08",
+     "B10"
+    ],
+    "closes_at": "2026-12-31T12:03:51",
+    "from_storage": false,
+    "reference_source": "Agmarknet modal price, week of 2017-06-25 (real, public mirror)"
+   },
+   "simulated": true
+  },
+  {
+   "seq": 9,
+   "case_id": "LCE0AFEA8",
+   "type": "bid_received",
+   "at": "2026-12-31T08:03:51",
+   "actor": "buyer:B02",
+   "data": {
+    "bid_id": "LCE0AFEA8-r1-B02",
+    "buyer_id": "B02",
+    "buyer_name": "Harihara Feed Mills",
+    "buyer_kind": "processor",
+    "mandi": "Harihara",
+    "price_per_qtl": 1585.0,
+    "quantity_qtl": 20.0,
+    "distance_km": 32.6,
+    "payment_delay_days": 7,
+    "pickup_by_buyer": true,
+    "firm": true
+   },
+   "simulated": true
+  },
+  {
+   "seq": 10,
+   "case_id": "LCE0AFEA8",
+   "type": "bid_received",
+   "at": "2026-12-31T08:03:51",
+   "actor": "buyer:B08",
+   "data": {
+    "bid_id": "LCE0AFEA8-r1-B08",
+    "buyer_id": "B08",
+    "buyer_name": "Davangere Maize Merchants",
+    "buyer_kind": "trader",
+    "mandi": "Davangere",
+    "price_per_qtl": 1575.0,
+    "quantity_qtl": 20.0,
+    "distance_km": 15.0,
+    "payment_delay_days": 0,
+    "pickup_by_buyer": false,
+    "firm": true
+   },
+   "simulated": true
+  },
+  {
+   "seq": 11,
+   "case_id": "LCE0AFEA8",
+   "type": "said",
+   "at": "2026-12-31T08:03:51",
+   "actor": "agent",
+   "data": {
+    "kn": "6 ಖರೀದಿದಾರರಿಗೆ ಕಳುಹಿಸಿದ್ದೇನೆ. ಮುಚ್ಚಿದ ಬೆಲೆ ಬಂದ ಮೇಲೆ ತಿಳಿಸುತ್ತೇನೆ.",
+    "en": "Sent to 6 buyers. I will tell you when the sealed bids are in."
+   },
+   "simulated": false
+  },
+  {
+   "seq": 12,
+   "case_id": "LCE0AFEA8",
+   "type": "plan",
+   "at": "2026-12-31T08:03:51",
+   "actor": "agent",
+   "data": {
+    "steps": [
+     "close the sealed bid round",
+     "rank by take-home",
+     "trader's last look",
+     "farmer chooses"
+    ]
+   },
+   "simulated": false
+  },
+  {
+   "seq": 13,
+   "case_id": "LCE0AFEA8",
+   "type": "ranked",
+   "at": "2026-12-31T13:03:51",
+   "actor": "agent",
+   "data": {
+    "ranking": [
+     {
+      "bid_id": "LCE0AFEA8-r1-B02",
+      "buyer_id": "B02",
+      "buyer_name": "Harihara Feed Mills",
+      "buyer_kind": "processor",
+      "mandi": "Harihara",
+      "price_per_qtl": 1585.0,
+      "quantity_qtl": 20.0,
+      "net_per_qtl": 1558.12,
+      "deductions": {
+       "transport": 0.0,
+       "commission": 0.0,
+       "weighment": 15.85,
+       "waiting_for_payment": 10.94,
+       "spoilage_on_road": 0.09
+      },
+      "payment_delay_days": 7,
+      "pickup_by_buyer": true,
+      "distance_km": 32.6
+     },
+     {
+      "bid_id": "LCE0AFEA8-r1-B08",
+      "buyer_id": "B08",
+      "buyer_name": "Davangere Maize Merchants",
+      "buyer_kind": "trader",
+      "mandi": "Davangere",
+      "price_per_qtl": 1575.0,
+      "quantity_qtl": 20.0,
+      "net_per_qtl": 1484.21,
+      "deductions": {
+       "transport": 75.0,
+       "commission": 0.0,
+       "weighment": 15.75,
+       "waiting_for_payment": 0.0,
+       "spoilage_on_road": 0.04
+      },
+      "payment_delay_days": 0,
+      "pickup_by_buyer": false,
+      "distance_km": 15.0
+     }
+    ]
+   },
+   "simulated": false
+  },
+  {
+   "seq": 14,
+   "case_id": "LCE0AFEA8",
+   "type": "match_offered",
+   "at": "2026-12-31T13:03:51",
+   "actor": "agent",
+   "data": {
+    "trader_id": "T01",
+    "best_price": 1585.0,
+    "closes_at": "2026-12-31T15:03:51"
+   },
+   "simulated": true
+  },
+  {
+   "seq": 15,
+   "case_id": "LCE0AFEA8",
+   "type": "match_answer",
+   "at": "2026-12-31T13:03:51",
+   "actor": "trader:T01",
+   "data": {
+    "simulated": true,
+    "matched": false,
+    "price_per_qtl": null
+   },
+   "simulated": true
+  },
+  {
+   "seq": 16,
+   "case_id": "LCE0AFEA8",
+   "type": "options_presented",
+   "at": "2026-12-31T13:03:51",
+   "actor": "agent",
+   "data": {
+    "recommendation": {
+     "action": "sell_now",
+     "reason": "waiting 56 days might pay (likely +Rs 172/qtl after costs) and even the low end is Rs 1/qtl above today's best, but that is under the Rs 50/qtl margin Bele needs before advising a wait; sell now",
+     "horizon_days": 56,
+     "best_now_per_qtl": 1558.12,
+     "store_available": true,
+     "ranges": [
+      {
+       "horizon_days": 28,
+       "low": 1521.8,
+       "mid": 1627.9,
+       "high": 1728.8,
+       "measured_coverage": 0.8106
+      },
+      {
+       "horizon_days": 56,
+       "low": 1613.6,
+       "mid": 1786.8,
+       "high": 1944.2,
+       "measured_coverage": 0.8288
+      }
+     ],
+     "forecast": {
+      "model": "amazon/chronos-2",
+      "as_of": "2017-06-25",
+      "last_price": 1596.3333333333333,
+      "history_weeks": 156,
+      "series": [
+       1610.0,
+       1638.8,
+       1656.7,
+       1636.0,
+       1689.6,
+       1701.8,
+       1637.5,
+       1555.5,
+       1555.5,
+       1775.0,
+       1415.0,
+       1565.0,
+       1393.3,
+       1451.2,
+       1534.5,
+       1460.0,
+       1415.3,
+       1368.8,
+       1386.0,
+       1382.5,
+       1428.4,
+       1454.3,
+       1447.2,
+       1430.8,
+       1403.4,
+       1410.0,
+       1418.2,
+       1436.2,
+       1430.0,
+       1443.2,
+       1451.5,
+       1460.8,
+       1516.0,
+       1488.2,
+       1499.3,
+       1527.0,
+       1505.8,
+       1498.4,
+       1492.5,
+       1479.6,
+       1520.8,
+       1542.3,
+       1528.5,
+       1567.4,
+       1545.6,
+       1571.2,
+       1576.2,
+       1585.5,
+       1572.0,
+       1599.3,
+       1587.6,
+       1596.3
+      ],
+      "calibrated_on": "2012-2014 origins",
+      "coverage_held_out": {
+       "4": 0.8106,
+       "8": 0.8288
+      }
+     },
+     "min_gain_per_qtl": 50.0,
+     "low": 1559.0,
+     "mid": 1730.5,
+     "high": 1886.5,
+     "storage_cost": 18.7,
+     "loan_interest": 20.9,
+     "dues_check": {
+      "dues_paise": 3177500,
+      "best_sale_net_paise": 3116240,
+      "covers": false,
+      "carried_forward_paise": 61260
+     }
+    }
+   },
+   "simulated": false
+  },
+  {
+   "seq": 17,
+   "case_id": "LCE0AFEA8",
+   "type": "said",
+   "at": "2026-12-31T13:03:51",
+   "actor": "agent",
+   "data": {
+    "kn": "ಗಮನಿಸಿ: Manjunath ಅವರಿಗೆ ಬಾಕಿ ₹31,775. ಈ ಮಾರಾಟದಿಂದ ಪೂರ್ತಿ ತೀರುವುದಿಲ್ಲ, ಸುಮಾರು ₹613 ಉಳಿಯುತ್ತದೆ. ಸಾರಿಗೆ ಮತ್ತು ಕಡಿತ ಕಳೆದು ನಿಮ್ಮ ಕೈಗೆ ಸಿಗುವ ಹಣ: 1. Harihara Feed Mills: ಕೈಗೆ ಸಿಗುವುದು ಕ್ವಿಂಟಾಲ್‌ಗೆ ₹1,558. 2. Davangere Maize Merchants: ಕೈಗೆ ಸಿಗುವುದು ಕ್ವಿಂಟಾಲ್‌ಗೆ ₹1,484. ಕಾಯುವುದರಿಂದ ಹೆಚ್ಚು ಸಿಗಬಹುದು, ಆದರೆ ಬೆಲೆ ಇಳಿಯುವ ಅಪಾಯವೂ ಇದೆ. ಈಗ ಮಾರುವುದು ಸುರಕ್ಷಿತ. ಯಾವುದು ಬೇಕು ಎಂದು ಹೇಳಿ.",
+    "en": "Note: you owe Manjunath ₹31,775. This sale will not clear all of it; about ₹613 stays owed. After transport and deductions, what you keep: 1. Harihara Feed Mills: you keep ₹1,558 per quintal. 2. Davangere Maize Merchants: you keep ₹1,484 per quintal. Waiting might get more, but the price could also fall. Selling now is the safe choice. Tell me which one you want."
+   },
+   "simulated": false
+  },
+  {
+   "seq": 18,
+   "case_id": "LCE0AFEA8",
+   "type": "plan",
+   "at": "2026-12-31T13:03:51",
+   "actor": "agent",
+   "data": {
+    "steps": [
+     "farmer chooses sell or store",
+     "confirm buyer",
+     "book truck or warehouse"
+    ]
+   },
+   "simulated": false
+  },
+  {
+   "seq": 19,
+   "case_id": "LCE0AFEA8",
+   "type": "approval",
+   "at": "2026-12-31T13:03:51",
+   "actor": "farmer",
+   "data": {
+    "approval_id": "Addd33a72",
+    "gate": "accept_sale",
+    "amount_paise": 3170000,
+    "by": "farmer",
+    "channel": "tap",
+    "at": "2026-12-31T13:03:51",
+    "utterance": ""
+   },
+   "simulated": false
+  },
+  {
+   "seq": 20,
+   "case_id": "LCE0AFEA8",
+   "type": "approval_used",
+   "at": "2026-12-31T13:03:51",
+   "actor": "agent",
+   "data": {
+    "approval_id": "Addd33a72",
+    "gate": "accept_sale"
+   },
+   "simulated": false
+  },
+  {
+   "seq": 21,
+   "case_id": "LCE0AFEA8",
+   "type": "farmer_chose",
+   "at": "2026-12-31T13:03:51",
+   "actor": "farmer",
+   "data": {
+    "action": "sell",
+    "bid_id": "LCE0AFEA8-r1-B02",
+    "attempt": 0
+   },
+   "simulated": false
+  },
+  {
+   "seq": 22,
+   "case_id": "LCE0AFEA8",
+   "type": "truck_booked",
+   "at": "2026-12-31T13:03:51",
+   "actor": "system:buyer",
+   "data": {
+    "booking_id": "BUYER-PICKUP",
+    "vehicle": "buyer's own truck",
+    "transport_paise": 0,
+    "shared_with": []
+   },
+   "simulated": true
+  },
+  {
+   "seq": 23,
+   "case_id": "LCE0AFEA8",
+   "type": "said",
+   "at": "2026-12-31T13:03:51",
+   "actor": "agent",
+   "data": {
+    "kn": "ಲಾರಿ ಬುಕ್ ಆಗಿದೆ (buyer's own truck).",
+    "en": "Truck booked (buyer's own truck)."
+   },
+   "simulated": false
+  },
+  {
+   "seq": 24,
+   "case_id": "LCE0AFEA8",
+   "type": "picked_up",
+   "at": "2026-12-31T13:03:51",
+   "actor": "system:transport",
+   "data": {
+    "weighment_qtl": 20.0
+   },
+   "simulated": true
+  },
+  {
+   "seq": 25,
+   "case_id": "LCE0AFEA8",
+   "type": "payment_received",
+   "at": "2026-12-31T13:03:51",
+   "actor": "buyer:B02",
+   "data": {
+    "utr": "SIMUTR973690688",
+    "gross_paise": 3170000
+   },
+   "simulated": true
+  },
+  {
+   "seq": 26,
+   "case_id": "LCE0AFEA8",
+   "type": "settlement_drafted",
+   "at": "2026-12-31T13:03:51",
+   "actor": "agent",
+   "data": {
+    "path": "release",
+    "gross_paise": 3170000,
+    "payouts": [
+     {
+      "to": "trader:T01",
+      "paise": 3170000,
+      "reason": "dues repaid first from the sale; 7500 paise still owed"
+     },
+     {
+      "to": "farmer",
+      "paise": 0,
+      "reason": "balance to the farmer"
+     }
+    ],
+    "farmer_paise": 0,
+    "balanced": true,
+    "dues_carried_forward_paise": 7500
+   },
+   "simulated": false
+  },
+  {
+   "seq": 27,
+   "case_id": "LCE0AFEA8",
+   "type": "said",
+   "at": "2026-12-31T13:03:51",
+   "actor": "agent",
+   "data": {
+    "kn": "ಒಟ್ಟು ಮಾರಾಟ ₹31,700. Manjunath ಅವರ ಬಾಕಿ ಬಡ್ಡಿ ಸೇರಿ ₹31,700 ಮೊದಲು ತೀರಿಸಲಾಗುವುದು. ನಿಮ್ಮ ಖಾತೆಗೆ ₹0. ಹಣ ಬಿಡುಗಡೆ ಮಾಡಲೇ?",
+    "en": "Total sale ₹31,700. Manjunath's dues with interest, ₹31,700, are paid first. To your account ₹0. Shall I release the money?"
+   },
+   "simulated": false
+  },
+  {
+   "seq": 28,
+   "case_id": "LCE0AFEA8",
+   "type": "plan",
+   "at": "2026-12-31T13:03:51",
+   "actor": "agent",
+   "data": {
+    "steps": [
+     "farmer approves the slip",
+     "trader first, then farmer"
+    ]
+   },
+   "simulated": false
+  }
+ ],
+ "pending": {
+  "kind": "payout",
+  "gates": [
+   "release_payout"
+  ],
+  "amount_paise": 0,
+  "to_farmer_paise": 0,
+  "to_trader_paise": 0
+ },
+ "terminal": false
+}

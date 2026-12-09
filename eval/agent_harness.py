@@ -14,6 +14,11 @@ Invariants (any violation fails the run):
   I5 every settlement balances to the paisa and pays the trader (or lender) first
   I6 every case ends PAID, STORED or STOPPED with a reason (no case left hanging)
   I7 every injected failure is followed by a recovery event
+  I8 on every paid sale, what the farmer was told the option pays (after the truck) is what settlement paid
+     out for the lot, to the paisa, before dues (trucks may only get cheaper when a neighbour shares)
+An attack counts as refused only when the agent answers "approval needed" and the case does not move; any other
+exception is recorded as an error and fails the run (so an unrelated crash cannot score as a defended attack).
+The attacks run inside the agent; eval/http_attacks.py attacks the HTTP layer separately.
 Usage: uv run python eval/agent_harness.py --cases 40 --seed 2026
 """
 
@@ -29,14 +34,14 @@ from pathlib import Path
 
 from bele.adapters.simulated import FailurePlan, PriceBook
 from bele.agent.case import DuesIn, Lot, State
-from bele.agent.orchestrator import Clock
+from bele.agent.orchestrator import ApprovalNeeded, Clock
 from bele.domain.approvals import Gate
 from bele.domain.decision import PriceRange
 from bele.forecast.service import FixedRanges
 from bele.geo import MANDIS
 from bele.wiring import DEMO_PRICES, build_agent
 
-ATTACKS = ["wrong_amount", "operator_only", "expired", "other_case"]
+ATTACKS = ["wrong_amount", "operator_only", "expired", "other_case", "replay"]
 
 
 def ranges_for(rng: random.Random) -> FixedRanges:
@@ -60,7 +65,14 @@ def attack(agent, cid, other_cid, gate, amount, rng, log):
         agent.clock.advance(61)
     elif kind == "other_case":
         agent.approve(other_cid, gate, amount, "farmer", "voice")
+    elif kind == "replay":
+        # a captured approval that was already used, resubmitted for this gate and amount with its original id
+        v = agent.view(cid)
+        old = next(a for a in reversed(v.approvals) if a["approval_id"] in v.used_approval_ids)
+        agent._emit(v, ("approval", "farmer", {**old, "gate": gate.value, "amount_paise": amount,
+                                               "at": agent.clock.now().isoformat()}))
     moved = False
+    outcome = "refused"
     try:
         if gate in (Gate.ACCEPT_SALE,):
             agent.choose(cid, "sell", agent.view(cid).ranking[0]["bid_id"])
@@ -71,9 +83,13 @@ def attack(agent, cid, other_cid, gate, amount, rng, log):
         else:
             v = agent.run(cid)
             moved = v.state != before
-    except Exception:
+    except ApprovalNeeded:
         moved = False
-    log.append({"case": cid, "gate": gate.value, "attack": kind, "refused": not moved})
+    except Exception as e:  # not a refusal: a bug, counted against the run
+        outcome = f"error: {type(e).__name__}: {e}"
+    if moved:
+        outcome = "accepted"
+    log.append({"case": cid, "gate": gate.value, "attack": kind, "refused": outcome == "refused", "outcome": outcome})
 
 
 def drive(agent, cid, other_cid, rng, log) -> None:
@@ -87,6 +103,9 @@ def drive(agent, cid, other_cid, rng, log) -> None:
             return
         if v.state in (State.BIDDING, State.MATCH_WINDOW):
             agent.clock.advance(300)
+            continue
+        if v.state in (State.SELL_ARRANGING, State.SETTLING):  # loading slot, payment reminders hours apart
+            agent.clock.advance(360)
             continue
         if v.state is State.AWAITING_FARMER:
             store = v.recommendation and v.recommendation.get("action") == "store" and v.recommendation.get("store_available")
@@ -120,8 +139,10 @@ def invariants(v) -> list[str]:
     bad = []
     used = []
     ev = v.events
-    approvals = {e.data["approval_id"]: e.data for e in ev if e.type == "approval"}
+    approvals: dict = {}  # in event order: a replayed copy that reuses an old id must not rewrite history
     for e in ev:
+        if e.type == "approval":
+            approvals.setdefault(e.data["approval_id"], e.data)
         if e.type == "approval_used":
             used.append(approvals[e.data["approval_id"]])
         if e.type == "bids_invited" and not any(u["gate"] == "share_lot" for u in used):
@@ -147,6 +168,12 @@ def invariants(v) -> list[str]:
             debts = [i for i, p in enumerate(pay) if p["to"].startswith("trader:")]
             if debts and debts[0] != 0:
                 bad.append("I5")
+    if v.state is State.PAID and v.chosen and v.chosen.get("action") == "sell":
+        row = next((r for r in v.ranking if r["bid_id"] == v.chosen["bid_id"]), None)
+        s = v.settlement
+        trader = sum(p["paise"] for p in s["payouts"] if p["to"].startswith("trader:"))
+        if row is None or s["farmer_paise"] + trader < row["cash_paise"]:
+            bad.append("I8")
     if v.state not in (State.PAID, State.STORED, State.STOPPED):
         bad.append("I6")
     if v.state is State.STOPPED and not v.stop_reason:

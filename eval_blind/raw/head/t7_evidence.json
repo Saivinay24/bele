@@ -1,0 +1,102 @@
+[
+ {
+  "check": "panel forecast block == file",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "check": "panel where.mean_gain_per_qtl == file",
+  "pass": true,
+  "detail": "71.9 vs 71.9"
+ },
+ {
+  "check": "panel where.median_gain_per_qtl == file",
+  "pass": true,
+  "detail": "24.0 vs 24.0"
+ },
+ {
+  "check": "panel where.mean_gain_per_lot == file",
+  "pass": true,
+  "detail": "1438.0 vs 1438.0"
+ },
+ {
+  "check": "panel where.share_weeks_better_elsewhere == file",
+  "pass": true,
+  "detail": "0.626 vs 0.626"
+ },
+ {
+  "check": "panel where.farmer_weeks == file",
+  "pass": true,
+  "detail": "910 vs 910"
+ },
+ {
+  "check": "README calibrated coverage == file",
+  "pass": true,
+  "detail": "[84.7, 82.0, 81.1, 82.9]"
+ },
+ {
+  "check": "README raw coverage == file",
+  "pass": true,
+  "detail": "[79.6, 78.3, 76.7, 76.5]"
+ },
+ {
+  "check": "README 'Chronos-2 ties persistence up to 4 weeks' holds at 1 week",
+  "pass": false,
+  "detail": "1wk MAPE chronos 0.033 vs persistence 0.0314 (persistence better by 5.1%); README cites only the 4-week pair"
+ },
+ {
+  "check": "README says 9 markets for the WHERE replay; where file covers how many homes",
+  "pass": false,
+  "detail": "where replay homes=7: ['Davangere', 'H.B. Halli', 'Harappana Halli', 'Harihara', 'Honnali', 'Shikaripura', 'Shimoga']; 9 is the forecast market count"
+ },
+ {
+  "check": "README 445/445 == sum of 5 seeds",
+  "pass": true,
+  "detail": "445/445 over seeds [11, 2026, 4242, 7, 99]"
+ },
+ {
+  "check": "README 94 failures recovered == sum",
+  "pass": true,
+  "detail": "94"
+ },
+ {
+  "check": "'replayed approvals refused' claim: replay attacks actually in the harness mix",
+  "pass": false,
+  "detail": "attack_mix totals {'operator_only': 114, 'wrong_amount': 114, 'other_case': 125, 'expired': 92}: no replay attacks were run, yet README + panel say 'forged, replayed'"
+ },
+ {
+  "check": "panel agent number == README agent number",
+  "pass": false,
+  "detail": "panel shows 85/85 (one seed), README 445/445"
+ },
+ {
+  "check": "harness attacks go through the HTTP API (where identity is checked)",
+  "pass": false,
+  "detail": "attack_mix = wrong_amount/other_case/expired/operator_only, all in-process; t2 shows any HTTP client can approve as the farmer, so 445/445 does not cover the real attack surface"
+ },
+ {
+  "check": "WHERE number is Bele's ranking on real bids (not modal-price oracle)",
+  "pass": false,
+  "detail": "file caveat: modal mandi prices stand in for bids; it is the ex-post best of 3 to 7 modal prices net of transport, panel words it as 'by ranking take-home'"
+ },
+ {
+  "check": "voice panel shows partial status",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "check": "README '46 passing' == test log",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "check": "README 'API steps p95 <= 35 ms' == file",
+  "pass": true,
+  "detail": "34.9"
+ },
+ {
+  "check": "live create_lot p95 < 35 ms",
+  "pass": true,
+  "detail": "[2.0, 2.0, 2.2, 2.3, 2.3, 2.3, 2.4, 2.6, 2.8, 3.1]"
+ }
+]

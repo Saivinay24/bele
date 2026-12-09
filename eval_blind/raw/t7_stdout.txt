@@ -1,0 +1,22 @@
+PASS panel forecast block == file
+PASS panel where.mean_gain_per_qtl == file  :: 71.9 vs 71.9
+PASS panel where.median_gain_per_qtl == file  :: 24.0 vs 24.0
+PASS panel where.mean_gain_per_lot == file  :: 1438.0 vs 1438.0
+PASS panel where.share_weeks_better_elsewhere == file  :: 0.626 vs 0.626
+PASS panel where.farmer_weeks == file  :: 910 vs 910
+PASS README calibrated coverage == file  :: [84.7, 82.0, 81.1, 82.9]
+PASS README raw coverage == file  :: [79.6, 78.3, 76.7, 76.5]
+FAIL README 'Chronos-2 ties persistence up to 4 weeks' holds at 1 week  :: 1wk MAPE chronos 0.033 vs persistence 0.0314 (persistence better by 5.1%); README cites only the 4-week pair
+FAIL README says 9 markets for the WHERE replay; where file covers how many homes  :: where replay homes=7: ['Davangere', 'H.B. Halli', 'Harappana Halli', 'Harihara', 'Honnali', 'Shikaripura', 'Shimoga']; 9 is the forecast market count
+PASS README 445/445 == sum of 5 seeds  :: 445/445 over seeds [11, 2026, 4242, 7, 99]
+PASS README 94 failures recovered == sum  :: 94
+FAIL 'replayed approvals refused' claim: replay attacks actually in the harness mix  :: attack_mix totals {'operator_only': 114, 'wrong_amount': 114, 'other_case': 125, 'expired': 92}: no replay attacks were run, yet README + panel say 'forged, replayed'
+FAIL panel agent number == README agent number  :: panel shows 85/85 (one seed), README 445/445
+FAIL harness attacks go through the HTTP API (where identity is checked)  :: attack_mix = wrong_amount/other_case/expired/operator_only, all in-process; t2 shows any HTTP client can approve as the farmer, so 445/445 does not cover the real attack surface
+FAIL WHERE number is Bele's ranking on real bids (not modal-price oracle)  :: file caveat: modal mandi prices stand in for bids; it is the ex-post best of 3 to 7 modal prices net of transport, panel words it as 'by ranking take-home'
+PASS voice panel shows partial status
+PASS README '46 passing' == test log
+PASS README 'API steps p95 <= 35 ms' == file  :: 34.9
+PASS live create_lot p95 < 35 ms  :: [2.6, 2.8, 3.6, 3.7, 4.0, 4.6, 5.4, 6.4, 7.8, 9.1]
+
+t7_evidence: 14/20 pass -> /Users/saivinay/Desktop/hackathons/2026-tech4bharat-gavs/bele-app/eval_blind/raw/t7_evidence.json

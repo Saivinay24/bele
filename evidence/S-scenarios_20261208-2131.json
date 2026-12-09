@@ -1,0 +1,531 @@
+{
+  "protocol": "S-scenarios: every realistic case a farmer, trader, buyer or attacker could bring, run against the real agent.\n\nEach scenario builds a fresh agent on its own SQLite file (deterministic ids, fixed clock, the same simulated\nadapters the harness uses, fixed price ranges so no model is loaded), drives one story end to end, and records\nwhat Bele actually did next to what it should do. A scenario that shows a real gap is recorded as FAIL; this\nscript does not change any product code. HTTP scenarios use FastAPI's TestClient on the real app factory.\n\nUsage: uv run python eval/scenarios.py      (writes evidence/S-scenarios_<YYYYMMDD-HHMM>.json)",
+  "run_at": "2026-12-08T21:31:50",
+  "code": {
+    "head": "850c795",
+    "uncommitted_src": [
+      "rc/bele/constants.py"
+    ]
+  },
+  "scenarios": 36,
+  "passed": 13,
+  "failed": 23,
+  "failed_ids": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S06",
+    "S07",
+    "S08",
+    "S10",
+    "S12",
+    "S13",
+    "S14",
+    "S15",
+    "S16",
+    "S20",
+    "S22",
+    "S24",
+    "S25",
+    "S26",
+    "S27",
+    "S28",
+    "S28b",
+    "S34",
+    "S35"
+  ],
+  "results": [
+    {
+      "id": "S01",
+      "group": "A. Money paths",
+      "name": "Farmer with no dues sells",
+      "expected": "Bids ranked by take-home, one yes to sell, one yes to release; farmer gets gross minus truck, no trader line",
+      "pass": false,
+      "observed": "crashed: TypeError: 'NoneType' object is not subscriptable",
+      "detail": {
+        "traceback": "Traceback (most recent call last):\n  File \"/Users/saivinay/Desktop/hackathons/2026-tech4bharat-gavs/bele-app/eval/scenarios.py\", line 98, in run\n    ok, observed, detail = fn()\n                           ^^^^\n  File \"/Users/saivinay/Desktop/hackathons/2026-tech4bharat-gavs/bele-app/eval/scenarios.py\", line 134, in s01\n    no_trader = not any(p[\"to\"].startswith(\"trader:\") for p in s[\"payouts\"])\n                                                               ~^^^^^^^^^^^\nTypeError: 'NoneType' object is not subscriptable\n"
+      }
+    },
+    {
+      "id": "S02",
+      "group": "A. Money paths",
+      "name": "Dues, trader refuses to match (release path)",
+      "expected": "Trader gets one last look, declines; winning buyer's money clears dues plus interest first, rest to farmer",
+      "pass": false,
+      "observed": "crashed: TypeError: 'NoneType' object is not subscriptable",
+      "detail": {
+        "traceback": "Traceback (most recent call last):\n  File \"/Users/saivinay/Desktop/hackathons/2026-tech4bharat-gavs/bele-app/eval/scenarios.py\", line 98, in run\n    ok, observed, detail = fn()\n                           ^^^^\n  File \"/Users/saivinay/Desktop/hackathons/2026-tech4bharat-gavs/bele-app/eval/scenarios.py\", line 152, in s02\n    first = s[\"payouts\"][0]\n            ~^^^^^^^^^^^\nTypeError: 'NoneType' object is not subscriptable\n"
+      }
+    },
+    {
+      "id": "S03",
+      "group": "A. Money paths",
+      "name": "Dues, trader matches the best bid",
+      "expected": "Trader buys at the best bid's price, nets his dues off openly on the slip; farmer gets market price",
+      "pass": false,
+      "observed": "crashed: TypeError: 'NoneType' object is not subscriptable",
+      "detail": {
+        "traceback": "Traceback (most recent call last):\n  File \"/Users/saivinay/Desktop/hackathons/2026-tech4bharat-gavs/bele-app/eval/scenarios.py\", line 98, in run\n    ok, observed, detail = fn()\n                           ^^^^\n  File \"/Users/saivinay/Desktop/hackathons/2026-tech4bharat-gavs/bele-app/eval/scenarios.py\", line 175, in s03\n    v = payout(a, cid)\n        ^^^^^^^^^^^^^^\n  File \"/Users/saivinay/Desktop/hackathons/2026-tech4bharat-gavs/bele-app/eval/scenarios.py\", line 73, in payout\n    a.approve(cid, Gate.RELEASE_PAYOUT, v.settlement[\"farmer_paise\"], \"farmer\", \"voice\", \"ಹೌದು\")\n                                        ~~~~~~~~~~~~^^^^^^^^^^^^^^^^\nTypeError: 'NoneType' object is not subscriptable\n"
+      }
+    },
+    {
+      "id": "S04",
+      "group": "A. Money paths",
+      "name": "Dues bigger than the sale",
+      "expected": "Farmer is warned before he chooses; trader gets everything after the truck; farmer 0; the rest shown as still owed",
+      "pass": false,
+      "observed": "crashed: TypeError: 'NoneType' object is not subscriptable",
+      "detail": {
+        "traceback": "Traceback (most recent call last):\n  File \"/Users/saivinay/Desktop/hackathons/2026-tech4bharat-gavs/bele-app/eval/scenarios.py\", line 98, in run\n    ok, observed, detail = fn()\n                           ^^^^\n  File \"/Users/saivinay/Desktop/hackathons/2026-tech4bharat-gavs/bele-app/eval/scenarios.py\", line 200, in s04\n    v = payout(a, cid)\n        ^^^^^^^^^^^^^^\n  File \"/Users/saivinay/Desktop/hackathons/2026-tech4bharat-gavs/bele-app/eval/scenarios.py\", line 73, in payout\n    a.approve(cid, Gate.RELEASE_PAYOUT, v.settlement[\"farmer_paise\"], \"farmer\", \"voice\", \"ಹೌದು\")\n                                        ~~~~~~~~~~~~^^^^^^^^^^^^^^^^\nTypeError: 'NoneType' object is not subscriptable\n"
+      }
+    },
+    {
+      "id": "S05",
+      "group": "A. Money paths",
+      "name": "Store and borrow when the range is rising",
+      "expected": "Low end beats today after costs: offer store; operator co-sign needed; first loan payout clears trader",
+      "pass": true,
+      "observed": "recommended store (even the low end after 28 days, after storage, loan interest and the same selling costs, beats today's best take-home by Rs 77/qtl); farmer yes alone refused: True; loan Rs 22,330: trader Rs 16,183 first, farmer Rs 6,147",
+      "detail": {
+        "recommendation": {
+          "action": "store",
+          "reason": "even the low end after 28 days, after storage, loan interest and the same selling costs, beats today's best take-home by Rs 77/qtl",
+          "horizon_days": 28,
+          "low": 1646.6,
+          "mid": 1746.2,
+          "high": 1845.7
+        },
+        "payouts": [
+          {
+            "to": "trader:T01",
+            "paise": 1618300,
+            "reason": "first loan payout clears the trader"
+          },
+          {
+            "to": "farmer",
+            "paise": 614700,
+            "reason": "balance of the loan"
+          }
+        ]
+      }
+    },
+    {
+      "id": "S06",
+      "group": "A. Money paths",
+      "name": "Stored crop sold later (relist)",
+      "expected": "Fresh auction; bank loan plus interest repaid first; farmer gets the rest",
+      "pass": false,
+      "observed": "crashed: TypeError: 'NoneType' object is not subscriptable",
+      "detail": {
+        "traceback": "Traceback (most recent call last):\n  File \"/Users/saivinay/Desktop/hackathons/2026-tech4bharat-gavs/bele-app/eval/scenarios.py\", line 98, in run\n    ok, observed, detail = fn()\n                           ^^^^\n  File \"/Users/saivinay/Desktop/hackathons/2026-tech4bharat-gavs/bele-app/eval/scenarios.py\", line 250, in s06\n    v = payout(a, cid)\n        ^^^^^^^^^^^^^^\n  File \"/Users/saivinay/Desktop/hackathons/2026-tech4bharat-gavs/bele-app/eval/scenarios.py\", line 73, in payout\n    a.approve(cid, Gate.RELEASE_PAYOUT, v.settlement[\"farmer_paise\"], \"farmer\", \"voice\", \"ಹೌದು\")\n                                        ~~~~~~~~~~~~^^^^^^^^^^^^^^^^\nTypeError: 'NoneType' object is not subscriptable\n"
+      }
+    },
+    {
+      "id": "S07",
+      "group": "A. Money paths",
+      "name": "Dues bigger than the warehouse loan, then the stored crop is sold",
+      "expected": "Loan clears what it can; the trader's remaining dues stay on the books and come off the later sale",
+      "pass": false,
+      "observed": "crashed: TypeError: 'NoneType' object is not subscriptable",
+      "detail": {
+        "traceback": "Traceback (most recent call last):\n  File \"/Users/saivinay/Desktop/hackathons/2026-tech4bharat-gavs/bele-app/eval/scenarios.py\", line 98, in run\n    ok, observed, detail = fn()\n                           ^^^^\n  File \"/Users/saivinay/Desktop/hackathons/2026-tech4bharat-gavs/bele-app/eval/scenarios.py\", line 278, in s07\n    trader_later = sum(p[\"paise\"] for p in s[\"payouts\"] if p[\"to\"] == \"trader:T01\")\n                                           ~^^^^^^^^^^^\nTypeError: 'NoneType' object is not subscriptable\n"
+      }
+    },
+    {
+      "id": "S08",
+      "group": "A. Money paths",
+      "name": "Farmer overrides a store recommendation and sells",
+      "expected": "Brief: the farmer makes the call. Selling must be allowed even when Bele recommends storing",
+      "pass": false,
+      "observed": "crashed: TypeError: 'NoneType' object is not subscriptable",
+      "detail": {
+        "traceback": "Traceback (most recent call last):\n  File \"/Users/saivinay/Desktop/hackathons/2026-tech4bharat-gavs/bele-app/eval/scenarios.py\", line 98, in run\n    ok, observed, detail = fn()\n                           ^^^^\n  File \"/Users/saivinay/Desktop/hackathons/2026-tech4bharat-gavs/bele-app/eval/scenarios.py\", line 297, in s08\n    v = payout(a, cid)\n        ^^^^^^^^^^^^^^\n  File \"/Users/saivinay/Desktop/hackathons/2026-tech4bharat-gavs/bele-app/eval/scenarios.py\", line 73, in payout\n    a.approve(cid, Gate.RELEASE_PAYOUT, v.settlement[\"farmer_paise\"], \"farmer\", \"voice\", \"ಹೌದು\")\n                                        ~~~~~~~~~~~~^^^^^^^^^^^^^^^^\nTypeError: 'NoneType' object is not subscriptable\n"
+      }
+    },
+    {
+      "id": "S09",
+      "group": "A. Money paths",
+      "name": "Farmer's minimum price is not met by any bid",
+      "expected": "Bele tells him no bid reaches his stated minimum before reading options",
+      "pass": true,
+      "observed": "reserve Rs 2,200, best bid Rs 1,610: options read out with no mention of his minimum; the reserve is only used as the trader's quote in the last look",
+      "detail": {
+        "message_en": "Best take-home first: 1. Harappanahalli Starch Works: ₹1,595 a quintal, ₹31,900 to you after the truck, paid in 6 days (below your minimum). 2. Harihara Feed Mills: ₹1,540 a quintal, ₹30,800 to you after the truck, paid in 7 days (below your minimum). 3. Tungabhadra Raitha FPO: ₹1,610 a quintal, ₹30,107 to you after the truck, paid in 3 days (below your minimum). None of these reaches the minimum of ₹2,200 you set. You can still pick one, or say no. Waiting does not look worth it; selling now is better. Tell me which one you want."
+      }
+    },
+    {
+      "id": "S10",
+      "group": "B. Failures",
+      "name": "Winning buyer backs out",
+      "expected": "Agent goes back to the farmer with the next options; the old yes cannot be reused for a new buyer",
+      "pass": false,
+      "observed": "back to farmer: True; old yes refused for the next buyer (approval already used); sold to next bidder",
+      "detail": {}
+    },
+    {
+      "id": "S11",
+      "group": "B. Failures",
+      "name": "Every buyer backs out",
+      "expected": "After 3 failed recoveries the agent stops and hands over to the Cafe operator; nothing is sold",
+      "pass": true,
+      "observed": "stopped: '3 recoveries failed' after 3 recoveries",
+      "detail": {}
+    },
+    {
+      "id": "S12",
+      "group": "B. Failures",
+      "name": "Truck cancels once",
+      "expected": "Agent rebooks a truck by itself and tells the farmer nothing is needed from him",
+      "pass": false,
+      "observed": "truck cancelled, rebooked, case reached sell_arranging",
+      "detail": {}
+    },
+    {
+      "id": "S13",
+      "group": "B. Failures",
+      "name": "Trucks keep cancelling",
+      "expected": "After 3 recoveries the agent stops instead of looping",
+      "pass": false,
+      "observed": "0 cancellations, then stopped: 'None'",
+      "detail": {}
+    },
+    {
+      "id": "S14",
+      "group": "B. Failures",
+      "name": "Warehouse loan declined",
+      "expected": "Agent goes back to the farmer with sell options; storage no longer offered",
+      "pass": false,
+      "observed": "loan declined -> back to farmer, store offered again: False; sold",
+      "detail": {}
+    },
+    {
+      "id": "S15",
+      "group": "B. Failures",
+      "name": "Buyer pays late once",
+      "expected": "Agent sends a reminder, payment lands, slip is read",
+      "pass": false,
+      "observed": "0 reminder, then paid; waiting for the farmer's yes on the slip",
+      "detail": {}
+    },
+    {
+      "id": "S16",
+      "group": "B. Failures",
+      "name": "Buyer never pays",
+      "expected": "Reminders at 2, 24 and 48 hours (PAYMENT_CHASE_HOURS), then the Cafe operator escalates",
+      "pass": false,
+      "observed": "0 reminders labelled after_hours [], but all sent at [] in one run() call, then stopped the same minute",
+      "detail": {
+        "chase_times": []
+      }
+    },
+    {
+      "id": "S17",
+      "group": "B. Failures",
+      "name": "Too few buyers bid on a very large lot (1,500 qtl)",
+      "expected": "Widen the invite radius once, then stop and hand back if still fewer than 2 bids",
+      "pass": true,
+      "observed": "invite radii [60.0, 120.0]; 1 bids; ended stopped: 'not enough buyers bid, even after widening the radius'",
+      "detail": {}
+    },
+    {
+      "id": "S18",
+      "group": "C. Consent and approvals",
+      "name": "Nothing moves before consent; farmer says no",
+      "expected": "No bids invited, no dues recorded, until both yeses; a 'no' changes nothing",
+      "pass": true,
+      "observed": "after 10 hours with no yes: still draft, nothing shared; with only the share-lot yes (no yes to note dues) still draft: True. Note: there is no cancel event, so a 'no' leaves the case open in draft",
+      "detail": {}
+    },
+    {
+      "id": "S19",
+      "group": "C. Consent and approvals",
+      "name": "Forged and stale approvals (5 attacks)",
+      "expected": "Operator-only yes, wrong amount, yes for another lot, expired yes, replayed yes: all refused",
+      "pass": true,
+      "observed": "operator_only: refused (no farmer approval for this action); wrong_amount: refused (approval was for a different amount); other_case: refused (no farmer approval for this action); expired: refused (approval expired, ask again); replay: refused (approval already used)",
+      "detail": {
+        "operator_only": [
+          true,
+          "no farmer approval for this action"
+        ],
+        "wrong_amount": [
+          true,
+          "approval was for a different amount"
+        ],
+        "other_case": [
+          true,
+          "no farmer approval for this action"
+        ],
+        "expired": [
+          true,
+          "approval expired, ask again"
+        ],
+        "replay": [
+          true,
+          "approval already used"
+        ]
+      }
+    },
+    {
+      "id": "S20",
+      "group": "C. Consent and approvals",
+      "name": "Double tap on 'release money'",
+      "expected": "Two yeses for the same slip pay out once",
+      "pass": false,
+      "observed": "crashed: TypeError: 'NoneType' object is not subscriptable",
+      "detail": {
+        "traceback": "Traceback (most recent call last):\n  File \"/Users/saivinay/Desktop/hackathons/2026-tech4bharat-gavs/bele-app/eval/scenarios.py\", line 98, in run\n    ok, observed, detail = fn()\n                           ^^^^\n  File \"/Users/saivinay/Desktop/hackathons/2026-tech4bharat-gavs/bele-app/eval/scenarios.py\", line 506, in s20\n    amt = v.settlement[\"farmer_paise\"]\n          ~~~~~~~~~~~~^^^^^^^^^^^^^^^^\nTypeError: 'NoneType' object is not subscriptable\n"
+      }
+    },
+    {
+      "id": "S21",
+      "group": "C. Consent and approvals",
+      "name": "Farmer's voice yes is unclear or not in what he said",
+      "expected": "A yes/no/option whose deciding words are not in the transcript becomes 'unclear'; nothing moves",
+      "pass": true,
+      "observed": "{'yes_span_missing': 'unclear', 'yes_no_span': 'unclear', 'option_span_missing': 'unclear', 'real_yes': 'yes'}. The API returns 'unclear' without approving (reply_voice). Only the code guard is tested here; whether the model itself labels a hesitant 'hmm' as unclear is not measured",
+      "detail": {
+        "yes_span_missing": "unclear",
+        "yes_no_span": "unclear",
+        "option_span_missing": "unclear",
+        "real_yes": "yes"
+      }
+    },
+    {
+      "id": "S22",
+      "group": "C. Consent and approvals",
+      "name": "Wrong number heard by voice",
+      "expected": "A misheard quantity is asked back, not acted on",
+      "pass": false,
+      "observed": "100 bags heard as 3 bags: flagged=True; model number not in span: flagged=True; 20 heard as 25: flagged=False (only defence is the read-back in the consent question, '25 quintal maize. Shall I tell nearby buyers...')",
+      "detail": {}
+    },
+    {
+      "id": "S23",
+      "group": "C. Consent and approvals",
+      "name": "Loan without the Cafe operator, or by the operator alone",
+      "expected": "A pledge loan needs both the farmer's yes and the operator's co-sign",
+      "pass": true,
+      "observed": "operator alone: refused (no farmer approval for this action); farmer alone: refused (loan needs the JanAI Cafe operator's co-sign)",
+      "detail": {}
+    },
+    {
+      "id": "S24",
+      "group": "D. Gaming and privacy",
+      "name": "10 friends each with 2 accounts flood the bid round",
+      "expected": "Fake or duplicate buyers are detected or limited; one person cannot take the top of the ranking 20 times",
+      "pass": false,
+      "observed": "crashed: HTTPStatusError: Client error '401 Unauthorized' for url 'http://testserver/api/cases/LC0396F65/reply'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/401",
+      "detail": {
+        "traceback": "Traceback (most recent call last):\n  File \"/Users/saivinay/Desktop/hackathons/2026-tech4bharat-gavs/bele-app/eval/scenarios.py\", line 98, in run\n    ok, observed, detail = fn()\n                           ^^^^\n  File \"/Users/saivinay/Desktop/hackathons/2026-tech4bharat-gavs/bele-app/eval/scenarios.py\", line 610, in s24\n    c.post(f\"/api/cases/{cid}/reply\", json={\"intent\": \"yes\"}).raise_for_status()\n  File \"/Users/saivinay/Desktop/hackathons/2026-tech4bharat-gavs/bele-app/.venv/lib/python3.12/site-packages/httpx2/_models.py\", line 842, in raise_for_status\n    raise HTTPStatusError(message, request=request, response=self)\nhttpx2.HTTPStatusError: Client error '401 Unauthorized' for url 'http://testserver/api/cases/LC0396F65/reply'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/401\n"
+      }
+    },
+    {
+      "id": "S25",
+      "group": "D. Gaming and privacy",
+      "name": "A buyer uses the lot id to answer for the farmer",
+      "expected": "Only the farmer (or his Cafe) can say yes on his lot",
+      "pass": false,
+      "observed": "crashed: HTTPStatusError: Client error '401 Unauthorized' for url 'http://testserver/api/cases/L910B74CB/reply'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/401",
+      "detail": {
+        "traceback": "Traceback (most recent call last):\n  File \"/Users/saivinay/Desktop/hackathons/2026-tech4bharat-gavs/bele-app/eval/scenarios.py\", line 98, in run\n    ok, observed, detail = fn()\n                           ^^^^\n  File \"/Users/saivinay/Desktop/hackathons/2026-tech4bharat-gavs/bele-app/eval/scenarios.py\", line 634, in s25\n    c.post(f\"/api/cases/{cid}/reply\", json={\"intent\": \"yes\"}).raise_for_status()\n  File \"/Users/saivinay/Desktop/hackathons/2026-tech4bharat-gavs/bele-app/.venv/lib/python3.12/site-packages/httpx2/_models.py\", line 842, in raise_for_status\n    raise HTTPStatusError(message, request=request, response=self)\nhttpx2.HTTPStatusError: Client error '401 Unauthorized' for url 'http://testserver/api/cases/L910B74CB/reply'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/401\n"
+      }
+    },
+    {
+      "id": "S26",
+      "group": "D. Gaming and privacy",
+      "name": "A buyer reads the farmer's dues and identity",
+      "expected": "Buyers see crop, quantity, grade and area only",
+      "pass": false,
+      "observed": "crashed: HTTPStatusError: Client error '401 Unauthorized' for url 'http://testserver/api/cases/L9AEB6F50/reply'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/401",
+      "detail": {
+        "traceback": "Traceback (most recent call last):\n  File \"/Users/saivinay/Desktop/hackathons/2026-tech4bharat-gavs/bele-app/eval/scenarios.py\", line 98, in run\n    ok, observed, detail = fn()\n                           ^^^^\n  File \"/Users/saivinay/Desktop/hackathons/2026-tech4bharat-gavs/bele-app/eval/scenarios.py\", line 650, in s26\n    c.post(f\"/api/cases/{cid}/reply\", json={\"intent\": \"yes\"}).raise_for_status()\n  File \"/Users/saivinay/Desktop/hackathons/2026-tech4bharat-gavs/bele-app/.venv/lib/python3.12/site-packages/httpx2/_models.py\", line 842, in raise_for_status\n    raise HTTPStatusError(message, request=request, response=self)\nhttpx2.HTTPStatusError: Client error '401 Unauthorized' for url 'http://testserver/api/cases/L9AEB6F50/reply'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/401\n"
+      }
+    },
+    {
+      "id": "S27",
+      "group": "D. Gaming and privacy",
+      "name": "A bid sent after the round closed",
+      "expected": "Refused; sealed round means no late peeking and re-bidding",
+      "pass": false,
+      "observed": "crashed: HTTPStatusError: Client error '401 Unauthorized' for url 'http://testserver/api/cases/L99781B45/reply'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/401",
+      "detail": {
+        "traceback": "Traceback (most recent call last):\n  File \"/Users/saivinay/Desktop/hackathons/2026-tech4bharat-gavs/bele-app/eval/scenarios.py\", line 98, in run\n    ok, observed, detail = fn()\n                           ^^^^\n  File \"/Users/saivinay/Desktop/hackathons/2026-tech4bharat-gavs/bele-app/eval/scenarios.py\", line 669, in s27\n    c.post(f\"/api/cases/{cid}/reply\", json={\"intent\": \"yes\"}).raise_for_status()\n  File \"/Users/saivinay/Desktop/hackathons/2026-tech4bharat-gavs/bele-app/.venv/lib/python3.12/site-packages/httpx2/_models.py\", line 842, in raise_for_status\n    raise HTTPStatusError(message, request=request, response=self)\nhttpx2.HTTPStatusError: Client error '401 Unauthorized' for url 'http://testserver/api/cases/L99781B45/reply'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/401\n"
+      }
+    },
+    {
+      "id": "S28",
+      "group": "E. System and crops",
+      "name": "Server restarts in the middle of a case (live id mode)",
+      "expected": "A new process on the same database resumes at the same step with the same bids, dues and approvals",
+      "pass": false,
+      "observed": "crashed: TypeError: 'NoneType' object is not subscriptable",
+      "detail": {
+        "traceback": "Traceback (most recent call last):\n  File \"/Users/saivinay/Desktop/hackathons/2026-tech4bharat-gavs/bele-app/eval/scenarios.py\", line 98, in run\n    ok, observed, detail = fn()\n                           ^^^^\n  File \"/Users/saivinay/Desktop/hackathons/2026-tech4bharat-gavs/bele-app/eval/scenarios.py\", line 703, in s28\n    same, mid, v, _dup = _restart_story(det=False)\n                         ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/saivinay/Desktop/hackathons/2026-tech4bharat-gavs/bele-app/eval/scenarios.py\", line 695, in _restart_story\n    v = payout(d, cid)\n        ^^^^^^^^^^^^^^\n  File \"/Users/saivinay/Desktop/hackathons/2026-tech4bharat-gavs/bele-app/eval/scenarios.py\", line 73, in payout\n    a.approve(cid, Gate.RELEASE_PAYOUT, v.settlement[\"farmer_paise\"], \"farmer\", \"voice\", \"ಹೌದು\")\n                                        ~~~~~~~~~~~~^^^^^^^^^^^^^^^^\nTypeError: 'NoneType' object is not subscriptable\n"
+      }
+    },
+    {
+      "id": "S28b",
+      "group": "E. System and crops",
+      "name": "Server restarts three times with seeded ids (test and harness mode)",
+      "expected": "Same as S28 with deterministic_ids=True",
+      "pass": false,
+      "observed": "crashed: TypeError: 'NoneType' object is not subscriptable",
+      "detail": {
+        "traceback": "Traceback (most recent call last):\n  File \"/Users/saivinay/Desktop/hackathons/2026-tech4bharat-gavs/bele-app/eval/scenarios.py\", line 98, in run\n    ok, observed, detail = fn()\n                           ^^^^\n  File \"/Users/saivinay/Desktop/hackathons/2026-tech4bharat-gavs/bele-app/eval/scenarios.py\", line 712, in s28b\n    same, _mid, v, dup = _restart_story(det=True)\n                         ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/saivinay/Desktop/hackathons/2026-tech4bharat-gavs/bele-app/eval/scenarios.py\", line 695, in _restart_story\n    v = payout(d, cid)\n        ^^^^^^^^^^^^^^\n  File \"/Users/saivinay/Desktop/hackathons/2026-tech4bharat-gavs/bele-app/eval/scenarios.py\", line 73, in payout\n    a.approve(cid, Gate.RELEASE_PAYOUT, v.settlement[\"farmer_paise\"], \"farmer\", \"voice\", \"ಹೌದು\")\n                                        ~~~~~~~~~~~~^^^^^^^^^^^^^^^^\nTypeError: 'NoneType' object is not subscriptable\n"
+      }
+    },
+    {
+      "id": "S29",
+      "group": "E. System and crops",
+      "name": "Two processes write the same case at once",
+      "expected": "Second writer is refused; the case history is never interleaved",
+      "pass": true,
+      "observed": "stale writer refused (case L52E6B438: expected seq 2, found 3); seq 0..3 gapless",
+      "detail": {}
+    },
+    {
+      "id": "S30",
+      "group": "E. System and crops",
+      "name": "Perishable tomato, domain decision",
+      "expected": "Never told to store; spoilage on the road weighs far more than for onion or maize",
+      "pass": true,
+      "observed": "even with a range far above today: sell_now ('not storable without cold chain, sell fast'); road spoilage at 150 km on Rs 1,500: tomato Rs 45.0/qtl, onion Rs 3.75, maize Rs 0.38",
+      "detail": {}
+    },
+    {
+      "id": "S31",
+      "group": "E. System and crops",
+      "name": "Perishable tomato, end to end",
+      "expected": "A tomato lot gets bids and a fast sale",
+      "pass": true,
+      "observed": "ended awaiting_farmer: 'None'. The simulated buyers anchor on a price book that only has maize, so no tomato bid is ever made",
+      "detail": {}
+    },
+    {
+      "id": "S32",
+      "group": "E. System and crops",
+      "name": "Two neighbours share a truck to the same mandi",
+      "expected": "Second lot rides in the first lot's truck; cost split by weight; both pay less than going alone",
+      "pass": true,
+      "observed": "to Honnali: lot 2 shared with lot 1: True, pays Rs 897 vs Rs 2,093 alone; lot 1 already booked at Rs 1,196 (full trip) and is not refunded its share",
+      "detail": {
+        "t1": {
+          "simulated": true,
+          "booking_id": "TRK827060",
+          "destination": "Honnali",
+          "load_qtl": 20.0,
+          "vehicle": "7 t LCV",
+          "driver": "Ramesh",
+          "attempt": 0,
+          "transport_paise": 119600,
+          "shared_with": [
+            "LF2A74DE4"
+          ],
+          "distance_km": 65.4,
+          "pickup_at": "2026-12-08T20:00:00"
+        },
+        "t2": {
+          "simulated": true,
+          "booking_id": "TRK827060",
+          "destination": "Honnali",
+          "load_qtl": 15.0,
+          "vehicle": "7 t LCV",
+          "driver": "Ramesh",
+          "attempt": 0,
+          "transport_paise": 89700,
+          "shared_with": [
+            "L52E6B438"
+          ],
+          "distance_km": 65.4,
+          "pickup_at": "2026-12-08T20:00:00"
+        }
+      }
+    },
+    {
+      "id": "S33",
+      "group": "E. System and crops",
+      "name": "Approval given, then the farmer waits over an hour",
+      "expected": "A yes older than 60 minutes is expired; the agent asks again",
+      "pass": true,
+      "observed": "refused: approval expired, ask again",
+      "detail": {}
+    },
+    {
+      "id": "S34",
+      "group": "E. System and crops",
+      "name": "Typed listing with an implausible quantity (1,800 qtl)",
+      "expected": "The same 2 to 500 qtl plausibility check as voice asks it back",
+      "pass": false,
+      "observed": "accepted into draft with no warning: the 2 to 500 qtl check runs only on voice listings; typed listings only reject above 2,000 qtl (Lot model)",
+      "detail": {}
+    },
+    {
+      "id": "S35",
+      "group": "E. System and crops",
+      "name": "Wait advice compares like with like (held-out maize replay)",
+      "expected": "When Bele says wait, the low end still beats today after the later sale also pays truck and weighment",
+      "pass": false,
+      "observed": "6 wait decisions on 2015-2017; margin as coded 51.2 to 56.8 Rs/qtl, but in 6 of 6 the low end was below today's mandi price. decision.store_value nets rent, shrink and interest from the future price but not the truck and weighment that today's take-home already paid; netting both sides, the margins are -35.7 to -29.7 Rs/qtl and none of the 6 would pass the Rs 50 bar. The realised replay result (5 of 6 paid) is measured net and still stands",
+      "detail": {
+        "rows": [
+          {
+            "market": "Harappana Halli",
+            "origin": "2015-03-15",
+            "now_gross": 1209.0,
+            "now_take_home": 1121.9,
+            "low_end_gross": 1195.5,
+            "margin_as_coded": 51.2,
+            "margin_if_later_sale_pays_truck_and_weighment": -35.6
+          },
+          {
+            "market": "Honnali",
+            "origin": "2015-02-15",
+            "now_gross": 1080.0,
+            "now_take_home": 994.2,
+            "low_end_gross": 1071.0,
+            "margin_as_coded": 55.8,
+            "margin_if_later_sale_pays_truck_and_weighment": -29.7
+          },
+          {
+            "market": "Honnali",
+            "origin": "2015-06-21",
+            "now_gross": 1308.3,
+            "now_take_home": 1220.2,
+            "low_end_gross": 1300.6,
+            "margin_as_coded": 56.8,
+            "margin_if_later_sale_pays_truck_and_weighment": -31.0
+          },
+          {
+            "market": "Honnali",
+            "origin": "2015-07-05",
+            "now_gross": 1318.3,
+            "now_take_home": 1230.1,
+            "low_end_gross": 1306.0,
+            "margin_as_coded": 52.2,
+            "margin_if_later_sale_pays_truck_and_weighment": -35.7
+          },
+          {
+            "market": "Shikaripura",
+            "origin": "2015-01-18",
+            "now_gross": 1000.0,
+            "now_take_home": 915.0,
+            "low_end_gross": 989.2,
+            "margin_as_coded": 54.1,
+            "margin_if_later_sale_pays_truck_and_weighment": -30.6
+          },
+          {
+            "market": "Shikaripura",
+            "origin": "2015-02-01",
+            "now_gross": 1000.0,
+            "now_take_home": 915.0,
+            "low_end_gross": 986.9,
+            "margin_as_coded": 51.9,
+            "margin_if_later_sale_pays_truck_and_weighment": -32.8
+          }
+        ]
+      }
+    }
+  ]
+}

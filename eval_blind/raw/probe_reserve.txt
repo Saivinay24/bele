@@ -1,0 +1,2 @@
+awaiting_farmer [('Davangere Maiz', 1610.0, 1518.86), ('Harihara Feed ', 1520.0, 1494.22), ('Honnali Commis', 1580.0, 1457.83)] After transport and deductions, what you keep: 1. Davangere Maize Merchants: you keep ₹1,519 per quintal. 2. Harihara Feed Mills: you keep ₹1,494 per quintal. 3. Honnali Commission Mandi: you keep ₹1,458 per quintal. Waiting might get more, but the price could also fall. Selling now is the safe choice. Tell me which one you want.
+None

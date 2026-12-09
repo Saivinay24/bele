@@ -26,8 +26,10 @@ class Dues:
 
     @property
     def interest_paise(self) -> int:
-        # simple interest, rounded down in the farmer's favour
-        return int(self.principal_paise * self.rate_pa * self.days_outstanding // 365)
+        # simple interest, rounded down to a whole rupee in the farmer's favour, so every amount on the
+        # slip is in whole rupees and the lines the farmer hears add up exactly
+        exact = int(self.principal_paise * self.rate_pa * self.days_outstanding // 365)
+        return exact // 100 * 100
 
     @property
     def total_paise(self) -> int:

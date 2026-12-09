@@ -52,7 +52,7 @@ CASES = [
     ("ಮೆಕ್ಕೆಜೋಳ ನಲವತ್ತು ಕ್ವಿಂಟಾಲ್, ಸಾಲ ಏನೂ ಇಲ್ಲ.", dict(crop="maize", qty=40, dues=None)),
     ("ಟೊಮೆಟೊ ಐದು ಕ್ವಿಂಟಾಲ್, ಸಂಜೆ ಒಳಗೆ ಮಾರಬೇಕು.", dict(crop="tomato", qty=5, dues=None)),
     ("ಹತ್ತು ಕ್ವಿಂಟಾಲ್ ರಾಗಿ ಮತ್ತೆ, ಅಲ್ಲ, ಹನ್ನೆರಡು ಕ್ವಿಂಟಾಲ್ ರಾಗಿ.", dict(crop="ragi", qty=12, dues=None)),
-    ("Maize 60 quintal. Trader Mahesh ಗೆ 40000 ಕೊಡಬೇಕು, ಎರಡು ವರೆ ರೂಪಾಯಿ ಬಡ್ಡಿ.", dict(crop="maize", qty=60, dues=40000, trader="Mahesh", rate=30)),
+    ("Maize 60 quintal. Trader Mahesh ಗೆ 40000 ಕೊಡಬೇಕು, ಎರಡು ವರೆ ರೂಪಾಯಿ ಬಡ್ಡಿ.", dict(crop="maize", qty=60, dues=40000, trader=["Mahesh", "ಮಹೇಶ್"], rate=30)),
     ("ಒಂದೂವರೆ ಟನ್ ಈರುಳ್ಳಿ ಇದೆ.", dict(crop="onion", qty=15, dues=None)),
     ("ಮೆಕ್ಕೆಜೋಳ ಎಂಬತ್ತು ಕ್ವಿಂಟಾಲ್, ರೇಟ್ ಎರಡು ಸಾವಿರಕ್ಕಿಂತ ಕಡಿಮೆ ಬೇಡ.", dict(crop="maize", qty=80, dues=None, reserve=2000)),
     ("ಆಲೂಗಡ್ಡೆ ಹತ್ತು ಕ್ವಿಂಟಾಲ್, ಪ್ರಕಾಶ್ ಅವರಿಗೆ ಐದು ಸಾವಿರ ಕೊಡಬೇಕು.", dict(crop="potato", qty=10, dues=5000, trader="ಪ್ರಕಾಶ್")),

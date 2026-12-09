@@ -27,3 +27,23 @@ DEMO_PRICES = {
     "maize": {"Davangere": 1590.0, "Harihara": 1570.0, "Honnali": 1545.0, "Shimoga": 1600.0, "Shikaripura": 1520.0,
               "H.B. Halli": 1610.0, "Harappana Halli": 1580.0},
 }
+
+# Only maize has downloaded market data. The other crops Bele lists get ILLUSTRATIVE reference prices so the
+# simulated buyers can bid and the whole flow (onion, tomato sold fast, ...) runs; they are labelled as such on
+# every screen that shows a source. Levels are set near 2017, the last year of the maize data: ragi and tur at
+# the 2017-18 MSP (Rs 1,900 and Rs 5,450, CACP), onion, potato and tomato at typical Karnataka modal levels.
+# Mandi spread copies the maize spread (each mandi's maize price relative to Davangere).
+_ILLUSTRATIVE_BASE = {"onion": 1200.0, "potato": 1500.0, "ragi": 1900.0, "tur": 5450.0, "tomato": 800.0}
+ILLUSTRATIVE_PRICES = {crop: {m: round(base * p / DEMO_PRICES["maize"]["Davangere"] / 5) * 5
+                              for m, p in DEMO_PRICES["maize"].items()}
+                       for crop, base in _ILLUSTRATIVE_BASE.items()}
+ILLUSTRATIVE_SOURCE = "illustrative price, not market data (no data downloaded for this crop)"
+DEMO_PRICES.update(ILLUSTRATIVE_PRICES)
+
+
+def demo_price_book(maize_source: str) -> PriceBook:
+    return PriceBook(DEMO_PRICES, {"maize": maize_source, **{c: ILLUSTRATIVE_SOURCE for c in ILLUSTRATIVE_PRICES}})
+
+
+def illustrative_price_book() -> PriceBook:
+    return PriceBook(ILLUSTRATIVE_PRICES, {c: ILLUSTRATIVE_SOURCE for c in ILLUSTRATIVE_PRICES})

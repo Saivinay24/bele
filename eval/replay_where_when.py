@@ -81,7 +81,10 @@ def simulate_when(f: pd.DataFrame, min_gain: float, allow_split: bool) -> pd.Dat
         best_now = take_home(now_b, CROP, LOT_QTL).net_per_qtl
         ranges = [PriceRange(h * 7, float(g.loc[h, "q10"]), float(g.loc[h, "q50"]), float(g.loc[h, "q90"]))
                   for h in (4, 8)]
-        rec = recommend(CROP, best_now, ranges, min_gain=min_gain, allow_split=allow_split)
+        # like for like: the range is a market price, best_now is a take-home, so the same selling costs come
+        # off the range before comparing (S35; before 2026-12-08 21:xx the range was compared gross)
+        rec = recommend(CROP, best_now, ranges, min_gain=min_gain, allow_split=allow_split,
+                        sale_cost_per_qtl=now_price - best_now)
 
         def realised(h_weeks: int) -> float:
             y = float(g.loc[h_weeks, "y"])

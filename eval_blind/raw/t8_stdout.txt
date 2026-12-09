@@ -1,0 +1,18 @@
+PASS buyer_backout: injection accepted  :: {"armed":["buyer_backout"]}
+FAIL buyer_backout: failure visible in case file  :: ['ranked', 'match_offered', 'match_answer', 'options_presented', 'said', 'plan', 'approval', 'approval_used', 'farmer_chose', 'recovery', 'bid_withdrawn', 'ranked', 'back_to_farmer', 'said', 'said']
+PASS buyer_backout: a recovery step follows  :: ['ranked', 'match_offered', 'match_answer', 'options_presented', 'said', 'plan', 'approval', 'approval_used', 'farmer_chose', 'recovery', 'bid_withdrawn', 'ranked', 'back_to_farmer', 'said', 'said']
+PASS buyer_backout: no money paid out without payout yes  :: 0
+PASS buyer_backout: farmer asked again  :: {'kind': 'choose', 'options': [{'n': 1, 'bid_id': 'LEBC8CAE8-r1-B02', 'buyer_name': 'Harihara Feed Mills', 'net_per_qtl': 1494.22, 'price_per_qtl': 1520.0, 'amount_paise': 3040000}, {'n': 2, 'bid_id':
+PASS truck_cancel: injection accepted  :: {"armed":["truck_cancel"]}
+FAIL truck_cancel: failure visible in case file  :: ['match_offered', 'match_answer', 'options_presented', 'said', 'plan', 'approval', 'approval_used', 'farmer_chose', 'truck_booked', 'said', 'picked_up', 'payment_received', 'settlement_drafted', 'said', 'plan']
+FAIL truck_cancel: a recovery step follows  :: ['match_offered', 'match_answer', 'options_presented', 'said', 'plan', 'approval', 'approval_used', 'farmer_chose', 'truck_booked', 'said', 'picked_up', 'payment_received', 'settlement_drafted', 'said', 'plan']
+PASS truck_cancel: no money paid out without payout yes  :: 0
+PASS payment_late: injection accepted  :: {"armed":["payment_late","truck_cancel"]}
+PASS payment_late: failure visible in case file  :: ['truck_booked', 'said', 'recovery', 'truck_cancelled', 'truck_booked', 'said', 'said', 'picked_up', 'recovery', 'payment_chased', 'said', 'payment_received', 'settlement_drafted', 'said', 'plan']
+PASS payment_late: a recovery step follows  :: ['truck_booked', 'said', 'recovery', 'truck_cancelled', 'truck_booked', 'said', 'said', 'picked_up', 'recovery', 'payment_chased', 'said', 'payment_received', 'settlement_drafted', 'said', 'plan']
+PASS payment_late: no money paid out without payout yes  :: 0
+PASS loan_reject: farmer not left in storage without money; offered sale or another lender  :: awaiting_farmer {'kind': 'choose', 'options': [{'n': 1, 'bid_id': 'L286AB779-r1-B08', 'buyer_name': 'Davangere Maize Merchants', 'net_per_qtl': 1687.61, 'price_per_qtl': 1735.0, 'amount_paise': 8675000}, {'n': 2, 'bid_id': 'L286AB779-r1-B01', 'buyer_name': 'Sri Basaveshwara Traders', 'net_per_qtl': 1605.14, 'price_per_qtl': 1655.0, 'amount_paise': 8275000}, {'n': 3, 'bid_id': 'L286AB779-r1-B07', 'buyer_name': 'Harappanahalli Starch Works', 'net_per_qtl': 1510.41, 'price_per_qtl': 1535.0, 'amount_paise': 7675000}], 'store': None, 'recommended': 'sell_now'} ['approval', 'approval', 'approval_used', 'approval_used', 'farmer_chose', 'warehouse_booked', 'recovery', 'loan_decided', 'back_to_farmer', 'said']
+PASS loan_reject: crop not in warehouse with no loan  :: warehouse=True loan={'simulated': True, 'approved': False, 'reason': 'lender declined the pledge'}
+PASS all buyers back out -> stops with a reason (no hang)  :: stopped 3 recoveries failed
+
+t8_recovery: 13/16 pass -> /Users/saivinay/Desktop/hackathons/2026-tech4bharat-gavs/bele-app/eval_blind/raw/t8_recovery.json

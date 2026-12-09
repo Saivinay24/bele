@@ -1,0 +1,1608 @@
+INFO:     Started server process [93262]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8123 (Press CTRL+C to quit)
+INFO:     127.0.0.1:57436 - "GET /openapi.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57438 - "GET /openapi.json HTTP/1.1" 200 OK
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/170 [00:00<?, ?it/s]Loading weights: 100%|██████████| 170/170 [00:00<00:00, 59918.63it/s]
+INFO:     127.0.0.1:57455 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57457 - "GET /api/meta HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57459 - "GET /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57461 - "GET /api/evidence HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57473 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57492 - "POST /api/cases/LF4690647/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57494 - "GET /api/buyer/lots HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57496 - "GET /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57536 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57538 - "GET /api/cases/LF4690647 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57547 - "POST /api/cases/LF4690647/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57554 - "POST /api/cases/LF4690647/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57556 - "POST /api/cases/LF4690647/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:57558 - "POST /api/cases/LF4690647/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:57560 - "POST /api/cases/LF4690647/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:57562 - "POST /api/cases/LF4690647/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:57564 - "POST /api/cases/LF4690647/reply HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:57588 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57590 - "POST /api/cases/L0EF6E0C5/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57592 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57594 - "POST /api/cases/L0EF6E0C5/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57596 - "POST /api/cases/L0EF6E0C5/operator/cosign HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57598 - "POST /api/cases/L0EF6E0C5/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:57612 - "GET /api/cases/L0EF6E0C5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57642 - "POST /api/demo/fail-next HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:57644 - "POST /api/tts HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:57646 - "POST /api/cases/LF4690647/relist HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:57648 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57650 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57656 - "GET /assets/index-DOc9_48G.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57658 - "GET /assets/index-DOc9_48G.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57684 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57684 - "POST /api/cases/L74B68969/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57684 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57684 - "GET /api/cases/L74B68969 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57684 - "POST /api/cases/L74B68969/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57684 - "POST /api/cases/L74B68969/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57684 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57684 - "POST /api/cases/LCF4FFFB7/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57684 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57684 - "GET /api/cases/LCF4FFFB7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57684 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57684 - "POST /api/cases/L71610F23/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57684 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57684 - "GET /api/cases/L71610F23 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57684 - "POST /api/cases/L71610F23/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:57684 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57684 - "POST /api/cases/L5210BEB9/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57684 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57684 - "GET /api/cases/L5210BEB9 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57684 - "POST /api/cases/L5210BEB9/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57684 - "POST /api/cases/L5210BEB9/operator/cosign HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57684 - "POST /api/cases/L5210BEB9/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57684 - "POST /api/cases/L5210BEB9/relist HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57684 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57684 - "GET /api/cases/L5210BEB9 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57684 - "POST /api/cases/L5210BEB9/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57684 - "GET /api/cases/L5210BEB9 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57684 - "POST /api/cases/L5210BEB9/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57684 - "GET /api/cases/L5210BEB9 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57695 - "GET /api/cases/L71610F23 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57706 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57706 - "POST /api/cases/L555C7BC7/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57706 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57706 - "GET /api/cases/L555C7BC7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57706 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57706 - "POST /api/cases/LD13D066C/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57706 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57706 - "GET /api/cases/LD13D066C HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57706 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57706 - "POST /api/cases/LF68C0BA4/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57706 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57706 - "GET /api/cases/LF68C0BA4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57706 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57706 - "POST /api/cases/L64C455B0/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57706 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57706 - "GET /api/cases/L64C455B0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57706 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57706 - "POST /api/cases/L5742CEDA/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57706 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57706 - "GET /api/cases/L5742CEDA HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57706 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57706 - "POST /api/cases/L7FA94EA8/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57706 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57706 - "GET /api/cases/L7FA94EA8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57706 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57706 - "POST /api/cases/L7499B37E/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57706 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57706 - "GET /api/cases/L7499B37E HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57706 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57706 - "POST /api/cases/L0CDA9758/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57706 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57706 - "GET /api/cases/L0CDA9758 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57706 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57706 - "POST /api/cases/LBC562FD2/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57706 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57706 - "GET /api/cases/LBC562FD2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57706 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57706 - "POST /api/cases/LCF4EB66D/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57706 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57706 - "GET /api/cases/LCF4EB66D HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57706 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57706 - "POST /api/cases/L61E80F9D/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57706 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57706 - "GET /api/cases/L61E80F9D HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57706 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57706 - "POST /api/cases/LD83E8497/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57706 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57706 - "GET /api/cases/LD83E8497 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57706 - "POST /api/cases HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:57763 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57763 - "GET /api/buyer/lots HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57763 - "POST /api/buyer/lots/L63C125F9/bids HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:57763 - "POST /api/cases/L63C125F9/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57763 - "GET /api/cases/L63C125F9 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57763 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57763 - "POST /api/cases/LFDA7A8C0/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57763 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57763 - "POST /api/cases/LFDA7A8C0/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57763 - "POST /api/cases/LFDA7A8C0/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:57763 - "POST /api/cases/LFDA7A8C0/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:57763 - "POST /api/cases/LFDA7A8C0/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:57763 - "POST /api/cases/LFDA7A8C0/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57763 - "GET /api/cases/LFDA7A8C0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57763 - "POST /api/cases/LFDA7A8C0/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:57763 - "GET /api/cases/LFDA7A8C0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57763 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57763 - "GET /api/cases/LFDA7A8C0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57763 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57763 - "GET /api/cases/LFDA7A8C0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57763 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57763 - "GET /api/cases/LFDA7A8C0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57763 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57763 - "GET /api/cases/LFDA7A8C0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57763 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57763 - "GET /api/cases/LFDA7A8C0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57763 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57763 - "GET /api/cases/LFDA7A8C0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57763 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57763 - "GET /api/cases/LFDA7A8C0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57763 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57763 - "GET /api/cases/LFDA7A8C0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57763 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57763 - "GET /api/cases/LFDA7A8C0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57763 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57763 - "GET /api/cases/LFDA7A8C0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57763 - "POST /api/cases/LFDA7A8C0/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:57764 - "POST /api/cases/LFDA7A8C0/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:57765 - "POST /api/cases/LFDA7A8C0/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:57767 - "POST /api/cases/LFDA7A8C0/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:57769 - "POST /api/cases/LFDA7A8C0/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:57771 - "POST /api/cases/LFDA7A8C0/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:57766 - "POST /api/cases/LFDA7A8C0/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:57770 - "POST /api/cases/LFDA7A8C0/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:57773 - "POST /api/cases/LFDA7A8C0/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:57772 - "POST /api/cases/LFDA7A8C0/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:57768 - "POST /api/cases/LFDA7A8C0/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:57774 - "POST /api/cases/LFDA7A8C0/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:57763 - "GET /api/cases/LFDA7A8C0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57763 - "POST /api/cases/LFDA7A8C0/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:57763 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57763 - "POST /api/cases/LF7EB225D/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57763 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57763 - "GET /api/buyer/lots HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57775 - "POST /api/cases/LF7EB225D/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57763 - "GET /api/cases/LF7EB225D HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57763 - "POST /api/cases/LF7EB225D/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57763 - "GET /api/cases/LF7EB225D HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57763 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57763 - "POST /api/cases/L3ED12FF3/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57763 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57763 - "POST /api/cases/L3ED12FF3/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57763 - "POST /api/cases/L3ED12FF3/operator/cosign HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57763 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57763 - "POST /api/cases/L06386F02/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57763 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57763 - "POST /api/cases/L06386F02/operator/cosign HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57763 - "GET /api/cases/L06386F02 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57763 - "POST /api/cases/L06386F02/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57763 - "GET /api/cases/L06386F02 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57763 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57763 - "POST /api/cases/LA19AE47E/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57763 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57763 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57763 - "GET /api/cases/LA19AE47E HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57763 - "POST /api/cases/LA19AE47E/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57763 - "GET /api/cases/LA19AE47E HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57776 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57781 - "GET /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57781 - "GET /api/cases/LA19AE47E HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57781 - "GET /api/cases/LFDA7A8C0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57803 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57803 - "POST /api/cases/L47484716/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57803 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57803 - "GET /api/cases/L47484716 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57803 - "POST /api/cases/L47484716/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57803 - "GET /api/cases/L47484716 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57803 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57803 - "POST /api/cases/LDB86AA2B/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57803 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57803 - "GET /api/cases/LDB86AA2B HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57803 - "POST /api/cases/LDB86AA2B/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:57803 - "GET /api/cases/LDB86AA2B HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57803 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57803 - "POST /api/cases/L944B3A74/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57803 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57803 - "GET /api/cases/L944B3A74 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57803 - "POST /api/cases/L944B3A74/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:57803 - "GET /api/cases/L944B3A74 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57803 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57803 - "POST /api/cases/L1B0C87DA/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57803 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57803 - "GET /api/cases/L1B0C87DA HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57803 - "POST /api/cases/L1B0C87DA/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:57803 - "GET /api/cases/L1B0C87DA HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57803 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57803 - "POST /api/cases/LE51A635D/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57803 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57803 - "GET /api/cases/LE51A635D HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57803 - "POST /api/cases/LE51A635D/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57803 - "GET /api/cases/LE51A635D HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57803 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57803 - "POST /api/cases/LFAA73159/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57803 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57803 - "GET /api/cases/LFAA73159 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57803 - "POST /api/cases/LFAA73159/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57803 - "GET /api/cases/LFAA73159 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57803 - "GET /api/cases/LFAA73159 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57803 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57803 - "POST /api/cases/L221921AC/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57803 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57803 - "GET /api/cases/L221921AC HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57803 - "POST /api/cases/L221921AC/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57803 - "GET /api/cases/L221921AC HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57803 - "GET /api/cases/L221921AC HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57803 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57803 - "POST /api/cases/L3D5D34D1/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57803 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57803 - "GET /api/cases/L3D5D34D1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57803 - "POST /api/cases/L3D5D34D1/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57803 - "GET /api/cases/L3D5D34D1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57804 - "POST /api/cases/L3D5D34D1/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57805 - "POST /api/cases/L3D5D34D1/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:57806 - "POST /api/cases/L3D5D34D1/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:57807 - "POST /api/cases/L3D5D34D1/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:57808 - "POST /api/cases/L3D5D34D1/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:57809 - "POST /api/cases/L3D5D34D1/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:57810 - "POST /api/cases/L3D5D34D1/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:57811 - "POST /api/cases/L3D5D34D1/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:57812 - "POST /api/cases/L3D5D34D1/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:57813 - "POST /api/cases/L3D5D34D1/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:57815 - "POST /api/cases/L3D5D34D1/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:57814 - "POST /api/cases/L3D5D34D1/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:57816 - "POST /api/cases/L3D5D34D1/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:57818 - "POST /api/cases/L3D5D34D1/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:57817 - "POST /api/cases/L3D5D34D1/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:57819 - "POST /api/cases/L3D5D34D1/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:57803 - "GET /api/cases/L3D5D34D1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57824 - "GET /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57824 - "GET /api/cases/L47484716 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "POST /api/cases/L254CE86E/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "GET /api/cases/L254CE86E HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "POST /api/cases/L254CE86E/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "POST /api/cases/L254CE86E/operator/cosign HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "GET /api/cases/L254CE86E HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "POST /api/cases/L254CE86E/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "GET /api/cases/L254CE86E HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "POST /api/cases/LA88E3E81/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "GET /api/cases/LA88E3E81 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "POST /api/cases/LA88E3E81/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "GET /api/cases/LA88E3E81 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "POST /api/cases/LA88E3E81/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "GET /api/cases/LA88E3E81 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "POST /api/cases/L761A0517/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "GET /api/cases/L761A0517 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "POST /api/cases/L761A0517/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "GET /api/cases/L761A0517 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "POST /api/cases/L761A0517/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "GET /api/cases/L761A0517 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "POST /api/cases/LADE266BA/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "GET /api/cases/LADE266BA HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "POST /api/cases/LADE266BA/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "GET /api/cases/LADE266BA HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "POST /api/cases/LADE266BA/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "GET /api/cases/LADE266BA HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "POST /api/cases/L184D9837/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "GET /api/cases/L184D9837 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "POST /api/cases/L184D9837/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "GET /api/cases/L184D9837 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "POST /api/cases/L184D9837/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "GET /api/cases/L184D9837 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "POST /api/cases/LE7063F3E/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "GET /api/cases/LE7063F3E HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "POST /api/cases/LE7063F3E/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "GET /api/cases/LE7063F3E HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "POST /api/cases/LE7063F3E/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "GET /api/cases/LE7063F3E HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "POST /api/cases/L1B030460/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "GET /api/cases/L1B030460 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "POST /api/cases/L1B030460/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "GET /api/cases/L1B030460 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "POST /api/cases/L1B030460/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "GET /api/cases/L1B030460 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "POST /api/cases/L72492B03/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "GET /api/cases/L72492B03 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "POST /api/cases/L72492B03/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "POST /api/cases/L72492B03/operator/cosign HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "GET /api/cases/L72492B03 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "POST /api/cases/L72492B03/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "GET /api/cases/L72492B03 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "POST /api/cases/LD82DB12F/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "GET /api/cases/LD82DB12F HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "POST /api/cases/LD82DB12F/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "POST /api/cases/LD82DB12F/operator/cosign HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "GET /api/cases/LD82DB12F HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "POST /api/cases/LD82DB12F/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "GET /api/cases/LD82DB12F HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "POST /api/cases/L523CFDE2/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "GET /api/cases/L523CFDE2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "POST /api/cases/L523CFDE2/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "GET /api/cases/L523CFDE2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "POST /api/cases/L523CFDE2/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "GET /api/cases/L523CFDE2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "POST /api/cases/L1D62B4A8/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "GET /api/cases/L1D62B4A8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "POST /api/cases/L1D62B4A8/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "GET /api/cases/L1D62B4A8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "POST /api/cases/L1D62B4A8/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "GET /api/cases/L1D62B4A8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "POST /api/cases/L15A05E01/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "GET /api/cases/L15A05E01 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "POST /api/cases/L15A05E01/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "POST /api/cases/L15A05E01/operator/cosign HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57850 - "GET /api/cases/L15A05E01 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L9108C69D/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L9108C69D HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L9108C69D/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L9108C69D/operator/cosign HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L9108C69D HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L9108C69D/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L9108C69D HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L6262A0E8/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L6262A0E8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L6262A0E8/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L6262A0E8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L6262A0E8/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L6262A0E8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L281D0563/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L281D0563 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L281D0563/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L281D0563 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L281D0563/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L281D0563 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/LCA315DF2/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/LCA315DF2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/LCA315DF2/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/LCA315DF2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/LCA315DF2/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/LCA315DF2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/LF3121D9D/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/LF3121D9D HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/LF3121D9D/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/LF3121D9D HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/LF3121D9D/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/LF3121D9D HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L090F9CAD/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L090F9CAD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L090F9CAD/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L090F9CAD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L090F9CAD/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L090F9CAD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L5E9D83E8/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L5E9D83E8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L5E9D83E8/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L5E9D83E8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L5E9D83E8/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L5E9D83E8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L629EAFAC/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L629EAFAC HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L629EAFAC/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L629EAFAC/operator/cosign HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L629EAFAC HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L629EAFAC/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L629EAFAC HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L685D8D99/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L685D8D99 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L685D8D99/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L685D8D99/operator/cosign HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L685D8D99 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L685D8D99/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L685D8D99 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L342A6C96/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L342A6C96 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L342A6C96/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L342A6C96 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L342A6C96/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L342A6C96 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L75C0409F/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L75C0409F HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L75C0409F/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L75C0409F HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L75C0409F/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L75C0409F HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L71EB3FD2/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L71EB3FD2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L71EB3FD2/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L71EB3FD2/operator/cosign HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L71EB3FD2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L71EB3FD2/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L71EB3FD2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/LC6866AD9/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/LC6866AD9 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/LC6866AD9/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/LC6866AD9/operator/cosign HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/LC6866AD9 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/LC6866AD9/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/LC6866AD9 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L91EF0AB6/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L91EF0AB6 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L91EF0AB6/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L91EF0AB6 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L91EF0AB6/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L91EF0AB6 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/LC8B00A9E/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/LC8B00A9E HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/LC8B00A9E/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/LC8B00A9E HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/LC8B00A9E/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/LC8B00A9E HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L6C1712FA/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L6C1712FA HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L6C1712FA/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L6C1712FA HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L6C1712FA/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L6C1712FA HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/LCF08DD52/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/LCF08DD52 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/LCF08DD52/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/LCF08DD52 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/LCF08DD52/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/LCF08DD52 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/LD1072F26/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/LD1072F26 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/LD1072F26/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/LD1072F26 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/LD1072F26/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/LD1072F26 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L300FEE73/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L300FEE73 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L300FEE73/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L300FEE73 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L300FEE73/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L300FEE73 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L2A5CD5B0/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L2A5CD5B0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L2A5CD5B0/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L2A5CD5B0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L2A5CD5B0/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L2A5CD5B0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L1B916D32/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L1B916D32 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L1B916D32/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L1B916D32/operator/cosign HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L1B916D32 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L1B916D32/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L1B916D32 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L2F31BBB7/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L2F31BBB7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L2F31BBB7/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L2F31BBB7/operator/cosign HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L2F31BBB7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L2F31BBB7/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L2F31BBB7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/LD36D77BF/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/LD36D77BF HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/LD36D77BF/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/LD36D77BF HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/LD36D77BF/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/LD36D77BF HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/LEE043C18/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/LEE043C18 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/LEE043C18/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/LEE043C18 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/LEE043C18/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/LEE043C18 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L1E5749F8/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L1E5749F8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L1E5749F8/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L1E5749F8/operator/cosign HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L1E5749F8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L1E5749F8/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L1E5749F8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L32FE1D29/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L32FE1D29 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L32FE1D29/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L32FE1D29 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L32FE1D29/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L32FE1D29 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L25F40E8D/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L25F40E8D HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L25F40E8D/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L25F40E8D HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L25F40E8D/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L25F40E8D HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/LF239ACF6/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/LF239ACF6 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/LF239ACF6/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/LF239ACF6 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/LF239ACF6/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/LF239ACF6 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L5AD9E292/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L5AD9E292 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L5AD9E292/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L5AD9E292 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L5AD9E292/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L5AD9E292 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L12CD3A79/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L12CD3A79 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L12CD3A79/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L12CD3A79 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L12CD3A79/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L12CD3A79 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/LB71ED3A3/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/LB71ED3A3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/LB71ED3A3/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/LB71ED3A3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/LB71ED3A3/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/LB71ED3A3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L601E35D5/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L601E35D5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L601E35D5/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L601E35D5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L601E35D5/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L601E35D5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L66D07BEC/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L66D07BEC HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L66D07BEC/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L66D07BEC HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L66D07BEC/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L66D07BEC HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/LF57E86B2/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/LF57E86B2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/LF57E86B2/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/LF57E86B2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/LF57E86B2/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/LF57E86B2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L8736C2A0/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L8736C2A0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L8736C2A0/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L8736C2A0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/L8736C2A0/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/L8736C2A0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/LD241092E/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/LD241092E HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/LD241092E/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/LD241092E/operator/cosign HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/LD241092E HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "POST /api/cases/LD241092E/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57872 - "GET /api/cases/LD241092E HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57892 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57892 - "POST /api/cases/LE5A8E7EB/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57892 - "GET /api/buyer/lots HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57892 - "POST /api/buyer/lots/LE5A8E7EB/bids HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57895 - "GET /api/cases/LE5A8E7EB HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57896 - "GET /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57892 - "POST /api/tts HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:57929 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57929 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57929 - "POST /api/cases/L1732E7EA/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57929 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57929 - "POST /api/cases/L6C5D146F/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57929 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57929 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57929 - "POST /api/cases/LCA3FC657/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57929 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57929 - "POST /api/cases/LCA3FC657/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57929 - "GET /api/cases/LCA3FC657 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57929 - "GET /api/cases/LF84C63CC HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57929 - "GET /api/cases/L1732E7EA HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57929 - "GET /api/cases/L6C5D146F HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57929 - "GET /api/cases/LCA3FC657 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57929 - "GET /api/health HTTP/1.1" 200 OK
+/Users/saivinay/.local/share/uv/python/cpython-3.12.11-macos-aarch64-none/lib/python3.12/multiprocessing/resource_tracker.py:279: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
+INFO:     Started server process [95052]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8123 (Press CTRL+C to quit)
+INFO:     127.0.0.1:57947 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57948 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57948 - "GET /api/cases/LF84C63CC HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57948 - "GET /api/cases/L1732E7EA HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57948 - "GET /api/cases/L6C5D146F HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57948 - "GET /api/cases/LCA3FC657 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57948 - "POST /api/cases/LCA3FC657/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57948 - "GET /api/cases/LCA3FC657 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57948 - "POST /api/cases/L6C5D146F/reply HTTP/1.1" 200 OK
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/170 [00:00<?, ?it/s]Loading weights: 100%|██████████| 170/170 [00:00<00:00, 48697.70it/s]
+INFO:     127.0.0.1:57972 - "POST /api/cases HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:57972 - "POST /api/cases HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:57972 - "POST /api/cases HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:57972 - "POST /api/cases HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:57972 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57972 - "POST /api/cases HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:57972 - "POST /api/cases HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:57972 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57972 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57972 - "POST /api/cases HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:57972 - "POST /api/cases HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:57972 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57972 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57972 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57972 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57972 - "POST /api/cases HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:57972 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57972 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57972 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57972 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57972 - "GET /api/cases/NOPE HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:57972 - "POST /api/cases HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:57972 - "POST /api/cases/NOPE/reply HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:57972 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57972 - "POST /api/cases/LF3C88A2F/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:57972 - "POST /api/cases/LF3C88A2F/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:57972 - "POST /api/cases/LF3C88A2F/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:57972 - "POST /api/cases/LF3C88A2F/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:57972 - "POST /api/cases/LF3C88A2F/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:57972 - "GET /api/cases/LF3C88A2F HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57972 - "POST /api/cases/LF3C88A2F/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57972 - "POST /api/buyer/lots/LF3C88A2F/bids HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:57972 - "POST /api/buyer/lots/LF3C88A2F/bids HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57972 - "POST /api/buyer/lots/LF3C88A2F/bids HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57972 - "POST /api/buyer/lots/LF3C88A2F/bids HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:57972 - "POST /api/buyer/lots/LF3C88A2F/bids HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57972 - "POST /api/buyer/lots/LF3C88A2F/bids HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57972 - "POST /api/buyer/lots/LF3C88A2F/bids HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:57972 - "POST /api/buyer/lots/LF3C88A2F/bids HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57972 - "POST /api/buyer/lots/LF3C88A2F/bids HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57972 - "POST /api/buyer/lots/LF3C88A2F/bids HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57972 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57972 - "GET /api/cases/LF3C88A2F HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57972 - "POST /api/buyer/lots/LF3C88A2F/bids HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:57972 - "POST /api/buyer/lots/NOPE/bids HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:57972 - "POST /api/demo/advance HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:57972 - "POST /api/demo/advance HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:57972 - "POST /api/demo/fail-next HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:57972 - "POST /api/tts HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:57972 - "POST /api/voice/listing HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:57972 - "POST /api/voice/listing HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:57972 - "GET /etc/passwd HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57972 - "GET /..%2f..%2f..%2fpyproject.toml HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57972 - "GET /.env HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57996 - "GET /assets/index-DOc9_48G.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57997 - "GET /api/cases/LF3C88A2F HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57997 - "POST /api/cases/LF3C88A2F/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57997 - "GET /api/cases/LF3C88A2F HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58010 - "GET /assets/index-DOc9_48G.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58027 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58027 - "POST /api/cases/L3D51A9B5/reply HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:58027 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58027 - "GET /api/cases/L3D51A9B5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58027 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58027 - "POST /api/cases/LEAA6699A/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58027 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58027 - "GET /api/cases/LEAA6699A HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58027 - "POST /api/cases/LEAA6699A/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58027 - "GET /api/cases/LEAA6699A HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58027 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58027 - "POST /api/cases/L4B705D0C/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58027 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58027 - "GET /api/cases/L4B705D0C HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58027 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58027 - "POST /api/cases/LA2E1C918/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58027 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58027 - "GET /api/cases/LA2E1C918 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58027 - "POST /api/cases/LA2E1C918/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58027 - "GET /api/cases/LA2E1C918 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58027 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58027 - "POST /api/cases/L5112A248/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58027 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58027 - "GET /api/cases/L5112A248 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58027 - "POST /api/cases/L5112A248/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58027 - "GET /api/cases/L5112A248 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58027 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58027 - "POST /api/cases/L8B5072C3/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58027 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58027 - "GET /api/cases/L8B5072C3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58027 - "POST /api/cases/L8B5072C3/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58027 - "GET /api/cases/L8B5072C3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58039 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58039 - "POST /api/cases/L9EC8942F/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58039 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58039 - "GET /api/cases/L9EC8942F HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58096 - "GET /assets/index-DOc9_48G.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58163 - "GET /api/evidence HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58163 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58163 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58163 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58163 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58163 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58163 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58163 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58163 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58163 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58163 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58191 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58191 - "POST /api/cases/LEBC8CAE8/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58191 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58191 - "GET /api/cases/LEBC8CAE8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58191 - "POST /api/demo/fail-next HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58191 - "POST /api/cases/LEBC8CAE8/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58191 - "GET /api/cases/LEBC8CAE8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58191 - "GET /api/cases/LEBC8CAE8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58191 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58191 - "POST /api/cases/L7AE3EB7E/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58191 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58191 - "GET /api/cases/L7AE3EB7E HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58191 - "POST /api/demo/fail-next HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58191 - "POST /api/cases/L7AE3EB7E/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58191 - "GET /api/cases/L7AE3EB7E HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58191 - "GET /api/cases/L7AE3EB7E HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58191 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58191 - "POST /api/cases/LACF0EA67/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58191 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58191 - "GET /api/cases/LACF0EA67 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58191 - "POST /api/demo/fail-next HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58191 - "POST /api/cases/LACF0EA67/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58191 - "GET /api/cases/LACF0EA67 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58191 - "GET /api/cases/LACF0EA67 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58191 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58191 - "POST /api/cases/L286AB779/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58191 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58191 - "POST /api/demo/fail-next HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58191 - "POST /api/cases/L286AB779/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58191 - "POST /api/cases/L286AB779/operator/cosign HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58191 - "GET /api/cases/L286AB779 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58191 - "GET /api/cases/L286AB779 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58191 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58191 - "POST /api/cases/LD843189B/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58191 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58191 - "POST /api/demo/fail-next HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58191 - "GET /api/cases/LD843189B HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58191 - "POST /api/cases/LD843189B/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58191 - "GET /api/cases/LD843189B HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58191 - "GET /api/cases/LD843189B HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58191 - "POST /api/demo/fail-next HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58191 - "GET /api/cases/LD843189B HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58191 - "POST /api/cases/LD843189B/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58191 - "GET /api/cases/LD843189B HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58191 - "GET /api/cases/LD843189B HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58191 - "POST /api/demo/fail-next HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58191 - "GET /api/cases/LD843189B HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58191 - "POST /api/cases/LD843189B/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58191 - "GET /api/cases/LD843189B HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58191 - "GET /api/cases/LD843189B HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58201 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58201 - "POST /api/cases/LC8020DEF/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58201 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58201 - "GET /api/cases/LC8020DEF HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58201 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58201 - "POST /api/cases/L81751784/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58201 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58201 - "GET /api/cases/L81751784 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58201 - "POST /api/demo/fail-next HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58201 - "POST /api/cases/L81751784/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58201 - "GET /api/cases/L81751784 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/LCA3FC657 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/LF84C63CC HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L1732E7EA HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L6C5D146F HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/LE5A8E7EB HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/LD241092E HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L8736C2A0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/LF57E86B2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L66D07BEC HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L601E35D5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/LB71ED3A3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L12CD3A79 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L5AD9E292 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/LF239ACF6 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L25F40E8D HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L32FE1D29 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L1E5749F8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/LEE043C18 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/LD36D77BF HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L2F31BBB7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L1B916D32 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L2A5CD5B0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L300FEE73 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/LD1072F26 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/LCF08DD52 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L6C1712FA HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/LC8B00A9E HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L91EF0AB6 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/LC6866AD9 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L71EB3FD2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L75C0409F HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L342A6C96 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L685D8D99 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L629EAFAC HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L5E9D83E8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L090F9CAD HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/LF3121D9D HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/LCA315DF2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L281D0563 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L6262A0E8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L9108C69D HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L15A05E01 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L1D62B4A8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L523CFDE2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/LD82DB12F HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L72492B03 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L1B030460 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/LE7063F3E HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L184D9837 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/LADE266BA HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L761A0517 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/LA88E3E81 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L254CE86E HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L3D5D34D1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L221921AC HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/LFAA73159 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/LE51A635D HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L1B0C87DA HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L944B3A74 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/LDB86AA2B HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L47484716 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/LA19AE47E HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L06386F02 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L3ED12FF3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/LF7EB225D HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L63C125F9 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/LFDA7A8C0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/LD83E8497 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L61E80F9D HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/LCF4EB66D HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/LBC562FD2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L81751784 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L0CDA9758 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/LC8020DEF HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L7499B37E HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/LD843189B HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L7FA94EA8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L286AB779 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L5742CEDA HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/LACF0EA67 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L64C455B0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L7AE3EB7E HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/LF68C0BA4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/LEBC8CAE8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/LAA4A6243 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L0DFEBBFB HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/LEE7AEE59 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L094422C2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L7E66DBAF HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/LB68523C0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L3FEA0802 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L0AC70BF4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/LE1E2096A HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/LE6D761B0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/LD13D066C HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L9EC8942F HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L555C7BC7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L8B5072C3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L5112A248 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L5210BEB9 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/LA2E1C918 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L71610F23 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L4B705D0C HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/LCF4FFFB7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/LEAA6699A HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L74B68969 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L3D51A9B5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L0EF6E0C5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/LA6D5DECA HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/LD4313BF7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/LB45912D9 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L63140DE4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L920E87B6 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/LA7182FA2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/LA8EA1AF4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/LE01CD3EB HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L0E7D32C2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L46899722 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/L716791E7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/LF3C88A2F HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58216 - "GET /api/cases/LF4690647 HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [95052]
+/Users/saivinay/.local/share/uv/python/cpython-3.12.11-macos-aarch64-none/lib/python3.12/multiprocessing/resource_tracker.py:279: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
+=== restart on HEAD e154dd1 Tue Dec  8 20:02:33 IST 2026
+INFO:     Started server process [96762]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8123 (Press CTRL+C to quit)
+INFO:     127.0.0.1:58328 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58329 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58329 - "POST /api/cases/L5EC367C9/reply HTTP/1.1" 200 OK
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/170 [00:00<?, ?it/s]Loading weights: 100%|██████████| 170/170 [00:00<00:00, 44180.66it/s]
+Loading weights:   0%|          | 0/170 [00:00<?, ?it/s]Loading weights:  60%|██████    | 102/170 [00:00<00:00, 805.69it/s]Loading weights: 100%|██████████| 170/170 [00:00<00:00, 1330.05it/s]
+INFO:     127.0.0.1:58329 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58329 - "GET /api/cases/L5EC367C9 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58329 - "POST /api/cases/L5EC367C9/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58329 - "POST /api/cases/L5EC367C9/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58329 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58329 - "POST /api/cases/LAF7C6E67/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58329 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58329 - "GET /api/cases/LAF7C6E67 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58329 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58329 - "POST /api/cases/L30890E5F/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58329 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58329 - "GET /api/cases/L30890E5F HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58329 - "POST /api/cases/L30890E5F/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:58329 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58329 - "POST /api/cases/LBBE711ED/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58329 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58329 - "GET /api/cases/LBBE711ED HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58329 - "POST /api/cases/LBBE711ED/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58329 - "POST /api/cases/LBBE711ED/operator/cosign HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58329 - "POST /api/cases/LBBE711ED/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58329 - "POST /api/cases/LBBE711ED/relist HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58329 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58329 - "GET /api/cases/LBBE711ED HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58329 - "POST /api/cases/LBBE711ED/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58329 - "GET /api/cases/LBBE711ED HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58329 - "POST /api/cases/LBBE711ED/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58329 - "GET /api/cases/LBBE711ED HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58334 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58334 - "GET /api/buyer/lots HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58334 - "POST /api/buyer/lots/L90E958E0/bids HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:58334 - "POST /api/cases/L90E958E0/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58334 - "GET /api/cases/L90E958E0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58334 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58334 - "POST /api/cases/L5DDB5660/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58334 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58334 - "POST /api/cases/L5DDB5660/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58334 - "POST /api/cases/L5DDB5660/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:58334 - "POST /api/cases/L5DDB5660/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:58334 - "POST /api/cases/L5DDB5660/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:58334 - "POST /api/cases/L5DDB5660/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58334 - "GET /api/cases/L5DDB5660 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58334 - "POST /api/cases/L5DDB5660/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:58334 - "GET /api/cases/L5DDB5660 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58334 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58334 - "GET /api/cases/L5DDB5660 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58334 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58334 - "GET /api/cases/L5DDB5660 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58334 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58334 - "GET /api/cases/L5DDB5660 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58334 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58334 - "GET /api/cases/L5DDB5660 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58334 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58334 - "GET /api/cases/L5DDB5660 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58334 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58334 - "GET /api/cases/L5DDB5660 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58334 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58334 - "GET /api/cases/L5DDB5660 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58334 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58334 - "GET /api/cases/L5DDB5660 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58334 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58334 - "GET /api/cases/L5DDB5660 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58334 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58334 - "GET /api/cases/L5DDB5660 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58334 - "POST /api/cases/L5DDB5660/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:58336 - "POST /api/cases/L5DDB5660/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:58338 - "POST /api/cases/L5DDB5660/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:58342 - "POST /api/cases/L5DDB5660/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:58344 - "POST /api/cases/L5DDB5660/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:58339 - "POST /api/cases/L5DDB5660/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:58335 - "POST /api/cases/L5DDB5660/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:58345 - "POST /api/cases/L5DDB5660/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:58341 - "POST /api/cases/L5DDB5660/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:58337 - "POST /api/cases/L5DDB5660/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:58343 - "POST /api/cases/L5DDB5660/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:58340 - "POST /api/cases/L5DDB5660/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:58334 - "GET /api/cases/L5DDB5660 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58334 - "POST /api/cases/L5DDB5660/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:58334 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58334 - "POST /api/cases/L9463B961/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58334 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58334 - "GET /api/buyer/lots HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58346 - "POST /api/cases/L9463B961/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58334 - "GET /api/cases/L9463B961 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58334 - "POST /api/cases/L9463B961/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58334 - "GET /api/cases/L9463B961 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58334 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58334 - "POST /api/cases/L19C1A70B/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58334 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58334 - "POST /api/cases/L19C1A70B/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58334 - "POST /api/cases/L19C1A70B/operator/cosign HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58334 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58334 - "POST /api/cases/LDC490EC3/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58334 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58334 - "POST /api/cases/LDC490EC3/operator/cosign HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58334 - "GET /api/cases/LDC490EC3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58334 - "POST /api/cases/LDC490EC3/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58334 - "GET /api/cases/LDC490EC3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58334 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58334 - "POST /api/cases/L61055A2D/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58334 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58334 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58334 - "GET /api/cases/L61055A2D HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58334 - "POST /api/cases/L61055A2D/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58334 - "GET /api/cases/L61055A2D HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58347 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58348 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58348 - "POST /api/cases/L5FDB87FE/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58348 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58348 - "GET /api/cases/L5FDB87FE HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58348 - "POST /api/cases/L5FDB87FE/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58348 - "GET /api/cases/L5FDB87FE HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58348 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58348 - "POST /api/cases/LD4EBDB6A/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58348 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58348 - "GET /api/cases/LD4EBDB6A HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58348 - "POST /api/cases/LD4EBDB6A/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:58348 - "GET /api/cases/LD4EBDB6A HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58348 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58348 - "POST /api/cases/L10DD23E5/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58348 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58348 - "GET /api/cases/L10DD23E5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58348 - "POST /api/cases/L10DD23E5/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:58348 - "GET /api/cases/L10DD23E5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58348 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58348 - "POST /api/cases/L962D60BB/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58348 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58348 - "GET /api/cases/L962D60BB HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58348 - "POST /api/cases/L962D60BB/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:58348 - "GET /api/cases/L962D60BB HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58348 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58348 - "POST /api/cases/LE0F0FB98/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58348 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58348 - "GET /api/cases/LE0F0FB98 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58348 - "POST /api/cases/LE0F0FB98/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58348 - "GET /api/cases/LE0F0FB98 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58348 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58348 - "POST /api/cases/L06E1EE04/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58348 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58348 - "GET /api/cases/L06E1EE04 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58348 - "POST /api/cases/L06E1EE04/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58348 - "GET /api/cases/L06E1EE04 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58348 - "GET /api/cases/L06E1EE04 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58348 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58348 - "POST /api/cases/L1BB99E04/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58348 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58348 - "GET /api/cases/L1BB99E04 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58348 - "POST /api/cases/L1BB99E04/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58348 - "GET /api/cases/L1BB99E04 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58348 - "GET /api/cases/L1BB99E04 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58348 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58348 - "POST /api/cases/L467962F7/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58348 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58348 - "GET /api/cases/L467962F7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58348 - "POST /api/cases/L467962F7/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58348 - "GET /api/cases/L467962F7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58353 - "POST /api/cases/L467962F7/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58354 - "POST /api/cases/L467962F7/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:58355 - "POST /api/cases/L467962F7/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:58356 - "POST /api/cases/L467962F7/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:58357 - "POST /api/cases/L467962F7/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:58358 - "POST /api/cases/L467962F7/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:58359 - "POST /api/cases/L467962F7/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:58360 - "POST /api/cases/L467962F7/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:58361 - "POST /api/cases/L467962F7/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:58362 - "POST /api/cases/L467962F7/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:58365 - "POST /api/cases/L467962F7/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:58363 - "POST /api/cases/L467962F7/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:58367 - "POST /api/cases/L467962F7/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:58366 - "POST /api/cases/L467962F7/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:58368 - "POST /api/cases/L467962F7/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:58364 - "POST /api/cases/L467962F7/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:58348 - "GET /api/cases/L467962F7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/L3F318EB9/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/L3F318EB9 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/L3F318EB9/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/L3F318EB9/operator/cosign HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/L3F318EB9 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/L3F318EB9/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/L3F318EB9 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/L0465E114/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/L0465E114 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/L0465E114/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/L0465E114 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/L0465E114/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/L0465E114 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/L16342C96/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/L16342C96 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/L16342C96/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/L16342C96 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/L16342C96/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/L16342C96 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/L33E0BCBA/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/L33E0BCBA HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/L33E0BCBA/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/L33E0BCBA HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/L33E0BCBA/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/L33E0BCBA HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/L71F1DADF/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/L71F1DADF HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/L71F1DADF/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/L71F1DADF HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/L71F1DADF/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/L71F1DADF HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/LBEADF1B6/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/LBEADF1B6 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/LBEADF1B6/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/LBEADF1B6 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/LBEADF1B6/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/LBEADF1B6 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/L24D2CA53/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/L24D2CA53 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/L24D2CA53/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/L24D2CA53 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/L24D2CA53/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/L24D2CA53 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/L7BEC3CF2/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/L7BEC3CF2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/L7BEC3CF2/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/L7BEC3CF2/operator/cosign HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/L7BEC3CF2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/L7BEC3CF2/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/L7BEC3CF2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/LE3794034/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/LE3794034 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/LE3794034/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/LE3794034/operator/cosign HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/LE3794034 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/LE3794034/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/LE3794034 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/L112C6700/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/L112C6700 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/L112C6700/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/L112C6700 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/L112C6700/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/L112C6700 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/L87FE34D5/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/L87FE34D5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/L87FE34D5/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/L87FE34D5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/L87FE34D5/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/L87FE34D5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/LBBCEFA34/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/LBBCEFA34 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/LBBCEFA34/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/LBBCEFA34/operator/cosign HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/LBBCEFA34 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/LBBCEFA34/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/LBBCEFA34 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/L0473E7C6/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/L0473E7C6 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/L0473E7C6/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/L0473E7C6/operator/cosign HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/L0473E7C6 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/L0473E7C6/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/L0473E7C6 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/L598442C0/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/L598442C0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/L598442C0/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/L598442C0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/L598442C0/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/L598442C0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/LDD733DBC/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/LDD733DBC HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/LDD733DBC/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/LDD733DBC HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/LDD733DBC/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/LDD733DBC HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/L46B6E323/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/L46B6E323 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/L46B6E323/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/L46B6E323 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/L46B6E323/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/L46B6E323 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/L1FF042DE/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/L1FF042DE HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/L1FF042DE/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/L1FF042DE HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/L1FF042DE/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/L1FF042DE HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/L35C85471/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/L35C85471 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/L35C85471/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/L35C85471 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/L35C85471/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/L35C85471 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/L292F3EB4/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/L292F3EB4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/L292F3EB4/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/L292F3EB4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/L292F3EB4/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/L292F3EB4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/LE8AA2AB8/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/LE8AA2AB8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/LE8AA2AB8/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/LE8AA2AB8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/LE8AA2AB8/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/LE8AA2AB8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/L6BACF9FB/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/L6BACF9FB HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/L6BACF9FB/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/L6BACF9FB/operator/cosign HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/L6BACF9FB HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/L6BACF9FB/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/L6BACF9FB HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/LA03411BE/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/LA03411BE HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/LA03411BE/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/LA03411BE/operator/cosign HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/LA03411BE HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/LA03411BE/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/LA03411BE HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/LD847EE16/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/LD847EE16 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/LD847EE16/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/LD847EE16 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/LD847EE16/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/LD847EE16 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/L97ADE812/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/L97ADE812 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/L97ADE812/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/L97ADE812 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/L97ADE812/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/L97ADE812 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/LFA9E2BD1/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/LFA9E2BD1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/LFA9E2BD1/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/LFA9E2BD1/operator/cosign HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/LFA9E2BD1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/LFA9E2BD1/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/LFA9E2BD1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/LE6675EFE/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/LE6675EFE HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/LE6675EFE/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/LE6675EFE HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/LE6675EFE/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/LE6675EFE HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/LC88C8912/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/LC88C8912 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/LC88C8912/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/LC88C8912 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/LC88C8912/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/LC88C8912 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/L78A1AE61/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/L78A1AE61 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/L78A1AE61/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/L78A1AE61 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/L78A1AE61/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/L78A1AE61 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/LAEE8DC96/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/LAEE8DC96 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/LAEE8DC96/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/LAEE8DC96 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/LAEE8DC96/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/LAEE8DC96 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/LB2781F8E/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/LB2781F8E HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/LB2781F8E/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/LB2781F8E HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/LB2781F8E/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/LB2781F8E HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/L8471ACE1/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/L8471ACE1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/L8471ACE1/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/L8471ACE1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/L8471ACE1/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/L8471ACE1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/LEA79A91F/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/LEA79A91F HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/LEA79A91F/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/LEA79A91F HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/LEA79A91F/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/LEA79A91F HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/LF14BD595/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/LF14BD595 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/LF14BD595/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/LF14BD595 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/LF14BD595/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/LF14BD595 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/LAA7E9C3A/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/LAA7E9C3A HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/LAA7E9C3A/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/LAA7E9C3A HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/LAA7E9C3A/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/LAA7E9C3A HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/LC7EBE5F6/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/LC7EBE5F6 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/LC7EBE5F6/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/LC7EBE5F6 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/LC7EBE5F6/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/LC7EBE5F6 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/L03A183F2/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/L03A183F2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/L03A183F2/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/L03A183F2/operator/cosign HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/L03A183F2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "POST /api/cases/L03A183F2/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58369 - "GET /api/cases/L03A183F2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58370 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58370 - "POST /api/cases/L88BE1F65/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58370 - "GET /api/buyer/lots HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58370 - "POST /api/buyer/lots/L88BE1F65/bids HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58371 - "GET /api/cases/L88BE1F65 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58372 - "GET /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58370 - "POST /api/tts HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:58373 - "POST /api/cases HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:58373 - "POST /api/cases HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:58373 - "POST /api/cases HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:58373 - "POST /api/cases HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:58373 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58373 - "POST /api/cases HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:58373 - "POST /api/cases HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:58373 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58373 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58373 - "POST /api/cases HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:58373 - "POST /api/cases HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:58373 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58373 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58373 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58373 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58373 - "POST /api/cases HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:58373 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58373 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58373 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58373 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58373 - "GET /api/cases/NOPE HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:58373 - "POST /api/cases HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:58373 - "POST /api/cases/NOPE/reply HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:58373 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58373 - "POST /api/cases/LF7282A05/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:58373 - "POST /api/cases/LF7282A05/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:58373 - "POST /api/cases/LF7282A05/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:58373 - "POST /api/cases/LF7282A05/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:58373 - "POST /api/cases/LF7282A05/reply HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:58373 - "GET /api/cases/LF7282A05 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58373 - "POST /api/cases/LF7282A05/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58373 - "POST /api/buyer/lots/LF7282A05/bids HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:58373 - "POST /api/buyer/lots/LF7282A05/bids HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58373 - "POST /api/buyer/lots/LF7282A05/bids HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58373 - "POST /api/buyer/lots/LF7282A05/bids HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:58373 - "POST /api/buyer/lots/LF7282A05/bids HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58373 - "POST /api/buyer/lots/LF7282A05/bids HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58373 - "POST /api/buyer/lots/LF7282A05/bids HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:58373 - "POST /api/buyer/lots/LF7282A05/bids HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58373 - "POST /api/buyer/lots/LF7282A05/bids HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58373 - "POST /api/buyer/lots/LF7282A05/bids HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58373 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58373 - "GET /api/cases/LF7282A05 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58373 - "POST /api/buyer/lots/LF7282A05/bids HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:58373 - "POST /api/buyer/lots/NOPE/bids HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:58373 - "POST /api/demo/advance HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:58373 - "POST /api/demo/advance HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:58373 - "POST /api/demo/fail-next HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:58373 - "POST /api/tts HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:58373 - "POST /api/voice/listing HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:58373 - "POST /api/voice/listing HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:58373 - "GET /etc/passwd HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58373 - "GET /..%2f..%2f..%2fpyproject.toml HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58373 - "GET /.env HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58374 - "GET /api/evidence HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58374 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58374 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58374 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58374 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58374 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58374 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58374 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58374 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58374 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58374 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58375 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58375 - "POST /api/cases/LF531C56C/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58375 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58375 - "GET /api/cases/LF531C56C HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58375 - "POST /api/demo/fail-next HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58375 - "POST /api/cases/LF531C56C/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58375 - "GET /api/cases/LF531C56C HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58375 - "GET /api/cases/LF531C56C HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58375 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58375 - "POST /api/cases/LCE0AFEA8/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58375 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58375 - "GET /api/cases/LCE0AFEA8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58375 - "POST /api/demo/fail-next HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58375 - "POST /api/cases/LCE0AFEA8/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58375 - "GET /api/cases/LCE0AFEA8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58375 - "GET /api/cases/LCE0AFEA8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58375 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58375 - "POST /api/cases/LEAC618E7/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58375 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58375 - "GET /api/cases/LEAC618E7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58375 - "POST /api/demo/fail-next HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58375 - "POST /api/cases/LEAC618E7/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58375 - "GET /api/cases/LEAC618E7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58375 - "GET /api/cases/LEAC618E7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58375 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58375 - "POST /api/cases/LE12D6721/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58375 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58375 - "POST /api/demo/fail-next HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58375 - "POST /api/cases/LE12D6721/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58375 - "POST /api/cases/LE12D6721/operator/cosign HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58375 - "GET /api/cases/LE12D6721 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58375 - "GET /api/cases/LE12D6721 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58375 - "POST /api/cases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58375 - "POST /api/cases/LE67C4A69/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58375 - "POST /api/demo/advance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58375 - "POST /api/demo/fail-next HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58375 - "GET /api/cases/LE67C4A69 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58375 - "POST /api/cases/LE67C4A69/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58375 - "GET /api/cases/LE67C4A69 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58375 - "GET /api/cases/LE67C4A69 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58375 - "POST /api/demo/fail-next HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58375 - "GET /api/cases/LE67C4A69 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58375 - "POST /api/cases/LE67C4A69/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58375 - "GET /api/cases/LE67C4A69 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58375 - "GET /api/cases/LE67C4A69 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58375 - "POST /api/demo/fail-next HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58375 - "GET /api/cases/LE67C4A69 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58375 - "POST /api/cases/LE67C4A69/reply HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58375 - "GET /api/cases/LE67C4A69 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58375 - "GET /api/cases/LE67C4A69 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58389 - "GET /api/evidence HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [96762]
+/Users/saivinay/.local/share/uv/python/cpython-3.12.11-macos-aarch64-none/lib/python3.12/multiprocessing/resource_tracker.py:279: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '

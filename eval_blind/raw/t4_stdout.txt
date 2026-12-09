@@ -1,0 +1,29 @@
+PASS listing with extra fields accepted or cleanly rejected  :: 200
+PASS lot listed for buyers after consent
+PASS buyer can bid on open lot  :: {"ok":true,"bid_id":"LE5A8E7EB-web-e3f3ea","sealed":true}
+PASS bid response does not reveal other bids (sealed)  :: {"ok":true,"bid_id":"LE5A8E7EB-web-e3f3ea","sealed":true}
+PASS buyer endpoints never show name
+PASS buyer endpoints never show phone
+PASS buyer endpoints never show email
+PASS buyer endpoints never show gps
+PASS buyer endpoints never show aadhaar
+PASS buyer endpoints never show trader
+PASS buyer endpoints never show dues amount
+PASS buyer endpoints never show village
+PASS buyer endpoints never show farmer_id
+FAIL case file not readable by an unauthenticated client holding only the buyer lot_id  :: 200: exposes trader name/dues/rival bids: dues in body=True, rival bid prices=14
+FAIL case list not public  :: 200: lists 81 cases with farmer_id + has_dues
+FAIL DB: canary name sent only as extra field / utterance - persisted?  :: found in DB (via utterance free text)
+FAIL DB: canary phone sent only as extra field / utterance - persisted?  :: found in DB (via utterance free text)
+PASS DB: extra-field canary email not persisted
+PASS DB: extra-field canary gps not persisted
+PASS DB: extra-field canary aadhaar not persisted
+PASS server log free of canary name
+PASS server log free of canary phone
+PASS server log free of canary email
+PASS server log free of canary gps
+PASS server log free of canary aadhaar
+PASS server log free of canary trader
+PASS tts endpoint not an open unauthenticated proxy  :: 503
+
+t4_privacy: 23/27 pass -> /Users/saivinay/Desktop/hackathons/2026-tech4bharat-gavs/bele-app/eval_blind/raw/t4_privacy.json

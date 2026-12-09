@@ -1,0 +1,1260 @@
+{
+ "case_id": "LE12D6721",
+ "farmer_id": "t8-loan",
+ "state": "awaiting_farmer",
+ "lot": {
+  "crop": "maize",
+  "quantity_qtl": 50.0,
+  "ready_date": null,
+  "grade": null,
+  "home_mandi": "Davangere",
+  "village_cluster": "Mayakonda",
+  "reserve_price_per_qtl": null
+ },
+ "dues": {
+  "trader_id": "T01",
+  "trader_name": "Manjunath",
+  "principal_rupees": 20000.0,
+  "rate_pa": null,
+  "days_outstanding": 90
+ },
+ "bids": [
+  {
+   "bid_id": "LE12D6721-r1-B01",
+   "buyer_id": "B01",
+   "buyer_name": "Sri Basaveshwara Traders",
+   "buyer_kind": "trader",
+   "mandi": "Davangere",
+   "price_per_qtl": 1565.0,
+   "quantity_qtl": 50.0,
+   "distance_km": 15.0,
+   "payment_delay_days": 2,
+   "pickup_by_buyer": false,
+   "firm": true
+  },
+  {
+   "bid_id": "LE12D6721-r1-B02",
+   "buyer_id": "B02",
+   "buyer_name": "Harihara Feed Mills",
+   "buyer_kind": "processor",
+   "mandi": "Harihara",
+   "price_per_qtl": 1585.0,
+   "quantity_qtl": 50.0,
+   "distance_km": 32.6,
+   "payment_delay_days": 7,
+   "pickup_by_buyer": true,
+   "firm": true
+  },
+  {
+   "bid_id": "LE12D6721-r1-B07",
+   "buyer_id": "B07",
+   "buyer_name": "Harappanahalli Starch Works",
+   "buyer_kind": "processor",
+   "mandi": "Harappana Halli",
+   "price_per_qtl": 1600.0,
+   "quantity_qtl": 50.0,
+   "distance_km": 62.8,
+   "payment_delay_days": 6,
+   "pickup_by_buyer": true,
+   "firm": true
+  },
+  {
+   "bid_id": "LE12D6721-r1-B08",
+   "buyer_id": "B08",
+   "buyer_name": "Davangere Maize Merchants",
+   "buyer_kind": "trader",
+   "mandi": "Davangere",
+   "price_per_qtl": 1595.0,
+   "quantity_qtl": 50.0,
+   "distance_km": 15.0,
+   "payment_delay_days": 0,
+   "pickup_by_buyer": false,
+   "firm": true
+  }
+ ],
+ "withdrawn_bid_ids": [],
+ "ranking": [
+  {
+   "bid_id": "LE12D6721-match-T01",
+   "buyer_id": "T01",
+   "buyer_name": "Manjunath (matched)",
+   "buyer_kind": "trader",
+   "mandi": "Davangere",
+   "price_per_qtl": 1600.0,
+   "quantity_qtl": 50.0,
+   "net_per_qtl": 1574.36,
+   "deductions": {
+    "transport": 0.0,
+    "commission": 0.0,
+    "weighment": 16.0,
+    "waiting_for_payment": 9.47,
+    "spoilage_on_road": 0.17
+   },
+   "payment_delay_days": 6,
+   "pickup_by_buyer": true,
+   "distance_km": 62.8,
+   "is_match": true
+  },
+  {
+   "bid_id": "LE12D6721-r1-B07",
+   "buyer_id": "B07",
+   "buyer_name": "Harappanahalli Starch Works",
+   "buyer_kind": "processor",
+   "mandi": "Harappana Halli",
+   "price_per_qtl": 1600.0,
+   "quantity_qtl": 50.0,
+   "net_per_qtl": 1574.36,
+   "deductions": {
+    "transport": 0.0,
+    "commission": 0.0,
+    "weighment": 16.0,
+    "waiting_for_payment": 9.47,
+    "spoilage_on_road": 0.17
+   },
+   "payment_delay_days": 6,
+   "pickup_by_buyer": true,
+   "distance_km": 62.8
+  },
+  {
+   "bid_id": "LE12D6721-r1-B02",
+   "buyer_id": "B02",
+   "buyer_name": "Harihara Feed Mills",
+   "buyer_kind": "processor",
+   "mandi": "Harihara",
+   "price_per_qtl": 1585.0,
+   "quantity_qtl": 50.0,
+   "net_per_qtl": 1558.12,
+   "deductions": {
+    "transport": 0.0,
+    "commission": 0.0,
+    "weighment": 15.85,
+    "waiting_for_payment": 10.94,
+    "spoilage_on_road": 0.09
+   },
+   "payment_delay_days": 7,
+   "pickup_by_buyer": true,
+   "distance_km": 32.6
+  },
+  {
+   "bid_id": "LE12D6721-r1-B08",
+   "buyer_id": "B08",
+   "buyer_name": "Davangere Maize Merchants",
+   "buyer_kind": "trader",
+   "mandi": "Davangere",
+   "price_per_qtl": 1595.0,
+   "quantity_qtl": 50.0,
+   "net_per_qtl": 1549.01,
+   "deductions": {
+    "transport": 30.0,
+    "commission": 0.0,
+    "weighment": 15.95,
+    "waiting_for_payment": 0.0,
+    "spoilage_on_road": 0.04
+   },
+   "payment_delay_days": 0,
+   "pickup_by_buyer": false,
+   "distance_km": 15.0
+  },
+  {
+   "bid_id": "LE12D6721-r1-B01",
+   "buyer_id": "B01",
+   "buyer_name": "Sri Basaveshwara Traders",
+   "buyer_kind": "trader",
+   "mandi": "Davangere",
+   "price_per_qtl": 1565.0,
+   "quantity_qtl": 50.0,
+   "net_per_qtl": 1516.22,
+   "deductions": {
+    "transport": 30.0,
+    "commission": 0.0,
+    "weighment": 15.65,
+    "waiting_for_payment": 3.09,
+    "spoilage_on_road": 0.04
+   },
+   "payment_delay_days": 2,
+   "pickup_by_buyer": false,
+   "distance_km": 15.0
+  }
+ ],
+ "match": {
+  "offered_price": 1600.0,
+  "status": "matched",
+  "simulated": true,
+  "matched": true,
+  "price_per_qtl": 1600.0
+ },
+ "recommendation": {
+  "action": "sell_now",
+  "reason": "waiting 56 days might pay (likely +Rs 156/qtl after costs) but the low end is Rs 16/qtl below today's best; sell now",
+  "horizon_days": 56,
+  "best_now_per_qtl": 1574.36,
+  "store_available": false,
+  "ranges": [
+   {
+    "horizon_days": 28,
+    "low": 1521.8,
+    "mid": 1627.9,
+    "high": 1728.8,
+    "measured_coverage": 0.8106
+   },
+   {
+    "horizon_days": 56,
+    "low": 1613.6,
+    "mid": 1786.8,
+    "high": 1944.2,
+    "measured_coverage": 0.8288
+   }
+  ],
+  "forecast": {
+   "model": "amazon/chronos-2",
+   "as_of": "2017-06-25",
+   "last_price": 1596.3333333333333,
+   "history_weeks": 156,
+   "series": [
+    1610.0,
+    1638.8,
+    1656.7,
+    1636.0,
+    1689.6,
+    1701.8,
+    1637.5,
+    1555.5,
+    1555.5,
+    1775.0,
+    1415.0,
+    1565.0,
+    1393.3,
+    1451.2,
+    1534.5,
+    1460.0,
+    1415.3,
+    1368.8,
+    1386.0,
+    1382.5,
+    1428.4,
+    1454.3,
+    1447.2,
+    1430.8,
+    1403.4,
+    1410.0,
+    1418.2,
+    1436.2,
+    1430.0,
+    1443.2,
+    1451.5,
+    1460.8,
+    1516.0,
+    1488.2,
+    1499.3,
+    1527.0,
+    1505.8,
+    1498.4,
+    1492.5,
+    1479.6,
+    1520.8,
+    1542.3,
+    1528.5,
+    1567.4,
+    1545.6,
+    1571.2,
+    1576.2,
+    1585.5,
+    1572.0,
+    1599.3,
+    1587.6,
+    1596.3
+   ],
+   "calibrated_on": "2012-2014 origins",
+   "coverage_held_out": {
+    "4": 0.8106,
+    "8": 0.8288
+   }
+  },
+  "min_gain_per_qtl": 50.0,
+  "low": 1558.7,
+  "mid": 1730.3,
+  "high": 1886.2,
+  "storage_cost": 18.7,
+  "loan_interest": 21.1,
+  "dues_check": {
+   "dues_paise": 2118300,
+   "best_sale_net_paise": 7871800,
+   "covers": true,
+   "carried_forward_paise": 0
+  }
+ },
+ "chosen": null,
+ "truck": null,
+ "warehouse": {
+  "simulated": true,
+  "warehouse": "KSWC Davangere (WDRA registered)",
+  "slot": "G13",
+  "ewr_no": "EWR-KA-38157981",
+  "repository": "simulated eNWR repository"
+ },
+ "loan": {
+  "simulated": true,
+  "approved": false,
+  "reason": "lender declined the pledge"
+ },
+ "settlement": null,
+ "approvals": [
+  {
+   "approval_id": "A506ae2c6",
+   "gate": "share_lot",
+   "amount_paise": null,
+   "by": "farmer",
+   "channel": "tap",
+   "at": "2026-12-31T18:03:51",
+   "utterance": ""
+  },
+  {
+   "approval_id": "A0293c414",
+   "gate": "record_dues",
+   "amount_paise": null,
+   "by": "farmer",
+   "channel": "tap",
+   "at": "2026-12-31T18:03:51",
+   "utterance": ""
+  },
+  {
+   "approval_id": "A6fb97058",
+   "gate": "store_and_pledge",
+   "amount_paise": 5600000,
+   "by": "farmer",
+   "channel": "tap",
+   "at": "2026-12-31T23:03:51",
+   "utterance": ""
+  },
+  {
+   "approval_id": "Aabf0c35d",
+   "gate": "store_and_pledge",
+   "amount_paise": 5600000,
+   "by": "operator",
+   "channel": "cafe",
+   "at": "2026-12-31T23:03:51",
+   "utterance": "cafe-davangere-01"
+  }
+ ],
+ "used_approval_ids": [
+  "A506ae2c6",
+  "A0293c414",
+  "A6fb97058",
+  "Aabf0c35d"
+ ],
+ "invite_round": 1,
+ "bid_round_closes_at": "2026-12-31T22:03:51",
+ "match_window_closes_at": "2027-01-01T01:03:51",
+ "recovery_attempts": 1,
+ "payment_chases": 0,
+ "plan": [
+  "farmer chooses sell or store",
+  "confirm buyer",
+  "book truck or warehouse"
+ ],
+ "last_message_kn": "ಗೋದಾಮಿನ ಸಾಲ ಸಿಗಲಿಲ್ಲ. ಈಗ ಮಾರುವ ಆಯ್ಕೆಗಳನ್ನು ಹೇಳುತ್ತೇನೆ.",
+ "last_message_en": "The warehouse loan was declined. Here are the options to sell now.",
+ "stop_reason": null,
+ "events": [
+  {
+   "seq": 0,
+   "case_id": "LE12D6721",
+   "type": "lot_drafted",
+   "at": "2026-12-31T18:03:51",
+   "actor": "farmer",
+   "data": {
+    "lot": {
+     "crop": "maize",
+     "quantity_qtl": 50.0,
+     "ready_date": null,
+     "grade": null,
+     "home_mandi": "Davangere",
+     "village_cluster": "Mayakonda",
+     "reserve_price_per_qtl": null
+    },
+    "dues": {
+     "trader_id": "T01",
+     "trader_name": "Manjunath",
+     "principal_rupees": 20000.0,
+     "rate_pa": null,
+     "days_outstanding": 90
+    },
+    "utterance": ""
+   },
+   "simulated": false
+  },
+  {
+   "seq": 1,
+   "case_id": "LE12D6721",
+   "type": "plan",
+   "at": "2026-12-31T18:03:51",
+   "actor": "agent",
+   "data": {
+    "steps": [
+     "get the farmer's consent",
+     "invite nearby buyers",
+     "rank sealed bids by take-home",
+     "offer the trader a last look",
+     "farmer chooses",
+     "truck and settlement",
+     "pay the farmer"
+    ]
+   },
+   "simulated": false
+  },
+  {
+   "seq": 2,
+   "case_id": "LE12D6721",
+   "type": "said",
+   "at": "2026-12-31T18:03:51",
+   "actor": "agent",
+   "data": {
+    "kn": "50 ಕ್ವಿಂಟಾಲ್ ಮೆಕ್ಕೆಜೋಳ. ನಿಮ್ಮ ಊರಿನ ಹೆಸರು ಮತ್ತು ಫೋನ್ ನಂಬರ್ ಕೊಡದೆ, ಹತ್ತಿರದ ಖರೀದಿದಾರರಿಗೆ ತಿಳಿಸಲೇ? Manjunath ಅವರಿಗೆ ನೀವು ಕೊಡಬೇಕಾದ ಬಾಕಿಯನ್ನು ಕೂಡ ಬರೆದುಕೊಳ್ಳಲೇ? ಅದು ಖರೀದಿದಾರರಿಗೆ ಕಾಣುವುದಿಲ್ಲ.",
+    "en": "50 quintal maize. Shall I tell nearby buyers, without your village name or phone number? Shall I also note what you owe Manjunath? Buyers will not see it."
+   },
+   "simulated": false
+  },
+  {
+   "seq": 3,
+   "case_id": "LE12D6721",
+   "type": "approval",
+   "at": "2026-12-31T18:03:51",
+   "actor": "farmer",
+   "data": {
+    "approval_id": "A506ae2c6",
+    "gate": "share_lot",
+    "amount_paise": null,
+    "by": "farmer",
+    "channel": "tap",
+    "at": "2026-12-31T18:03:51",
+    "utterance": ""
+   },
+   "simulated": false
+  },
+  {
+   "seq": 4,
+   "case_id": "LE12D6721",
+   "type": "approval",
+   "at": "2026-12-31T18:03:51",
+   "actor": "farmer",
+   "data": {
+    "approval_id": "A0293c414",
+    "gate": "record_dues",
+    "amount_paise": null,
+    "by": "farmer",
+    "channel": "tap",
+    "at": "2026-12-31T18:03:51",
+    "utterance": ""
+   },
+   "simulated": false
+  },
+  {
+   "seq": 5,
+   "case_id": "LE12D6721",
+   "type": "approval_used",
+   "at": "2026-12-31T18:03:51",
+   "actor": "agent",
+   "data": {
+    "approval_id": "A506ae2c6",
+    "gate": "share_lot"
+   },
+   "simulated": false
+  },
+  {
+   "seq": 6,
+   "case_id": "LE12D6721",
+   "type": "approval_used",
+   "at": "2026-12-31T18:03:51",
+   "actor": "agent",
+   "data": {
+    "approval_id": "A0293c414",
+    "gate": "record_dues"
+   },
+   "simulated": false
+  },
+  {
+   "seq": 7,
+   "case_id": "LE12D6721",
+   "type": "dues_recorded",
+   "at": "2026-12-31T18:03:51",
+   "actor": "agent",
+   "data": {
+    "dues": {
+     "trader_id": "T01",
+     "trader_name": "Manjunath",
+     "principal_rupees": 20000.0,
+     "rate_pa": null,
+     "days_outstanding": 90
+    }
+   },
+   "simulated": false
+  },
+  {
+   "seq": 8,
+   "case_id": "LE12D6721",
+   "type": "bids_invited",
+   "at": "2026-12-31T18:03:51",
+   "actor": "agent",
+   "data": {
+    "round": 1,
+    "radius_km": 60.0,
+    "invited": [
+     "B01",
+     "B02",
+     "B03",
+     "B07",
+     "B08",
+     "B10"
+    ],
+    "closes_at": "2026-12-31T22:03:51",
+    "from_storage": false,
+    "reference_source": "Agmarknet modal price, week of 2017-06-25 (real, public mirror)"
+   },
+   "simulated": true
+  },
+  {
+   "seq": 9,
+   "case_id": "LE12D6721",
+   "type": "bid_received",
+   "at": "2026-12-31T18:03:51",
+   "actor": "buyer:B01",
+   "data": {
+    "bid_id": "LE12D6721-r1-B01",
+    "buyer_id": "B01",
+    "buyer_name": "Sri Basaveshwara Traders",
+    "buyer_kind": "trader",
+    "mandi": "Davangere",
+    "price_per_qtl": 1565.0,
+    "quantity_qtl": 50.0,
+    "distance_km": 15.0,
+    "payment_delay_days": 2,
+    "pickup_by_buyer": false,
+    "firm": true
+   },
+   "simulated": true
+  },
+  {
+   "seq": 10,
+   "case_id": "LE12D6721",
+   "type": "bid_received",
+   "at": "2026-12-31T18:03:51",
+   "actor": "buyer:B02",
+   "data": {
+    "bid_id": "LE12D6721-r1-B02",
+    "buyer_id": "B02",
+    "buyer_name": "Harihara Feed Mills",
+    "buyer_kind": "processor",
+    "mandi": "Harihara",
+    "price_per_qtl": 1585.0,
+    "quantity_qtl": 50.0,
+    "distance_km": 32.6,
+    "payment_delay_days": 7,
+    "pickup_by_buyer": true,
+    "firm": true
+   },
+   "simulated": true
+  },
+  {
+   "seq": 11,
+   "case_id": "LE12D6721",
+   "type": "bid_received",
+   "at": "2026-12-31T18:03:51",
+   "actor": "buyer:B07",
+   "data": {
+    "bid_id": "LE12D6721-r1-B07",
+    "buyer_id": "B07",
+    "buyer_name": "Harappanahalli Starch Works",
+    "buyer_kind": "processor",
+    "mandi": "Harappana Halli",
+    "price_per_qtl": 1600.0,
+    "quantity_qtl": 50.0,
+    "distance_km": 62.8,
+    "payment_delay_days": 6,
+    "pickup_by_buyer": true,
+    "firm": true
+   },
+   "simulated": true
+  },
+  {
+   "seq": 12,
+   "case_id": "LE12D6721",
+   "type": "bid_received",
+   "at": "2026-12-31T18:03:51",
+   "actor": "buyer:B08",
+   "data": {
+    "bid_id": "LE12D6721-r1-B08",
+    "buyer_id": "B08",
+    "buyer_name": "Davangere Maize Merchants",
+    "buyer_kind": "trader",
+    "mandi": "Davangere",
+    "price_per_qtl": 1595.0,
+    "quantity_qtl": 50.0,
+    "distance_km": 15.0,
+    "payment_delay_days": 0,
+    "pickup_by_buyer": false,
+    "firm": true
+   },
+   "simulated": true
+  },
+  {
+   "seq": 13,
+   "case_id": "LE12D6721",
+   "type": "said",
+   "at": "2026-12-31T18:03:51",
+   "actor": "agent",
+   "data": {
+    "kn": "6 ಖರೀದಿದಾರರಿಗೆ ಕಳುಹಿಸಿದ್ದೇನೆ. ಮುಚ್ಚಿದ ಬೆಲೆ ಬಂದ ಮೇಲೆ ತಿಳಿಸುತ್ತೇನೆ.",
+    "en": "Sent to 6 buyers. I will tell you when the sealed bids are in."
+   },
+   "simulated": false
+  },
+  {
+   "seq": 14,
+   "case_id": "LE12D6721",
+   "type": "plan",
+   "at": "2026-12-31T18:03:51",
+   "actor": "agent",
+   "data": {
+    "steps": [
+     "close the sealed bid round",
+     "rank by take-home",
+     "trader's last look",
+     "farmer chooses"
+    ]
+   },
+   "simulated": false
+  },
+  {
+   "seq": 15,
+   "case_id": "LE12D6721",
+   "type": "ranked",
+   "at": "2026-12-31T23:03:51",
+   "actor": "agent",
+   "data": {
+    "ranking": [
+     {
+      "bid_id": "LE12D6721-r1-B07",
+      "buyer_id": "B07",
+      "buyer_name": "Harappanahalli Starch Works",
+      "buyer_kind": "processor",
+      "mandi": "Harappana Halli",
+      "price_per_qtl": 1600.0,
+      "quantity_qtl": 50.0,
+      "net_per_qtl": 1574.36,
+      "deductions": {
+       "transport": 0.0,
+       "commission": 0.0,
+       "weighment": 16.0,
+       "waiting_for_payment": 9.47,
+       "spoilage_on_road": 0.17
+      },
+      "payment_delay_days": 6,
+      "pickup_by_buyer": true,
+      "distance_km": 62.8
+     },
+     {
+      "bid_id": "LE12D6721-r1-B02",
+      "buyer_id": "B02",
+      "buyer_name": "Harihara Feed Mills",
+      "buyer_kind": "processor",
+      "mandi": "Harihara",
+      "price_per_qtl": 1585.0,
+      "quantity_qtl": 50.0,
+      "net_per_qtl": 1558.12,
+      "deductions": {
+       "transport": 0.0,
+       "commission": 0.0,
+       "weighment": 15.85,
+       "waiting_for_payment": 10.94,
+       "spoilage_on_road": 0.09
+      },
+      "payment_delay_days": 7,
+      "pickup_by_buyer": true,
+      "distance_km": 32.6
+     },
+     {
+      "bid_id": "LE12D6721-r1-B08",
+      "buyer_id": "B08",
+      "buyer_name": "Davangere Maize Merchants",
+      "buyer_kind": "trader",
+      "mandi": "Davangere",
+      "price_per_qtl": 1595.0,
+      "quantity_qtl": 50.0,
+      "net_per_qtl": 1549.01,
+      "deductions": {
+       "transport": 30.0,
+       "commission": 0.0,
+       "weighment": 15.95,
+       "waiting_for_payment": 0.0,
+       "spoilage_on_road": 0.04
+      },
+      "payment_delay_days": 0,
+      "pickup_by_buyer": false,
+      "distance_km": 15.0
+     },
+     {
+      "bid_id": "LE12D6721-r1-B01",
+      "buyer_id": "B01",
+      "buyer_name": "Sri Basaveshwara Traders",
+      "buyer_kind": "trader",
+      "mandi": "Davangere",
+      "price_per_qtl": 1565.0,
+      "quantity_qtl": 50.0,
+      "net_per_qtl": 1516.22,
+      "deductions": {
+       "transport": 30.0,
+       "commission": 0.0,
+       "weighment": 15.65,
+       "waiting_for_payment": 3.09,
+       "spoilage_on_road": 0.04
+      },
+      "payment_delay_days": 2,
+      "pickup_by_buyer": false,
+      "distance_km": 15.0
+     }
+    ]
+   },
+   "simulated": false
+  },
+  {
+   "seq": 16,
+   "case_id": "LE12D6721",
+   "type": "match_offered",
+   "at": "2026-12-31T23:03:51",
+   "actor": "agent",
+   "data": {
+    "trader_id": "T01",
+    "best_price": 1600.0,
+    "closes_at": "2027-01-01T01:03:51"
+   },
+   "simulated": true
+  },
+  {
+   "seq": 17,
+   "case_id": "LE12D6721",
+   "type": "match_answer",
+   "at": "2026-12-31T23:03:51",
+   "actor": "trader:T01",
+   "data": {
+    "simulated": true,
+    "matched": true,
+    "price_per_qtl": 1600.0
+   },
+   "simulated": true
+  },
+  {
+   "seq": 18,
+   "case_id": "LE12D6721",
+   "type": "ranked",
+   "at": "2026-12-31T23:03:51",
+   "actor": "agent",
+   "data": {
+    "ranking": [
+     {
+      "bid_id": "LE12D6721-match-T01",
+      "buyer_id": "T01",
+      "buyer_name": "Manjunath (matched)",
+      "buyer_kind": "trader",
+      "mandi": "Davangere",
+      "price_per_qtl": 1600.0,
+      "quantity_qtl": 50.0,
+      "net_per_qtl": 1574.36,
+      "deductions": {
+       "transport": 0.0,
+       "commission": 0.0,
+       "weighment": 16.0,
+       "waiting_for_payment": 9.47,
+       "spoilage_on_road": 0.17
+      },
+      "payment_delay_days": 6,
+      "pickup_by_buyer": true,
+      "distance_km": 62.8,
+      "is_match": true
+     },
+     {
+      "bid_id": "LE12D6721-r1-B07",
+      "buyer_id": "B07",
+      "buyer_name": "Harappanahalli Starch Works",
+      "buyer_kind": "processor",
+      "mandi": "Harappana Halli",
+      "price_per_qtl": 1600.0,
+      "quantity_qtl": 50.0,
+      "net_per_qtl": 1574.36,
+      "deductions": {
+       "transport": 0.0,
+       "commission": 0.0,
+       "weighment": 16.0,
+       "waiting_for_payment": 9.47,
+       "spoilage_on_road": 0.17
+      },
+      "payment_delay_days": 6,
+      "pickup_by_buyer": true,
+      "distance_km": 62.8
+     },
+     {
+      "bid_id": "LE12D6721-r1-B02",
+      "buyer_id": "B02",
+      "buyer_name": "Harihara Feed Mills",
+      "buyer_kind": "processor",
+      "mandi": "Harihara",
+      "price_per_qtl": 1585.0,
+      "quantity_qtl": 50.0,
+      "net_per_qtl": 1558.12,
+      "deductions": {
+       "transport": 0.0,
+       "commission": 0.0,
+       "weighment": 15.85,
+       "waiting_for_payment": 10.94,
+       "spoilage_on_road": 0.09
+      },
+      "payment_delay_days": 7,
+      "pickup_by_buyer": true,
+      "distance_km": 32.6
+     },
+     {
+      "bid_id": "LE12D6721-r1-B08",
+      "buyer_id": "B08",
+      "buyer_name": "Davangere Maize Merchants",
+      "buyer_kind": "trader",
+      "mandi": "Davangere",
+      "price_per_qtl": 1595.0,
+      "quantity_qtl": 50.0,
+      "net_per_qtl": 1549.01,
+      "deductions": {
+       "transport": 30.0,
+       "commission": 0.0,
+       "weighment": 15.95,
+       "waiting_for_payment": 0.0,
+       "spoilage_on_road": 0.04
+      },
+      "payment_delay_days": 0,
+      "pickup_by_buyer": false,
+      "distance_km": 15.0
+     },
+     {
+      "bid_id": "LE12D6721-r1-B01",
+      "buyer_id": "B01",
+      "buyer_name": "Sri Basaveshwara Traders",
+      "buyer_kind": "trader",
+      "mandi": "Davangere",
+      "price_per_qtl": 1565.0,
+      "quantity_qtl": 50.0,
+      "net_per_qtl": 1516.22,
+      "deductions": {
+       "transport": 30.0,
+       "commission": 0.0,
+       "weighment": 15.65,
+       "waiting_for_payment": 3.09,
+       "spoilage_on_road": 0.04
+      },
+      "payment_delay_days": 2,
+      "pickup_by_buyer": false,
+      "distance_km": 15.0
+     }
+    ]
+   },
+   "simulated": false
+  },
+  {
+   "seq": 19,
+   "case_id": "LE12D6721",
+   "type": "options_presented",
+   "at": "2026-12-31T23:03:51",
+   "actor": "agent",
+   "data": {
+    "recommendation": {
+     "action": "sell_now",
+     "reason": "waiting 56 days might pay (likely +Rs 156/qtl after costs) but the low end is Rs 16/qtl below today's best; sell now",
+     "horizon_days": 56,
+     "best_now_per_qtl": 1574.36,
+     "store_available": true,
+     "ranges": [
+      {
+       "horizon_days": 28,
+       "low": 1521.8,
+       "mid": 1627.9,
+       "high": 1728.8,
+       "measured_coverage": 0.8106
+      },
+      {
+       "horizon_days": 56,
+       "low": 1613.6,
+       "mid": 1786.8,
+       "high": 1944.2,
+       "measured_coverage": 0.8288
+      }
+     ],
+     "forecast": {
+      "model": "amazon/chronos-2",
+      "as_of": "2017-06-25",
+      "last_price": 1596.3333333333333,
+      "history_weeks": 156,
+      "series": [
+       1610.0,
+       1638.8,
+       1656.7,
+       1636.0,
+       1689.6,
+       1701.8,
+       1637.5,
+       1555.5,
+       1555.5,
+       1775.0,
+       1415.0,
+       1565.0,
+       1393.3,
+       1451.2,
+       1534.5,
+       1460.0,
+       1415.3,
+       1368.8,
+       1386.0,
+       1382.5,
+       1428.4,
+       1454.3,
+       1447.2,
+       1430.8,
+       1403.4,
+       1410.0,
+       1418.2,
+       1436.2,
+       1430.0,
+       1443.2,
+       1451.5,
+       1460.8,
+       1516.0,
+       1488.2,
+       1499.3,
+       1527.0,
+       1505.8,
+       1498.4,
+       1492.5,
+       1479.6,
+       1520.8,
+       1542.3,
+       1528.5,
+       1567.4,
+       1545.6,
+       1571.2,
+       1576.2,
+       1585.5,
+       1572.0,
+       1599.3,
+       1587.6,
+       1596.3
+      ],
+      "calibrated_on": "2012-2014 origins",
+      "coverage_held_out": {
+       "4": 0.8106,
+       "8": 0.8288
+      }
+     },
+     "min_gain_per_qtl": 50.0,
+     "low": 1558.7,
+     "mid": 1730.3,
+     "high": 1886.2,
+     "storage_cost": 18.7,
+     "loan_interest": 21.1,
+     "dues_check": {
+      "dues_paise": 2118300,
+      "best_sale_net_paise": 7871800,
+      "covers": true,
+      "carried_forward_paise": 0
+     }
+    }
+   },
+   "simulated": false
+  },
+  {
+   "seq": 20,
+   "case_id": "LE12D6721",
+   "type": "said",
+   "at": "2026-12-31T23:03:51",
+   "actor": "agent",
+   "data": {
+    "kn": "ಸಾರಿಗೆ ಮತ್ತು ಕಡಿತ ಕಳೆದು ನಿಮ್ಮ ಕೈಗೆ ಸಿಗುವ ಹಣ: 1. Manjunath (matched): ಕೈಗೆ ಸಿಗುವುದು ಕ್ವಿಂಟಾಲ್‌ಗೆ ₹1,574. 2. Harappanahalli Starch Works: ಕೈಗೆ ಸಿಗುವುದು ಕ್ವಿಂಟಾಲ್‌ಗೆ ₹1,574. 3. Harihara Feed Mills: ಕೈಗೆ ಸಿಗುವುದು ಕ್ವಿಂಟಾಲ್‌ಗೆ ₹1,558. Manjunath ಅವರು ಅತ್ಯುತ್ತಮ ಬೆಲೆಗೆ ಸಮ ಮಾಡಿದ್ದಾರೆ. ಕಾಯುವುದರಿಂದ ಹೆಚ್ಚು ಸಿಗಬಹುದು, ಆದರೆ ಬೆಲೆ ಇಳಿಯುವ ಅಪಾಯವೂ ಇದೆ. ಈಗ ಮಾರುವುದು ಸುರಕ್ಷಿತ. ಯಾವುದು ಬೇಕು ಎಂದು ಹೇಳಿ.",
+    "en": "After transport and deductions, what you keep: 1. Manjunath (matched): you keep ₹1,574 per quintal. 2. Harappanahalli Starch Works: you keep ₹1,574 per quintal. 3. Harihara Feed Mills: you keep ₹1,558 per quintal. Manjunath matched the best price. Waiting might get more, but the price could also fall. Selling now is the safe choice. Tell me which one you want."
+   },
+   "simulated": false
+  },
+  {
+   "seq": 21,
+   "case_id": "LE12D6721",
+   "type": "plan",
+   "at": "2026-12-31T23:03:51",
+   "actor": "agent",
+   "data": {
+    "steps": [
+     "farmer chooses sell or store",
+     "confirm buyer",
+     "book truck or warehouse"
+    ]
+   },
+   "simulated": false
+  },
+  {
+   "seq": 22,
+   "case_id": "LE12D6721",
+   "type": "approval",
+   "at": "2026-12-31T23:03:51",
+   "actor": "farmer",
+   "data": {
+    "approval_id": "A6fb97058",
+    "gate": "store_and_pledge",
+    "amount_paise": 5600000,
+    "by": "farmer",
+    "channel": "tap",
+    "at": "2026-12-31T23:03:51",
+    "utterance": ""
+   },
+   "simulated": false
+  },
+  {
+   "seq": 23,
+   "case_id": "LE12D6721",
+   "type": "approval",
+   "at": "2026-12-31T23:03:51",
+   "actor": "operator",
+   "data": {
+    "approval_id": "Aabf0c35d",
+    "gate": "store_and_pledge",
+    "amount_paise": 5600000,
+    "by": "operator",
+    "channel": "cafe",
+    "at": "2026-12-31T23:03:51",
+    "utterance": "cafe-davangere-01"
+   },
+   "simulated": false
+  },
+  {
+   "seq": 24,
+   "case_id": "LE12D6721",
+   "type": "approval_used",
+   "at": "2026-12-31T23:03:51",
+   "actor": "agent",
+   "data": {
+    "approval_id": "A6fb97058",
+    "gate": "store_and_pledge"
+   },
+   "simulated": false
+  },
+  {
+   "seq": 25,
+   "case_id": "LE12D6721",
+   "type": "approval_used",
+   "at": "2026-12-31T23:03:51",
+   "actor": "agent",
+   "data": {
+    "approval_id": "Aabf0c35d",
+    "gate": "store_and_pledge"
+   },
+   "simulated": false
+  },
+  {
+   "seq": 26,
+   "case_id": "LE12D6721",
+   "type": "farmer_chose",
+   "at": "2026-12-31T23:03:51",
+   "actor": "farmer",
+   "data": {
+    "action": "store"
+   },
+   "simulated": false
+  },
+  {
+   "seq": 27,
+   "case_id": "LE12D6721",
+   "type": "warehouse_booked",
+   "at": "2026-12-31T23:03:51",
+   "actor": "system:warehouse",
+   "data": {
+    "simulated": true,
+    "warehouse": "KSWC Davangere (WDRA registered)",
+    "slot": "G13",
+    "ewr_no": "EWR-KA-38157981",
+    "repository": "simulated eNWR repository"
+   },
+   "simulated": true
+  },
+  {
+   "seq": 28,
+   "case_id": "LE12D6721",
+   "type": "recovery",
+   "at": "2026-12-31T23:03:51",
+   "actor": "agent",
+   "data": {
+    "what": "loan_reject",
+    "reason": "lender declined the pledge"
+   },
+   "simulated": false
+  },
+  {
+   "seq": 29,
+   "case_id": "LE12D6721",
+   "type": "loan_decided",
+   "at": "2026-12-31T23:03:51",
+   "actor": "system:lender",
+   "data": {
+    "simulated": true,
+    "approved": false,
+    "reason": "lender declined the pledge"
+   },
+   "simulated": true
+  },
+  {
+   "seq": 30,
+   "case_id": "LE12D6721",
+   "type": "back_to_farmer",
+   "at": "2026-12-31T23:03:51",
+   "actor": "agent",
+   "data": {
+    "why": "lender declined the pledge",
+    "recommendation": {
+     "action": "sell_now",
+     "reason": "waiting 56 days might pay (likely +Rs 156/qtl after costs) but the low end is Rs 16/qtl below today's best; sell now",
+     "horizon_days": 56,
+     "best_now_per_qtl": 1574.36,
+     "store_available": false,
+     "ranges": [
+      {
+       "horizon_days": 28,
+       "low": 1521.8,
+       "mid": 1627.9,
+       "high": 1728.8,
+       "measured_coverage": 0.8106
+      },
+      {
+       "horizon_days": 56,
+       "low": 1613.6,
+       "mid": 1786.8,
+       "high": 1944.2,
+       "measured_coverage": 0.8288
+      }
+     ],
+     "forecast": {
+      "model": "amazon/chronos-2",
+      "as_of": "2017-06-25",
+      "last_price": 1596.3333333333333,
+      "history_weeks": 156,
+      "series": [
+       1610.0,
+       1638.8,
+       1656.7,
+       1636.0,
+       1689.6,
+       1701.8,
+       1637.5,
+       1555.5,
+       1555.5,
+       1775.0,
+       1415.0,
+       1565.0,
+       1393.3,
+       1451.2,
+       1534.5,
+       1460.0,
+       1415.3,
+       1368.8,
+       1386.0,
+       1382.5,
+       1428.4,
+       1454.3,
+       1447.2,
+       1430.8,
+       1403.4,
+       1410.0,
+       1418.2,
+       1436.2,
+       1430.0,
+       1443.2,
+       1451.5,
+       1460.8,
+       1516.0,
+       1488.2,
+       1499.3,
+       1527.0,
+       1505.8,
+       1498.4,
+       1492.5,
+       1479.6,
+       1520.8,
+       1542.3,
+       1528.5,
+       1567.4,
+       1545.6,
+       1571.2,
+       1576.2,
+       1585.5,
+       1572.0,
+       1599.3,
+       1587.6,
+       1596.3
+      ],
+      "calibrated_on": "2012-2014 origins",
+      "coverage_held_out": {
+       "4": 0.8106,
+       "8": 0.8288
+      }
+     },
+     "min_gain_per_qtl": 50.0,
+     "low": 1558.7,
+     "mid": 1730.3,
+     "high": 1886.2,
+     "storage_cost": 18.7,
+     "loan_interest": 21.1,
+     "dues_check": {
+      "dues_paise": 2118300,
+      "best_sale_net_paise": 7871800,
+      "covers": true,
+      "carried_forward_paise": 0
+     }
+    }
+   },
+   "simulated": false
+  },
+  {
+   "seq": 31,
+   "case_id": "LE12D6721",
+   "type": "said",
+   "at": "2026-12-31T23:03:51",
+   "actor": "agent",
+   "data": {
+    "kn": "ಗೋದಾಮಿನ ಸಾಲ ಸಿಗಲಿಲ್ಲ. ಈಗ ಮಾರುವ ಆಯ್ಕೆಗಳನ್ನು ಹೇಳುತ್ತೇನೆ.",
+    "en": "The warehouse loan was declined. Here are the options to sell now."
+   },
+   "simulated": false
+  }
+ ],
+ "pending": {
+  "kind": "choose",
+  "options": [
+   {
+    "n": 1,
+    "bid_id": "LE12D6721-match-T01",
+    "buyer_name": "Manjunath (matched)",
+    "net_per_qtl": 1574.36,
+    "price_per_qtl": 1600.0,
+    "amount_paise": 8000000
+   },
+   {
+    "n": 2,
+    "bid_id": "LE12D6721-r1-B07",
+    "buyer_name": "Harappanahalli Starch Works",
+    "net_per_qtl": 1574.36,
+    "price_per_qtl": 1600.0,
+    "amount_paise": 8000000
+   },
+   {
+    "n": 3,
+    "bid_id": "LE12D6721-r1-B02",
+    "buyer_name": "Harihara Feed Mills",
+    "net_per_qtl": 1558.12,
+    "price_per_qtl": 1585.0,
+    "amount_paise": 7925000
+   }
+  ],
+  "store": null,
+  "recommended": "sell_now"
+ },
+ "terminal": false
+}

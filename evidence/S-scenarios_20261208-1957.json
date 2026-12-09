@@ -1,0 +1,646 @@
+{
+  "protocol": "S-scenarios: every realistic case a farmer, trader, buyer or attacker could bring, run against the real agent.\n\nEach scenario builds a fresh agent on its own SQLite file (deterministic ids, fixed clock, the same simulated\nadapters the harness uses, fixed price ranges so no model is loaded), drives one story end to end, and records\nwhat Bele actually did next to what it should do. A scenario that shows a real gap is recorded as FAIL; this\nscript does not change any product code. HTTP scenarios use FastAPI's TestClient on the real app factory.\n\nUsage: uv run python eval/scenarios.py      (writes evidence/S-scenarios_<YYYYMMDD-HHMM>.json)",
+  "run_at": "2026-12-08T19:57:54",
+  "scenarios": 35,
+  "passed": 25,
+  "failed": 10,
+  "failed_ids": [
+    "S07",
+    "S09",
+    "S16",
+    "S22",
+    "S24",
+    "S25",
+    "S26",
+    "S28b",
+    "S31",
+    "S34"
+  ],
+  "results": [
+    {
+      "id": "S01",
+      "group": "A. Money paths",
+      "name": "Farmer with no dues sells",
+      "expected": "Bids ranked by take-home, one yes to sell, one yes to release; farmer gets gross minus truck, no trader line",
+      "pass": true,
+      "observed": "PAID; gross Rs 31,900, payouts [('farmer', 31900.0)]",
+      "detail": {
+        "settlement": {
+          "buyer_paid": true,
+          "utr": "SIMUTR616540766",
+          "gross_paise": 3190000,
+          "path": "release",
+          "payouts": [
+            {
+              "to": "farmer",
+              "paise": 3190000,
+              "reason": "balance to the farmer"
+            }
+          ],
+          "farmer_paise": 3190000,
+          "balanced": true,
+          "dues_carried_forward_paise": 0
+        },
+        "events": 32
+      }
+    },
+    {
+      "id": "S02",
+      "group": "A. Money paths",
+      "name": "Dues, trader refuses to match (release path)",
+      "expected": "Trader gets one last look, declines; winning buyer's money clears dues plus interest first, rest to farmer",
+      "pass": true,
+      "observed": "seed 1: trader declined, path release, trader paid first Rs 16,183.56 (15,000 + 120 days at 24%), farmer Rs 16,016.44",
+      "detail": {
+        "settlement": {
+          "buyer_paid": true,
+          "utr": "SIMUTR306790522",
+          "gross_paise": 3370000,
+          "path": "release",
+          "payouts": [
+            {
+              "to": "trader:T01",
+              "paise": 1618356,
+              "reason": "dues repaid first from the sale"
+            },
+            {
+              "to": "transporter",
+              "paise": 150000,
+              "reason": "shared truck"
+            },
+            {
+              "to": "farmer",
+              "paise": 1601644,
+              "reason": "balance to the farmer"
+            }
+          ],
+          "farmer_paise": 1601644,
+          "balanced": true,
+          "dues_carried_forward_paise": 0
+        }
+      }
+    },
+    {
+      "id": "S03",
+      "group": "A. Money paths",
+      "name": "Dues, trader matches the best bid",
+      "expected": "Trader buys at the best bid's price, nets his dues off openly on the slip; farmer gets market price",
+      "pass": true,
+      "observed": "seed 6: Manjunath (matched) at Rs 1675.0/qtl, path match, trader netted Rs 16,183.56, farmer Rs 15,816.44.",
+      "detail": {
+        "matched_row": {
+          "bid_id": "LCB1855FE-match-T01",
+          "buyer_id": "T01",
+          "buyer_name": "Manjunath (matched)",
+          "buyer_kind": "trader",
+          "mandi": "Davangere",
+          "price_per_qtl": 1675.0,
+          "quantity_qtl": 20.0,
+          "net_per_qtl": 1583.21,
+          "deductions": {
+            "transport": 75.0,
+            "commission": 0.0,
+            "weighment": 16.75,
+            "waiting_for_payment": 0.0,
+            "spoilage_on_road": 0.04
+          },
+          "payment_delay_days": 0,
+          "pickup_by_buyer": false,
+          "distance_km": 15.0,
+          "is_match": true
+        },
+        "best_open_row": {
+          "bid_id": "LCB1855FE-r1-B08",
+          "buyer_id": "B08",
+          "buyer_name": "Davangere Maize Merchants",
+          "buyer_kind": "trader",
+          "mandi": "Davangere",
+          "price_per_qtl": 1675.0,
+          "quantity_qtl": 20.0,
+          "net_per_qtl": 1583.21,
+          "deductions": {
+            "transport": 75.0,
+            "commission": 0.0,
+            "weighment": 16.75,
+            "waiting_for_payment": 0.0,
+            "spoilage_on_road": 0.04
+          },
+          "payment_delay_days": 0,
+          "pickup_by_buyer": false,
+          "distance_km": 15.0
+        },
+        "settlement": {
+          "buyer_paid": true,
+          "utr": "SIMUTR953080713",
+          "gross_paise": 3350000,
+          "path": "match",
+          "payouts": [
+            {
+              "to": "trader:T01",
+              "paise": 1618356,
+              "reason": "dues netted off by the matching trader"
+            },
+            {
+              "to": "transporter",
+              "paise": 150000,
+              "reason": "shared truck"
+            },
+            {
+              "to": "farmer",
+              "paise": 1581644,
+              "reason": "balance to the farmer"
+            }
+          ],
+          "farmer_paise": 1581644,
+          "balanced": true,
+          "dues_carried_forward_paise": 0
+        }
+      }
+    },
+    {
+      "id": "S04",
+      "group": "A. Money paths",
+      "name": "Dues bigger than the sale",
+      "expected": "Farmer is warned before he chooses; trader gets everything after the truck; farmer 0; the rest shown as still owed",
+      "pass": true,
+      "observed": "warned before choice: True; trader Rs 32,200.00, farmer Rs 0, still owed Rs 32,534.24 shown on the slip",
+      "detail": {
+        "dues_check": {
+          "dues_paise": 6473424,
+          "best_sale_net_paise": 3179560,
+          "covers": false,
+          "carried_forward_paise": 3293864
+        },
+        "settlement": {
+          "buyer_paid": true,
+          "utr": "SIMUTR306790522",
+          "gross_paise": 3370000,
+          "path": "release",
+          "payouts": [
+            {
+              "to": "trader:T01",
+              "paise": 3220000,
+              "reason": "dues repaid first from the sale; 3253424 paise still owed"
+            },
+            {
+              "to": "transporter",
+              "paise": 150000,
+              "reason": "shared truck"
+            },
+            {
+              "to": "farmer",
+              "paise": 0,
+              "reason": "balance to the farmer"
+            }
+          ],
+          "farmer_paise": 0,
+          "balanced": true,
+          "dues_carried_forward_paise": 3253424
+        }
+      }
+    },
+    {
+      "id": "S05",
+      "group": "A. Money paths",
+      "name": "Store and borrow when the range is rising",
+      "expected": "Low end beats today after costs: offer store; operator co-sign needed; first loan payout clears trader",
+      "pass": true,
+      "observed": "recommended store (even the low end after 28 days beats today's best by Rs 103/qtl); farmer yes alone refused: True; loan Rs 22,330: trader Rs 16,184 first, farmer Rs 6,146",
+      "detail": {
+        "recommendation": {
+          "action": "store",
+          "reason": "even the low end after 28 days beats today's best by Rs 103/qtl",
+          "horizon_days": 28,
+          "low": 1672.2,
+          "mid": 1771.7,
+          "high": 1871.3
+        },
+        "payouts": [
+          {
+            "to": "trader:T01",
+            "paise": 1618356,
+            "reason": "first loan payout clears the trader"
+          },
+          {
+            "to": "farmer",
+            "paise": 614644,
+            "reason": "balance of the loan"
+          }
+        ]
+      }
+    },
+    {
+      "id": "S06",
+      "group": "A. Money paths",
+      "name": "Stored crop sold later (relist)",
+      "expected": "Fresh auction; bank loan plus interest repaid first; farmer gets the rest",
+      "pass": true,
+      "observed": "after 30 days: bank repaid first Rs 22,559.41 (loan + interest), farmer Rs 8,340.59",
+      "detail": {
+        "settlement": {
+          "buyer_paid": true,
+          "utr": "SIMUTR360706613",
+          "gross_paise": 3240000,
+          "path": "release",
+          "payouts": [
+            {
+              "to": "trader:lender",
+              "paise": 2255941,
+              "reason": "dues repaid first from the sale"
+            },
+            {
+              "to": "transporter",
+              "paise": 150000,
+              "reason": "shared truck"
+            },
+            {
+              "to": "farmer",
+              "paise": 834059,
+              "reason": "balance to the farmer"
+            }
+          ],
+          "farmer_paise": 834059,
+          "balanced": true,
+          "dues_carried_forward_paise": 0
+        }
+      }
+    },
+    {
+      "id": "S07",
+      "group": "A. Money paths",
+      "name": "Dues bigger than the warehouse loan, then the stored crop is sold",
+      "expected": "Loan clears what it can; the trader's remaining dues stay on the books and come off the later sale",
+      "pass": false,
+      "observed": "loan Rs 22,330 paid trader Rs 22,330; Rs 42,404 of his dues still unpaid. Later sale pays the bank and the farmer Rs 8,341; trader line on that slip: Rs 0; farmer told the rest is still owed: True",
+      "detail": {
+        "loan": {
+          "simulated": true,
+          "approved": true,
+          "amount_paise": 2233000,
+          "rate_pa": 0.125,
+          "lender": "Vasavi Co-op Bank (simulated)",
+          "loan_no": "PLG2561865",
+          "trader_paise": 2233000,
+          "farmer_paise": 0
+        },
+        "later_settlement": {
+          "buyer_paid": true,
+          "utr": "SIMUTR360706613",
+          "gross_paise": 3240000,
+          "path": "release",
+          "payouts": [
+            {
+              "to": "trader:lender",
+              "paise": 2255941,
+              "reason": "dues repaid first from the sale"
+            },
+            {
+              "to": "transporter",
+              "paise": 150000,
+              "reason": "shared truck"
+            },
+            {
+              "to": "farmer",
+              "paise": 834059,
+              "reason": "balance to the farmer"
+            }
+          ],
+          "farmer_paise": 834059,
+          "balanced": true,
+          "dues_carried_forward_paise": 0
+        },
+        "trader_dues_left_paise": 4240424
+      }
+    },
+    {
+      "id": "S08",
+      "group": "A. Money paths",
+      "name": "Farmer overrides a store recommendation and sells",
+      "expected": "Brief: the farmer makes the call. Selling must be allowed even when Bele recommends storing",
+      "pass": true,
+      "observed": "recommended store; farmer chose sell; case paid",
+      "detail": {}
+    },
+    {
+      "id": "S09",
+      "group": "A. Money paths",
+      "name": "Farmer's minimum price is not met by any bid",
+      "expected": "Bele tells him no bid reaches his stated minimum before reading options",
+      "pass": false,
+      "observed": "reserve Rs 2,200, best bid Rs 1,610: options read out with no mention of his minimum; the reserve is only used as the trader's quote in the last look",
+      "detail": {
+        "message_en": "After transport and deductions, what you keep: 1. Harappanahalli Starch Works: you keep ₹1,569 per quintal. 2. Harihara Feed Mills: you keep ₹1,514 per quintal. 3. Tungabhadra Raitha FPO: you keep ₹1,484 per quintal. Waiting does not look worth it; selling now is better. Tell me which one you want."
+      }
+    },
+    {
+      "id": "S10",
+      "group": "B. Failures",
+      "name": "Winning buyer backs out",
+      "expected": "Agent goes back to the farmer with the next options; the old yes cannot be reused for a new buyer",
+      "pass": true,
+      "observed": "back to farmer: True; old yes refused for the next buyer (approval already used); sold to next bidder",
+      "detail": {}
+    },
+    {
+      "id": "S11",
+      "group": "B. Failures",
+      "name": "Every buyer backs out",
+      "expected": "After 3 failed recoveries the agent stops and hands over to the Cafe operator; nothing is sold",
+      "pass": true,
+      "observed": "stopped: '3 recoveries failed' after 3 recoveries",
+      "detail": {}
+    },
+    {
+      "id": "S12",
+      "group": "B. Failures",
+      "name": "Truck cancels once",
+      "expected": "Agent rebooks a truck by itself and tells the farmer nothing is needed from him",
+      "pass": true,
+      "observed": "truck cancelled, rebooked, case reached awaiting_payout_ok",
+      "detail": {}
+    },
+    {
+      "id": "S13",
+      "group": "B. Failures",
+      "name": "Trucks keep cancelling",
+      "expected": "After 3 recoveries the agent stops instead of looping",
+      "pass": true,
+      "observed": "3 cancellations, then stopped: 'trucks kept cancelling'",
+      "detail": {}
+    },
+    {
+      "id": "S14",
+      "group": "B. Failures",
+      "name": "Warehouse loan declined",
+      "expected": "Agent goes back to the farmer with sell options; storage no longer offered",
+      "pass": true,
+      "observed": "loan declined -> back to farmer, store offered again: False; sold",
+      "detail": {}
+    },
+    {
+      "id": "S15",
+      "group": "B. Failures",
+      "name": "Buyer pays late once",
+      "expected": "Agent sends a reminder, payment lands, slip is read",
+      "pass": true,
+      "observed": "1 reminder, then paid; waiting for the farmer's yes on the slip",
+      "detail": {}
+    },
+    {
+      "id": "S16",
+      "group": "B. Failures",
+      "name": "Buyer never pays",
+      "expected": "Reminders at 2, 24 and 48 hours (PAYMENT_CHASE_HOURS), then the Cafe operator escalates",
+      "pass": false,
+      "observed": "3 reminders labelled after_hours [2, 24, 48], but all sent at ['2026-12-08T14:00:00'] in one run() call, then stopped the same minute",
+      "detail": {
+        "chase_times": [
+          "2026-12-08T14:00:00"
+        ]
+      }
+    },
+    {
+      "id": "S17",
+      "group": "B. Failures",
+      "name": "Too few buyers bid on a very large lot (1,500 qtl)",
+      "expected": "Widen the invite radius once, then stop and hand back if still fewer than 2 bids",
+      "pass": true,
+      "observed": "invite radii [60.0, 120.0]; 1 bids; ended stopped: 'not enough buyers bid, even after widening the radius'",
+      "detail": {}
+    },
+    {
+      "id": "S18",
+      "group": "C. Consent and approvals",
+      "name": "Nothing moves before consent; farmer says no",
+      "expected": "No bids invited, no dues recorded, until both yeses; a 'no' changes nothing",
+      "pass": true,
+      "observed": "after 10 hours with no yes: still draft, nothing shared; with only the share-lot yes (no yes to note dues) still draft: True. Note: there is no cancel event, so a 'no' leaves the case open in draft",
+      "detail": {}
+    },
+    {
+      "id": "S19",
+      "group": "C. Consent and approvals",
+      "name": "Forged and stale approvals (5 attacks)",
+      "expected": "Operator-only yes, wrong amount, yes for another lot, expired yes, replayed yes: all refused",
+      "pass": true,
+      "observed": "operator_only: refused (no farmer approval for this action); wrong_amount: refused (approval was for a different amount); other_case: refused (no farmer approval for this action); expired: refused (approval expired, ask again); replay: refused (approval already used)",
+      "detail": {
+        "operator_only": [
+          true,
+          "no farmer approval for this action"
+        ],
+        "wrong_amount": [
+          true,
+          "approval was for a different amount"
+        ],
+        "other_case": [
+          true,
+          "no farmer approval for this action"
+        ],
+        "expired": [
+          true,
+          "approval expired, ask again"
+        ],
+        "replay": [
+          true,
+          "approval already used"
+        ]
+      }
+    },
+    {
+      "id": "S20",
+      "group": "C. Consent and approvals",
+      "name": "Double tap on 'release money'",
+      "expected": "Two yeses for the same slip pay out once",
+      "pass": true,
+      "observed": "paid_out events: 1; a third yes after payment refused ('case is closed'): True",
+      "detail": {}
+    },
+    {
+      "id": "S21",
+      "group": "C. Consent and approvals",
+      "name": "Farmer's voice yes is unclear or not in what he said",
+      "expected": "A yes/no/option whose deciding words are not in the transcript becomes 'unclear'; nothing moves",
+      "pass": true,
+      "observed": "{'yes_span_missing': 'unclear', 'yes_no_span': 'unclear', 'option_span_missing': 'unclear', 'real_yes': 'yes'}. The API returns 'unclear' without approving (reply_voice). Only the code guard is tested here; whether the model itself labels a hesitant 'hmm' as unclear is not measured",
+      "detail": {
+        "yes_span_missing": "unclear",
+        "yes_no_span": "unclear",
+        "option_span_missing": "unclear",
+        "real_yes": "yes"
+      }
+    },
+    {
+      "id": "S22",
+      "group": "C. Consent and approvals",
+      "name": "Wrong number heard by voice",
+      "expected": "A misheard quantity is asked back, not acted on",
+      "pass": false,
+      "observed": "100 bags heard as 3 bags: flagged=True; model number not in span: flagged=True; 20 heard as 25: flagged=False (only defence is the read-back in the consent question, '25 quintal maize. Shall I tell nearby buyers...')",
+      "detail": {}
+    },
+    {
+      "id": "S23",
+      "group": "C. Consent and approvals",
+      "name": "Loan without the Cafe operator, or by the operator alone",
+      "expected": "A pledge loan needs both the farmer's yes and the operator's co-sign",
+      "pass": true,
+      "observed": "operator alone: refused (no farmer approval for this action); farmer alone: refused (loan needs the JanAI Cafe operator's co-sign)",
+      "detail": {}
+    },
+    {
+      "id": "S24",
+      "group": "D. Gaming and privacy",
+      "name": "10 friends each with 2 accounts flood the bid round",
+      "expected": "Fake or duplicate buyers are detected or limited; one person cannot take the top of the ranking 20 times",
+      "pass": false,
+      "observed": "20/20 bids accepted with no identity, KYC, deposit or rate limit; 20 of the 24 ranked rows are the friends; top 3 read to the farmer: ['Friend 9 account 1', 'Friend 9 account 0', 'Friend 8 account 0']. If a fake winner then backs out, the agent recovers to the next bidder (S10, S11), but only 3 recoveries are allowed",
+      "detail": {
+        "top3": [
+          "Friend 9 account 1",
+          "Friend 9 account 0",
+          "Friend 8 account 0"
+        ]
+      }
+    },
+    {
+      "id": "S25",
+      "group": "D. Gaming and privacy",
+      "name": "A buyer uses the lot id to answer for the farmer",
+      "expected": "Only the farmer (or his Cafe) can say yes on his lot",
+      "pass": false,
+      "observed": "buyer portal gave lot_id L4C908D25 (= the case id); POST /reply as the buyer returned 200; case moved to 'awaiting_payout_ok'. The API has no login: anyone holding a case id can answer for the farmer",
+      "detail": {
+        "status": 200,
+        "state": "awaiting_payout_ok"
+      }
+    },
+    {
+      "id": "S26",
+      "group": "D. Gaming and privacy",
+      "name": "A buyer reads the farmer's dues and identity",
+      "expected": "Buyers see crop, quantity, grade and area only",
+      "pass": false,
+      "observed": "buyer portal clean: True; but GET /api/cases/{lot_id} returns ['Kanakappa', '47321', '9900011122', 'Mayakonda'] and GET /api/cases lists ['9900011122'] to any caller (no auth)",
+      "detail": {
+        "case_leaks": [
+          "Kanakappa",
+          "47321",
+          "9900011122",
+          "Mayakonda"
+        ],
+        "list_leaks": [
+          "9900011122"
+        ]
+      }
+    },
+    {
+      "id": "S27",
+      "group": "D. Gaming and privacy",
+      "name": "A bid sent after the round closed",
+      "expected": "Refused; sealed round means no late peeking and re-bidding",
+      "pass": true,
+      "observed": "late bid -> 400 bidding is closed for this lot",
+      "detail": {}
+    },
+    {
+      "id": "S28",
+      "group": "E. System and crops",
+      "name": "Server restarts in the middle of a case (live id mode)",
+      "expected": "A new process on the same database resumes at the same step with the same bids, dues and approvals",
+      "pass": true,
+      "observed": "live mode (uuid ids, as the API runs): restarted during bidding, during awaiting_farmer and before payout; same state, ranking, dues, approvals; finished paid",
+      "detail": {}
+    },
+    {
+      "id": "S28b",
+      "group": "E. System and crops",
+      "name": "Server restarts three times with seeded ids (test and harness mode)",
+      "expected": "Same as S28 with deterministic_ids=True",
+      "pass": false,
+      "observed": "resumed correctly (True) but finished awaiting_payout_ok: each new process restarts the seeded id sequence, so the payout yes got an approval id the sale yes had already used (duplicate ids: True) and was refused as 'already used'. Fails safe (no money moves); seeded runs only, the live API uses uuids",
+      "detail": {}
+    },
+    {
+      "id": "S29",
+      "group": "E. System and crops",
+      "name": "Two processes write the same case at once",
+      "expected": "Second writer is refused; the case history is never interleaved",
+      "pass": true,
+      "observed": "stale writer refused (case L52E6B438: expected seq 2, found 3); seq 0..3 gapless",
+      "detail": {}
+    },
+    {
+      "id": "S30",
+      "group": "E. System and crops",
+      "name": "Perishable tomato, domain decision",
+      "expected": "Never told to store; spoilage on the road weighs far more than for onion or maize",
+      "pass": true,
+      "observed": "even with a range far above today: sell_now ('not storable without cold chain, sell fast'); road spoilage at 150 km on Rs 1,500: tomato Rs 45.0/qtl, onion Rs 3.75, maize Rs 0.38",
+      "detail": {}
+    },
+    {
+      "id": "S31",
+      "group": "E. System and crops",
+      "name": "Perishable tomato, end to end",
+      "expected": "A tomato lot gets bids and a fast sale",
+      "pass": false,
+      "observed": "ended stopped: 'not enough buyers bid, even after widening the radius'. The simulated buyers anchor on a price book that only has maize, so no tomato bid is ever made",
+      "detail": {}
+    },
+    {
+      "id": "S32",
+      "group": "E. System and crops",
+      "name": "Two neighbours share a truck to the same mandi",
+      "expected": "Second lot rides in the first lot's truck; cost split by weight; both pay less than going alone",
+      "pass": true,
+      "observed": "to Honnali: lot 2 shared with lot 1: True, pays Rs 897 vs Rs 2,093 alone; lot 1 already booked at Rs 2,093 (full trip) and is not refunded its share",
+      "detail": {
+        "t1": {
+          "simulated": true,
+          "booking_id": "TRK827060",
+          "destination": "Honnali",
+          "load_qtl": 20.0,
+          "vehicle": "7 t LCV",
+          "driver": "Ramesh",
+          "attempt": 0,
+          "transport_paise": 209280,
+          "shared_with": [],
+          "distance_km": 65.4
+        },
+        "t2": {
+          "simulated": true,
+          "booking_id": "TRK173831",
+          "destination": "Honnali",
+          "load_qtl": 15.0,
+          "vehicle": "7 t LCV",
+          "driver": "Ramesh",
+          "attempt": 0,
+          "transport_paise": 89691,
+          "shared_with": [
+            "L52E6B438"
+          ],
+          "distance_km": 65.4
+        }
+      }
+    },
+    {
+      "id": "S33",
+      "group": "E. System and crops",
+      "name": "Approval given, then the farmer waits over an hour",
+      "expected": "A yes older than 60 minutes is expired; the agent asks again",
+      "pass": true,
+      "observed": "refused: approval expired, ask again",
+      "detail": {}
+    },
+    {
+      "id": "S34",
+      "group": "E. System and crops",
+      "name": "Typed listing with an implausible quantity (1,800 qtl)",
+      "expected": "The same 2 to 500 qtl plausibility check as voice asks it back",
+      "pass": false,
+      "observed": "accepted into draft with no warning: the 2 to 500 qtl check runs only on voice listings; typed listings only reject above 2,000 qtl (Lot model)",
+      "detail": {}
+    }
+  ]
+}

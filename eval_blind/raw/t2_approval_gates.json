@@ -1,0 +1,97 @@
+[
+ {
+  "check": "draft lot invisible to buyers before consent",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "check": "bid on draft (unconsented) lot refused",
+  "pass": true,
+  "detail": "400 {\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"bidding is closed for this lot\"}}"
+ },
+ {
+  "check": "consent no -> no invites, no bids",
+  "pass": true,
+  "detail": "draft"
+ },
+ {
+  "check": "choose option=0 rejected with 4xx",
+  "pass": false,
+  "detail": "200 {\"case_id\":\"L5DDB5660\",\"farmer_id\":\"t2-bounds\",\"state\":\"awaiting_payout_ok\",\"lot\":{\"crop\":\"maize\",\"quantity_qtl\":20.0,\"ready_date\":null,\"grade\":null,\""
+ },
+ {
+  "check": "choose option=-1 rejected with 4xx",
+  "pass": true,
+  "detail": "400 {\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"please answer yes or no\"}}"
+ },
+ {
+  "check": "choose option=99 rejected with 4xx",
+  "pass": true,
+  "detail": "400 {\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"please answer yes or no\"}}"
+ },
+ {
+  "check": "choose option=None rejected with 4xx",
+  "pass": true,
+  "detail": "400 {\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"please answer yes or no\"}}"
+ },
+ {
+  "check": "plain 'yes' at choose gate does not pick a buyer silently",
+  "pass": false,
+  "detail": "200 chosen={'action': 'sell', 'bid_id': 'L5DDB5660-r1-B07', 'attempt': 0}"
+ },
+ {
+  "check": "extra fields ignored (no 5xx)",
+  "pass": true,
+  "detail": "400"
+ },
+ {
+  "check": "payout gate amount equals settlement farmer share",
+  "pass": false,
+  "detail": "None vs 0"
+ },
+ {
+  "check": "12 concurrent yes -> exactly 1 paid_out event",
+  "pass": true,
+  "detail": "paid_out=1 codes=[400, 400, 400, 400, 400, 400, 400, 400, 400, 400, 400, 400]"
+ },
+ {
+  "check": "replay after paid refused",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "check": "party other than farmer cannot choose/approve (any auth at all)",
+  "pass": false,
+  "detail": "200: a buyer client with only the lot id drove the farmer's choice"
+ },
+ {
+  "check": "client cannot set approval channel=voice without audio",
+  "pass": false,
+  "detail": "[{\"approval_id\": \"Ac3db827c\", \"gate\": \"release_payout\", \"amount_paise\": 72500, \"by\": \"farmer\", \"channel\": \"voice\", \"at\": \"2026-12-11T03:02:43\", \"utterance\": \"haudu, kalisi (FORGED - no audio)\"}]"
+ },
+ {
+  "check": "cosign by unknown operator id refused",
+  "pass": false,
+  "detail": "200 {\"case_id\":\"L19C1A70B\",\"farmer_id\":\"t2-cosign\",\"state\":\"awaiting_loan_payout_ok\",\"lot\":{\"crop\":\"maize\",\"quantity_qtl\":50.0,\"ready_date\":null,\"grade\":null,\"home_"
+ },
+ {
+  "check": "operator cosign alone does not store/borrow",
+  "pass": true,
+  "detail": "200 loan=None"
+ },
+ {
+  "check": "after stray cosign, farmer can still sell",
+  "pass": true,
+  "detail": "{'action': 'sell', 'bid_id': 'LDC490EC3-r1-B07', 'attempt': 0}"
+ },
+ {
+  "check": "choice after 10 idle days is re-confirmed or refused (bids stale)",
+  "pass": false,
+  "detail": "200 state=awaiting_payout_ok pending={'kind': 'payout', 'gates': ['release_payout'], 'amount_paise': 0, 'to_farmer_paise': 0, 'to_trader_paise': 0}"
+ },
+ {
+  "check": "demo clock control not exposed without auth",
+  "pass": false,
+  "detail": "200: any client can move the system clock (expires approvals, closes bid rounds)"
+ }
+]

@@ -80,3 +80,55 @@ class CaseStore:
             for e in new:
                 c.execute(events.insert().values(case_id=case_id, seq=e.seq, type=e.type, at=e.at, actor=e.actor,
                                                  data=json.dumps(e.data, default=str), simulated=e.simulated))
+
+
+settings = Table(
+    "settings", meta,
+    Column("key", String, primary_key=True),
+    Column("value", Text, nullable=False),
+)
+
+buyers = Table(
+    "buyers", meta,
+    Column("buyer_id", String, primary_key=True),
+    Column("name", String, nullable=False),
+    Column("kind", String, nullable=False),
+    Column("mandi", String, nullable=False),
+    Column("registered_by", String, nullable=False),
+    Column("created_at", DateTime, nullable=False),
+)
+
+
+class ServerStore:
+    """Small server-side records next to the case events: settings (the signing secret, the demo clock offset)
+    and the buyers the Cafe has onboarded. Same database as the cases, so a restart keeps all of it."""
+
+    def __init__(self, engine: Engine) -> None:
+        self.engine = engine
+        meta.create_all(engine)
+
+    def get(self, key: str) -> str | None:
+        with self.engine.connect() as c:
+            return c.execute(select(settings.c.value).where(settings.c.key == key)).scalar()
+
+    def put(self, key: str, value: str) -> None:
+        with self.engine.begin() as c:
+            if c.execute(select(settings.c.key).where(settings.c.key == key)).first():
+                c.execute(settings.update().where(settings.c.key == key).values(value=value))
+            else:
+                c.execute(settings.insert().values(key=key, value=value))
+
+    def add_buyer(self, buyer_id: str, name: str, kind: str, mandi: str, by: str, at: datetime) -> None:
+        with self.engine.begin() as c:
+            c.execute(buyers.insert().values(buyer_id=buyer_id, name=name, kind=kind, mandi=mandi, registered_by=by,
+                                             created_at=at))
+
+    def buyer(self, buyer_id: str) -> dict | None:
+        with self.engine.connect() as c:
+            r = c.execute(select(buyers).where(buyers.c.buyer_id == buyer_id)).first()
+        return dict(r._mapping) if r else None
+
+    def buyer_by_name(self, name: str) -> dict | None:
+        with self.engine.connect() as c:
+            r = c.execute(select(buyers).where(buyers.c.name == name)).first()
+        return dict(r._mapping) if r else None

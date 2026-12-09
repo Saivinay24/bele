@@ -1,0 +1,52 @@
+[
+ {
+  "check": "choose option=0 (valid 1..3) rejected",
+  "pass": false,
+  "detail": "200 chosen={'action': 'sell', 'bid_id': 'L5FDB87FE-match-T01', 'attempt': 0}"
+ },
+ {
+  "check": "choose option=-1 (valid 1..3) rejected",
+  "pass": true,
+  "detail": "400 chosen=None"
+ },
+ {
+  "check": "choose option=4 (valid 1..3) rejected",
+  "pass": true,
+  "detail": "400 chosen=None"
+ },
+ {
+  "check": "choose option=99 (valid 1..3) rejected",
+  "pass": true,
+  "detail": "400 chosen=None"
+ },
+ {
+  "check": "choose with no option rejected",
+  "pass": false,
+  "detail": "200 chosen={'action': 'sell', 'bid_id': 'LE0F0FB98-match-T01', 'attempt': 0}"
+ },
+ {
+  "check": "plain yes at choose gate does not pick a buyer",
+  "pass": false,
+  "detail": "200 chosen={'action': 'sell', 'bid_id': 'L06E1EE04-r1-B07', 'attempt': 0}"
+ },
+ {
+  "check": "option=2 picks the 2nd listed bid",
+  "pass": true,
+  "detail": "{'action': 'sell', 'bid_id': 'L1BB99E04-r1-B02', 'attempt': 0} want L1BB99E04-r1-B02"
+ },
+ {
+  "check": "payout gate amount == settlement farmer share",
+  "pass": true,
+  "detail": "32500 vs 32500"
+ },
+ {
+  "check": "16 concurrent yes on payout -> exactly 1 paid_out",
+  "pass": true,
+  "detail": "paid_out=1 codes=[200, 400, 400, 400, 400, 400, 400, 400, 400, 400, 400, 400, 400, 400, 400, 400]"
+ },
+ {
+  "check": "approvals used once each",
+  "pass": true,
+  "detail": "4"
+ }
+]

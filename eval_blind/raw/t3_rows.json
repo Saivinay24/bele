@@ -1,0 +1,263 @@
+[
+ {
+  "cid": "L3F318EB9",
+  "path": "store",
+  "state": "stored"
+ },
+ {
+  "cid": "L0465E114",
+  "qty": 20,
+  "opt": 1,
+  "shown_take_home_rs": 30798,
+  "realised_after_truck_commission_rs": 31300,
+  "gap_rs": 502
+ },
+ {
+  "cid": "L16342C96",
+  "qty": 35,
+  "opt": 1,
+  "shown_take_home_rs": 56747,
+  "realised_after_truck_commission_rs": 57407,
+  "gap_rs": 660
+ },
+ {
+  "cid": "L33E0BCBA",
+  "qty": 35,
+  "opt": 1,
+  "shown_take_home_rs": 52791,
+  "realised_after_truck_commission_rs": 53450,
+  "gap_rs": 659
+ },
+ {
+  "cid": "L71F1DADF",
+  "qty": 20,
+  "opt": 1,
+  "shown_take_home_rs": 32047,
+  "realised_after_truck_commission_rs": 32600,
+  "gap_rs": 553
+ },
+ {
+  "cid": "LBEADF1B6",
+  "qty": 120,
+  "opt": 1,
+  "shown_take_home_rs": 191827,
+  "realised_after_truck_commission_rs": 193800,
+  "gap_rs": 1973
+ },
+ {
+  "cid": "L24D2CA53",
+  "qty": 35,
+  "opt": 3,
+  "shown_take_home_rs": 52814,
+  "realised_after_truck_commission_rs": 53725,
+  "gap_rs": 911
+ },
+ {
+  "cid": "L7BEC3CF2",
+  "path": "store",
+  "state": "stored"
+ },
+ {
+  "cid": "LE3794034",
+  "path": "store",
+  "state": "stored"
+ },
+ {
+  "cid": "L112C6700",
+  "qty": 120,
+  "opt": 2,
+  "shown_take_home_rs": 185795,
+  "realised_after_truck_commission_rs": 189000,
+  "gap_rs": 3205
+ },
+ {
+  "cid": "L87FE34D5",
+  "qty": 35,
+  "opt": 1,
+  "shown_take_home_rs": 54458,
+  "realised_after_truck_commission_rs": 55025,
+  "gap_rs": 567
+ },
+ {
+  "cid": "LBBCEFA34",
+  "path": "store",
+  "state": "stored"
+ },
+ {
+  "cid": "L0473E7C6",
+  "path": "store",
+  "state": "stored"
+ },
+ {
+  "cid": "L598442C0",
+  "qty": 5,
+  "opt": 3,
+  "shown_take_home_rs": 6626,
+  "realised_after_truck_commission_rs": 6725,
+  "gap_rs": 99
+ },
+ {
+  "cid": "LDD733DBC",
+  "qty": 10,
+  "opt": 2,
+  "shown_take_home_rs": 14506,
+  "realised_after_truck_commission_rs": 14700,
+  "gap_rs": 194
+ },
+ {
+  "cid": "L46B6E323",
+  "qty": 120,
+  "opt": 1,
+  "shown_take_home_rs": 185795,
+  "realised_after_truck_commission_rs": 189000,
+  "gap_rs": 3205
+ },
+ {
+  "cid": "L1FF042DE",
+  "qty": 5,
+  "opt": 2,
+  "shown_take_home_rs": 7577,
+  "realised_after_truck_commission_rs": 7700,
+  "gap_rs": 123
+ },
+ {
+  "cid": "L35C85471",
+  "qty": 5,
+  "opt": 3,
+  "shown_take_home_rs": 6453,
+  "realised_after_truck_commission_rs": 6550,
+  "gap_rs": 97
+ },
+ {
+  "cid": "L292F3EB4",
+  "qty": 35,
+  "opt": 1,
+  "shown_take_home_rs": 56595,
+  "realised_after_truck_commission_rs": 57300,
+  "gap_rs": 705
+ },
+ {
+  "cid": "LE8AA2AB8",
+  "qty": 35,
+  "opt": 2,
+  "shown_take_home_rs": 52003,
+  "realised_after_truck_commission_rs": 52850,
+  "gap_rs": 847
+ },
+ {
+  "cid": "L6BACF9FB",
+  "path": "store",
+  "state": "stored"
+ },
+ {
+  "cid": "LA03411BE",
+  "path": "store",
+  "state": "stored"
+ },
+ {
+  "cid": "LD847EE16",
+  "qty": 120,
+  "opt": 3,
+  "shown_take_home_rs": 187882,
+  "realised_after_truck_commission_rs": 190200,
+  "gap_rs": 2318
+ },
+ {
+  "cid": "L97ADE812",
+  "qty": 35,
+  "opt": 1,
+  "shown_take_home_rs": 55222,
+  "realised_after_truck_commission_rs": 56175,
+  "gap_rs": 953
+ },
+ {
+  "cid": "LFA9E2BD1",
+  "path": "store",
+  "state": "stored"
+ },
+ {
+  "cid": "LE6675EFE",
+  "qty": 120,
+  "opt": 1,
+  "shown_take_home_rs": 184790,
+  "realised_after_truck_commission_rs": 187800,
+  "gap_rs": 3010
+ },
+ {
+  "cid": "LC88C8912",
+  "qty": 20,
+  "opt": 3,
+  "shown_take_home_rs": 31400,
+  "realised_after_truck_commission_rs": 31800,
+  "gap_rs": 400
+ },
+ {
+  "cid": "L78A1AE61",
+  "qty": 20,
+  "opt": 2,
+  "shown_take_home_rs": 30897,
+  "realised_after_truck_commission_rs": 31400,
+  "gap_rs": 503
+ },
+ {
+  "cid": "LAEE8DC96",
+  "qty": 10,
+  "opt": 1,
+  "shown_take_home_rs": 15188,
+  "realised_after_truck_commission_rs": 15450,
+  "gap_rs": 262
+ },
+ {
+  "cid": "LB2781F8E",
+  "qty": 35,
+  "opt": 2,
+  "shown_take_home_rs": 54039,
+  "realised_after_truck_commission_rs": 54782,
+  "gap_rs": 743
+ },
+ {
+  "cid": "L8471ACE1",
+  "qty": 10,
+  "opt": 1,
+  "shown_take_home_rs": 14844,
+  "realised_after_truck_commission_rs": 15100,
+  "gap_rs": 256
+ },
+ {
+  "cid": "LEA79A91F",
+  "qty": 60,
+  "opt": 1,
+  "shown_take_home_rs": 97094,
+  "realised_after_truck_commission_rs": 98407,
+  "gap_rs": 1313
+ },
+ {
+  "cid": "LF14BD595",
+  "qty": 20,
+  "opt": 1,
+  "shown_take_home_rs": 33160,
+  "realised_after_truck_commission_rs": 33700,
+  "gap_rs": 540
+ },
+ {
+  "cid": "LAA7E9C3A",
+  "qty": 35,
+  "opt": 2,
+  "shown_take_home_rs": 53459,
+  "realised_after_truck_commission_rs": 54082,
+  "gap_rs": 623
+ },
+ {
+  "cid": "LC7EBE5F6",
+  "qty": 35,
+  "opt": 2,
+  "shown_take_home_rs": 52298,
+  "realised_after_truck_commission_rs": 53200,
+  "gap_rs": 902
+ },
+ {
+  "cid": "L03A183F2",
+  "path": "store",
+  "state": "stored"
+ }
+]

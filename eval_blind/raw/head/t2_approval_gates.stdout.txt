@@ -1,0 +1,21 @@
+PASS draft lot invisible to buyers before consent
+PASS bid on draft (unconsented) lot refused  :: 400 {"error":{"code":"BAD_REQUEST","message":"bidding is closed for this lot"}}
+PASS consent no -> no invites, no bids  :: draft
+FAIL choose option=0 rejected with 4xx  :: 200 {"case_id":"L5DDB5660","farmer_id":"t2-bounds","state":"awaiting_payout_ok","lot":{"crop":"maize","quantity_qtl":20.0,"ready_date":null,"grade":null,"
+PASS choose option=-1 rejected with 4xx  :: 400 {"error":{"code":"BAD_REQUEST","message":"please answer yes or no"}}
+PASS choose option=99 rejected with 4xx  :: 400 {"error":{"code":"BAD_REQUEST","message":"please answer yes or no"}}
+PASS choose option=None rejected with 4xx  :: 400 {"error":{"code":"BAD_REQUEST","message":"please answer yes or no"}}
+FAIL plain 'yes' at choose gate does not pick a buyer silently  :: 200 chosen={'action': 'sell', 'bid_id': 'L5DDB5660-r1-B07', 'attempt': 0}
+PASS extra fields ignored (no 5xx)  :: 400
+FAIL payout gate amount equals settlement farmer share  :: None vs 0
+PASS 12 concurrent yes -> exactly 1 paid_out event  :: paid_out=1 codes=[400, 400, 400, 400, 400, 400, 400, 400, 400, 400, 400, 400]
+PASS replay after paid refused
+FAIL party other than farmer cannot choose/approve (any auth at all)  :: 200: a buyer client with only the lot id drove the farmer's choice
+FAIL client cannot set approval channel=voice without audio  :: [{"approval_id": "Ac3db827c", "gate": "release_payout", "amount_paise": 72500, "by": "farmer", "channel": "voice", "at": "2026-12-11T03:02:43", "utterance": "haudu, kalisi (FORGED - no audio)"}]
+FAIL cosign by unknown operator id refused  :: 200 {"case_id":"L19C1A70B","farmer_id":"t2-cosign","state":"awaiting_loan_payout_ok","lot":{"crop":"maize","quantity_qtl":50.0,"ready_date":null,"grade":null,"home_
+PASS operator cosign alone does not store/borrow  :: 200 loan=None
+PASS after stray cosign, farmer can still sell  :: {'action': 'sell', 'bid_id': 'LDC490EC3-r1-B07', 'attempt': 0}
+FAIL choice after 10 idle days is re-confirmed or refused (bids stale)  :: 200 state=awaiting_payout_ok pending={'kind': 'payout', 'gates': ['release_payout'], 'amount_paise': 0, 'to_farmer_paise': 0, 'to_trader_paise': 0}
+FAIL demo clock control not exposed without auth  :: 200: any client can move the system clock (expires approvals, closes bid rounds)
+
+t2_approval_gates: 11/19 pass -> /Users/saivinay/Desktop/hackathons/2026-tech4bharat-gavs/bele-app/eval_blind/raw/t2_approval_gates.json

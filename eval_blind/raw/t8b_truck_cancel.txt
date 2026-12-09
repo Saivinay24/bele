@@ -1,0 +1,6 @@
+opt 3
+{"armed":["truck_cancel"]}
+[('approval_used', 'agent'), ('farmer_chose', 'farmer'), ('truck_booked', 'system:transport'), ('said', 'agent'), ('recovery', 'agent'), ('truck_cancelled', 'system:transport'), ('truck_booked', 'system:transport'), ('said', 'agent'), ('said', 'agent'), ('picked_up', 'system:transport'), ('payment_received', 'buyer:B08'), ('settlement_drafted', 'agent'), ('said', 'agent'), ('plan', 'agent')]
+{'simulated': True, 'booking_id': 'TRK667345', 'destination': 'Davangere', 'load_qtl': 20.0, 'vehicle': '7 t LCV', 'driver': 'Ramesh', 'attempt': 1, 'transport_paise': 150000, 'shared_with': [], 'distance_km': 15.0, 'picked_up': True}
+{'kind': 'payout', 'gates': ['release_payout'], 'amount_paise': 0, 'to_farmer_paise': 0, 'to_trader_paise': 0}
+Total sale ₹32,000. Manjunath's dues with interest, ₹30,500, are paid first. Truck ₹1,500. To your account ₹0. Shall I release the money?

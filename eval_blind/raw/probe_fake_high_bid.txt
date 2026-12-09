@@ -1,0 +1,5 @@
+awaiting_farmer [(1, 'Judge Co', 99999.0, 98921.51), (2, 'Davangere Maize Merchants', 1620.0, 1528.76), (3, 'Repeat Bidder', 1620.0, 1528.76)]
+After transport and deductions, what you keep: 1. Judge Co: you keep ₹98,922 per quintal. 2. Davangere Maize Merchants: you keep ₹1,529 per quintal. 3. Repeat Bidder: you keep ₹1,529 per quintal. Waiting does not look worth it; selling now is better. Tell me which one you want.
+200
+awaiting_payout_ok {'kind': 'payout', 'gates': ['release_payout'], 'amount_paise': 196670466, 'to_farmer_paise': 196670466, 'to_trader_paise': 0} {"buyer_paid": true, "utr": "SIMUTR354807956", "gross_paise": 199998000, "path": "release", "payouts": [{"to": "trader:T01", "paise": 3177534, "reason": "dues repaid first from the sale"}, {"to": "transporter", "paise": 150000, "reason": "shared truck"}, {"to": "farmer", "paise": 196670466, "reason": "balance to the farmer"}], "farmer_paise": 196670466, "balanced": true, "dues_carried_forward_paise": 0}
+Total sale ₹19,99,980. Manjunath's dues with interest, ₹31,775, are paid first. Truck ₹1,500. To your account ₹19,66,705. Shall I release the money?

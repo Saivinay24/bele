@@ -29,6 +29,10 @@ COMMISSION_PCT_FARMER = 0.0
 """[ours] Karnataka APMC rules put commission on the buyer; bids are quoted net of commission.
 Configurable per market because fruit and vegetable yards in the south often deduct it from the farmer."""
 
+TIED_SALE_DISCOUNT = 0.07
+"""[research] How far below the open market a trader who advanced inputs typically quotes the farmer he has tied
+(design/04: 5 to 10% hidden discount). Used only as the simulated trader's opening quote."""
+
 WEIGHMENT_LOSS_PCT = 0.01
 """[assumed] Weighment and handling deduction at pickup (1%). Field visit to confirm."""
 
@@ -92,32 +96,51 @@ MAX_RECOVERY_ATTEMPTS = 3
 """[ours] After 3 failed recoveries (buyers backing out, trucks cancelling) the agent stops and asks the farmer."""
 
 PAYMENT_CHASE_HOURS = (2, 24, 48)
-"""[ours] When the agent reminds a late payer before escalating to the Cafe operator."""
+"""[ours] Hours after pickup at which the agent reminds a late payer (one reminder each), then escalates
+to the Cafe operator."""
+
+BID_VALID_HOURS = 48
+"""[ours] A sealed bid holds for 2 days after the round closes. After that the agent asks buyers again
+instead of committing the farmer to a stale price."""
+
+PICKUP_LEAD_HOURS = 6
+"""[ours] The truck collects at the next loading slot, not the minute it is booked, so neighbours who
+choose the same mandi before then share it and the cost is split again by weight."""
+
+BID_PRICE_BAND = (0.6, 1.5)
+"""[ours] A bid outside 0.6x to 1.5x the reference price for that crop and mandi is refused as a likely
+typo or a griefing bid; the buyer is asked to call the Cafe."""
+
+BUYER_KINDS = ("trader", "fpo", "processor", "bulk")
+"""[ours] Buyer types the Cafe can register. A buyer is onboarded once (licence checked offline) and then
+bids with his own key; one live bid per buyer per lot."""
+
+MAX_DUES_RUPEES = 1_000_000
+"""[ours] Dues above Rs 10 lakh are outside a smallholder's input credit; the Cafe handles them by hand."""
+
+MAX_TRADER_RATE_PA = 0.60
+"""[research] Informal rates reach 36% and occasionally 60% a year; anything higher is a mishearing."""
 
 # ---------------------------------------------------------------- forecast
-
-FORECAST_HORIZON_DAYS = (7, 14, 30, 60)
-"""[research] 7 to 14 days is where published errors are 10 to 15%; 30 to 60 days is what a storage
-decision needs, so we show it with its wider measured range."""
-
-INTERVAL_ALPHA = 0.20
-"""[brief] "every forecast states its uncertainty": we report an 80% range and measure its coverage."""
 
 SPLIT_MIN_FRACTION = 0.25
 """[ours] A split recommendation never stores less than a quarter of the lot (smaller lots are not worth a warehouse trip)."""
 
 MIN_STORE_GAIN_PER_QTL = 50.0
-"""[harness] Storing must beat selling now by this much per quintal. Chosen on the 2012-2014 calibration
-period by eval/replay_where_when.py (policy sweep); never on the held-out years."""
+"""[ours] Storing must beat selling now by this much per quintal, even at the low end of the range and after the
+same selling costs. Not tuned: in eval/replay_where_when.py every margin from 0 to 200 ties on the 2012-2014
+calibration period (with like-for-like costs the rule never advises a wait there), so this is a product choice,
+a cushion for the costs a farmer meets that the model does not see."""
 
 ALLOW_SPLIT = False
 """[harness] Whether a "split" (store part, sell part) is offered when only the middle of the range beats
-today. Chosen on the calibration period with MIN_STORE_GAIN_PER_QTL."""
+today. Off: on the 2012-2014 calibration period every split policy lost money against selling now."""
 
 
 # ---- voice plausibility (asked back to the farmer, never auto-rejected)
 # Lower bound: below ~2 qtl a farmer sells at the village shop, not through a mandi buyer; a 1 acre maize plot in
 # Davangere yields ~10-12 qtl (UAS Dharwad package of practices, 25-30 qtl/ha). Upper bound: 500 qtl is ~7 full
-# trucks, far beyond a smallholder (<2 ha, Agri Census 2015-16: 86% of holdings). Outside the band = confirm, not block.
+# trucks, far beyond a smallholder (<2 ha, Agri Census 2015-16: 86% of holdings). Voice: outside the band is asked
+# back, not blocked. API: a listing outside the band is refused and goes through the Cafe operator.
 LOT_QTL_MIN = 2.0
 LOT_QTL_MAX = 500.0

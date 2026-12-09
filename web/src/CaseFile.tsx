@@ -80,7 +80,7 @@ function Bidding({ c }: { c: Case }) {
         <h2>{match ? `${c.dues?.trader_name ?? 'The trader'} gets a last look` : 'Sealed bids are coming in'}</h2>
         <span className="muted">
           {match
-            ? `He can match the best price (₹${match.data.best_price}) until ${match.data.closes_at.slice(11, 16)}. If he does, his dues are netted off at that price; if not, the farmer sells to the best bidder and still pays him first.`
+            ? `He can match the best bid's take-home (₹${match.data.best_price} a quintal delivered at the home mandi) until ${match.data.closes_at.slice(11, 16)}. If he does, his dues are netted off at that price; if not, the farmer sells to the best bidder and still pays him first.`
             : `Sent to ${round?.data.invited?.length ?? 0} buyers within ${round?.data.radius_km ?? 60} km. ${bids} bid${bids === 1 ? '' : 's'} in so far. Closes at ${round?.data.closes_at?.slice(11, 16)}. No buyer sees the farmer's name, village, debts, or another buyer's bid.`}
         </span>
       </div>
@@ -98,7 +98,7 @@ function Ladder({ rows, qty }: { rows: Ranked[]; qty: number }) {
     <div className="block">
       <div className="block-head">
         <h2>The take-home ladder</h2>
-        <span className="muted">Price offered minus every cost the farmer actually pays. Ranked by what reaches his hand.</span>
+        <span className="muted">Ranked by take-home: price minus the truck, the weighing loss and what waiting for payment costs him. The bold figure is the cash settlement pays him per quintal.</span>
       </div>
       <div className="ladder">
         {top.map((r, i) => {
@@ -107,7 +107,7 @@ function Ladder({ rows, qty }: { rows: Ranked[]; qty: number }) {
             <div key={r.bid_id} className={'rung' + (i === 0 ? ' best' : '')}>
               <div className="rung-who">
                 <b>{r.buyer_name}</b>
-                <span className="muted">{r.mandi} · {r.distance_km} km · paid in {r.payment_delay_days} days{r.pickup_by_buyer ? ' · buyer picks up' : ''}</span>
+                <span className="muted">{r.mandi} · {r.distance_km} km · {r.payment_delay_days ? `paid in ${r.payment_delay_days} day${r.payment_delay_days === 1 ? '' : 's'}` : 'paid same day'}{r.pickup_by_buyer ? ' · buyer picks up' : ''}</span>
               </div>
               <div className="bar" role="img" aria-label={`Offered ${rs(r.price_per_qtl)}, keeps ${rs(r.net_per_qtl)} per quintal`}>
                 <div className="keep" style={{ width: x(r.net_per_qtl) + '%' }} />
@@ -118,7 +118,7 @@ function Ladder({ rows, qty }: { rows: Ranked[]; qty: number }) {
                 <div className="offer-tick" style={{ left: x(r.price_per_qtl) + '%' }} />
               </div>
               <div className="rung-num">
-                <b>{rs(r.net_per_qtl)}</b><span className="muted">of {rs(r.price_per_qtl)}</span>
+                <b>{rs(r.cash_per_qtl ?? r.net_per_qtl)}</b><span className="muted">of {rs(r.price_per_qtl)}{r.below_reserve ? ' · below his minimum' : ''}</span>
               </div>
             </div>
           )
@@ -127,7 +127,7 @@ function Ladder({ rows, qty }: { rows: Ranked[]; qty: number }) {
       <div className="legend">
         <span><i className="sw keep" />Reaches the farmer</span>
         {['transport', 'commission', 'weighment', 'waiting_for_payment'].map((k) => <span key={k}><i className={'sw ' + k} />{DEDUCTION_LABEL[k]}</span>)}
-        <span className="muted">Scale starts at {rs(floor)}. Best lot total {rs(top[0].net_per_qtl * qty)}.</span>
+        <span className="muted">Scale starts at {rs(floor)}. Best option pays {rs((top[0].cash_paise ?? top[0].net_per_qtl * qty * 100) / 100)} for the lot.</span>
       </div>
     </div>
   )
@@ -143,12 +143,12 @@ function WaitOrSell({ r }: { r: any }) {
     <div className="block">
       <div className="block-head">
         <h2>{store ? 'Waiting looks worth it' : 'Sell now'}</h2>
-        <span className="muted">{r.reason}</span>
+        <span className="muted">{r.reason ? r.reason[0].toUpperCase() + r.reason.slice(1) : null}</span>
       </div>
       {ranges.length > 0 && (
         <div className="wait">
           <div className="wait-chart">
-            <div className="now-line" style={{ top: y(r.best_now_per_qtl) + '%' }}><span>Best today {rs(r.best_now_per_qtl)}</span></div>
+            <div className="now-line" style={{ top: y(r.best_now_per_qtl) + '%' }}><span>Take-home today {rs(r.best_now_per_qtl)}</span></div>
             {ranges.map((g) => (
               <div key={g.horizon_days} className="range-col">
                 <div className="range" style={{ top: y(g.high) + '%', height: (y(g.low) - y(g.high)) + '%' }}>
@@ -163,7 +163,7 @@ function WaitOrSell({ r }: { r: any }) {
               <p key={g.horizon_days}><b>In {Math.round(g.horizon_days / 7)} weeks</b>: {rs(g.low)} to {rs(g.high)} at the mandi, most likely {rs(g.mid)}. On past years this kind of range held {Math.round(g.measured_coverage * 100)}% of the time.</p>
             ))}
             {r.storage_cost != null && (
-              <p><b>After costs</b>: storage rent and shrinkage {rs(r.storage_cost)} plus loan interest {rs(r.loan_interest)} per quintal leave {rs(r.low)} to {rs(r.high)} at {Math.round(r.horizon_days / 7)} weeks, against {rs(r.best_now_per_qtl)} in hand today.</p>
+              <p><b>After costs</b>: warehouse rent {rs(r.storage_cost)}, weight loss about {rs(r.shrink_cost ?? 0)}, loan interest {rs(r.loan_interest)}{r.sale_cost != null ? ` and the same selling costs as today (truck, weighing, waiting for payment) ${rs(r.sale_cost)}` : ''} per quintal leave {rs(r.low)} to {rs(r.high)} at {Math.round(r.horizon_days / 7)} weeks, against {rs(r.best_now_per_qtl)} take-home today.</p>
             )}
             <p className="muted">Bele says wait only when even the low end, after costs, beats today's best by {rs(r.min_gain_per_qtl ?? 50)} a quintal. A likely gain is not enough if the farmer could end up worse off. Forecast: {r.forecast?.model}, price history to {r.forecast?.as_of}.</p>
           </div>

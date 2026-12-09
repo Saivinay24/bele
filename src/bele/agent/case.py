@@ -82,6 +82,7 @@ class CaseView(BaseModel):
     match_window_closes_at: datetime | None = None
     recovery_attempts: int = 0
     payment_chases: int = 0
+    picked_up_at: datetime | None = None
     plan: list[str] = Field(default_factory=list)
     last_message_kn: str | None = None
     last_message_en: str | None = None
@@ -108,15 +109,17 @@ def fold(case_id: str, farmer_id: str, events: list[Event]) -> CaseView:
         elif t == "dues_recorded":
             v.dues = DuesIn(**d["dues"])
         elif t == "bids_invited":
-            if d.get("from_storage"):
-                # selling the stored crop is a fresh auction: old bids, choice and slip no longer apply
+            if d.get("from_storage") or d.get("reauction"):
+                # selling the stored crop, or asking again after the offers went stale, is a fresh auction:
+                # old bids, choice and slip no longer apply
                 v.bids, v.ranking, v.chosen, v.recommendation = [], [], None, None
                 v.truck, v.settlement, v.match = None, None, None
             v.state = State.BIDDING
             v.invite_round = d["round"]
             v.bid_round_closes_at = datetime.fromisoformat(d["closes_at"])
         elif t == "bid_received":
-            v.bids = [b for b in v.bids if b["bid_id"] != d["bid_id"]] + [d]
+            # one live bid per buyer per lot: a new bid from the same buyer replaces his earlier one
+            v.bids = [b for b in v.bids if b["bid_id"] != d["bid_id"] and b["buyer_id"] != d["buyer_id"]] + [d]
         elif t == "bid_withdrawn":
             v.withdrawn_bid_ids.append(d["bid_id"])
             v.bids = [b for b in v.bids if b["bid_id"] != d["bid_id"]]
@@ -136,11 +139,15 @@ def fold(case_id: str, farmer_id: str, events: list[Event]) -> CaseView:
         elif t == "truck_booked":
             v.state = State.SELL_ARRANGING
             v.truck = d
+        elif t == "truck_shared":
+            # a neighbour's lot joined the same truck before pickup: the trip cost is split again by weight
+            v.truck = {**(v.truck or {}), "transport_paise": d["transport_paise"], "shared_with": d["shared_with"]}
         elif t == "truck_cancelled":
             v.truck = None
         elif t == "picked_up":
             v.state = State.SETTLING
             v.truck = {**(v.truck or {}), "picked_up": True}
+            v.picked_up_at = e.at
         elif t == "payment_received":
             v.settlement = {**(v.settlement or {}), "buyer_paid": True, **d}
             v.state = State.AWAITING_PAYOUT_OK

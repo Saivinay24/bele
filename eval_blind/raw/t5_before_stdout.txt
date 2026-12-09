@@ -1,0 +1,14 @@
+{
+ "draft": "draft",
+ "bidding": "awaiting_farmer",
+ "choose": "awaiting_farmer",
+ "payout": "awaiting_payout_ok",
+ "health": {
+  "ok": true,
+  "now": "2027-01-05T17:59:04",
+  "demo_offset_min": 40201.0,
+  "voice": false,
+  "forecast": true,
+  "price_reference": "Agmarknet modal price, week of 2017-06-25 (real, public mirror)"
+ }
+}

@@ -1,0 +1,177 @@
+[
+ {
+  "check": "create case 200",
+  "pass": true,
+  "detail": "{\"case_id\":\"L5EC367C9\",\"farmer_id\":\"t1-sell\",\"state\":\"draft\",\"lot\":{\"crop\":\"maize\",\"quantity_qtl\":20.0,\"ready_date\":null,\"grade\":null,\"home_mandi\":\"Davangere\",\"village_cluster\":\"Mayakonda\",\"reserve_pr"
+ },
+ {
+  "check": "starts in draft with consent pending, nothing sent",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "check": "kannada message present",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "check": "L5EC367C9 consent yes accepted",
+  "pass": true,
+  "detail": "{\"case_id\":\"L5EC367C9\",\"farmer_id\":\"t1-sell\",\"state\":\"bidding\",\"lot\":{\"crop\":\"maize\",\"quantity_qtl\":20.0,\"ready_date\":null,\"grade\":null,\"home_mandi\":\"Davangere\",\"village_cluster\":\"Mayakonda\",\"reserve_"
+ },
+ {
+  "check": "after bid close farmer gets options",
+  "pass": true,
+  "detail": "{'kind': 'choose', 'options': [{'n': 1, 'bid_id': 'L5EC367C9-r1-B02', 'buyer_name': 'Harihara Feed Mills', 'net_per_qtl': 1543.38, 'price_per_qtl': 1570.0, 'amount_paise': 3140000}, {'n': 2, 'bid_id': 'L5EC367C9-r1-B07', 'buyer_name': 'Harappanahalli Starch Works', 'net_per_qtl': 1520.25, 'price_per"
+ },
+ {
+  "check": "options ranked by take-home (desc)",
+  "pass": true,
+  "detail": "[1543.38, 1520.25, 1508.96]"
+ },
+ {
+  "check": "net = price - deductions for L5EC367C9-r1-B02",
+  "pass": true,
+  "detail": "1543.37 vs 1543.38"
+ },
+ {
+  "check": "net = price - deductions for L5EC367C9-r1-B07",
+  "pass": true,
+  "detail": "1520.25 vs 1520.25"
+ },
+ {
+  "check": "net = price - deductions for L5EC367C9-r1-B08",
+  "pass": true,
+  "detail": "1508.96 vs 1508.96"
+ },
+ {
+  "check": "net = price - deductions for L5EC367C9-r1-B03",
+  "pass": true,
+  "detail": "1459.65 vs 1459.65"
+ },
+ {
+  "check": "net = price - deductions for L5EC367C9-r1-B10",
+  "pass": true,
+  "detail": "1403.44 vs 1403.44"
+ },
+ {
+  "check": "trader got a last look",
+  "pass": true,
+  "detail": "{'offered_price': 1570.0, 'status': 'declined', 'simulated': True, 'matched': False, 'price_per_qtl': None}"
+ },
+ {
+  "check": "recommendation carries a range",
+  "pass": true,
+  "detail": "{'action': 'sell_now', 'reason': \"waiting 56 days might pay (likely +Rs 187/qtl after costs) and even the low end is Rs 16/qtl above today's best, but that is under the Rs 50/qtl margin Bele needs bef"
+ },
+ {
+  "check": "choose option 1",
+  "pass": true,
+  "detail": "{\"case_id\":\"L5EC367C9\",\"farmer_id\":\"t1-sell\",\"state\":\"awaiting_payout_ok\",\"lot\":{\"crop\":\"maize\",\"quantity_qtl\":20.0,\"ready_date\":null,\"grade\":null,\"home_mandi\":\"Davangere\",\"village_cluster\":\"Mayakonda"
+ },
+ {
+  "check": "reaches payout gate",
+  "pass": true,
+  "detail": "awaiting_payout_ok{'kind': 'payout', 'gates': ['release_payout'], 'amount_paise': 2080900, 'to_farmer_paise': 2080900, 'to_trader_paise': 0}"
+ },
+ {
+  "check": "no paid_out before farmer payout yes",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "check": "paid terminal",
+  "pass": true,
+  "detail": "paid"
+ },
+ {
+  "check": "every external-system event labelled simulated",
+  "pass": true,
+  "detail": "[]"
+ },
+ {
+  "check": "no-dues consent asks only share_lot",
+  "pass": true,
+  "detail": "{'kind': 'consent', 'gates': ['share_lot'], 'amount_paise': None}"
+ },
+ {
+  "check": "LAF7C6E67 consent yes accepted",
+  "pass": true,
+  "detail": "{\"case_id\":\"LAF7C6E67\",\"farmer_id\":\"t1-nodues\",\"state\":\"bidding\",\"lot\":{\"crop\":\"maize\",\"quantity_qtl\":15.0,\"ready_date\":null,\"grade\":null,\"home_mandi\":\"Davangere\",\"village_cluster\":\"Mayakonda\",\"reserv"
+ },
+ {
+  "check": "no-dues reaches choose",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "check": "L30890E5F consent yes accepted",
+  "pass": true,
+  "detail": "{\"case_id\":\"L30890E5F\",\"farmer_id\":\"t1-tomato\",\"state\":\"bidding\",\"lot\":{\"crop\":\"tomato\",\"quantity_qtl\":10.0,\"ready_date\":null,\"grade\":null,\"home_mandi\":\"Davangere\",\"village_cluster\":\"Mayakonda\",\"reser"
+ },
+ {
+  "check": "tomato: no store option offered",
+  "pass": true,
+  "detail": "{}"
+ },
+ {
+  "check": "tomato: recommendation sell_now",
+  "pass": false,
+  "detail": "None"
+ },
+ {
+  "check": "tomato: store request refused",
+  "pass": true,
+  "detail": "{\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"nothing is waiting for your answer right now\"}}"
+ },
+ {
+  "check": "LBBE711ED consent yes accepted",
+  "pass": true,
+  "detail": "{\"case_id\":\"LBBE711ED\",\"farmer_id\":\"t1-store\",\"state\":\"bidding\",\"lot\":{\"crop\":\"maize\",\"quantity_qtl\":50.0,\"ready_date\":null,\"grade\":null,\"home_mandi\":\"Davangere\",\"village_cluster\":\"Mayakonda\",\"reserve"
+ },
+ {
+  "check": "store request 200",
+  "pass": true,
+  "detail": "{\"case_id\":\"LBBE711ED\",\"farmer_id\":\"t1-store\",\"state\":\"awaiting_farmer\",\"lot\":{\"crop\":\"maize\",\"quantity_qtl\":50.0,\"ready_date\":null,\"grade\":null,\"home_mandi\":\"Davangere\",\"village_cluster\":\"Mayakonda\","
+ },
+ {
+  "check": "store waits for operator cosign before loan",
+  "pass": true,
+  "detail": "None"
+ },
+ {
+  "check": "after cosign: loan payout gate",
+  "pass": true,
+  "detail": "{'kind': 'loan_payout', 'gates': ['release_payout'], 'amount_paise': 5687500, 'to_farmer_paise': 3569200, 'to_trader_paise': 2118300}"
+ },
+ {
+  "check": "loan payout splits trader first + farmer = loan",
+  "pass": true,
+  "detail": "{'kind': 'loan_payout', 'gates': ['release_payout'], 'amount_paise': 5687500, 'to_farmer_paise': 3569200, 'to_trader_paise': 2118300}"
+ },
+ {
+  "check": "stored state after loan yes",
+  "pass": true,
+  "detail": "stored"
+ },
+ {
+  "check": "relist stored crop 200",
+  "pass": true,
+  "detail": "{\"case_id\":\"LBBE711ED\",\"farmer_id\":\"t1-store\",\"state\":\"bidding\",\"lot\":{\"crop\":\"maize\",\"quantity_qtl\":50.0,\"ready_date\":null,\"grade\":null,\"home_mandi\":\"Davangere\",\"village_cluster\":\"Mayakonda\",\"reserve_price_per_qtl\":null},\"dues\":{\"trader_id\":\"T01\",\"trader_name\":\"Manjunath\",\"principal_rupees\":20000.0"
+ },
+ {
+  "check": "relisted lot returns to choose",
+  "pass": true,
+  "detail": "awaiting_farmer{'kind': 'choose', 'options': [{'n': 1, 'bid_id': 'LBBE711ED-r2-B03', 'buyer_name': 'Tungabhadra Raitha FPO', 'net_per_qtl': 1586.58, 'price_per_qtl': 1650.0, 'amount_paise': 8250000}, {'n': 2, 'bid_i"
+ },
+ {
+  "check": "stored sale repays bank first",
+  "pass": true,
+  "detail": "['trader:lender', 'transporter', 'farmer']"
+ },
+ {
+  "check": "stored sale paid",
+  "pass": true,
+  "detail": "paid"
+ }
+]

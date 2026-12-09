@@ -1,0 +1,12 @@
+FAIL choose option=0 (valid 1..3) rejected  :: 200 chosen={'action': 'sell', 'bid_id': 'L47484716-match-T01', 'attempt': 0}
+PASS choose option=-1 (valid 1..3) rejected  :: 400 chosen=None
+PASS choose option=4 (valid 1..3) rejected  :: 400 chosen=None
+PASS choose option=99 (valid 1..3) rejected  :: 400 chosen=None
+FAIL choose with no option rejected  :: 200 chosen={'action': 'sell', 'bid_id': 'LE51A635D-r1-B08', 'attempt': 0}
+FAIL plain yes at choose gate does not pick a buyer  :: 200 chosen={'action': 'sell', 'bid_id': 'LFAA73159-r1-B07', 'attempt': 0}
+PASS option=2 picks the 2nd listed bid  :: {'action': 'sell', 'bid_id': 'L221921AC-r1-B08', 'attempt': 0} want L221921AC-r1-B08
+PASS payout gate amount == settlement farmer share  :: 0 vs 0
+PASS 16 concurrent yes on payout -> exactly 1 paid_out  :: paid_out=1 codes=[200, 400, 400, 400, 400, 400, 400, 400, 400, 400, 400, 400, 400, 400, 400, 400]
+PASS approvals used once each  :: 4
+
+t2b_gates_rerun: 7/10 pass -> /Users/saivinay/Desktop/hackathons/2026-tech4bharat-gavs/bele-app/eval_blind/raw/t2b_gates_rerun.json
