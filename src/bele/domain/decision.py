@@ -102,7 +102,7 @@ def recommend(
         return Recommendation(
             Action.STORE, 1.0, best_now_per_qtl, v.horizon_days, v,
             f"even the low end after {v.horizon_days} days, after storage, loan interest and the same selling costs, "
-            f"beats today's best take-home by Rs {v.low - best_now_per_qtl:.0f}/qtl",
+            f"beats today's best take-home by ₹{v.low - best_now_per_qtl:.0f}/qtl",
         )
     hopeful = [v for v in values if split_ok and v.mid - best_now_per_qtl >= gain]
     if hopeful:
@@ -116,10 +116,10 @@ def recommend(
         )
     v = max(values, key=lambda v: v.mid)
     if v.mid - best_now_per_qtl >= gain:
-        why = (f"waiting {v.horizon_days} days might pay (likely +Rs {v.mid - best_now_per_qtl:.0f}/qtl after costs) "
-               + (f"but the low end is Rs {best_now_per_qtl - v.low:.0f}/qtl below today's best"
-                  if v.low < best_now_per_qtl else f"and even the low end is Rs {v.low - best_now_per_qtl:.0f}/qtl above today's best, but that is under "
-                       f"the Rs {gain:.0f}/qtl margin Bele needs before advising a wait")
+        why = (f"waiting {v.horizon_days} days might pay (likely +₹{v.mid - best_now_per_qtl:.0f}/qtl after costs) "
+               + (f"but the low end is ₹{best_now_per_qtl - v.low:.0f}/qtl below today's best"
+                  if v.low < best_now_per_qtl else f"and even the low end is ₹{v.low - best_now_per_qtl:.0f}/qtl above today's best, but that is under "
+                       f"the ₹{gain:.0f}/qtl margin Bele needs before advising a wait")
                + "; sell now")
     else:
         why = "after storage rent, shrinkage and loan interest, waiting does not beat today's best"

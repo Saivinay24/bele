@@ -148,7 +148,7 @@ function WaitOrSell({ r }: { r: any }) {
       {ranges.length > 0 && (
         <div className="wait">
           <div className="wait-chart">
-            <div className="now-line" style={{ top: y(r.best_now_per_qtl) + '%' }}><span>Take-home today {rs(r.best_now_per_qtl)}</span></div>
+            <div className="now-line" style={{ top: `calc(${y(r.best_now_per_qtl) / 100} * (100% - 22px))` }}><span>Take-home today {rs(r.best_now_per_qtl)}</span></div>
             {ranges.map((g) => (
               <div key={g.horizon_days} className="range-col">
                 <div className="range" style={{ top: y(g.high) + '%', height: (y(g.low) - y(g.high)) + '%' }}>

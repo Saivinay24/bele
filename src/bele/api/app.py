@@ -614,7 +614,7 @@ def create_app(db_url: str | None = None, *, price_book: PriceBook | None = None
             raise ValueError("no reference price for this crop at this mandi; the Cafe confirms such bids by phone")
         lo, hi = C.BID_PRICE_BAND
         if not (lo * ref <= body.price_per_qtl <= hi * ref):
-            raise ValueError(f"Rs {body.price_per_qtl:g} is far from the market (about Rs {ref:,.0f} a quintal at "
+            raise ValueError(f"₹{body.price_per_qtl:g} is far from the market (about ₹{ref:,.0f} a quintal at "
                              f"{body.mandi}); the Cafe confirms such bids by phone")
         replaced = any(b["buyer_id"] == buyer_id for b in v.bids)
         bid = {"bid_id": f"{v.case_id}-w-{uuid.uuid4().hex[:6]}", "buyer_id": buyer_id,
