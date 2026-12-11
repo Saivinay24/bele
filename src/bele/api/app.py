@@ -379,6 +379,12 @@ def create_app(db_url: str | None = None, *, price_book: PriceBook | None = None
         server.put("key_epoch", epoch)
     keys = Keys((secret + epoch).encode(), operators)
     lock = threading.RLock()
+    speaker = None
+    if (voice_enabled if voice_enabled is not None else True) and os.environ.get("AZURE_SPEECH_KEY"):
+        from bele.voice.azure import AzureSpeech
+
+        speaker = AzureSpeech(os.environ["AZURE_SPEECH_KEY"], os.environ.get("AZURE_SPEECH_REGION", "centralindia"),
+                              os.environ.get("AZURE_SPEECH_VOICE", "kn-IN-GaganNeural"), cache_dir=DATA / "voice_cache")
     voice = None
     if (voice_enabled if voice_enabled is not None else True) and os.environ.get("GEMINI_API_KEY"):
         from bele.voice.gemini import Gemini
@@ -1116,13 +1122,17 @@ def create_app(db_url: str | None = None, *, price_book: PriceBook | None = None
     @app.post("/api/tts")
     def tts(body: SpeakIn, request: Request):
         need(request, "farmer", "operator", "buyer", "demo", "person")
-        if voice is None:
+        if voice is None and speaker is None:
             raise HTTPException(503, {"code": "VOICE_OFF", "message": "voice disabled"})
-        try:
-            return Response(voice.speak(body.text), media_type="audio/wav")
-        except RuntimeError as e:  # the speech service is overloaded or over quota: the text is still on screen
-            log.warning("tts failed: %s", str(e)[:120])
-            raise HTTPException(503, {"code": "VOICE_BUSY", "message": "the speech service is busy; read the message on screen"})
+        # Azure speaks first when it is set up (about 1 s, monthly quota); Gemini is the second voice
+        for name, speak in (("azure", speaker.speak if speaker else None), ("gemini", voice.speak if voice else None)):
+            if speak is None:
+                continue
+            try:
+                return Response(speak(body.text), media_type="audio/wav", headers={"x-bele-voice": name})
+            except RuntimeError as e:  # overloaded or over quota: try the other voice; the text is still on screen
+                log.warning("tts failed (%s): %s", name, str(e)[:120])
+        raise HTTPException(503, {"code": "VOICE_BUSY", "message": "the speech service is busy; read the message on screen"})
 
     @app.get("/api/evidence")
     def evidence():

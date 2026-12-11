@@ -24,7 +24,7 @@ Open http://localhost:8000. Click **Use the sample farmer instead** (or speak a 
 
 **Who can do what.** Every call carries a signed key. A farmer first proves his mobile number with a one-time code (the SMS gateway is simulated; in demo mode the server hands the SMS back). Only then can he list a lot, and only the key issued for that lot can say yes on it. The JanAI Cafe operator (allow-listed in `BELE_OPERATORS`) sees a need-to-know view of each lot with no debts, no bids and no farmer id; he witnesses a loan after the farmer's own yes, onboards buyers and records a lender's claim. Buyers are onboarded by the Cafe and see a public lot id that opens nothing else. `BELE_DEMO=1` turns on the demo controls, shows the English gloss under the Kannada labels, and hands this one screen the Cafe, demo and a demo buyer key, so the whole story can be shown on one laptop. Leave it off anywhere real.
 
-`setup.py` downloads the real Agmarknet maize history (public mirror, SHA-256 pinned), builds the web app and runs the tests. Works on macOS, Linux and Windows (Python 3.12 + [uv](https://docs.astral.sh/uv/), Node 20+). Voice needs `GEMINI_API_KEY` in `.env`; without it everything else still runs and the phone works by buttons.
+`setup.py` downloads the real Agmarknet maize history (public mirror, SHA-256 pinned), builds the web app and runs the tests. Works on macOS, Linux and Windows (Python 3.12 + [uv](https://docs.astral.sh/uv/), Node 20+). With `AZURE_SPEECH_KEY` and `AZURE_SPEECH_REGION` in `.env`, Bele speaks through an Azure Kannada neural voice (about 1 s a reply) and Gemini is the second voice. Voice needs `GEMINI_API_KEY` in `.env`; without it everything else still runs and the phone works by buttons.
 
 ## What it does, step by step
 
@@ -74,7 +74,7 @@ src/bele/
   forecast/    Agmarknet loader, Chronos-2 + conformal calibration, range service
   agent/       case file (events -> state), orchestrator state machine, Kannada/English messages
   adapters/    simulated buyers, lender, truck and weighbridge, warehouse, bank (every response says simulated: true)
-  voice/       Gemini listening with grounding + plausibility checks, Kannada speech out
+  voice/       Gemini listening with grounding + plausibility checks; Kannada speech out (Azure neural voice, Gemini second)
   api/         FastAPI: one-time-code registration, farmer, buyer portal, JanAI Cafe, demo controls
   constants.py every number with its source
 web/           Vite + React: farmer phone, case file with the take-home ladder, Cafe / buyer / measured panel
