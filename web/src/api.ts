@@ -56,6 +56,16 @@ const auth = (key?: string, json = false, person = false): HeadersInit => ({
 const post = (url: string, key: string | undefined, body?: any, person = false) =>
   fetch(url, { method: 'POST', headers: auth(key, body !== undefined, person), body: body !== undefined ? JSON.stringify(body) : undefined })
 
+// A voice note is understood by an outside speech service. If no answer comes in 50 seconds the wait ends with a
+// plain message, so the screen never sits on "listening" for good.
+const heard = <T,>(url: string, init: RequestInit): Promise<T> => {
+  const stop = new AbortController()
+  const t = window.setTimeout(() => stop.abort(), 50_000)
+  return fetch(url, { ...init, signal: stop.signal }).then(j<T>)
+    .catch((e) => { throw e?.name === 'AbortError' ? new Error('The speech service is slow right now. Try again, or use the buttons.') : e })
+    .finally(() => window.clearTimeout(t))
+}
+
 // The person key in this browser can outlive the farmer's record on the server (a demo database is reset, a phone
 // comes back days later). The key still verifies, but the number is no longer registered. Drop it; on the stage demo
 // register the sample farmer again through the one-time-code route and repeat the call once.
@@ -107,8 +117,8 @@ export const api = {
     return r
   },
   reply: (id: string, body: any) => post(`/api/cases/${id}/reply`, K.farmer[id], body).then(j<Case>),
-  replyVoice: (id: string, blob: Blob) => { const f = new FormData(); f.append('audio', blob, 'reply.webm'); return fetch(`/api/cases/${id}/reply/voice`, { method: 'POST', headers: auth(K.farmer[id]), body: f }).then(j<any>) },
-  listingVoice: (blob: Blob, home_mandi: string) => asPerson(() => { const f = new FormData(); f.append('audio', blob, 'note.webm'); f.append('home_mandi', home_mandi); return fetch('/api/voice/listing', { method: 'POST', headers: auth(undefined, false, true), body: f }).then(j<any>) }),
+  replyVoice: (id: string, blob: Blob) => { const f = new FormData(); f.append('audio', blob, 'reply.webm'); return heard<any>(`/api/cases/${id}/reply/voice`, { method: 'POST', headers: auth(K.farmer[id]), body: f }) },
+  listingVoice: (blob: Blob, home_mandi: string) => asPerson(() => { const f = new FormData(); f.append('audio', blob, 'note.webm'); f.append('home_mandi', home_mandi); return heard<any>('/api/voice/listing', { method: 'POST', headers: auth(undefined, false, true), body: f }) }),
   // the Cafe gets its own need-to-know view back; the stage screen then re-reads the lot with the farmer's key
   cosign: async (id: string) => { await post(`/api/cases/${id}/operator/cosign`, K.operator).then(j<any>); return api.get(id) },
   relist: async (id: string) => { await post(`/api/cases/${id}/relist`, K.farmer[id] || K.operator).then(j<any>); return api.get(id) },

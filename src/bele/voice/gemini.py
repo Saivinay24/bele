@@ -240,23 +240,39 @@ def ground(transcript: str, name: str, value, span: str, numeric: bool) -> Field
 class Gemini:
     def __init__(self, api_key: str, models: tuple[str, ...] = ("gemini-3.8-flash", "gemini-2.5-flash"),
                  tts_models: tuple[str, ...] = ("gemini-2.5-flash-preview-tts", "gemini-3.8-flash-tts"),
-                 tts_voice: str = "Charon", cache_dir: Path | None = None, timeout: float = 90.0) -> None:
+                 tts_voice: str = "Charon", cache_dir: Path | None = None, timeout: float = 90.0,
+                 try_timeout: float | None = None, cooldown: float = 0.0) -> None:
+        """try_timeout and cooldown are for a person waiting on a phone (the app sets them; the evaluation does not):
+        a model that does not answer in try_timeout seconds, or is overloaded twice, is left alone for cooldown
+        seconds and the next model answers instead."""
         self.key, self.models, self.tts_models, self.voice = api_key, models, tts_models, tts_voice
         self.cache = cache_dir
         self.http = httpx.Client(timeout=timeout)
         self.last_model: str | None = None
+        self.try_timeout, self.cooldown = try_timeout, cooldown
+        self.down_until: dict[str, float] = {}
 
     def _call(self, models: tuple[str, ...], body: dict) -> dict:
-        """Try each model in order, retrying overload (429/500/503) twice with backoff before falling back."""
+        """Try each model in order, retrying overload (429/500/503) with backoff before falling back.
+
+        With try_timeout set (the live app), nobody is kept waiting on a model that is not answering: a timeout moves
+        straight to the next model, overload gets one retry, and a model that failed is skipped for cooldown seconds
+        (unless every model is resting, in which case all are tried)."""
         import time
 
+        quick = self.try_timeout is not None
+        now = time.monotonic()
+        rested = tuple(m for m in models if self.down_until.get(m, 0.0) <= now)
         errors = []
-        for model in models:
-            for attempt in range(3):
+        for model in rested or models:
+            for attempt in range(2 if quick else 3):
                 try:
-                    r = self.http.post(API.format(model=model), params={"key": self.key}, json=body)
+                    r = self.http.post(API.format(model=model), params={"key": self.key}, json=body,
+                                       **({"timeout": self.try_timeout} if quick else {}))
                 except httpx.HTTPError as e:
                     errors.append(f"{model}: {e}")
+                    if quick and isinstance(e, httpx.TimeoutException):
+                        break
                     time.sleep(1.5 * (attempt + 1))
                     continue
                 if r.status_code == 200:
@@ -266,6 +282,8 @@ class Gemini:
                 if r.status_code not in (429, 500, 503):
                     break
                 time.sleep(1.5 * (attempt + 1))
+            if quick and self.cooldown:
+                self.down_until[model] = time.monotonic() + self.cooldown
         raise RuntimeError("all models failed: " + " | ".join(errors))
 
     def _json(self, audio: bytes, mime: str, prompt: str, schema: dict) -> dict:

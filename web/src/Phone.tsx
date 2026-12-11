@@ -215,7 +215,7 @@ function Listing({ voice, act, onCreated }: { voice: boolean; act: Props['act'];
               onClick={rec.on ? stopAndSend : rec.start} aria-label={rec.on ? 'Stop and send voice note' : 'Record a voice note'}>
               {rec.on ? <Stop size={30} /> : <Mic size={30} />}
             </button>
-            <div className="mic-label">{busy ? <L kn="ಕೇಳುತ್ತಿದ್ದೇನೆ…" en="Listening to your note…" /> : rec.on ? <L kn="ಮುಗಿದ ಮೇಲೆ ಒತ್ತಿ" en="Tap to send" /> : <L kn="ಒತ್ತಿ, ಕನ್ನಡದಲ್ಲಿ ಹೇಳಿ" en="Tap and speak in Kannada" />}</div>
+            <div className="mic-label">{busy ? <L kn="ಕೇಳುತ್ತಿದ್ದೇನೆ… ಸ್ವಲ್ಪ ಕಾಯಿರಿ" en="Listening to your note. This takes about 10 seconds" /> : rec.on ? <L kn="ಮುಗಿದ ಮೇಲೆ ಒತ್ತಿ" en="Tap to send" /> : <L kn="ಒತ್ತಿ, ಕನ್ನಡದಲ್ಲಿ ಹೇಳಿ" en="Tap and speak in Kannada" />}</div>
             <p className="notice"><L kn="ನಿಮ್ಮ ಧ್ವನಿಯನ್ನು ಅರ್ಥ ಮಾಡಿಕೊಳ್ಳಲು ಗೂಗಲ್‌ನ ಧ್ವನಿ ಸೇವೆಗೆ ಕಳಿಸಲಾಗುತ್ತದೆ." en="Your voice note is sent to Google's speech service to be understood." /></p>
             {rec.error && <p className="hint">{rec.error}</p>}
             {keys.hasStage() && <button className="ghost" onClick={() => setHeard(SAMPLE)}>Use the sample farmer instead</button>}

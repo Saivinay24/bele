@@ -375,7 +375,7 @@ def create_app(db_url: str | None = None, *, price_book: PriceBook | None = None
     if (voice_enabled if voice_enabled is not None else True) and os.environ.get("GEMINI_API_KEY"):
         from bele.voice.gemini import Gemini
 
-        voice = Gemini(os.environ["GEMINI_API_KEY"], cache_dir=DATA / "voice_cache")
+        voice = Gemini(os.environ["GEMINI_API_KEY"], cache_dir=DATA / "voice_cache", try_timeout=12.0, cooldown=900.0)
     app.state.agent, app.state.clock, app.state.failures, app.state.voice = agent, clock, failures, voice
     app.state.keys, app.state.demo = keys, demo_on
     sms = SimulatedSms()
