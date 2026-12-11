@@ -44,8 +44,33 @@ export default function Phone({ c, voice, stage, act, onCreated, onNew }: Props)
   const [me, setMe] = useState(keys.person())
   // on the stage demo the sample farmer's number is registered through the real one-time-code route
   useEffect(() => { if (!me && stage) api.registerSample().then(() => setMe(keys.person())).catch(() => {}) }, [me, stage])
+  // On a phone-width screen the keyboard takes half the window. While a field has focus nothing stays pinned over it:
+  // the conversation and the answer bar become one page that scrolls, and the field is brought to the middle.
+  const [typing, setTyping] = useState(false)
+  const leave = useRef<number | undefined>(undefined)
+  const box = useRef<HTMLElement>(null)
+  const isField = (t: EventTarget | null): t is HTMLElement => t instanceof HTMLElement && /^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName)
+  const onFocus = (e: React.FocusEvent) => {
+    if (!isField(e.target) || !window.matchMedia('(max-width: 760px)').matches) return
+    window.clearTimeout(leave.current)
+    setTyping(true)
+    const el = e.target
+    window.setTimeout(() => { if (document.activeElement === el) el.scrollIntoView({ block: 'center' }) }, 320)
+  }
+  const onBlur = (e: React.FocusEvent) => {
+    if (!isField(e.target)) return
+    const el = e.target
+    // wait out the tap that caused the blur, so the button under the finger does not move before the click lands
+    leave.current = window.setTimeout(() => {
+      if (isField(document.activeElement)) return
+      setTyping(false)
+      // back to the pinned layout: the phone fills the window again, with the field he left still in view
+      window.requestAnimationFrame(() => { box.current?.scrollIntoView({ block: 'start' }); if (el.isConnected) el.scrollIntoView({ block: 'nearest' }) })
+    }, 400)
+  }
+  useEffect(() => () => window.clearTimeout(leave.current), [])
   return (
-    <section className="phone" aria-label="Farmer's phone">
+    <section ref={box} className={'phone' + (typing ? ' typing' : '')} aria-label="Farmer's phone" onFocus={onFocus} onBlur={onBlur}>
       <div className="phone-bar">
         <span>{me ? `${me.name} · ••••${me.last4}` : 'ಬೆಲೆ'}</span>
         <span className="phone-net" title={me ? 'Mobile number checked by one-time code' : undefined}>{me ? <>OTP <Check size={14} /></> : '4G'}</span>

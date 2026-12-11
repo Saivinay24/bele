@@ -388,3 +388,38 @@ details.terms[open] summary::before { transform: rotate(45deg); }
 details.terms summary::-webkit-details-marker { display: none; }
 details.terms summary { list-style: none; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* ---------------- 11 Dec: phones with the keyboard up, and short windows */
+@media (max-width: 760px) {
+  /* a webview that shrinks with the keyboard must not shrink the conversation to a strip */
+  .phone { min-height: 520px; }
+  /* while he types: one page that scrolls, nothing pinned over the field he is filling */
+  .phone.typing { height: auto; min-height: 0; overflow: visible; }
+  .phone.typing .screen { display: block; }
+  .phone.typing .thread { overflow: visible; }
+  .phone.typing .actions { max-height: none; overflow: visible; }
+  .phone.typing .phone-bar { position: sticky; top: 0; z-index: 2; }
+  .field input, .field select { scroll-margin: 96px 0; }
+  .phone { scroll-margin-top: 44px; }
+  .field .lbl > span[lang] { text-wrap: balance; }
+}
+
+/* the case file lays itself out by its own width, not the window's: it is a narrow column on a tablet and on a
+   13 inch laptop (three columns), and a wide one on a big screen */
+.casefile { container-type: inline-size; container-name: casefile; }
+@container casefile (max-width: 560px) {
+  .rung { grid-template-columns: minmax(0, 1fr) auto; }
+  .rung .bar { grid-column: 1 / -1; grid-row: 2; }
+  .rung-who b { white-space: normal; }
+  .wait { grid-template-columns: 1fr; }
+  .cf-head { flex-wrap: wrap; }
+}
+@container casefile (max-width: 430px) {
+  .track { grid-template-columns: repeat(4, 1fr); row-gap: 10px; }
+}
+/* short laptop windows: the phone never grows past the window, and never shrinks below a usable height */
+@media (min-width: 761px) {
+  .phone { height: clamp(520px, calc(100vh - 104px), 860px); height: clamp(520px, calc(100dvh - 104px), 860px); }
+}
+/* a long list of lots scrolls inside its panel and does not push the rest of the page away */
+.cases { max-height: 300px; overflow-y: auto; }
