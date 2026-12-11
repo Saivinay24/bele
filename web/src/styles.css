@@ -425,3 +425,4 @@ details.terms summary { list-style: none; }
 .cases { max-height: 300px; overflow-y: auto; }
 /* on a phone an error is shown at the top, never over the answer buttons */
 @media (max-width: 760px) { .toast { bottom: auto; top: 12px; width: max-content; } }
+.bubble.sending { opacity: .7; }

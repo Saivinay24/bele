@@ -250,9 +250,10 @@ class Gemini:
         self.http = httpx.Client(timeout=timeout)
         self.last_model: str | None = None
         self.try_timeout, self.cooldown = try_timeout, cooldown
+        self.tts_timeout = 40.0  # speaking a long message takes longer than hearing a short one
         self.down_until: dict[str, float] = {}
 
-    def _call(self, models: tuple[str, ...], body: dict) -> dict:
+    def _call(self, models: tuple[str, ...], body: dict, try_timeout: float | None = None) -> dict:
         """Try each model in order, retrying overload (429/500/503) with backoff before falling back.
 
         With try_timeout set (the live app), nobody is kept waiting on a model that is not answering: a timeout moves
@@ -261,6 +262,7 @@ class Gemini:
         import time
 
         quick = self.try_timeout is not None
+        wait = try_timeout if (quick and try_timeout) else self.try_timeout
         now = time.monotonic()
         rested = tuple(m for m in models if self.down_until.get(m, 0.0) <= now)
         errors = []
@@ -268,7 +270,7 @@ class Gemini:
             for attempt in range(2 if quick else 3):
                 try:
                     r = self.http.post(API.format(model=model), params={"key": self.key}, json=body,
-                                       **({"timeout": self.try_timeout} if quick else {}))
+                                       **({"timeout": wait} if quick else {}))
                 except httpx.HTTPError as e:
                     errors.append(f"{model}: {e}")
                     if quick and isinstance(e, httpx.TimeoutException):
@@ -333,16 +335,27 @@ class Gemini:
                 "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {
                     "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": self.voice}}}}}
         part = None
+        import time
+
+        # a model that is over its quota or not answering must not stop the other one from speaking: the models that
+        # are not resting go first, and a failed call moves on to the next attempt
+        now = time.monotonic()
+        order = sorted(self.tts_models, key=lambda m: self.down_until.get(m, 0.0) > now)
+        failed: list[str] = []
         for attempt in range(4):
-            model = self.tts_models[attempt % len(self.tts_models)]
-            d = self._call((model,), body)
+            model = order[attempt % len(order)]
+            try:
+                d = self._call((model,), body, try_timeout=self.tts_timeout)
+            except RuntimeError as e:
+                failed.append(str(e))
+                continue
             try:
                 part = d["candidates"][0]["content"]["parts"][0]["inlineData"]
                 break
             except (KeyError, IndexError):  # the model returned no audio (finishReason OTHER); try again
                 continue
         if part is None:
-            raise RuntimeError("TTS returned no audio after 4 attempts")
+            raise RuntimeError("TTS returned no audio after 4 attempts" + (": " + " | ".join(failed[-2:]) if failed else ""))
         data = base64.b64decode(part["data"])
         if data[:4] != b"RIFF":
             buf = io.BytesIO()

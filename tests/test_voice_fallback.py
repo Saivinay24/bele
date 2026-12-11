@@ -56,3 +56,34 @@ def test_the_evaluation_keeps_its_patient_behaviour(monkeypatch):
     assert g._call(g.models, {}) == {"ok": "second"}
     assert [m for m, _ in g.http.calls] == ["first", "first", "first", "second"]
     assert all(t is None for _, t in g.http.calls)
+
+
+def test_a_speech_model_over_its_quota_does_not_stop_the_other_from_speaking():
+    """12 Dec, live demo: the first speaking model was over its daily quota (429) and the second, which answered in
+    3 s, was never tried because the first failure ended the attempt loop."""
+    import base64
+
+    class Tts(FakeHttp):
+        def post(self, url, params=None, json=None, **kw):
+            model = url.split("/models/")[1].split(":")[0]
+            self.calls.append((model, kw.get("timeout")))
+            if model == "tts-a":
+                return httpx.Response(429, json={"error": "quota"}, request=httpx.Request("POST", url))
+            pcm = base64.b64encode(b"\x00\x00" * 100).decode()
+            return httpx.Response(200, json={"candidates": [{"content": {"parts": [{"inlineData": {"data": pcm}}]}}]},
+                                  request=httpx.Request("POST", url))
+
+    g = Gemini("k", tts_models=("tts-a", "tts-b"), try_timeout=12.0, cooldown=900.0)
+    g.http = Tts({})
+    import time
+    real = time.sleep
+    time.sleep = lambda s: None
+    try:
+        wav = g.speak("ನಮಸ್ಕಾರ")
+        assert wav[:4] == b"RIFF"
+        assert g.http.calls[-1] == ("tts-b", 40.0)
+        g.http.calls.clear()
+        g.speak("ಧನ್ಯವಾದ")          # the model over quota is resting: the working one is asked first
+        assert g.http.calls == [("tts-b", 40.0)]
+    finally:
+        time.sleep = real
