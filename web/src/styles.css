@@ -426,3 +426,36 @@ details.terms summary { list-style: none; }
 /* on a phone an error is shown at the top, never over the answer buttons */
 @media (max-width: 760px) { .toast { bottom: auto; top: 12px; width: max-content; } }
 .bubble.sending { opacity: .7; }
+
+/* ---------------- 12 Dec phone audit */
+/* the offers must not squeeze Bele's own words to two lines on a small phone: the list scrolls, the message stays readable */
+.actions { max-height: 62%; }
+/* what the voice is doing: a spoken reply takes about 10 seconds to make */
+.voice-line { display: flex; align-items: center; gap: 8px; font-size: 15px; color: var(--ink-2); background: var(--field); border: 0; border-radius: var(--r-sm); padding: 8px 10px; min-height: 44px; text-align: left; }
+.voice-line .lbl { display: block; }
+.voice-line.tap { background: var(--maize-soft); color: var(--ink); font-weight: 600; width: 100%; }
+.speak.on { background: var(--leaf); color: #fff; }
+.speak.blocked { background: var(--maize-soft); color: var(--ink); animation: pulse 1.2s infinite; }
+.speak .dots i { background: currentColor; }
+/* stage demo only: skip a wait from the phone itself */
+.demo-skip { border: 1.5px dashed #9FB0A5; background: var(--paper); color: var(--ink-2); border-radius: var(--r); min-height: 44px; padding: 6px 12px; font-size: 14.5px; }
+/* a finger needs 44 px, on the demo controls too */
+@media (pointer: coarse), (max-width: 760px) { .demo-row button { min-height: 44px; padding: 4px 14px; font-size: 14px; } details.terms summary { min-height: 44px; } }
+/* the one-time-code screen scrolls like the other screens */
+.field input:disabled { background: var(--field); color: var(--ink-2); }
+.crash { max-width: 520px; margin: 48px auto; padding: 24px; display: grid; gap: 14px; font-size: 17px; }
+.crash [lang="en"] { color: var(--ink-2); font-size: 15px; }
+/* a phone held sideways: the page scrolls as one, so the answer buttons are never below a box that cannot scroll */
+@media (max-width: 960px) and (max-height: 480px) and (orientation: landscape) {
+  .phone, .phone.typing { height: auto; min-height: 0; overflow: visible; position: static; }
+  .phone .screen { display: block; }
+  .phone .thread { overflow: visible; }
+  .phone .actions { max-height: none; overflow: visible; position: sticky; bottom: 0; z-index: 2; box-shadow: 0 -6px 14px -10px rgba(23, 38, 29, .5); }
+}
+.toast { box-shadow: 0 8px 24px -10px rgba(0, 0, 0, .5); line-height: 1.35; }
+/* two columns (tablet, 13 inch laptop): the phone stays in view on the left and the tabs sit under the case file on
+   the right. They used to span both columns below, where the phone, still pinned, covered them */
+@media (min-width: 761px) and (max-width: 1180px) {
+  .phone { grid-row: 1 / span 2; }
+  .side { grid-column: 2; min-width: 0; }
+}

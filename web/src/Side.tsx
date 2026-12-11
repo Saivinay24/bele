@@ -8,7 +8,7 @@ type Tab = 'cafe' | 'buyer' | 'book' | 'proof'
 export default function Side({ c, act, select, refresh }: Props) {
   const [tab, setTab] = useState<Tab>('cafe')
   return (
-    <section className="side" aria-label="Operator, buyer and evidence">
+    <section className="side" lang="en" aria-label="Operator, buyer and evidence">
       <div className="tabs" role="tablist">
         {([['cafe', 'JanAI Cafe'], ['buyer', 'Buyer portal'], ['book', 'Passbook'], ['proof', 'Measured']] as [Tab, string][]).map(([k, l]) => (
           <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>
@@ -30,9 +30,16 @@ const STATE: Record<string, string> = {
   settling: 'settling', awaiting_payout_ok: 'waiting on the farmer', awaiting_loan_payout_ok: 'waiting on the farmer',
 }
 
+/** One tap, one request: the button is off until the answer is back. */
+function useOnce(): [boolean, (f: () => Promise<any>) => Promise<void>] {
+  const [busy, setBusy] = useState(false)
+  return [busy, async (f) => { if (busy) return; setBusy(true); try { await f() } catch { /* shown by the caller */ } finally { setBusy(false) } }]
+}
+
 function Cafe({ c, act, select }: Omit<Props, 'refresh'>) {
+  const [busy, once] = useOnce()
   const [cases, setCases] = useState<any[]>([])
-  useEffect(() => { const f = () => api.cases().then(setCases).catch(() => {}); f(); const t = setInterval(f, 3000); return () => clearInterval(t) }, [])
+  useEffect(() => { if (!keys.hasStage()) return; const f = () => api.cases().then(setCases).catch(() => {}); f(); const t = setInterval(f, 3000); return () => clearInterval(t) }, [])
   const p = c?.pending
   const loan = p?.kind === 'confirm' && p.action === 'store' ? p.store : p?.kind === 'choose' ? p.store : null
   const needsCosign = !!loan && !loan.operator_signed
@@ -45,14 +52,14 @@ function Cafe({ c, act, select }: Omit<Props, 'refresh'>) {
         <div className={'cosign' + (farmerSaidStore ? ' urgent' : '')}>
           <b>{farmerSaidStore ? 'The farmer said yes to the loan. Your signature as witness is needed.' : 'Storage is on offer for this lot.'}</b>
           <p className="muted">Loan of ₹{((loan!.amount_paise) / 100).toLocaleString('en-IN')} against a warehouse receipt. You sign as a witness that the terms were read to him in Kannada and he agreed. You do not guarantee the loan, and you can sign only after his yes.</p>
-          <button className="btn" disabled={!farmerSaidStore} onClick={() => act(api.cosign(c.case_id))}>{farmerSaidStore ? 'Sign as witness' : 'Waiting for the farmer\'s yes'}</button>
+          <button className="btn" disabled={!farmerSaidStore || busy} onClick={() => once(() => act(api.cosign(c.case_id)))}>{farmerSaidStore ? 'Sign as witness' : 'Waiting for the farmer\'s yes'}</button>
         </div>
       )}
       {c?.state === 'stored' && (
         <div className="cosign">
           <b>Crop is stored.</b>
           <p className="muted">When prices rise, put it back in front of buyers. Bele settles the loan first, then the farmer.</p>
-          <button className="btn" onClick={() => act(api.relist(c.case_id))}>Re-list from storage</button>
+          <button className="btn" disabled={busy} onClick={() => once(() => act(api.relist(c.case_id)))}>Re-list from storage</button>
         </div>
       )}
       <ul className="cases">
@@ -71,12 +78,13 @@ function Cafe({ c, act, select }: Omit<Props, 'refresh'>) {
 }
 
 function Buyer({ act }: { act: Props['act'] }) {
+  const [busy, once] = useOnce()
   const [lots, setLots] = useState<any[]>([])
   const [form, setForm] = useState({ mandi: 'Davangere', price_per_qtl: '1590', payment_delay_days: '2', pickup_by_buyer: true })
   const [sent, setSent] = useState<string | null>(null)
   const [mandis, setMandis] = useState<string[]>(['Davangere'])
   useEffect(() => { api.meta().then((m) => setMandis(m.mandis)).catch(() => {}) }, [])
-  useEffect(() => { const f = () => api.buyerLots().then(setLots).catch(() => {}); f(); const t = setInterval(f, 3000); return () => clearInterval(t) }, [])
+  useEffect(() => { if (!keys.hasStage()) return; const f = () => api.buyerLots().then(setLots).catch(() => {}); f(); const t = setInterval(f, 3000); return () => clearInterval(t) }, [])
   const bid = async (lot: any) => {
     const r = await act(api.bid(lot.lot_id, { ...form, price_per_qtl: Number(form.price_per_qtl), payment_delay_days: Number(form.payment_delay_days), quantity_qtl: lot.quantity_qtl }))
     if (r?.ok) setSent(lot.lot_id)
@@ -104,7 +112,7 @@ function Buyer({ act }: { act: Props['act'] }) {
             <label>Pays in days<input inputMode="numeric" value={form.payment_delay_days} onChange={(e) => setForm({ ...form, payment_delay_days: e.target.value })} /></label>
             <label className="check"><input type="checkbox" checked={form.pickup_by_buyer} onChange={(e) => setForm({ ...form, pickup_by_buyer: e.target.checked })} />I pick up from the farm</label>
           </div>
-          <button className="btn" onClick={() => bid(l)}>{sent === l.lot_id ? 'Bid placed. Replace my bid' : 'Place sealed bid'}</button>
+          <button className="btn" disabled={busy} onClick={() => once(() => bid(l))}>{sent === l.lot_id ? 'Bid placed. Replace my bid' : 'Place sealed bid'}</button>
         </div>
       ))}
     </div>
@@ -113,7 +121,7 @@ function Buyer({ act }: { act: Props['act'] }) {
 
 function Supply() {
   const [s, setS] = useState<any>(null)
-  useEffect(() => { const f = () => api.buyerSupply().then(setS).catch(() => {}); f(); const t = setInterval(f, 4000); return () => clearInterval(t) }, [])
+  useEffect(() => { if (!keys.hasStage()) return; const f = () => api.buyerSupply().then(setS).catch(() => {}); f(); const t = setInterval(f, 4000); return () => clearInterval(t) }, [])
   if (!s) return null
   const wk = (iso: string) => new Date(iso + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
   const st = s.your_standing
@@ -148,7 +156,7 @@ function Passbook({ c, act }: { c: Case | null; act: Props['act'] }) {
   if (!c) return <div className="panel muted">Open a lot to see that farmer's passbook.</div>
   if (!p) return <div className="panel muted">Loading the passbook…</div>
   const s = p.summary
-  const share = async () => { const r = await act(api.sharePassbook(c.case_id)); if (r?.passbook_key) setBank(await api.sharedPassbook(r.passbook_key)) }
+  const share = async () => { const r = await act(api.sharePassbook(c.case_id)); if (r?.passbook_key) setBank(await act(api.sharedPassbook(r.passbook_key))) }
   return (
     <div className="panel book">
       <p className="muted">His own record, built only from sales finished on Bele. He can show it to a bank or a society when he asks for a crop loan. A sale agreed outside leaves nothing here.</p>
@@ -194,25 +202,26 @@ function Proof() {
 }
 
 function Demo({ c, act, refresh }: { c: Case | null; act: Props['act']; refresh: () => void }) {
+  const [busy, once] = useOnce()
   if (!keys.hasStage()) return null
-  const go = async (p: Promise<any>) => { await act(p); refresh() }
+  const go = (p: () => Promise<any>) => once(async () => { await act(p()); refresh() })
   return (
     <div className="demo">
       <div className="demo-h"><Bolt size={14} /> Demo controls <span className="muted">not part of the product</span></div>
       <div className="demo-row">
-        <button onClick={() => go(api.advance(250))}><Clock size={14} /> Close bids (+4 h)</button>
+        <button disabled={busy} onClick={() => go(() => api.advance(250))}><Clock size={14} /> Close bids (+4 h)</button>
         {c?.state === 'awaiting_funds' && c.funds?.due_at && (
-          <button onClick={async () => { const h = await api.health(); go(api.advance(Math.max(1, (Date.parse(c.funds.due_at) - Date.parse(h.now)) / 60000 + 1))) }}><Rupee size={14} /> Buyer's pay-in day</button>
+          <button disabled={busy} onClick={() => go(async () => { const h = await api.health(); return api.advance(Math.max(1, (Date.parse(c.funds.due_at) - Date.parse(h.now)) / 60000 + 1)) })}><Rupee size={14} /> Buyer's pay-in day</button>
         )}
-        <button onClick={() => go(api.advance(720))}><Clock size={14} /> Next day</button>
-        <button onClick={() => go(api.advance(60 * 24 * 42))}><Clock size={14} /> +6 weeks</button>
+        <button disabled={busy} onClick={() => go(() => api.advance(720))}><Clock size={14} /> Next day</button>
+        <button disabled={busy} onClick={() => go(() => api.advance(60 * 24 * 42))}><Clock size={14} /> +6 weeks</button>
       </div>
       <div className="demo-row">
-        <button onClick={() => go(api.neighbours())}><Users size={14} /> Neighbours list too</button>
-        <button onClick={() => go(api.failNext('buyer_backout', c?.case_id))}><Users size={14} /> Buyer backs out</button>
-        <button onClick={() => go(api.failNext('truck_cancel', c?.case_id))}>Truck cancels</button>
-        <button onClick={() => go(api.failNext('payment_late', c?.case_id))}><Rupee size={14} /> Payment late</button>
-        <button onClick={() => go(api.failNext('loan_reject', c?.case_id))}>Loan declined</button>
+        <button disabled={busy} onClick={() => go(() => api.neighbours())}><Users size={14} /> Neighbours list too</button>
+        <button disabled={busy} onClick={() => go(() => api.failNext('buyer_backout', c?.case_id))}><Users size={14} /> Buyer backs out</button>
+        <button disabled={busy} onClick={() => go(() => api.failNext('truck_cancel', c?.case_id))}>Truck cancels</button>
+        <button disabled={busy} onClick={() => go(() => api.failNext('payment_late', c?.case_id))}><Rupee size={14} /> Payment late</button>
+        <button disabled={busy} onClick={() => go(() => api.failNext('loan_reject', c?.case_id))}>Loan declined</button>
       </div>
     </div>
   )

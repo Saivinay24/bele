@@ -17,7 +17,7 @@ const DEDUCTION_LABEL: Record<string, string> = {
 
 export default function CaseFile({ c }: { c: Case | null }) {
   if (!c) return (
-    <section className="casefile empty">
+    <section className="casefile empty" lang="en">
       <h1>Every rupee, before he says yes.</h1>
       <p>When a farmer lists a lot, this is where you watch Bele work: his debt read back and confirmed, buyers bidding, the buyer's money in before any truck, the crop weighed at his gate, and the exact slip of who gets paid what.</p>
       <p className="muted">Speak a voice note on the phone, or use the sample farmer.</p>
@@ -26,7 +26,7 @@ export default function CaseFile({ c }: { c: Case | null }) {
 
   const at = STEPS.findIndex((s) => s.states.includes(c.state))
   return (
-    <section className="casefile" aria-label="Case file">
+    <section className="casefile" lang="en" aria-label="Case file">
       <div className="cf-head">
         <div>
           <div className="cf-crop"><span lang="kn">{CROP_KN[c.lot?.crop ?? ''] ?? c.lot?.crop}</span> {c.lot?.quantity_qtl} quintal</div>

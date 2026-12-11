@@ -33,11 +33,18 @@ export type Case = {
   stop_reason: string | null; events: Event[]; pending: Pending | null; approvals: any[]
 }
 
+// An error he can read. `status` lets the caller tell "this lot is not yours any more" from "try again".
+export class ApiError extends Error { status: number; constructor(message: string, status: number) { super(message); this.status = status } }
 async function j<T>(r: Response): Promise<T> {
   const body = await r.json().catch(() => ({}))
-  if (!r.ok) throw new Error(body?.error?.message || `request failed (${r.status})`)
+  if (!r.ok) throw new ApiError(body?.error?.message || (r.status >= 500 ? 'Bele could not do that just now. Please try again.' : `request failed (${r.status})`), r.status)
   return body as T
 }
+/** The phone has no connection (fetch itself failed: "Failed to fetch" in Chrome, "Load failed" in Safari). */
+export const offline = (e: any) => e instanceof TypeError || /failed to fetch|load failed|networkerror/i.test(String(e?.message || e))
+export const OFFLINE_MSG = 'ನೆಟ್‌ವರ್ಕ್ ಸಿಗುತ್ತಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ. (No network. Try again.)'
+// MediaRecorder gives audio/webm on Android and desktop Chrome, audio/mp4 on an iPhone: the file is named for what it is
+const noteName = (b: Blob) => 'note.' + (/mp4|m4a|aac/.test(b.type) ? 'm4a' : /ogg/.test(b.type) ? 'ogg' : /wav/.test(b.type) ? 'wav' : 'webm')
 
 // Keys the server signed for this browser. A farmer key exists only on the phone that listed the lot; the
 // stage demo is also handed the JanAI Cafe's and one buyer's keys (BELE_DEMO=1 only).
@@ -117,8 +124,8 @@ export const api = {
     return r
   },
   reply: (id: string, body: any) => post(`/api/cases/${id}/reply`, K.farmer[id], body).then(j<Case>),
-  replyVoice: (id: string, blob: Blob) => { const f = new FormData(); f.append('audio', blob, 'reply.webm'); return heard<any>(`/api/cases/${id}/reply/voice`, { method: 'POST', headers: auth(K.farmer[id]), body: f }) },
-  listingVoice: (blob: Blob, home_mandi: string) => asPerson(() => { const f = new FormData(); f.append('audio', blob, 'note.webm'); f.append('home_mandi', home_mandi); return heard<any>('/api/voice/listing', { method: 'POST', headers: auth(undefined, false, true), body: f }) }),
+  replyVoice: (id: string, blob: Blob) => { const f = new FormData(); f.append('audio', blob, noteName(blob)); return heard<any>(`/api/cases/${id}/reply/voice`, { method: 'POST', headers: auth(K.farmer[id]), body: f }) },
+  listingVoice: (blob: Blob, home_mandi: string) => asPerson(() => { const f = new FormData(); f.append('audio', blob, noteName(blob)); f.append('home_mandi', home_mandi); return heard<any>('/api/voice/listing', { method: 'POST', headers: auth(undefined, false, true), body: f }) }),
   // the Cafe gets its own need-to-know view back; the stage screen then re-reads the lot with the farmer's key
   cosign: async (id: string) => { await post(`/api/cases/${id}/operator/cosign`, K.operator).then(j<any>); return api.get(id) },
   relist: async (id: string) => { await post(`/api/cases/${id}/relist`, K.farmer[id] || K.operator).then(j<any>); return api.get(id) },

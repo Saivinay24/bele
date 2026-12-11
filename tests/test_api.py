@@ -82,7 +82,14 @@ def consent(b, cid, tell="no"):
 def to_options(b, cid, tell="no"):
     consent(b, cid, tell)
     b.advance(400)
-    return b.get(cid).json()
+    v = b.get(cid).json()
+    if v["state"] == "bidding":
+        # Lot ids here are random, and each simulated buyer sits out a round one time in four by lot id. About one
+        # lot in 200 draws fewer than two first-round bids; the agent then widens the radius once and runs a second
+        # round (test_a_thin_first_round_widens_once...). Let that round close as well.
+        b.advance(400)
+        v = b.get(cid).json()
+    return v
 
 
 def sell(b, cid, option=1):
@@ -370,6 +377,43 @@ def test_a_lenders_claim_lodged_at_the_cafe_is_put_to_the_farmer(b):
     assert v["pending"]["options"][0]["to_trader_paise"] == 2200000
 
 
+def test_a_thin_first_round_widens_once_and_still_reaches_the_offers(b, monkeypatch):
+    """The cause of a test that failed about one full run in ten: any lot whose random id drew fewer than two
+    first-round bids was still in its second, wider round when the test looked for offers (`pending` was None).
+    Lot L8516AEE1 is such a lot: one bid from the six buyers within 60 km."""
+    from types import SimpleNamespace
+
+    import bele.agent.orchestrator as orchestrator
+    monkeypatch.setattr(orchestrator.uuid, "uuid4", lambda: SimpleNamespace(hex="8516aee1" + "0" * 24))
+    v = b.create(listing())
+    cid = v["case_id"]
+    assert cid == "L8516AEE1"
+    monkeypatch.undo()
+    consent(b, cid)
+    b.advance(400)
+    v = b.get(cid).json()
+    rounds = [e["data"] for e in v["events"] if e["type"] == "bids_invited"]
+    assert v["state"] == "bidding" and v["pending"] is None  # not offers yet: the first round was too thin to rank
+    assert [r["radius_km"] for r in rounds] == [60.0, 120.0]  # widened once
+    assert sum(e["type"] == "bid_received" for e in v["events"][:next(i for i, e in enumerate(v["events"]) if e["type"] == "bids_invited" and e["data"]["round"] == 2)]) == 1
+    b.advance(400)
+    v = b.get(cid).json()
+    assert v["state"] == "awaiting_farmer" and v["pending"]["kind"] == "choose"
+
+
+def test_the_offers_helper_follows_a_widened_round(b, monkeypatch):
+    """With the helper as it was (one wait, then read) this lot gave `pending` None and every test built on it failed."""
+    from types import SimpleNamespace
+
+    import bele.agent.orchestrator as orchestrator
+    monkeypatch.setattr(orchestrator.uuid, "uuid4", lambda: SimpleNamespace(hex="8516aee1" + "0" * 24))
+    cid = b.create(listing())["case_id"]
+    monkeypatch.undo()
+    v = to_options(b, cid)
+    assert cid == "L8516AEE1" and v["pending"]["kind"] == "choose"
+    assert sum(e["type"] == "bids_invited" for e in v["events"]) == 2
+
+
 def test_a_no_at_the_slip_holds_the_money_over_http(b):
     v = b.create(listing())
     cid = to_options(b, v["case_id"])["case_id"]
@@ -416,3 +460,33 @@ def test_demo_ids_make_the_first_lot_repeatable(tmp_path, monkeypatch):
             ids.append(Bele(c).create(listing())["case_id"])
     assert ids[0] == ids[1] == "LB3F96A64"
     assert ids[2] != ids[0]
+
+
+def _app(path):
+    return create_app(f"sqlite:///{path}", price_book=PriceBook(DEMO_PRICES, {"maize": "test"}), ranges=FLAT,
+                      voice_enabled=False, demo=True)
+
+
+def test_keys_from_before_the_demo_data_was_replaced_do_not_open_the_new_lots(tmp_path, monkeypatch):
+    """12 Dec audit: one BELE_SECRET and repeatable lot ids gave the first lot after a reset the id, and so the
+    farmer key, of the first lot before it. A phone that had run the demo earlier could answer for the new lot."""
+    monkeypatch.setenv("BELE_SECRET", "one-secret-for-both")
+    monkeypatch.setenv("BELE_DEMO_IDS", "694")
+    with TestClient(_app(tmp_path / "before.db")) as c:
+        a = Bele(c)
+        old = a.create(listing())
+        old_key, old_person = a.farmer[old["case_id"]], a.person()
+        assert a.reply(old["case_id"], {"intent": "yes"}).status_code == 200
+    # the same database opened again (a restart mid-sale): his key still works
+    with TestClient(_app(tmp_path / "before.db")) as c:
+        assert c.get(f"/api/cases/{old['case_id']}", headers=old_key).status_code == 200
+    with TestClient(_app(tmp_path / "after.db")) as c:
+        b = Bele(c)
+        new = b.create(listing(), phone="9811111111")
+        assert new["case_id"] == old["case_id"]  # repeatable ids: the same lot id again
+        assert c.get(f"/api/cases/{new['case_id']}", headers=old_key).status_code == 401
+        assert c.post(f"/api/cases/{new['case_id']}/reply", json={"intent": "yes"}, headers=old_key).status_code == 401
+        assert b.get(new["case_id"]).json()["state"] == "draft"  # nobody answered for him
+        # the old phone is sent back to the one-time code, in the words the web app recovers from
+        r = c.post("/api/cases", json=listing(), headers=old_person)
+        assert r.status_code == 401 and "one-time code" in r.json()["error"]["message"]

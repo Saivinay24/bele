@@ -369,7 +369,15 @@ def create_app(db_url: str | None = None, *, price_book: PriceBook | None = None
         secret = secrets.token_hex(32)
         server.put("secret", secret)
     operators = {o.strip() for o in os.environ.get("BELE_OPERATORS", "cafe-davangere-01").split(",") if o.strip()}
-    keys = Keys(secret.encode(), operators)
+    # Keys belong to one database. With BELE_SECRET fixed in the environment and repeatable lot ids (BELE_DEMO_IDS),
+    # a browser that held a farmer key before the demo data was replaced could open, and answer for, the first lot
+    # listed after it: same lot id, same signature. A new database gets its own key epoch, mixed into the secret.
+    # A database that already has lots keeps the keys it has issued (empty epoch).
+    epoch = server.get("key_epoch")
+    if epoch is None:
+        epoch = "" if agent.store.list_cases() else secrets.token_hex(16)
+        server.put("key_epoch", epoch)
+    keys = Keys((secret + epoch).encode(), operators)
     lock = threading.RLock()
     voice = None
     if (voice_enabled if voice_enabled is not None else True) and os.environ.get("GEMINI_API_KEY"):
