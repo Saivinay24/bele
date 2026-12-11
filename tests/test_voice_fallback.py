@@ -67,6 +67,7 @@ def test_a_speech_model_over_its_quota_does_not_stop_the_other_from_speaking():
         def post(self, url, params=None, json=None, **kw):
             model = url.split("/models/")[1].split(":")[0]
             self.calls.append((model, kw.get("timeout")))
+            self.said = json["contents"][0]["parts"][0]["text"]
             if model == "tts-a":
                 return httpx.Response(429, json={"error": "quota"}, request=httpx.Request("POST", url))
             pcm = base64.b64encode(b"\x00\x00" * 100).decode()
@@ -82,6 +83,7 @@ def test_a_speech_model_over_its_quota_does_not_stop_the_other_from_speaking():
         wav = g.speak("ನಮಸ್ಕಾರ")
         assert wav[:4] == b"RIFF"
         assert g.http.calls[-1] == ("tts-b", 40.0)
+        assert g.http.said == "ನಮಸ್ಕಾರ"   # a model the style line was not tested on gets his words only
         g.http.calls.clear()
         g.speak("ಧನ್ಯವಾದ")          # the model over quota is resting: the working one is asked first
         assert g.http.calls == [("tts-b", 40.0)]

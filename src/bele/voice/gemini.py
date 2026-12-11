@@ -237,6 +237,10 @@ def ground(transcript: str, name: str, value, span: str, numeric: bool) -> Field
     return FieldCheck(name, value, span, True, "grounded")
 
 
+STYLE = "Read this Kannada text aloud, warmly and clearly, at an unhurried pace, like a trusted village helper: "
+STYLED = ("gemini-2.5-flash-preview-tts",)
+
+
 class Gemini:
     def __init__(self, api_key: str, models: tuple[str, ...] = ("gemini-3.8-flash", "gemini-2.5-flash"),
                  tts_models: tuple[str, ...] = ("gemini-2.5-flash-preview-tts", "gemini-3.8-flash-tts"),
@@ -325,15 +329,21 @@ class Gemini:
 
     def speak(self, text_kn: str) -> bytes:
         """WAV bytes for Kannada text. Cached by hash so the demo and repeated prompts cost nothing."""
-        h = hashlib.sha256(f"{self.tts_models[0]}|{self.voice}|{text_kn}".encode()).hexdigest()[:24]
+        # "v2": audio cached before 12 Dec may have the style instruction read aloud (see STYLED below)
+        h = hashlib.sha256(f"v2|{self.tts_models[0]}|{self.voice}|{text_kn}".encode()).hexdigest()[:24]
         if self.cache:
             f = self.cache / f"{h}.wav"
             if f.exists():
                 return f.read_bytes()
-        body = {"contents": [{"parts": [{"text": "Read this Kannada text aloud, warmly and clearly, at an "
-                                                 "unhurried pace, like a trusted village helper: " + text_kn}]}],
-                "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {
-                    "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": self.voice}}}}}
+        def body_for(model: str) -> dict:
+            # Only the model the style line was tested on gets it. Another model read the instruction itself aloud
+            # ("...at an unhurried pace, like a trusted village helper: ನಾನು ಕೇಳಿದ್ದು..."), so it is given the
+            # farmer's text and nothing else.
+            text = (STYLE + text_kn) if model in STYLED else text_kn
+            return {"contents": [{"parts": [{"text": text}]}],
+                    "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {
+                        "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": self.voice}}}}}
+
         part = None
         import time
 
@@ -345,7 +355,7 @@ class Gemini:
         for attempt in range(4):
             model = order[attempt % len(order)]
             try:
-                d = self._call((model,), body, try_timeout=self.tts_timeout)
+                d = self._call((model,), body_for(model), try_timeout=self.tts_timeout)
             except RuntimeError as e:
                 failed.append(str(e))
                 continue
