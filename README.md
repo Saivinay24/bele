@@ -2,6 +2,8 @@
 
 **A selling agent that works for the small farmer, in Kannada.** He speaks one voice note. Bele reads his lot and his debt back to him, gets nearby buyers to bid against each other, and tells him what each offer puts in his hand after his lender and the truck. No truck moves until the buyer's money is in. The crop is weighed at his own gate. The lender is paid first and gives a receipt. Nothing is shared, sold, borrowed or paid without his yes.
 
+**Try it live:** https://bele-demo.centralindia.cloudapp.azure.com (click "Use the sample farmer instead")
+
 **Demo film (3 minutes):** https://youtu.be/Mu4FjY183rA
 
 Tech4Bharat 2026, Problem Statement 6.1 (Agentic AI). Prototype round. Runs end to end on real Agmarknet prices; buyers, the lender, trucks, the warehouse, the bank, settlement and SMS are simulated and labelled, each behind one adapter.
