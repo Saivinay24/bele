@@ -44,6 +44,8 @@ export default function Phone({ c, voice, stage, act, onCreated, onNew }: Props)
   const [me, setMe] = useState(keys.person())
   // on the stage demo the sample farmer's number is registered through the real one-time-code route
   useEffect(() => { if (!me && stage) api.registerSample().then(() => setMe(keys.person())).catch(() => {}) }, [me, stage])
+  // the server no longer knows this browser's number: show the one-time-code screen again
+  useEffect(() => { const out = () => setMe(keys.person()); window.addEventListener('bele:signed-out', out); return () => window.removeEventListener('bele:signed-out', out) }, [])
   // On a phone-width screen the keyboard takes half the window. While a field has focus nothing stays pinned over it:
   // the conversation and the answer bar become one page that scrolls, and the field is brought to the middle.
   const [typing, setTyping] = useState(false)

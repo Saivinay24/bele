@@ -56,6 +56,19 @@ const auth = (key?: string, json = false, person = false): HeadersInit => ({
 const post = (url: string, key: string | undefined, body?: any, person = false) =>
   fetch(url, { method: 'POST', headers: auth(key, body !== undefined, person), body: body !== undefined ? JSON.stringify(body) : undefined })
 
+// The person key in this browser can outlive the farmer's record on the server (a demo database is reset, a phone
+// comes back days later). The key still verifies, but the number is no longer registered. Drop it; on the stage demo
+// register the sample farmer again through the one-time-code route and repeat the call once.
+const stalePerson = (e: any) => /not registered|verified by a one-time code/i.test(String(e?.message || e))
+const asPerson = async <T,>(call: () => Promise<T>): Promise<T> => {
+  try { return await call() } catch (e) {
+    if (!stalePerson(e)) throw e
+    K.person = null; save()
+    if (!K.sample || !(await api.registerSample().catch(() => null))) { window.dispatchEvent(new Event('bele:signed-out')); throw e }
+    return call()
+  }
+}
+
 export const keys = {
   isFarmer: (id: string) => !!K.farmer[id],
   hasStage: () => !!K.operator,
@@ -89,13 +102,13 @@ export const api = {
   cases: () => fetch('/api/cases', { headers: auth(K.operator) }).then(j<any[]>),
   get: (id: string) => fetch(`/api/cases/${id}`, { headers: auth(K.farmer[id] || K.operator) }).then(j<Case>),
   create: async (body: any) => {
-    const r = await post('/api/cases', undefined, body, true).then(j<Case & { farmer_key: string }>)
+    const r = await asPerson(() => post('/api/cases', undefined, body, true).then(j<Case & { farmer_key: string }>))
     K.farmer[r.case_id] = r.farmer_key; save()
     return r
   },
   reply: (id: string, body: any) => post(`/api/cases/${id}/reply`, K.farmer[id], body).then(j<Case>),
   replyVoice: (id: string, blob: Blob) => { const f = new FormData(); f.append('audio', blob, 'reply.webm'); return fetch(`/api/cases/${id}/reply/voice`, { method: 'POST', headers: auth(K.farmer[id]), body: f }).then(j<any>) },
-  listingVoice: (blob: Blob, home_mandi: string) => { const f = new FormData(); f.append('audio', blob, 'note.webm'); f.append('home_mandi', home_mandi); return fetch('/api/voice/listing', { method: 'POST', headers: auth(undefined, false, true), body: f }).then(j<any>) },
+  listingVoice: (blob: Blob, home_mandi: string) => asPerson(() => { const f = new FormData(); f.append('audio', blob, 'note.webm'); f.append('home_mandi', home_mandi); return fetch('/api/voice/listing', { method: 'POST', headers: auth(undefined, false, true), body: f }).then(j<any>) }),
   // the Cafe gets its own need-to-know view back; the stage screen then re-reads the lot with the farmer's key
   cosign: async (id: string) => { await post(`/api/cases/${id}/operator/cosign`, K.operator).then(j<any>); return api.get(id) },
   relist: async (id: string) => { await post(`/api/cases/${id}/relist`, K.farmer[id] || K.operator).then(j<any>); return api.get(id) },
