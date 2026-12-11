@@ -1,7 +1,8 @@
 """Take-home ranking: what the farmer actually keeps per quintal from each bid.
 
 Pure functions, no I/O. A bid's headline price is not what the farmer gets: transport, commission,
-weighment, the cost of waiting for payment and spoilage on the road all come out of it. Ranking by
+weighment, the cost of waiting for payment and spoilage (on the road, and on the farm while the
+buyer's money is awaited) all come out of it. Ranking by
 headline price is how farmers get fooled by a far-away "better" rate.
 """
 
@@ -20,7 +21,7 @@ class Bid:
     price_per_qtl: float  # Rs per quintal quoted by the buyer
     quantity_qtl: float  # how much of the lot the bid covers
     distance_km: float  # farm to buyer's delivery point
-    payment_delay_days: float  # days after pickup until money lands
+    payment_delay_days: float  # days until the buyer's money is in settlement; the truck waits for it
     pickup_by_buyer: bool = False  # buyer sends own truck: no transport cost to farmer
     commission_pct: float = C.COMMISSION_PCT_FARMER
 
@@ -34,6 +35,7 @@ class TakeHome:
     waiting_cost_per_qtl: float
     spoilage_per_qtl: float
     net_per_qtl: float
+    spoilage_waiting_per_qtl: float = 0.0
 
     @property
     def deductions(self) -> dict[str, float]:
@@ -43,6 +45,7 @@ class TakeHome:
             "weighment": round(self.weighment_per_qtl, 2),
             "waiting_for_payment": round(self.waiting_cost_per_qtl, 2),
             "spoilage_on_road": round(self.spoilage_per_qtl, 2),
+            "spoilage_while_waiting": round(self.spoilage_waiting_per_qtl, 2),
         }
 
 
@@ -72,8 +75,10 @@ def take_home(bid: Bid, crop: str, quantity_qtl: float, shared_load_qtl: float |
     waiting = price * C.INFORMAL_RATE_PA * bid.payment_delay_days / 365.0
     transit_days = bid.distance_km / C.KM_PER_TRANSIT_DAY
     spoilage = profile.spoilage_per_day_ambient * transit_days * price
-    net = price - transport - commission - weighment - waiting - spoilage
-    return TakeHome(bid, transport, commission, weighment, waiting, spoilage, net)
+    # the crop stays on the farm until the buyer's money is in, so a slow payer also costs spoilage at home
+    spoil_wait = profile.spoilage_per_day_ambient * bid.payment_delay_days * price
+    net = price - transport - commission - weighment - waiting - spoilage - spoil_wait
+    return TakeHome(bid, transport, commission, weighment, waiting, spoilage, net, spoil_wait)
 
 
 def rank_bids(bids: list[Bid], crop: str, quantity_qtl: float) -> list[TakeHome]:

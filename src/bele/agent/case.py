@@ -13,11 +13,14 @@ from pydantic import BaseModel, Field
 
 class State(StrEnum):
     DRAFT = "draft"  # lot heard, waiting for the farmer to confirm and consent
+    ASK_TRADER = "ask_trader"  # may the lender be told? the farmer's own yes or no, before anyone contacts him
+    DUES_DISPUTE = "dues_dispute"  # the lender's book shows a different figure; the farmer decides which is paid
     BIDDING = "bidding"  # sealed bid round open
     MATCH_WINDOW = "match_window"  # trader who advanced inputs has a last look
     AWAITING_FARMER = "awaiting_farmer"  # options read out, waiting for his choice
-    SELL_ARRANGING = "sell_arranging"  # truck booked, waiting for pickup
-    SETTLING = "settling"  # buyer paying into settlement
+    AWAITING_FUNDS = "awaiting_funds"  # sale agreed; no truck until the buyer's money is in settlement
+    SELL_ARRANGING = "sell_arranging"  # money is in; truck booked, waiting for pickup
+    SETTLING = "settling"  # weighed and loaded; the slip is being drawn up
     AWAITING_PAYOUT_OK = "awaiting_payout_ok"  # settlement slip read out, waiting for yes
     STORE_ARRANGING = "store_arranging"  # warehouse + receipt + loan in progress
     AWAITING_LOAN_PAYOUT_OK = "awaiting_loan_payout_ok"
@@ -37,6 +40,10 @@ class Lot(BaseModel):
     home_mandi: str
     village_cluster: str
     reserve_price_per_qtl: float | None = None  # farmer's stated minimum, if any
+    moisture_pct: float | None = Field(default=None, ge=5, le=40)  # meter reading at listing, if one was taken
+    trader_quote_per_qtl: float | None = Field(default=None, gt=0, le=100000)
+    """What his lender quoted him for this crop, if he said. Never shown to buyers. Logged beside the best bid:
+    this is the only place the size of the tied-sale gap gets measured, one lot at a time."""
 
 
 class DuesIn(BaseModel):
@@ -45,6 +52,11 @@ class DuesIn(BaseModel):
     principal_rupees: float = Field(ge=0)
     rate_pa: float | None = Field(default=None, ge=0, le=1.2)
     days_outstanding: int = Field(ge=0, le=3650)
+    agreed_total_rupees: float | None = Field(default=None, ge=0)
+    """Set when the farmer accepts the lender's own figure after a dispute: this total is paid, no further
+    interest is computed by Bele."""
+    disputed_rupees: float = 0.0  # what the lender says is owed beyond the figure being paid; told, never paid
+    source: str = "farmer"  # "farmer" said it, or "trader_claim" lodged at the Cafe and put to the farmer
 
 
 class Event(BaseModel):
@@ -71,6 +83,15 @@ class CaseView(BaseModel):
     match: dict[str, Any] | None = None
     recommendation: dict[str, Any] | None = None
     chosen: dict[str, Any] | None = None  # {"action": "sell", "bid_id":...} or {"action": "store", ...}
+    picked: dict[str, Any] | None = None  # named but not yet confirmed: the confirm question is waiting
+    last_look: str | None = None  # None = not asked yet | "allowed" | "declined" (the farmer's answer)
+    trader_dues: dict[str, Any] | None = None  # the lender's answer on the figure: agreed / his own total
+    funds: dict[str, Any] | None = None  # the buyer's money in settlement for the chosen bid
+    pickup: dict[str, Any] | None = None  # weighed quantity and moisture read when the truck was loaded
+    payout_held: bool = False  # the farmer said no at the slip: money stays in settlement, the Cafe is told
+    trader_receipt: dict[str, Any] | None = None
+    assisted_by: str | None = None  # Cafe operator id when the lot was listed on the Cafe's device
+    payee_name: str | None = None  # the name on the account the farmer's money goes to; read back on the slip
     truck: dict[str, Any] | None = None
     warehouse: dict[str, Any] | None = None
     loan: dict[str, Any] | None = None
@@ -100,6 +121,8 @@ def fold(case_id: str, farmer_id: str, events: list[Event]) -> CaseView:
             v.lot = Lot(**d["lot"])
             if d.get("dues"):
                 v.dues = DuesIn(**d["dues"])
+            v.assisted_by = d.get("assisted_by")
+            v.payee_name = d.get("payee_name")
         elif t == "lot_corrected":
             v.lot = Lot(**d["lot"])
         elif t == "approval":
@@ -114,6 +137,7 @@ def fold(case_id: str, farmer_id: str, events: list[Event]) -> CaseView:
                 # old bids, choice and slip no longer apply
                 v.bids, v.ranking, v.chosen, v.recommendation = [], [], None, None
                 v.truck, v.settlement, v.match = None, None, None
+                v.picked, v.funds, v.pickup, v.payout_held = None, None, None, False
             v.state = State.BIDDING
             v.invite_round = d["round"]
             v.bid_round_closes_at = datetime.fromisoformat(d["closes_at"])
@@ -134,8 +158,35 @@ def fold(case_id: str, farmer_id: str, events: list[Event]) -> CaseView:
         elif t == "options_presented":
             v.state = State.AWAITING_FARMER
             v.recommendation = d["recommendation"]
+        elif t == "trader_asked":
+            v.state = State.ASK_TRADER
+        elif t == "last_look_answer":
+            v.last_look = "allowed" if d["allowed"] else "declined"
+        elif t == "trader_dues_answer":
+            v.trader_dues = d
+            if not d["agrees"]:
+                v.state = State.DUES_DISPUTE
+        elif t == "dues_dispute_settled":
+            v.dues = DuesIn(**d["dues"])
+            v.trader_dues = {**(v.trader_dues or {}), "settled": d["choice"]}
+        elif t == "farmer_picked":
+            v.picked = d
+        elif t == "pick_cleared":
+            v.picked = None
         elif t == "farmer_chose":
             v.chosen = d
+            v.picked = None
+        elif t == "funds_requested":
+            v.state = State.AWAITING_FUNDS
+            v.funds = {**d, "received": False}
+            v.payment_chases = 0
+        elif t == "funds_received":
+            v.funds = {**(v.funds or {}), **d, "received": True}
+        elif t == "funds_refunded":
+            v.funds = {**(v.funds or {}), "received": False, "refunded": True}
+        elif t == "sale_cancelled":
+            v.state = State.AWAITING_FARMER
+            v.chosen, v.truck, v.funds, v.picked = None, None, None, None
         elif t == "truck_booked":
             v.state = State.SELL_ARRANGING
             v.truck = d
@@ -147,17 +198,21 @@ def fold(case_id: str, farmer_id: str, events: list[Event]) -> CaseView:
         elif t == "picked_up":
             v.state = State.SETTLING
             v.truck = {**(v.truck or {}), "picked_up": True}
+            v.pickup = d
             v.picked_up_at = e.at
-        elif t == "payment_received":
-            v.settlement = {**(v.settlement or {}), "buyer_paid": True, **d}
-            v.state = State.AWAITING_PAYOUT_OK
         elif t == "payment_chased":
             v.payment_chases += 1
         elif t == "settlement_drafted":
-            v.settlement = {**(v.settlement or {}), **d}
+            v.settlement = {**(v.settlement or {}), "buyer_paid": True, **d}
+            v.state = State.AWAITING_PAYOUT_OK
+        elif t == "payout_held":
+            v.payout_held = True
         elif t == "paid_out":
             v.settlement = {**(v.settlement or {}), "paid_out": True, **d}
+            v.payout_held = False
             v.state = State.PAID
+        elif t == "trader_receipt":
+            v.trader_receipt = d
         elif t == "warehouse_booked":
             v.state = State.STORE_ARRANGING
             v.warehouse = d
@@ -172,7 +227,7 @@ def fold(case_id: str, farmer_id: str, events: list[Event]) -> CaseView:
             v.recovery_attempts += 1
         elif t == "back_to_farmer":
             v.state = State.AWAITING_FARMER
-            v.chosen = None
+            v.chosen, v.picked, v.funds = None, None, None
             v.recommendation = d.get("recommendation", v.recommendation)
         elif t == "plan":
             v.plan = d["steps"]

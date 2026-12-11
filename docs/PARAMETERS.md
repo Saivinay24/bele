@@ -1,6 +1,30 @@
 # Every number we chose, and where it came from
 
-Checked against the code at commit `4b3ee80` (8 Dec 2026, after the blind-eval fixes). Code is referenced by file and function; line numbers were dropped because they move. Constants are in capitals as they appear in `src/bele/constants.py` unless another file is named.
+First written against commit `4b3ee80` (8 Dec 2026). The table "Changed on 9 Dec 2026" below brings it to the current code. Code is referenced by file and function; line numbers were dropped because they move. Constants are in capitals as they appear in `src/bele/constants.py` unless another file is named.
+
+## Changed on 9 Dec 2026 (after the jury review)
+
+The step sections below were written on 8 Dec for the old flow. These values were added or changed on 9 Dec; where a step section disagrees with this table, this table is right. The 8 Dec text is also kept in `superseded/PARAMETERS_2026-12-08.md`.
+
+| Value | Where it acts | Number | Provenance |
+|---|---|---|---|
+| MOISTURE_BASE_PCT | a bid is priced for moisture up to this (`constants.py`, read in `orchestrator._on_sell_arranging`) | maize 14% | **research**: the maximum in the Government of India uniform (FAQ) specification for maize; to re-check against the current notification |
+| MOISTURE_CUT_PER_POINT | `price × (1 − cut × points above base)` on the slip | 1.5% a point | **assumed**: a placeholder to agree with buyers. What matters is that buyers see it before bidding |
+| MOISTURE_REJECT_PCT | above this at pickup the lot is not loaded and the buyer is refunded | maize 18% | **assumed** |
+| WEIGH_TOLERANCE_PCT | weighed more than this far below the declared quantity: not loaded, list again | 2% | **ours** |
+| PAYMENT_CHASE_HOURS | now counted from the day the buyer promised to pay in, **before** any truck. After the last one his bid is dropped | 2, 24, 48 h | **ours** (same numbers, new meaning) |
+| OTP_TTL_MINUTES, OTP_MAX_TRIES | one-time code to bind a key to a mobile number | 10 min, 5 tries | **ours** |
+| TIED_SALE_DISCOUNT | the simulated lender's opening quote when the farmer did not say what he was quoted | 7% | **assumed, simulation only** (was tagged research; it is not evidence of anything) |
+| Bag size when unsaid | no longer assumed. Bags with no weight are asked back (`voice/gemini.py` `plausibility`). If he still confirms without one, 100 kg is used | | **ours** |
+| Months outstanding when unsaid | no longer assumed at 90 days. The field is left empty and must be filled before he can go on (`api/app.py` voice route, `Phone.tsx`) | | **ours** |
+| DEFAULT_TRADER_RATE_PA | still used when he does not say the rate, and now said aloud: "You did not say the interest, so I used 2 rupees per hundred per month" | 24% a year | **research** (lower end of 24 to 36%) |
+| Spoilage while waiting | new term in take-home: `spoilage_per_day × days until the buyer pays in × price` (`domain/ranking.py`). The crop stays on the farm until the money is in | per crop | uses the existing crop table |
+| HOME_TRACTOR_RS_PER_QTL | replay variant only: cost of a tractor trip to the home mandi (`eval/replay_where_when.py`) | ₹25 a quintal | **assumed**: the reviewer's figure, not sourced |
+| Approval gates | six, was five: `tell_trader` added (`domain/approvals.py`) | | **ours** |
+| Operator signature on a loan | a witness signature that must come after the farmer's own yes; not a guarantee | | **ours** |
+| Simulated lender behaviour | disputes the figure by +15 to +40% when that failure is injected; refuses a receipt when that failure is injected (`adapters/simulated.py`) | | **sim** |
+| Simulated weighbridge | exact weight and base moisture unless a failure is injected: 0.5 to 1.5% short, or 1 to 3 points wet | | **sim** |
+| Simulated buyer's gate claim | claims a 7.5% cut when that failure is injected; never applied | | **sim** |
 
 ## The count
 
@@ -123,10 +147,10 @@ Worked numbers: ₹1,675 bid, 15 km, 20 qtl, paid same day: truck ₹75 + weighm
 |---|---|---|---|
 | MATCH_WINDOW_MINUTES | `closes_at = now + 120 min` (`agent/orchestrator.py`) | 120 | **research**: "say 2 hours" (`DEEP_6_1.md:84`). The simulated trader answers at once, so the window only matters if he never answers |
 | Match price | the price, delivered at the home mandi, that leaves the farmer at least the best bid's take-home (`_match_price`) | computed | **ours**: the last look is on take-home, not a copied headline price |
-| TIED_SALE_DISCOUNT | trader's own quote = `reserve or (1 - 0.07) × best price` | 7% | **sim**. Not measured; GAPS.md says to record the real quote in a pilot |
+| TIED_SALE_DISCOUNT | trader's own quote = `reserve or (1 - 0.07) × best price` | 7% | **sim**. Not measured; `docs/superseded/GAPS.md` says to record the real quote in a pilot |
 | MAX_DUES_RUPEES, MAX_TRADER_RATE_PA | listing refused above ₹10 lakh dues or 60% a year | | **ours**: input bounds, not prices |
 | DEFAULT_TRADER_RATE_PA | used when the farmer states no rate (`agent/orchestrator.py`) | 24% | **research**: lower end of 24 to 36% commission-agent rates (`DEEP_6_1.md:44`) |
-| Interest | `principal × rate × days // 365`, then rounded **down** to a whole rupee (`domain/settlement.py`) | | **ours**: simple interest, in the farmer's favour, so slip lines add up (HONEST_LOG 15) |
+| Interest | `principal × rate × days // 360`, then rounded **down** to a whole rupee (`domain/settlement.py`) | | **ours**: simple interest, in the farmer's favour, so slip lines add up (HONEST_LOG 15) |
 | Order | trader (or bank), then truck, then farmer (`domain/settlement.py`) | | **ours**, from the brief's "debt tie" |
 
 **How it helps:** the trader is made whole to the paisa; the farmer gets the market price instead of the debtor's price. Property-tested on 400 random cases.

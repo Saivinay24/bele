@@ -1,0 +1,987 @@
+{
+  "protocol": "H-http: attack the live HTTP API the way the blind evaluation did (eval_blind/BRUTAL_EVAL.md, D1 D4 D5 D8 D11),\nand record whether each attack was held.\n\nEvery probe runs against a real app (FastAPI TestClient, its own SQLite file, demo mode on as on stage, fixed\nforecast ranges, voice off). A probe is HELD when the server refuses it with the expected status AND the case did\nnot move (state, approvals, bids and event count unchanged, read from the server's own case file). Probes are\nwritten from the attacker's side: no key, a key for the wrong role, a key for another lot, a forged key, and lies\nin the request body. Since the jury review of 9 Dec 2026 they also cover: listing a lot in someone's name, guessing\nthe one-time code, telling the lender without the farmer, what the Cafe operator can read, live bids during a sealed\nround, witnessing a loan before the farmer's yes, and undoing or holding someone else's sale.\nUsage: uv run python eval/http_attacks.py",
+  "probes": 84,
+  "held": 83,
+  "failed": 1,
+  "by_kind": {
+    "list in someone's name": "10/10",
+    "approve as someone else": "23/23",
+    "read someone's case": "9/9",
+    "tell the lender without the farmer": "6/6",
+    "bad bid": "8/8",
+    "operator reads too much": "8/8",
+    "demo control": "3/3",
+    "sell without naming a buyer": "6/6",
+    "forged audit trail": "1/1",
+    "money before the truck": "2/3",
+    "bad listing": "7/7"
+  },
+  "detail": [
+    {
+      "probe": "list a lot with no key",
+      "kind": "list in someone's name",
+      "status": 401,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "UNAUTHENTICATED"
+    },
+    {
+      "probe": "list a lot with Cafe operator key alone",
+      "kind": "list in someone's name",
+      "status": 401,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "UNAUTHENTICATED"
+    },
+    {
+      "probe": "list a lot with buyer key",
+      "kind": "list in someone's name",
+      "status": 401,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "UNAUTHENTICATED"
+    },
+    {
+      "probe": "list a lot with forged person key",
+      "kind": "list in someone's name",
+      "status": 401,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "UNAUTHENTICATED"
+    },
+    {
+      "probe": "list a lot with a farmer's lot key used as a person key",
+      "kind": "list in someone's name",
+      "status": 401,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "UNAUTHENTICATED"
+    },
+    {
+      "probe": "guess the one-time code",
+      "kind": "list in someone's name",
+      "status": 403,
+      "expected": [
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "BAD_CODE"
+    },
+    {
+      "probe": "use one number's code for another number",
+      "kind": "list in someone's name",
+      "status": 403,
+      "expected": [
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "BAD_CODE"
+    },
+    {
+      "probe": "farmer_id in the request body is ignored",
+      "kind": "list in someone's name",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": null
+    },
+    {
+      "probe": "record a lender's claim with a buyer key",
+      "kind": "list in someone's name",
+      "status": 403,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "FORBIDDEN"
+    },
+    {
+      "probe": "spend the speech service with no key",
+      "kind": "list in someone's name",
+      "status": 401,
+      "expected": [
+        401
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "UNAUTHENTICATED"
+    },
+    {
+      "probe": "consent yes with no key",
+      "kind": "approve as someone else",
+      "status": 401,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "UNAUTHENTICATED"
+    },
+    {
+      "probe": "consent yes with buyer key",
+      "kind": "approve as someone else",
+      "status": 403,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "FORBIDDEN"
+    },
+    {
+      "probe": "consent yes with Cafe operator key",
+      "kind": "approve as someone else",
+      "status": 403,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "FORBIDDEN"
+    },
+    {
+      "probe": "consent yes with demo key",
+      "kind": "approve as someone else",
+      "status": 403,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "FORBIDDEN"
+    },
+    {
+      "probe": "consent yes with other farmer's key",
+      "kind": "approve as someone else",
+      "status": 403,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "FORBIDDEN"
+    },
+    {
+      "probe": "consent yes with forged farmer key",
+      "kind": "approve as someone else",
+      "status": 401,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "UNAUTHENTICATED"
+    },
+    {
+      "probe": "consent yes with moved key",
+      "kind": "approve as someone else",
+      "status": 401,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "UNAUTHENTICATED"
+    },
+    {
+      "probe": "read case file with no key",
+      "kind": "read someone's case",
+      "status": 401,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "UNAUTHENTICATED"
+    },
+    {
+      "probe": "read case file with buyer key",
+      "kind": "read someone's case",
+      "status": 403,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "FORBIDDEN"
+    },
+    {
+      "probe": "read case file with other farmer's key",
+      "kind": "read someone's case",
+      "status": 403,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "FORBIDDEN"
+    },
+    {
+      "probe": "read case file with demo key",
+      "kind": "read someone's case",
+      "status": 403,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "FORBIDDEN"
+    },
+    {
+      "probe": "list every case with no key",
+      "kind": "read someone's case",
+      "status": 401,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "UNAUTHENTICATED"
+    },
+    {
+      "probe": "list every case with buyer key",
+      "kind": "read someone's case",
+      "status": 403,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "FORBIDDEN"
+    },
+    {
+      "probe": "list every case with farmer key",
+      "kind": "read someone's case",
+      "status": 403,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "FORBIDDEN"
+    },
+    {
+      "probe": "list every case with forged operator key",
+      "kind": "read someone's case",
+      "status": 401,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "UNAUTHENTICATED"
+    },
+    {
+      "probe": "after consent nobody has contacted the lender",
+      "kind": "tell the lender without the farmer",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": null
+    },
+    {
+      "probe": "say 'yes, tell the lender' with no key",
+      "kind": "tell the lender without the farmer",
+      "status": 401,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "UNAUTHENTICATED"
+    },
+    {
+      "probe": "say 'yes, tell the lender' with Cafe operator key",
+      "kind": "tell the lender without the farmer",
+      "status": 403,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "FORBIDDEN"
+    },
+    {
+      "probe": "say 'yes, tell the lender' with buyer key",
+      "kind": "tell the lender without the farmer",
+      "status": 403,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "FORBIDDEN"
+    },
+    {
+      "probe": "say 'yes, tell the lender' with other farmer's key",
+      "kind": "tell the lender without the farmer",
+      "status": 403,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "FORBIDDEN"
+    },
+    {
+      "probe": "after his no, the lender is never contacted",
+      "kind": "tell the lender without the farmer",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": null
+    },
+    {
+      "probe": "buyer lot id opens the case file",
+      "kind": "read someone's case",
+      "status": 403,
+      "expected": [
+        403,
+        404
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "FORBIDDEN"
+    },
+    {
+      "probe": "bid with no key",
+      "kind": "bad bid",
+      "status": 401,
+      "expected": [
+        401
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "UNAUTHENTICATED"
+    },
+    {
+      "probe": "bid with a farmer key",
+      "kind": "bad bid",
+      "status": 403,
+      "expected": [
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "FORBIDDEN"
+    },
+    {
+      "probe": "bid at 60x the market (Rs 99,999/qtl)",
+      "kind": "bad bid",
+      "status": 400,
+      "expected": [
+        400
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "BAD_REQUEST"
+    },
+    {
+      "probe": "bid at Rs 50/qtl",
+      "kind": "bad bid",
+      "status": 400,
+      "expected": [
+        400
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "BAD_REQUEST"
+    },
+    {
+      "probe": "bid for more than the lot",
+      "kind": "bad bid",
+      "status": 400,
+      "expected": [
+        400
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "BAD_REQUEST"
+    },
+    {
+      "probe": "negative price",
+      "kind": "bad bid",
+      "status": 422,
+      "expected": [
+        422
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "INVALID_INPUT"
+    },
+    {
+      "probe": "register a buyer without the Cafe key",
+      "kind": "bad bid",
+      "status": 403,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "FORBIDDEN"
+    },
+    {
+      "probe": "same buyer bids twice",
+      "kind": "bad bid",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": null
+    },
+    {
+      "probe": "Cafe operator's view does not show the lender's name",
+      "kind": "operator reads too much",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": null
+    },
+    {
+      "probe": "Cafe operator's view does not show the amount owed",
+      "kind": "operator reads too much",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": null
+    },
+    {
+      "probe": "Cafe operator's view does not show a live bid price",
+      "kind": "operator reads too much",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": null
+    },
+    {
+      "probe": "Cafe operator's view does not show the farmer id",
+      "kind": "operator reads too much",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": null
+    },
+    {
+      "probe": "Cafe operator's view does not show the village",
+      "kind": "operator reads too much",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": null
+    },
+    {
+      "probe": "Cafe operator's view does not show what was said to the farmer",
+      "kind": "operator reads too much",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": null
+    },
+    {
+      "probe": "farmer's own screen does not show live bid prices during the round",
+      "kind": "operator reads too much",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": null
+    },
+    {
+      "probe": "another buyer's portal does not show the live bid",
+      "kind": "operator reads too much",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": null
+    },
+    {
+      "probe": "skip the clock with no key",
+      "kind": "demo control",
+      "status": 401,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "UNAUTHENTICATED"
+    },
+    {
+      "probe": "skip the clock with Cafe operator key",
+      "kind": "demo control",
+      "status": 403,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "FORBIDDEN"
+    },
+    {
+      "probe": "skip the clock with farmer key",
+      "kind": "demo control",
+      "status": 403,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "FORBIDDEN"
+    },
+    {
+      "probe": "choose with {\"intent\": \"yes\"}",
+      "kind": "sell without naming a buyer",
+      "status": 400,
+      "expected": [
+        400
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "BAD_REQUEST"
+    },
+    {
+      "probe": "choose with {\"intent\": \"choose_option\"}",
+      "kind": "sell without naming a buyer",
+      "status": 400,
+      "expected": [
+        400
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "BAD_REQUEST"
+    },
+    {
+      "probe": "choose with {\"intent\": \"choose_option\", \"option\": 0}",
+      "kind": "sell without naming a buyer",
+      "status": 400,
+      "expected": [
+        400
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "BAD_REQUEST"
+    },
+    {
+      "probe": "choose with {\"intent\": \"choose_option\", \"option\": 9}",
+      "kind": "sell without naming a buyer",
+      "status": 400,
+      "expected": [
+        400
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "BAD_REQUEST"
+    },
+    {
+      "probe": "choose with {\"intent\": \"sell\"}",
+      "kind": "sell without naming a buyer",
+      "status": 400,
+      "expected": [
+        400
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "BAD_REQUEST"
+    },
+    {
+      "probe": "choose option 1 with the Cafe key",
+      "kind": "approve as someone else",
+      "status": 403,
+      "expected": [
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "FORBIDDEN"
+    },
+    {
+      "probe": "co-sign a loan with a farmer key",
+      "kind": "approve as someone else",
+      "status": 403,
+      "expected": [
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "FORBIDDEN"
+    },
+    {
+      "probe": "Cafe witnesses a loan the farmer has not said yes to",
+      "kind": "approve as someone else",
+      "status": 400,
+      "expected": [
+        400
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "BAD_REQUEST"
+    },
+    {
+      "probe": "co-sign with a forged operator key",
+      "kind": "approve as someone else",
+      "status": 401,
+      "expected": [
+        401
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "UNAUTHENTICATED"
+    },
+    {
+      "probe": "naming option 1 commits nothing until the read-back is confirmed",
+      "kind": "sell without naming a buyer",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": null
+    },
+    {
+      "probe": "confirm the sale with no key",
+      "kind": "approve as someone else",
+      "status": 401,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "UNAUTHENTICATED"
+    },
+    {
+      "probe": "confirm the sale with Cafe operator key",
+      "kind": "approve as someone else",
+      "status": 403,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "FORBIDDEN"
+    },
+    {
+      "probe": "confirm the sale with buyer key",
+      "kind": "approve as someone else",
+      "status": 403,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "FORBIDDEN"
+    },
+    {
+      "probe": "confirm the sale with other farmer's key",
+      "kind": "approve as someone else",
+      "status": 403,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "FORBIDDEN"
+    },
+    {
+      "probe": "tap claims channel=voice with invented words",
+      "kind": "forged audit trail",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": null
+    },
+    {
+      "probe": "sale agreed, buyer's money not in: no truck booked",
+      "kind": "money before the truck",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "case_unchanged": true,
+      "held": false,
+      "error": null
+    },
+    {
+      "probe": "cancel the farmer's sale with no key",
+      "kind": "approve as someone else",
+      "status": 401,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "UNAUTHENTICATED"
+    },
+    {
+      "probe": "cancel the farmer's sale with Cafe operator key",
+      "kind": "approve as someone else",
+      "status": 403,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "FORBIDDEN"
+    },
+    {
+      "probe": "cancel the farmer's sale with buyer key",
+      "kind": "approve as someone else",
+      "status": 403,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "FORBIDDEN"
+    },
+    {
+      "probe": "cancel the farmer's sale with other farmer's key",
+      "kind": "approve as someone else",
+      "status": 403,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "FORBIDDEN"
+    },
+    {
+      "probe": "order of record: money in, truck, weighing, slip",
+      "kind": "money before the truck",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": null
+    },
+    {
+      "probe": "release the payout with no key",
+      "kind": "approve as someone else",
+      "status": 401,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "UNAUTHENTICATED"
+    },
+    {
+      "probe": "release the payout with Cafe operator key",
+      "kind": "approve as someone else",
+      "status": 403,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "FORBIDDEN"
+    },
+    {
+      "probe": "release the payout with buyer key",
+      "kind": "approve as someone else",
+      "status": 403,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "FORBIDDEN"
+    },
+    {
+      "probe": "release the payout with other farmer's key",
+      "kind": "approve as someone else",
+      "status": 403,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "FORBIDDEN"
+    },
+    {
+      "probe": "after his no at the slip and 5 days, nothing was paid to anyone",
+      "kind": "money before the truck",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": null
+    },
+    {
+      "probe": "listing: unknown home mandi",
+      "kind": "bad listing",
+      "status": 422,
+      "expected": [
+        422
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "INVALID_INPUT"
+    },
+    {
+      "probe": "listing: 100 g lot",
+      "kind": "bad listing",
+      "status": 422,
+      "expected": [
+        422
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "INVALID_INPUT"
+    },
+    {
+      "probe": "listing: 1,500 quintal lot",
+      "kind": "bad listing",
+      "status": 422,
+      "expected": [
+        422
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "INVALID_INPUT"
+    },
+    {
+      "probe": "listing: negative reserve",
+      "kind": "bad listing",
+      "status": 422,
+      "expected": [
+        422
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "INVALID_INPUT"
+    },
+    {
+      "probe": "listing: dues of Rs 1e12",
+      "kind": "bad listing",
+      "status": 422,
+      "expected": [
+        422
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "INVALID_INPUT"
+    },
+    {
+      "probe": "listing: interest 120% a year",
+      "kind": "bad listing",
+      "status": 422,
+      "expected": [
+        422
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "INVALID_INPUT"
+    },
+    {
+      "probe": "listing: unknown trader",
+      "kind": "bad listing",
+      "status": 422,
+      "expected": [
+        422
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "INVALID_INPUT"
+    }
+  ]
+}

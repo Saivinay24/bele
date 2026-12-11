@@ -92,3 +92,18 @@ def coverage_table(df: pd.DataFrame, state: str) -> pd.DataFrame:
     g = k.groupby("market").agg(rows=("modal_price", "size"), first=("date", "min"), last=("date", "max"))
     g["weeks"] = k.groupby("market")["date"].apply(lambda d: d.dt.to_period("W").nunique())
     return g.sort_values("weeks", ascending=False)
+
+
+def usual_arrivals(df: pd.DataFrame, state: str, market: str, iso_week: int) -> dict | None:
+    """What this yard usually receives in this week of the year, from its own history: the middle year and the
+    quarter marks across years, in tonnes. A range, not a point, and None when fewer than 3 years report."""
+    m = df[(df.state == state) & (df.market == market) & df.arrivals_t.notna()]
+    if m.empty:
+        return None
+    m = m.assign(week=m.date.dt.isocalendar().week.astype(int), year=m.date.dt.year)
+    by_year = m[m.week == iso_week].groupby("year").arrivals_t.sum()
+    if len(by_year) < 3:
+        return None
+    q = by_year.quantile([0.25, 0.5, 0.75])
+    return {"low_t": round(float(q.loc[0.25])), "mid_t": round(float(q.loc[0.5])), "high_t": round(float(q.loc[0.75])),
+            "years": int(len(by_year)), "first_year": int(by_year.index.min()), "last_year": int(by_year.index.max())}

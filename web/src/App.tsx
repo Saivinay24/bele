@@ -34,6 +34,12 @@ export default function App() {
     catch (e: any) { setErr(e.message); return null }
   }
 
+  const pills = health && <>
+    <span className={'pill ' + (health.forecast ? 'ok' : 'off')}>Forecast {health.forecast ? 'Chronos-2, calibrated' : 'off'}</span>
+    <span className={'pill ' + (health.voice ? 'ok' : 'off')}>Voice {health.voice ? 'on' : 'off'}</span>
+    <span className="pill sim" title={health.price_reference}>Buyers, lender, trucks, bank, SMS: simulated</span>
+  </>
+
   return (
     <div className="shell">
       <header className="top">
@@ -44,20 +50,16 @@ export default function App() {
             <div className="brand-sub">A selling agent that works for the farmer, in Kannada</div>
           </div>
         </div>
-        <div className="status">
-          {health && <>
-            <span className={'pill ' + (health.forecast ? 'ok' : 'off')}>Forecast {health.forecast ? 'Chronos-2, calibrated' : 'off'}</span>
-            <span className={'pill ' + (health.voice ? 'ok' : 'off')}>Voice {health.voice ? 'on' : 'off'}</span>
-            <span className="pill sim" title={health.price_reference}>Buyers, trucks, bank: simulated</span>
-          </>}
-        </div>
+        <div className="status">{pills}</div>
       </header>
       {err && <div className="toast" role="alert" onClick={() => setErr(null)}>{err}</div>}
       <main className="grid">
-        <Phone c={c} act={act} onCreated={(x) => { select(x.case_id); setC(x) }} onNew={() => select(null)} />
+        <Phone c={c} voice={!!health?.voice} stage={stage} act={act} onCreated={(x) => { select(x.case_id); setC(x) }} onNew={() => select(null)} />
         <CaseFile c={c} />
         <Side key={stage ? 'stage' : 'plain'} c={c} act={act} select={select} refresh={refresh} />
       </main>
+      {/* on a phone-width screen the farmer's conversation comes first; what is simulated is still said, below it */}
+      <div className="status foot">{pills}</div>
     </div>
   )
 }

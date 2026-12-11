@@ -3,45 +3,86 @@ import { api, CROP_EN, CROP_KN, keys, rsPaise, type Case } from './api'
 import { useRecorder } from './recorder'
 import { Check, Mic, Play, Stop, Store } from './icons'
 
-type Props = { c: Case | null; act: (p: Promise<any>) => Promise<any>; onCreated: (c: Case) => void; onNew: () => void }
+// The farmer's phone. Kannada is the interface; the small English line under each label is a gloss for the jury
+// and is shown only on the stage demo (BELE_DEMO=1). Every agent message is spoken aloud by itself when voice is on.
+
+type Props = { c: Case | null; voice: boolean; stage: boolean; act: (p: Promise<any>) => Promise<any>; onCreated: (c: Case) => void; onNew: () => void }
 
 const SAMPLE = {
-  transcript: 'ನನ್ನ ಹತ್ತಿರ ಇಪ್ಪತ್ತು ಕ್ವಿಂಟಾಲ್ ಮೆಕ್ಕೆಜೋಳ ಇದೆ, ಮುಂದಿನ ವಾರ ಸಿದ್ಧ. ಮಂಜುನಾಥ ಅವರಿಗೆ ಹದಿನೈದು ಸಾವಿರ ಬಾಕಿ ಇದೆ, ನಾಲ್ಕು ತಿಂಗಳಿಂದ.',
-  english: 'I have twenty quintals of maize, ready next week. I owe Manjunath fifteen thousand, for four months.',
-  draft_lot: { crop: 'maize', quantity_qtl: 20, home_mandi: 'Davangere', village_cluster: 'Mayakonda', ready_date: null, reserve_price_per_qtl: null },
+  transcript: 'ನನ್ನ ಹತ್ತಿರ ಇಪ್ಪತ್ತು ಕ್ವಿಂಟಾಲ್ ಮೆಕ್ಕೆಜೋಳ ಇದೆ, ಮುಂದಿನ ವಾರ ಸಿದ್ಧ. ಮಂಜುನಾಥ ಅವರಿಗೆ ಹದಿನೈದು ಸಾವಿರ ಬಾಕಿ ಇದೆ, ನೂರಕ್ಕೆ ಎರಡು ರೂಪಾಯಿ ಬಡ್ಡಿ, ನಾಲ್ಕು ತಿಂಗಳಿಂದ. ಅವರು ಕ್ವಿಂಟಾಲ್‌ಗೆ ಸಾವಿರದ ನಾನೂರ ಎಂಬತ್ತು ರೂಪಾಯಿ ಹೇಳಿದ್ದಾರೆ.',
+  english: 'I have twenty quintals of maize, ready next week. I owe Manjunath fifteen thousand, at two rupees per hundred, for four months. He quoted me 1,480 rupees a quintal.',
+  draft_lot: { crop: 'maize', quantity_qtl: 20, home_mandi: 'Davangere', village_cluster: 'Mayakonda', ready_date: null, reserve_price_per_qtl: null, moisture_pct: null, trader_quote_per_qtl: 1480 },
   draft_dues: { trader_id: 'T01', trader_name: 'Manjunath', principal_rupees: 15000, rate_pa: 0.24, days_outstanding: 120 },
   unconfirmed: [] as string[],
   typed: true,
 }
 
+const calm = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
 const audioCache = new Map<string, string>()
+let playing: HTMLAudioElement | null = null
+
+async function say(text: string, id: string) {
+  let url = audioCache.get(text)
+  if (!url) { url = await api.tts(text, id); audioCache.set(text, url) }
+  playing?.pause()
+  playing = new Audio(url)
+  await playing.play()
+}
+
+/** Kannada label with an English gloss for the jury (stage demo only). */
+function L({ kn, en }: { kn: string; en: string }) {
+  return <span className="lbl"><span lang="kn">{kn}</span>{keys.hasStage() && <small className="gloss">{en}</small>}</span>
+}
 
 function Speak({ text, id }: { text: string; id: string }) {
   const [busy, setBusy] = useState(false)
-  const play = async () => {
-    setBusy(true)
-    try {
-      let url = audioCache.get(text)
-      if (!url) { url = await api.tts(text, id); audioCache.set(text, url) }
-      await new Audio(url).play()
-    } catch { /* voice off: the text is on screen */ } finally { setBusy(false) }
-  }
-  return <button className={'speak' + (busy ? ' busy' : '')} onClick={play} aria-label="Play this message aloud"><Play size={14} /></button>
+  const play = async () => { setBusy(true); try { await say(text, id) } catch { /* voice off or busy: the text is on screen */ } finally { setBusy(false) } }
+  return <button className={'speak' + (busy ? ' busy' : '')} onClick={play} aria-label="ಮತ್ತೆ ಕೇಳಿ (hear this again)"><Play size={16} /><span lang="kn">ಮತ್ತೆ ಕೇಳಿ</span></button>
 }
 
-export default function Phone({ c, act, onCreated, onNew }: Props) {
+export default function Phone({ c, voice, stage, act, onCreated, onNew }: Props) {
+  const [me, setMe] = useState(keys.person())
+  // on the stage demo the sample farmer's number is registered through the real one-time-code route
+  useEffect(() => { if (!me && stage) api.registerSample().then(() => setMe(keys.person())).catch(() => {}) }, [me, stage])
   return (
     <section className="phone" aria-label="Farmer's phone">
-      <div className="phone-bar"><span>Basavaraj, Mayakonda</span><span className="phone-net">4G</span></div>
-      {c ? <Chat c={c} act={act} onNew={onNew} /> : <Listing act={act} onCreated={onCreated} />}
+      <div className="phone-bar">
+        <span>{me ? `${me.name} · ••••${me.last4}` : 'ಬೆಲೆ'}</span>
+        <span className="phone-net" title={me ? 'Mobile number checked by one-time code' : undefined}>{me ? <>OTP <Check size={14} /></> : '4G'}</span>
+      </div>
+      {c ? <Chat c={c} voice={voice} act={act} onNew={onNew} /> : me ? <Listing voice={voice} act={act} onCreated={onCreated} /> : stage ? <div className="screen"><div className="working"><span className="dots"><i /><i /><i /></span>Registering the sample farmer by one-time code</div></div> : <Register act={act} done={() => setMe(keys.person())} />}
     </section>
   )
 }
 
-function Listing({ act, onCreated }: { act: Props['act']; onCreated: Props['onCreated'] }) {
+/** Outside the stage demo a farmer proves his number with a one-time code before he can list. */
+function Register({ act, done }: { act: Props['act']; done: () => void }) {
+  const [phone, setPhone] = useState(''), [code, setCode] = useState(''), [name, setName] = useState(''), [sent, setSent] = useState(false)
+  return (
+    <div className="screen">
+      <div className="bubble agent">
+        <p lang="kn">ನಮಸ್ಕಾರ. ಮೊದಲು ನಿಮ್ಮ ಮೊಬೈಲ್ ನಂಬರ್ ಖಚಿತ ಮಾಡಬೇಕು. ನಿಮ್ಮ ನಂಬರಿಗೆ ಒಂದು ಕೋಡ್ ಬರುತ್ತದೆ.</p>
+        <p className="en">Hello. First your mobile number is checked: a code is sent to it. (The SMS gateway is simulated in this prototype.)</p>
+      </div>
+      <div className="draft">
+        <label className="field"><L kn="ಮೊಬೈಲ್ ನಂಬರ್" en="Mobile number" /><input inputMode="numeric" value={phone} onChange={(e) => setPhone(e.target.value)} /></label>
+        {sent && <label className="field"><L kn="ಕೋಡ್" en="Code" /><input inputMode="numeric" value={code} onChange={(e) => setCode(e.target.value)} /></label>}
+        {sent && <label className="field"><L kn="ಬ್ಯಾಂಕ್ ಖಾತೆಯಲ್ಲಿರುವ ಹೆಸರು" en="Name on the bank account" /><input value={name} onChange={(e) => setName(e.target.value)} /></label>}
+      </div>
+      <div className="actions">
+        {!sent
+          ? <button className="big yes" onClick={async () => { if (await act(api.otp(phone))) setSent(true) }}><L kn="ಕೋಡ್ ಕಳಿಸಿ" en="Send the code" /></button>
+          : <button className="big yes" onClick={async () => { if (await act(api.verify(phone, code, name))) done() }}><Check /><L kn="ಖಚಿತ ಮಾಡಿ" en="Verify" /></button>}
+      </div>
+    </div>
+  )
+}
+
+function Listing({ voice, act, onCreated }: { voice: boolean; act: Props['act']; onCreated: Props['onCreated'] }) {
   const rec = useRecorder()
   const [heard, setHeard] = useState<any>(null)
   const [busy, setBusy] = useState(false)
+  const [noDues, setNoDues] = useState(false)
 
   const stopAndSend = async () => {
     const blob = await rec.stop()
@@ -52,23 +93,37 @@ function Listing({ act, onCreated }: { act: Props['act']; onCreated: Props['onCr
     if (r) setHeard(r)
   }
 
+  const d = heard?.draft_dues
+  const months = d?.days_outstanding != null ? Math.round(d.days_outstanding / 3) / 10 : ''
+  const ratePm = d?.rate_pa != null ? Math.round(d.rate_pa * 10000 / 12) / 100 : ''
+  const duesOk = !d || (Number(d.principal_rupees) > 0 && d.days_outstanding != null && d.days_outstanding !== '')
+
   const start = async () => {
     if (!heard) return
     setBusy(true)
-    const lot = { ...heard.draft_lot, crop: heard.draft_lot.crop || 'maize', quantity_qtl: Number(heard.draft_lot.quantity_qtl) || 0 }
-    const r = await act(api.create({ farmer_id: 'F-basavaraj', lot, dues: heard.draft_dues, utterance: heard.transcript }))
+    const num = (v: any) => (v === '' || v == null ? null : Number(v))
+    const lot = { ...heard.draft_lot, crop: heard.draft_lot.crop || 'maize', quantity_qtl: Number(heard.draft_lot.quantity_qtl) || 0,
+      moisture_pct: num(heard.draft_lot.moisture_pct), trader_quote_per_qtl: num(heard.draft_lot.trader_quote_per_qtl) }
+    const r = await act(api.create({ lot, dues: d ? { ...d, principal_rupees: Number(d.principal_rupees), days_outstanding: Number(d.days_outstanding) } : null, utterance: heard.transcript }))
     setBusy(false)
     if (r?.case_id) onCreated(r)
   }
 
   const set = (k: string, v: any) => setHeard({ ...heard, draft_lot: { ...heard.draft_lot, [k]: v }, unconfirmed: heard.unconfirmed.filter((x: string) => x !== k) })
+  const setDue = (k: string, v: any, clear?: string) => setHeard({ ...heard, draft_dues: { ...heard.draft_dues, [k]: v }, unconfirmed: heard.unconfirmed.filter((x: string) => x !== (clear ?? k)) })
   const flag = (k: string) => heard?.unconfirmed?.includes(k) ? ' unsure' : ''
+  const draftAt = useRef<HTMLDivElement>(null)
+  // scroll the conversation only, never the page around it
+  useEffect(() => { const d = draftAt.current, t = d?.parentElement; if (heard && d && t) t.scrollTo({ top: d.offsetTop - t.offsetTop - 8, behavior: calm() ? 'auto' : 'smooth' }) }, [!!heard]) // eslint-disable-line react-hooks/exhaustive-deps
+  const greeting = 'ನಮಸ್ಕಾರ. ಯಾವ ಬೆಳೆ, ಎಷ್ಟು, ಯಾವಾಗ ಸಿದ್ಧ, ಯಾರಿಗಾದರೂ ಬಾಕಿ ಇದೆಯೇ, ಮತ್ತು ನಿಮ್ಮ ವ್ಯಾಪಾರಿ ಯಾವ ಬೆಲೆ ಹೇಳಿದ್ದಾರೆ ಎಂದು ಹೇಳಿ.'
 
   return (
     <div className="screen">
+      <div className="thread">
       <div className="bubble agent">
-        <p lang="kn">ನಮಸ್ಕಾರ. ಯಾವ ಬೆಳೆ, ಎಷ್ಟು, ಯಾವಾಗ ಸಿದ್ಧ, ಯಾರಿಗಾದರೂ ಬಾಕಿ ಇದೆಯೇ ಎಂದು ಹೇಳಿ.</p>
-        <p className="en">Hello. Tell me the crop, how much, when it is ready, and whether you owe a trader.</p>
+        <p lang="kn">{greeting}</p>
+        <p className="en">Hello. Tell me the crop, how much, when it is ready, whether you owe a trader, and what price your trader quoted.</p>
+        {voice && <Speak text={greeting} id="" />}
       </div>
       {heard && (
         <>
@@ -76,30 +131,56 @@ function Listing({ act, onCreated }: { act: Props['act']; onCreated: Props['onCr
             <p lang="kn">{heard.transcript}</p>
             {heard.english && <p className="en">{heard.english}</p>}
           </div>
-          <div className="draft">
-            <div className="draft-title">Bele heard this. Fix anything wrong.</div>
-            <label className={'field' + flag('crop')}>Crop
+          <div className="draft" ref={draftAt}>
+            <div className="draft-title"><L kn="ನಾನು ಕೇಳಿಸಿಕೊಂಡಿದ್ದು ಇದು. ತಪ್ಪಿದ್ದರೆ ಸರಿಪಡಿಸಿ." en="This is what I heard. Fix anything wrong." /></div>
+            <label className={'field' + flag('crop')}><L kn="ಬೆಳೆ" en="Crop" />
               <select value={heard.draft_lot.crop || ''} onChange={(e) => set('crop', e.target.value)}>
                 {Object.keys(CROP_EN).map((k) => <option key={k} value={k}>{CROP_KN[k]} · {CROP_EN[k]}</option>)}
               </select>
             </label>
-            <label className={'field' + flag('quantity_qtl')}>Quintals
-              <input inputMode="decimal" value={heard.draft_lot.quantity_qtl ?? ''} onChange={(e) => set('quantity_qtl', e.target.value)} />
+            <label className={'field' + flag('quantity')}><L kn="ಕ್ವಿಂಟಾಲ್" en="Quintals" />
+              <input inputMode="decimal" value={heard.draft_lot.quantity_qtl ?? ''} onChange={(e) => { set('quantity_qtl', e.target.value) }} />
             </label>
-            {heard.draft_dues && (
-              <div className="field dues">Owes {heard.draft_dues.trader_name} <b>₹{Number(heard.draft_dues.principal_rupees).toLocaleString('en-IN')}</b>
-                <button className="link" onClick={() => setHeard({ ...heard, draft_dues: null })}>No dues</button>
+            <label className={'field' + flag('trader_quote_per_qtl')}><L kn="ನಿಮ್ಮ ವ್ಯಾಪಾರಿ ಹೇಳಿದ ಬೆಲೆ ₹" en="Your trader's quote, ₹ a quintal (if any)" />
+              <input inputMode="decimal" value={heard.draft_lot.trader_quote_per_qtl ?? ''} onChange={(e) => set('trader_quote_per_qtl', e.target.value)} />
+            </label>
+            {d ? (
+              <div className="dues-box">
+                <div className="dues-h"><L kn={`${d.trader_name} ಅವರಿಗೆ ಬಾಕಿ`} en={`Owed to ${d.trader_name}`} />
+                  <button className="link" onClick={() => setNoDues(true)}><L kn="ಬಾಕಿ ಇಲ್ಲ" en="No dues" /></button>
+                </div>
+                <label className={'field' + flag('dues_rupees')}><L kn="ಮೊತ್ತ ₹" en="Amount ₹" />
+                  <input inputMode="numeric" value={d.principal_rupees ?? ''} onChange={(e) => setDue('principal_rupees', e.target.value, 'dues_rupees')} /></label>
+                <label className={'field' + flag('interest_rate')}><L kn="ನೂರಕ್ಕೆ ತಿಂಗಳ ಬಡ್ಡಿ ₹" en="Interest, ₹ per 100 per month" />
+                  <input inputMode="decimal" value={ratePm} onChange={(e) => setDue('rate_pa', e.target.value === '' ? null : Number(e.target.value) * 12 / 100, 'interest_rate')} /></label>
+                <label className={'field' + flag('dues_months')}><L kn="ಎಷ್ಟು ತಿಂಗಳಿಂದ" en="For how many months" />
+                  <input inputMode="decimal" value={months} onChange={(e) => setDue('days_outstanding', e.target.value === '' ? null : Math.round(Number(e.target.value) * 30), 'dues_months')} /></label>
+                {noDues && (
+                  <div className="confirm-none">
+                    <p lang="kn">ಯಾವ ವ್ಯಾಪಾರಿಗೂ ಬಾಕಿ ಇಲ್ಲ ಎಂದು ಬರೆದುಕೊಳ್ಳಲೇ? ನಾನು ಅದನ್ನು ನಿಮಗೆ ಓದಿ ಹೇಳುತ್ತೇನೆ.</p>
+                    {keys.hasStage() && <p className="en">Shall I note that you owe no trader anything? Bele will read that back to you.</p>}
+                    <button className="link" onClick={() => { setHeard({ ...heard, draft_dues: null }); setNoDues(false) }}><L kn="ಹೌದು, ಬಾಕಿ ಇಲ್ಲ" en="Yes, I owe nobody" /></button>
+                    <button className="link" onClick={() => setNoDues(false)}><L kn="ಬೇಡ, ಬಾಕಿ ಇದೆ" en="No, keep it" /></button>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className={'dues-box none' + flag('dues')}>
+                <div className="dues-h"><L kn="ಯಾವ ವ್ಯಾಪಾರಿಗೂ ಬಾಕಿ ಇಲ್ಲ" en="No dues to any trader" />
+                  <button className="link" onClick={() => setHeard({ ...heard, draft_dues: { trader_id: 'T01', trader_name: 'Manjunath', principal_rupees: '', rate_pa: null, days_outstanding: null } })}><L kn="ಬಾಕಿ ಸೇರಿಸಿ" en="Add a debt" /></button>
+                </div>
               </div>
             )}
-            {heard.unconfirmed?.length > 0 && <p className="hint">Highlighted fields were not clearly in the voice note. Please check them.</p>}
+            {heard.unconfirmed?.length > 0 && <p className="hint"><L kn="ಹಳದಿ ಬಣ್ಣದ ಜಾಗಗಳು ಸರಿಯಾಗಿ ಕೇಳಿಸಲಿಲ್ಲ. ದಯವಿಟ್ಟು ನೋಡಿ." en="Highlighted fields were not clearly in the voice note. Please check them." /></p>}
           </div>
         </>
       )}
+      </div>
       <div className="actions">
         {heard ? (
           <>
-            <button className="big yes" disabled={busy || !heard.draft_lot.quantity_qtl} onClick={start}><Check /> <span lang="kn">ಸರಿ, ಮುಂದುವರಿಸಿ</span><small>Correct, go ahead</small></button>
-            <button className="ghost" onClick={() => setHeard(null)}>Start over</button>
+            <button className="big yes" disabled={busy || !heard.draft_lot.quantity_qtl || !duesOk} onClick={start}><Check /> <span lang="kn">ಸರಿ, ಮುಂದುವರಿಸಿ</span>{keys.hasStage() && <small>Correct, go ahead</small>}</button>
+            <button className="ghost" onClick={() => setHeard(null)}><L kn="ಮತ್ತೆ ಹೇಳುತ್ತೇನೆ" en="Start over" /></button>
           </>
         ) : (
           <>
@@ -107,9 +188,10 @@ function Listing({ act, onCreated }: { act: Props['act']; onCreated: Props['onCr
               onClick={rec.on ? stopAndSend : rec.start} aria-label={rec.on ? 'Stop and send voice note' : 'Record a voice note'}>
               {rec.on ? <Stop size={30} /> : <Mic size={30} />}
             </button>
-            <div className="mic-label">{busy ? 'Listening to your note…' : rec.on ? 'Tap to send' : 'Tap and speak in Kannada'}</div>
+            <div className="mic-label">{busy ? <L kn="ಕೇಳುತ್ತಿದ್ದೇನೆ…" en="Listening to your note…" /> : rec.on ? <L kn="ಮುಗಿದ ಮೇಲೆ ಒತ್ತಿ" en="Tap to send" /> : <L kn="ಒತ್ತಿ, ಕನ್ನಡದಲ್ಲಿ ಹೇಳಿ" en="Tap and speak in Kannada" />}</div>
+            <p className="notice"><L kn="ನಿಮ್ಮ ಧ್ವನಿಯನ್ನು ಅರ್ಥ ಮಾಡಿಕೊಳ್ಳಲು ಗೂಗಲ್‌ನ ಧ್ವನಿ ಸೇವೆಗೆ ಕಳಿಸಲಾಗುತ್ತದೆ." en="Your voice note is sent to Google's speech service to be understood." /></p>
             {rec.error && <p className="hint">{rec.error}</p>}
-            <button className="ghost" onClick={() => setHeard(SAMPLE)}>Use the sample farmer instead</button>
+            {keys.hasStage() && <button className="ghost" onClick={() => setHeard(SAMPLE)}>Use the sample farmer instead</button>}
           </>
         )}
       </div>
@@ -117,15 +199,16 @@ function Listing({ act, onCreated }: { act: Props['act']; onCreated: Props['onCr
   )
 }
 
-function Chat({ c, act, onNew }: { c: Case; act: Props['act']; onNew: () => void }) {
+function Chat({ c, voice, act, onNew }: { c: Case; voice: boolean; act: Props['act']; onNew: () => void }) {
   const rec = useRecorder()
   const [heardNote, setHeardNote] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const end = useRef<HTMLDivElement>(null)
+  const spoken = useRef<number>(-1)
 
   const seen = new Set<string>()
   const lines = c.events.flatMap((e) => {
-    if (e.type === 'said') return [{ who: e.actor === 'agent' ? 'agent' : 'farmer', kn: e.data.kn, en: e.data.en, seq: e.seq }]
+    if (e.type === 'said') return [{ who: e.actor === 'agent' ? 'agent' : 'farmer', kn: e.data.kn, en: e.actor === 'agent' ? e.data.en : '', seq: e.seq }]
     if (e.type === 'lot_drafted' && e.data.utterance) return [{ who: 'farmer', kn: e.data.utterance, en: '', seq: e.seq }]
     if (e.type === 'approval' && e.actor === 'farmer' && e.data.utterance) {
       const k = e.data.at + e.data.utterance // one spoken yes can grant two gates; show it once
@@ -135,8 +218,16 @@ function Chat({ c, act, onNew }: { c: Case; act: Props['act']; onNew: () => void
     }
     return []
   })
+  const mine = keys.isFarmer(c.case_id)
+  const lastAgent = [...lines].reverse().find((l) => l.who === 'agent')
 
-  useEffect(() => { end.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }) }, [lines.length])
+  useEffect(() => { const t = end.current?.parentElement; t?.scrollTo({ top: t.scrollHeight, behavior: calm() ? 'auto' : 'smooth' }) }, [lines.length])
+  // voice first: Bele's newest message is spoken by itself, once. If the speech service is busy the text stays.
+  useEffect(() => {
+    if (!voice || !mine || !lastAgent || lastAgent.seq <= spoken.current) return
+    spoken.current = lastAgent.seq
+    say(lastAgent.kn, c.case_id).catch(() => {})
+  }, [voice, mine, lastAgent?.seq, c.case_id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const reply = async (body: any) => { setBusy(true); await act(api.reply(c.case_id, body)); setBusy(false) }
   const voiceReply = async () => {
@@ -146,32 +237,63 @@ function Chat({ c, act, onNew }: { c: Case; act: Props['act']; onNew: () => void
     const r = await act(api.replyVoice(c.case_id, blob))
     setBusy(false)
     if (r?.heard) setHeardNote(r.heard.intent === 'unclear' || r.heard.intent === 'question'
-      ? `Heard "${r.heard.transcript}". Not sure what you meant, so nothing was done.`
-      : r.note ? `Heard "${r.heard.transcript}". ${r.note[0].toUpperCase() + r.note.slice(1)}.` : null)
+      ? `"${r.heard.transcript}" ಎಂದು ಕೇಳಿಸಿತು. ಅರ್ಥವಾಗಲಿಲ್ಲ, ಹಾಗಾಗಿ ಏನೂ ಮಾಡಿಲ್ಲ. (Heard that; not sure what you meant, so nothing was done.)`
+      : r.note ? `"${r.heard.transcript}" ಎಂದು ಕೇಳಿಸಿತು. (${r.note[0].toUpperCase() + r.note.slice(1)}.)` : null)
+    else if (!r) setHeardNote('ಧ್ವನಿ ಸೇವೆ ಈಗ ಸಿಗುತ್ತಿಲ್ಲ. ಕೆಳಗಿನ ಗುಂಡಿ ಒತ್ತಿ. (The speech service is busy. Use the buttons below.)')
   }
 
-  const p = keys.isFarmer(c.case_id) ? c.pending : null
-  const mine = keys.isFarmer(c.case_id)
+  const p = mine ? c.pending : null
+  // money that has actually left settlement, read from the slip or the loan (nothing is computed here)
+  const moved: any[] = c.state === 'paid' && c.settlement?.paid_out ? c.settlement.payouts : c.state === 'stored' && c.loan?.paid_out ? c.loan.payouts ?? [] : []
+  const paidToHim = moved.filter((x) => x.to === 'farmer').reduce((a, x) => a + x.paise, 0)
+  const paidToTrader = moved.filter((x) => String(x.to).startsWith('trader:T')).reduce((a, x) => a + x.paise, 0)
+  const trader = c.dues?.trader_name ?? ''
+  const days = (n: number) => n ? { kn: `${n} ದಿನದಲ್ಲಿ ಹಣ`, en: `money in ${n} day${n === 1 ? '' : 's'}` } : { kn: 'ಅದೇ ದಿನ ಹಣ', en: 'money the same day' }
+  const firstLine = (o: any) => [o.to_bank_paise ? `ಬ್ಯಾಂಕ್‌ಗೆ ${rsPaise(o.to_bank_paise)}` : '', o.to_trader_paise ? `ವ್ಯಾಪಾರಿಗೆ ಬಾಕಿ ${rsPaise(o.to_trader_paise)}` : '', o.truck_paise ? `ಲಾರಿಗೆ ${rsPaise(o.truck_paise)}` : ''].filter(Boolean).join(' · ')
   return (
     <div className="screen">
       <div className="thread">
         {lines.map((l) => (
           <div key={l.seq} className={'bubble ' + l.who}>
             <p lang="kn">{l.kn}</p>
-            {l.en && <p className="en">{l.en}</p>}
-            {l.who === 'agent' && <Speak text={l.kn} id={c.case_id} />}
+            {l.en && keys.hasStage() && <p className="en">{l.en}</p>}
+            {l.who === 'agent' && voice && <Speak text={l.kn} id={c.case_id} />}
           </div>
         ))}
-        {!mine && <p className="hint">This lot was listed from another phone. Only that farmer's phone can answer for it; the Cafe sees it read-only.</p>}
-        {mine && !p && !c.terminal && c.state !== 'stored' && <div className="working"><span className="dots"><i /><i /><i /></span>Bele is working on it</div>}
+        {!mine && <p className="hint">This lot was listed from another phone. Only that farmer's phone can answer for it.</p>}
+        {mine && !p && !c.terminal && c.state !== 'stored' && <div className="working"><span className="dots"><i /><i /><i /></span><L kn="ಕೆಲಸ ನಡೆಯುತ್ತಿದೆ" en="Bele is working on it" /></div>}
         <div ref={end} />
       </div>
       {heardNote && <p className="hint">{heardNote}</p>}
       <div className="actions">
+        {p && p.kind !== 'waiting' && voice && (
+          <div className="voice-row">
+            <button className={'mic small' + (rec.on ? ' live' : '')} disabled={busy} onClick={rec.on ? voiceReply : rec.start} aria-label="Answer by voice">
+              {rec.on ? <Stop size={20} /> : <Mic size={20} />}
+            </button>
+            <span>{rec.on ? <L kn="ಮುಗಿದ ಮೇಲೆ ಒತ್ತಿ" en="Tap to send" /> : <L kn="ಧ್ವನಿಯಲ್ಲಿ ಉತ್ತರಿಸಿ, ಅಥವಾ ಕೆಳಗೆ ಒತ್ತಿ" en="Answer by voice, or tap below" />}</span>
+          </div>
+        )}
         {p?.kind === 'consent' && (
           <div className="row">
-            <button className="big yes" disabled={busy} onClick={() => reply({ intent: 'yes' })}><Check /><span lang="kn">ಹೌದು</span><small>Yes, share it</small></button>
-            <button className="big no" disabled={busy} onClick={() => reply({ intent: 'no' })}><span lang="kn">ಬೇಡ</span><small>No</small></button>
+            <button className="big yes" disabled={busy} onClick={() => reply({ intent: 'yes' })}><Check /><span lang="kn">ಹೌದು</span>{keys.hasStage() && <small>Yes, it is right. Ask buyers</small>}</button>
+            <button className="big no" disabled={busy} onClick={() => reply({ intent: 'no' })}><span lang="kn">ಬೇಡ</span>{keys.hasStage() && <small>No</small>}</button>
+          </div>
+        )}
+        {p?.kind === 'tell_trader' && (
+          <div className="row even">
+            <button className="big even" disabled={busy} onClick={() => reply({ intent: 'yes' })}><span lang="kn">ಹೌದು, ಅವರನ್ನು ಕೇಳಿ</span>{keys.hasStage() && <small>Yes, ask {p.trader_name}</small>}</button>
+            <button className="big even" disabled={busy} onClick={() => reply({ intent: 'no' })}><span lang="kn">ಬೇಡ, ಹೇಳಬೇಡಿ</span>{keys.hasStage() && <small>No, do not tell him</small>}</button>
+          </div>
+        )}
+        {p?.kind === 'dues_dispute' && (
+          <div className="choices">
+            <button className="choice" disabled={busy} onClick={() => reply({ intent: 'choose_option', option: 1 })}>
+              <span className="n">1</span><span className="who"><span lang="kn">ನಾನು ಹೇಳಿದ ಮೊತ್ತ</span>{keys.hasStage() && <small>My figure; the rest is written as disputed</small>}</span><span className="amt">{rsPaise(p.mine_paise)}</span>
+            </button>
+            <button className="choice" disabled={busy} onClick={() => reply({ intent: 'choose_option', option: 2 })}>
+              <span className="n">2</span><span className="who"><span lang="kn">{p.trader_name} ಹೇಳಿದ ಮೊತ್ತ</span>{keys.hasStage() && <small>His figure</small>}</span><span className="amt">{rsPaise(p.his_paise)}</span>
+            </button>
           </div>
         )}
         {p?.kind === 'choose' && (
@@ -180,38 +302,75 @@ function Chat({ c, act, onNew }: { c: Case; act: Props['act']; onNew: () => void
               <button key={o.n} className={'choice' + (p.recommended === 'sell_now' && o.n === 1 ? ' rec' : '')} disabled={busy}
                 onClick={() => reply({ intent: 'choose_option', option: o.n })}>
                 <span className="n">{o.n}</span>
-                <span className="who">{o.buyer_name}<small>{o.payment_delay_days ? `pays in ${o.payment_delay_days} day${o.payment_delay_days === 1 ? '' : 's'}` : 'pays same day'}{o.below_reserve ? ' · below your minimum' : ''}</small></span>
-                <span className="amt">{rsPaise(o.cash_paise)}<small>to you after truck</small></span>
+                <span className="who"><span lang="kn">{(o as any).buyer_name_kn || o.buyer_name}</span>{keys.hasStage() && (o as any).buyer_name_kn !== o.buyer_name && <small>{o.buyer_name}</small>}<small><span lang="kn">{days(o.payment_delay_days).kn}</span>{o.below_reserve ? ' · ನಿಮ್ಮ ಕನಿಷ್ಠಕ್ಕಿಂತ ಕಡಿಮೆ' : ''}{firstLine(o) ? ` · ${firstLine(o)}` : ''}</small>{(o as any).buyer_standing?.won > 0 && <small className="standing" lang="kn">ಹಿಂದೆ {(o as any).buyer_standing.won} ಸಲದಲ್ಲಿ {(o as any).buyer_standing.paid_on_time} ಸಲ ಹೇಳಿದ ದಿನವೇ ಹಣ ಕೊಟ್ಟಿದ್ದಾರೆ{keys.hasStage() ? ` · paid on the day ${(o as any).buyer_standing.paid_on_time} of ${(o as any).buyer_standing.won}` : ''}</small>}</span>
+                <span className="amt">{rsPaise(o.in_hand_paise)}<small lang="kn">ನಿಮ್ಮ ಕೈಗೆ</small>{keys.hasStage() && <small>in your hand</small>}</span>
               </button>
             ))}
-            {p.store && !p.store.operator_signed && c.approvals.some((a) => a.by === 'farmer' && a.gate === 'store_and_pledge') && (
-              <p className="wait-note" lang="kn">ನೀವು ಗೋದಾಮು ಆರಿಸಿದ್ದೀರಿ. ಜನAI ಕೇಂದ್ರದವರು ಸಹಿ ಮಾಡಿದ ತಕ್ಷಣ ಸಾಲ ಬರುತ್ತದೆ.<small>You chose storage. The loan starts as soon as the JanAI Cafe operator co-signs.</small></p>
-            )}
             {p.store && (
-              <button className="choice store" disabled={busy || c.approvals.some((a) => a.by === 'farmer' && a.gate === 'store_and_pledge')}
-                onClick={() => reply({ intent: 'store' })}>
+              <button className="choice store" disabled={busy} onClick={() => reply({ intent: 'store' })}>
                 <span className="n"><Store size={16} /></span>
-                <span className="who">Store and take a loan<small>Cafe operator must co-sign</small></span>
-                <span className="amt">{rsPaise(p.store.amount_paise)}<small>loan now</small></span>
+                <span className="who"><span lang="kn">ಗೋದಾಮಿನಲ್ಲಿ ಇಟ್ಟು ಸಾಲ ಪಡೆಯಿರಿ</span>{keys.hasStage() && <small>Store and take a loan of {rsPaise(p.store.amount_paise)}</small>}</span>
+                <span className="amt">{rsPaise(p.store.to_farmer_paise)}<small lang="kn">ಈಗ ನಿಮ್ಮ ಕೈಗೆ</small>{keys.hasStage() && <small>in your hand now</small>}</span>
               </button>
             )}
           </div>
         )}
-        {(p?.kind === 'payout' || p?.kind === 'loan_payout') && (
-          <button className="big yes" disabled={busy} onClick={() => reply({ intent: 'yes' })}>
-            <Check /><span lang="kn">ಹೌದು, ಕಳಿಸಿ</span>
-            <small>Yes, send {rsPaise(p.to_farmer_paise ?? p.amount_paise ?? 0)} to my account{p.to_trader_paise ? ` and ${rsPaise(p.to_trader_paise)} to ${c.dues?.trader_name ?? 'the trader'}` : ''}{p.still_owed_paise ? `. ${rsPaise(p.still_owed_paise)} stays owed` : ''}</small>
-          </button>
+        {p?.kind === 'confirm' && p.action === 'sell' && (
+          <>
+            <div className="confirm-card">
+              <b lang="kn">{(p.option as any).buyer_name_kn || p.option.buyer_name}</b>
+              <span className="amt">{rsPaise(p.option.in_hand_paise)}<small lang="kn">ನಿಮ್ಮ ಕೈಗೆ, {days(p.option.payment_delay_days).kn}</small></span>
+              {firstLine(p.option) && <small>{firstLine(p.option)}</small>}
+            </div>
+            <div className="row">
+              <button className="big yes" disabled={busy} onClick={() => reply({ intent: 'yes' })}><Check /><span lang="kn">ಹೌದು, ಪಕ್ಕಾ ಮಾಡಿ</span>{keys.hasStage() && <small>Yes, confirm this sale</small>}</button>
+              <button className="big no" disabled={busy} onClick={() => reply({ intent: 'no' })}><span lang="kn">ಬೇಡ, ಹಿಂದೆ</span>{keys.hasStage() && <small>No, go back</small>}</button>
+            </div>
+          </>
         )}
-        {p && (
-          <div className="voice-row">
-            <button className={'mic small' + (rec.on ? ' live' : '')} disabled={busy} onClick={rec.on ? voiceReply : rec.start} aria-label="Answer by voice">
-              {rec.on ? <Stop size={20} /> : <Mic size={20} />}
-            </button>
-            <span>{rec.on ? 'Tap to send' : 'Or answer by voice'}</span>
+        {p?.kind === 'confirm' && p.action === 'store' && (p.store.farmer_said_yes
+          ? <p className="wait-note" lang="kn">ನಿಮ್ಮ ಒಪ್ಪಿಗೆ ದಾಖಲಾಗಿದೆ. ಜನ್‌ಎಐ ಕೆಫೆ ಸಹಾಯಕರು ಸಾಕ್ಷಿ ಸಹಿ ಮಾಡಿದ ತಕ್ಷಣ ಸಾಲ ಬರುತ್ತದೆ.{keys.hasStage() && <small>Your yes is recorded. The loan starts as soon as the JanAI Cafe operator signs as witness.</small>}</p>
+          : (
+            <>
+              <div className="confirm-card">
+                <b lang="kn">ಗೋದಾಮು ಮತ್ತು ಸಾಲ {rsPaise(p.store.amount_paise)}</b>
+                <span className="amt">{rsPaise(p.store.to_farmer_paise)}<small lang="kn">ಈಗ ನಿಮ್ಮ ಕೈಗೆ</small></span>
+                {p.store.to_trader_paise > 0 && <small lang="kn">ವ್ಯಾಪಾರಿಗೆ ಬಾಕಿ {rsPaise(p.store.to_trader_paise)}</small>}
+              </div>
+              <div className="row">
+                <button className="big yes" disabled={busy} onClick={() => reply({ intent: 'yes' })}><Check /><span lang="kn">ಹೌದು, ಪಕ್ಕಾ ಮಾಡಿ</span>{keys.hasStage() && <small>Yes, store and borrow</small>}</button>
+                <button className="big no" disabled={busy} onClick={() => reply({ intent: 'no' })}><span lang="kn">ಬೇಡ, ಹಿಂದೆ</span>{keys.hasStage() && <small>No, go back</small>}</button>
+              </div>
+            </>
+          ))}
+        {p?.kind === 'waiting' && (
+          <>
+            <p className="wait-note" lang="kn">{p.for === 'buyer_money' ? 'ಖರೀದಿದಾರರ ಹಣಕ್ಕಾಗಿ ಕಾಯುತ್ತಿದ್ದೇನೆ. ಹಣ ಬರುವವರೆಗೆ ಲಾರಿ ಬರುವುದಿಲ್ಲ.' : 'ಹಣ ಬಂದಿದೆ. ಲಾರಿ ಬರುತ್ತಿದೆ; ಲೋಡ್ ಮಾಡುವ ಮೊದಲು ತೂಕ ಮತ್ತು ತೇವಾಂಶ ನೋಡುತ್ತೇವೆ.'}
+              {keys.hasStage() && <small>{p.for === 'buyer_money' ? 'Waiting for the buyer to pay in. No truck comes until his money is in.' : 'The money is in. The truck is coming; weight and moisture are read at your farm before loading.'}</small>}</p>
+            {p.can_cancel && <button className="ghost danger" disabled={busy} onClick={() => reply({ intent: 'cancel' })}><L kn="ಮಾರಾಟ ರದ್ದು ಮಾಡಿ" en="Cancel this sale" /></button>}
+          </>
+        )}
+        {(p?.kind === 'payout' || p?.kind === 'loan_payout') && (
+          <>
+            {p.held && <p className="wait-note" lang="kn">ಹಣ ತಡೆಹಿಡಿಯಲಾಗಿದೆ. ಯಾರಿಗೂ ಕಳಿಸಿಲ್ಲ.{keys.hasStage() && <small>The money is held. Nothing has been paid to anyone.</small>}</p>}
+            <div className="row">
+              <button className="big yes" disabled={busy} onClick={() => reply({ intent: 'yes' })}>
+                <Check /><span lang="kn">ಹೌದು, ಕಳಿಸಿ</span>
+                {keys.hasStage() && <small>Yes, send {rsPaise(p.to_farmer_paise ?? p.amount_paise ?? 0)} to my account{p.to_trader_paise ? ` and ${rsPaise(p.to_trader_paise)} to ${trader || 'the trader'}` : ''}{p.still_owed_paise ? `. ${rsPaise(p.still_owed_paise)} stays owed` : ''}</small>}
+              </button>
+              {!p.held && <button className="big no" disabled={busy} onClick={() => reply({ intent: 'no' })}><span lang="kn">ಬೇಡ, ತಡೆಹಿಡಿಯಿರಿ</span>{keys.hasStage() && <small>No, hold it</small>}</button>}
+            </div>
+          </>
+        )}
+        {mine && paidToHim > 0 && (
+          <div className="done-card" role="status">
+            <span className="done-tick"><Check size={22} /></span>
+            <span className="amt">{rsPaise(paidToHim)}</span>
+            <span className="done-what"><span lang="kn">{c.state === 'stored' ? 'ಬೆಳೆ ಗೋದಾಮಿನಲ್ಲಿ ಸುರಕ್ಷಿತ. ' : ''}ನಿಮ್ಮ ಖಾತೆಗೆ ಜಮೆಯಾಗಿದೆ</span>{keys.hasStage() && <small>{c.state === 'stored' ? 'Crop is in the warehouse. Loan money is in your account' : 'Paid into your account'}</small>}</span>
+            {paidToTrader > 0 && <span className="done-what"><span lang="kn">ವ್ಯಾಪಾರಿಗೆ ಬಾಕಿ {rsPaise(paidToTrader)}</span>{keys.hasStage() && <small>{trader || 'The trader'} was paid {rsPaise(paidToTrader)} first</small>}</span>}
           </div>
         )}
-        {c.terminal && <button className="ghost" onClick={onNew}>Sell another lot</button>}
+        {c.terminal && <button className="ghost" onClick={onNew}><L kn="ಇನ್ನೊಂದು ಬೆಳೆ ಮಾರಿ" en="Sell another lot" /></button>}
       </div>
     </div>
   )

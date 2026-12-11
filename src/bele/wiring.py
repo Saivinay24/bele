@@ -9,16 +9,18 @@ from bele.repos.store import CaseStore
 
 
 def build_agent(db_url: str, seed: int, failures: FailurePlan, price_book: PriceBook, ranges: RangeProvider,
-                clock: Clock | None = None, on_event=None, deterministic_ids: bool = False) -> Agent:
+                clock: Clock | None = None, on_event=None, deterministic_ids: bool = False,
+                id_seed: int | None = None) -> Agent:
+    """`id_seed` makes lot ids repeatable without touching the simulation seed (the stage demo: BELE_DEMO_IDS)."""
     systems = Systems(
         network=BuyerNetwork(seed, failures, price_book),
-        trader=TraderDesk(seed),
+        trader=TraderDesk(seed, failures),
         transport=Transport(seed, failures),
         warehouse=Warehouse(seed),
         lender=Lender(seed, failures),
         ranges=ranges,
     )
-    return Agent(CaseStore(db_url), clock or Clock(), systems, on_event, id_seed=seed if deterministic_ids else None)
+    return Agent(CaseStore(db_url), clock or Clock(), systems, on_event, id_seed=id_seed if id_seed is not None else (seed if deterministic_ids else None))
 
 
 DEMO_PRICES = {

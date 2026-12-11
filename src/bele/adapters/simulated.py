@@ -24,6 +24,13 @@ class FailurePlan:
     truck_cancel: float = 0.0
     loan_reject: float = 0.0
     payment_late: float = 0.0
+    # the lender's book shows more than the farmer said; the weighbridge reads a little short; the crop reads
+    # wet at pickup; the buyer claims a bigger cut at his own gate; the lender does not acknowledge payment
+    dues_dispute: float = 0.0
+    short_weight: float = 0.0
+    wet_crop: float = 0.0
+    quality_claim: float = 0.0
+    receipt_refused: float = 0.0
     # one-shot forced failures: "truck_cancel" fires on the next case that reaches that step,
     # "truck_cancel@L1234ABCD" only on that case (so a demo operator hits the lot he meant)
     forced: set[str] = field(default_factory=set)
@@ -72,7 +79,10 @@ BUYERS: list[Buyer] = [
 ]
 
 TRADERS = {
-    "T01": {"name": "Manjunath (commission agent)", "mandi": "Davangere", "match_tendency": 0.5},
+    # the one simulated lender: the man who advanced seed and fertiliser and takes the crop. In a regulated yard
+    # he is the commission agent at whose shop the lot would be tendered; at the farm gate he is the village
+    # trader who buys it himself. Bele treats him the same way in both: a lender to be confirmed, paid and receipted.
+    "T01": {"name": "Manjunath (lender: commission agent / village trader)", "mandi": "Davangere", "match_tendency": 0.5},
 }
 
 
@@ -82,7 +92,11 @@ class BuyerNetwork:
     def __init__(self, seed: int, failures: FailurePlan, price_book) -> None:
         self.seed, self.failures, self.prices = seed, failures, price_book
 
-    def invite(self, case_id: str, round_no: int, crop: str, qty: float, home_mandi: str, radius_km: float) -> dict:
+    def invite(self, case_id: str, round_no: int, crop: str, qty: float, home_mandi: str, radius_km: float,
+               terms: dict | None = None) -> dict:
+        """`terms` is what a buyer is told before bidding (pay before pickup, farm-gate weighing, the moisture
+        table, whether the lender has a last look). The simulated buyers do not change their bids on it: we have
+        no data on how a last look shades real bids, so we do not invent an effect."""
         near = [b for b in BUYERS if crop in b.crops and road_km(home_mandi, b.mandi) <= radius_km
                 and b.appetite_qtl >= qty * 0.5]
         bids = []
@@ -113,6 +127,14 @@ class BuyerNetwork:
             return {"simulated": True, "confirmed": False, "reason": "buyer backed out after winning"}
         return {"simulated": True, "confirmed": True}
 
+    def delivery_claim(self, case_id: str, bid_id: str) -> dict:
+        """At his own gate the buyer may claim the lot is wetter or lighter than the farm-gate reading."""
+        r = _rng(self.seed, case_id, "claim", bid_id)
+        if self.failures.hit("quality_claim", r, case_id):
+            return {"simulated": True, "claim": True, "claimed_cut_pct": 0.075,
+                    "reason": "buyer says moisture is higher at his gate"}
+        return {"simulated": True, "claim": False}
+
     def pay(self, case_id: str, bid_id: str, amount_paise: int, attempt: int) -> dict:
         r = _rng(self.seed, case_id, "pay", bid_id, attempt)
         if self.failures.hit("payment_late", r, case_id):
@@ -123,8 +145,27 @@ class BuyerNetwork:
 class TraderDesk:
     """The commission agent who advanced inputs. Gets a last look at the best bid."""
 
-    def __init__(self, seed: int) -> None:
-        self.seed = seed
+    def __init__(self, seed: int, failures: FailurePlan | None = None) -> None:
+        self.seed, self.failures = seed, failures or FailurePlan()
+
+    def confirm_dues(self, case_id: str, trader_id: str, total_paise: int) -> dict:
+        """The lender is shown the figure the farmer stated and agrees, or answers with his own book total
+        (an older advance, a hand loan). Simulated: a dispute adds 15 to 40% to the farmer's figure."""
+        r = _rng(self.seed, case_id, "dues", trader_id)
+        if self.failures.hit("dues_dispute", r, case_id):
+            his = int(total_paise * (1 + r.uniform(0.15, 0.40)) // 10000) * 10000
+            return {"simulated": True, "agrees": False, "total_paise": max(his, total_paise + 10000),
+                    "note": "lender's book shows an older advance"}
+        return {"simulated": True, "agrees": True, "total_paise": total_paise}
+
+    def receipt(self, case_id: str, trader_id: str, paid_paise: int, full: bool) -> dict:
+        """After he is paid the lender acknowledges it: account closed, or part payment. He may also not answer."""
+        r = _rng(self.seed, case_id, "receipt", trader_id)
+        utr = f"SIMUTR{r.randrange(10**9):09d}"
+        if self.failures.hit("receipt_refused", r, case_id):
+            return {"simulated": True, "acknowledged": False, "kind": None, "paid_paise": paid_paise, "utr": utr}
+        return {"simulated": True, "acknowledged": True, "kind": "full" if full else "part", "paid_paise": paid_paise,
+                "utr": utr}
 
     def last_look(self, case_id: str, trader_id: str, best_price: float, his_quote: float) -> dict:
         t = TRADERS.get(trader_id, {"match_tendency": 0.5})
@@ -143,6 +184,23 @@ class Transport:
         r = _rng(self.seed, case_id, "truck", attempt)
         return {"simulated": True, "booking_id": f"TRK{r.randrange(10**6):06d}", "destination": destination,
                 "load_qtl": load_qtl, "vehicle": "7 t LCV", "driver": "Ramesh", "attempt": attempt}
+
+    def weigh(self, case_id: str, crop: str, declared_qtl: float, moisture_at_listing: float | None) -> dict:
+        """Weighing and a moisture reading at the farm gate, before loading, with the farmer present. Simulated:
+        by default the declared weight and a reading at the base; an injected failure reads 0.5 to 1.5% short,
+        or 1 to 3 points wet."""
+        r = _rng(self.seed, case_id, "weigh")
+        base = C.MOISTURE_BASE_PCT.get(crop)
+        weighed = declared_qtl
+        if self.failures.hit("short_weight", r, case_id):
+            weighed = round(declared_qtl * (1 - r.uniform(0.005, 0.015)), 2)
+        moisture = None
+        if base is not None:
+            moisture = min(moisture_at_listing, base) if moisture_at_listing is not None else base
+            if self.failures.hit("wet_crop", r, case_id):
+                moisture = round(base + r.uniform(1.0, 3.0), 1)
+        return {"simulated": True, "weighed_qtl": weighed, "moisture_pct": moisture,
+                "where": "farm gate, before loading (simulated weighbridge and moisture meter)"}
 
     def status(self, case_id: str, booking_id: str) -> dict:
         r = _rng(self.seed, case_id, "truck-status", booking_id)

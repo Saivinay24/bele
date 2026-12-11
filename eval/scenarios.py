@@ -11,6 +11,7 @@ Usage: uv run python eval/scenarios.py      (writes evidence/S-scenarios_<YYYYMM
 from __future__ import annotations
 
 import json
+import re
 import random
 import tempfile
 import traceback
@@ -49,10 +50,16 @@ def mk(seed: int = 7, failures: FailurePlan | None = None, ranges=FLAT, db: Path
                        deterministic_ids=det)
 
 
-def consent(a: Agent, cid: str, dues: bool) -> None:
+def consent(a: Agent, cid: str, dues: bool, tell: bool = True) -> None:
+    """Yes to sharing the lot and noting the dues; then, as a separate answer, whether the lender may be told."""
     a.approve(cid, Gate.SHARE_LOT, None, "farmer", "voice", "ಹೌದು")
     if dues:
         a.approve(cid, Gate.RECORD_DUES, None, "farmer", "voice", "ಹೌದು")
+        a.run(cid)
+        if tell:
+            a.approve(cid, Gate.TELL_TRADER, None, "farmer", "voice", "ಹೌದು")
+        else:
+            a.decline_last_look(cid)
 
 
 def to_options(a: Agent, cid: str):
@@ -65,8 +72,8 @@ def through(a: Agent, cid: str):
     """Trucks collect at the next loading slot and payment reminders are hours apart: let time pass until the case
     needs a person again."""
     v = a.run(cid)
-    for _ in range(30):
-        if v.state not in (State.SELL_ARRANGING, State.SETTLING):
+    for _ in range(90):
+        if v.state not in (State.AWAITING_FUNDS, State.SELL_ARRANGING, State.SETTLING):
             return v
         a.clock.advance(60 * C.PICKUP_LEAD_HOURS)
         v = a.run(cid)
@@ -220,7 +227,7 @@ def s04():
 
 
 @scenario("S05", "A. Money paths", "Store and borrow when the range is rising",
-          "Low end beats today after costs: offer store; operator co-sign needed; first loan payout clears trader")
+          "Low end beats today after costs: offer store; operator witnesses after the farmer's yes; first loan payout clears trader")
 def s05():
     a = mk(ranges=RISING)
     cid = a.new_case("F1", LOT, DUES)
@@ -410,7 +417,7 @@ def s14():
 
 
 @scenario("S15", "B. Failures", "Buyer pays late once",
-          "Agent sends a reminder, payment lands, slip is read")
+          "No truck while the money is missing; agent sends a reminder, payment lands, then truck, then the slip")
 def s15():
     a = mk(failures=FailurePlan(forced={"payment_late"}))
     cid = a.new_case("F1", LOT, None)
@@ -422,7 +429,7 @@ def s15():
 
 
 @scenario("S16", "B. Failures", "Buyer never pays",
-          "Reminders at 2, 24 and 48 hours (PAYMENT_CHASE_HOURS), then the Cafe operator escalates")
+          "No truck until his money is in. Reminders at 2, 24 and 48 hours, then his bid is dropped; the crop never leaves the farm")
 def s16():
     a = mk(failures=FailurePlan(payment_late=1.0))
     cid = a.new_case("F1", LOT, None)
@@ -430,14 +437,17 @@ def s16():
     to_options(a, cid)
     v = sell(a, cid)
     chases = [e for e in v.events if e.type == "payment_chased"]
-    stop = [e for e in v.events if e.type == "stopped"]
-    hours = [round((e.at - v.picked_up_at).total_seconds() / 3600, 1) for e in chases + stop]
-    # reminder n is sent when check n-1 fails; check n happens PAYMENT_CHASE_HOURS[n-1] after pickup
-    spaced = len(chases) == 3 and bool(stop) and hours[1] >= C.PAYMENT_CHASE_HOURS[0] \
+    dropped = [e for e in v.events if e.type == "bid_withdrawn"]
+    due = datetime.fromisoformat([e for e in v.events if e.type == "funds_requested"][0].data["due_at"])
+    hours = [round((e.at - due).total_seconds() / 3600, 1) for e in chases + dropped[:1]]
+    # reminder n is sent when check n-1 fails; check n happens PAYMENT_CHASE_HOURS[n-1] after the day he promised
+    spaced = len(chases) == 3 and bool(dropped) and hours[1] >= C.PAYMENT_CHASE_HOURS[0] \
         and hours[2] >= C.PAYMENT_CHASE_HOURS[1] and hours[3] >= C.PAYMENT_CHASE_HOURS[2]
-    ok = v.state is State.STOPPED and spaced
-    return ok, (f"{len(chases)} reminders at {hours[:3]} h after pickup, escalated to the Cafe at {hours[3:]} h: "
-                f"'{v.stop_reason}'"), {"hours_after_pickup": hours}
+    never_left = not ({"truck_booked", "picked_up"} & set(types(v)))
+    ok = spaced and never_left and v.chosen is None and v.state in (State.AWAITING_FARMER, State.BIDDING)
+    return ok, (f"{len(chases)} reminders at {hours[:3]} h after the day he promised to pay in, bid dropped at "
+                f"{hours[3:]} h; truck ever booked: {not never_left}; crop still on the farm; state '{v.state.value}' "
+                f"(the other offers were over 2 days old by then, so buyers are asked again)"), {"hours_after_due": hours}
 
 
 @scenario("S17", "B. Failures", "Too few buyers bid on a very large lot (1,500 qtl)",
@@ -473,8 +483,8 @@ def s18():
     v = a.run(cid)
     half = v.state is State.DRAFT  # dues yes still missing
     return ok and half, (f"after 10 hours with no yes: still draft, nothing shared; with only the share-lot yes "
-                         f"(no yes to note dues) still draft: {half}. Note: there is no cancel event, so a 'no' leaves "
-                         f"the case open in draft"), {}
+                         f"(no yes to note dues) still draft: {half}. A 'no' at this point leaves the case open in "
+                         f"draft; nothing was shared"), {}
 
 
 @scenario("S19", "C. Consent and approvals", "Forged and stale approvals (5 attacks)",
@@ -575,7 +585,7 @@ def s22():
 
 
 @scenario("S23", "C. Consent and approvals", "Loan without the Cafe operator, or by the operator alone",
-          "A pledge loan needs both the farmer's yes and the operator's co-sign")
+          "A pledge loan needs the farmer's yes and then the operator's signature as a witness, in that order")
 def s23():
     a = mk(ranges=RISING)
     cid = a.new_case("F1", LOT, None)
@@ -623,15 +633,26 @@ def _stage(c):
     return s["operator_key"], s["demo_key"], s["buyer_key"]
 
 
-def _open(c, body):
-    """List a lot as the farmer and say yes to sharing it; returns the case id and his key."""
-    v = c.post("/api/cases", json=body).json()
-    c.post(f"/api/cases/{v['case_id']}/reply", json={"intent": "yes"}, headers=_h(v["farmer_key"])).raise_for_status()
+def _person(c, phone="9900011122", name="Basavaraj"):
+    """Register a farmer: his number proved by the one-time code (the demo hands back the simulated SMS)."""
+    sms = c.post("/api/farmers/otp", json={"phone": phone}).json()["simulated_sms"]
+    r = c.post("/api/farmers/verify", json={"phone": phone, "code": sms.split("code is ")[1][:6], "name": name})
+    return {"x-bele-person": r.json()["person_key"]}
+
+
+def _open(c, body, phone="9900011122", tell="no"):
+    """List a lot as a registered farmer, say yes to sharing it and answer the lender question; returns the case
+    id and his key."""
+    v = c.post("/api/cases", json=body, headers=_person(c, phone)).json()
+    r = c.post(f"/api/cases/{v['case_id']}/reply", json={"intent": "yes"}, headers=_h(v["farmer_key"]))
+    r.raise_for_status()
+    if (r.json().get("pending") or {}).get("kind") == "tell_trader":
+        c.post(f"/api/cases/{v['case_id']}/reply", json={"intent": tell}, headers=_h(v["farmer_key"])).raise_for_status()
     return v["case_id"], v["farmer_key"]
 
 
 def _listing(fid="F-9900011122"):
-    return {"farmer_id": fid, "utterance": "",
+    return {"utterance": "",
             "lot": {"crop": "maize", "quantity_qtl": 20, "home_mandi": "Davangere", "village_cluster": "Mayakonda"},
             "dues": {"trader_id": "T01", "trader_name": "Kanakappa", "principal_rupees": 47321, "rate_pa": 0.24,
                      "days_outstanding": 120}}
@@ -825,16 +846,20 @@ def s32():
         v = a.run(cid)
         own = [r for r in v.ranking if not r["pickup_by_buyer"]]
         picks[cid] = own
-    common = next(m for m in [r["mandi"] for r in picks[c1]] if m in [r["mandi"] for r in picks[c2]])
-    b1 = next(r for r in picks[c1] if r["mandi"] == common)
-    b2 = next(r for r in picks[c2] if r["mandi"] == common)
-    a.approve(c1, Gate.ACCEPT_SALE, a.amount_for(c1, "sell", b1["bid_id"]), "farmer", "voice")
-    a.choose(c1, "sell", b1["bid_id"])
-    a.step(c1)  # truck booked for the next loading slot
+    same = next(r["buyer_id"] for r in picks[c1] if r["buyer_id"] in [x["buyer_id"] for x in picks[c2]])
+    b1 = next(r for r in picks[c1] if r["buyer_id"] == same)
+    b2 = next(r for r in picks[c2] if r["buyer_id"] == same)
+    common = b1["mandi"]
+    for cid, b in ((c1, b1), (c2, b2)):
+        a.approve(cid, Gate.ACCEPT_SALE, a.amount_for(cid, "sell", b["bid_id"]), "farmer", "voice")
+        a.choose(cid, "sell", b["bid_id"])
+        a.run(cid)
+    no_truck_yet = a.view(c1).truck is None and a.view(c2).truck is None  # the buyer has not paid in
+    clock.advance(60 * 24 * b1["payment_delay_days"] + 1)
+    a.run(c1)  # money in, truck booked for the next loading slot
     t1_alone = a.view(c1).truck["transport_paise"]
-    a.approve(c2, Gate.ACCEPT_SALE, a.amount_for(c2, "sell", b2["bid_id"]), "farmer", "voice")
-    a.choose(c2, "sell", b2["bid_id"])
-    a.step(c2)
+    a.run(c2)
+    assert no_truck_yet or b1["payment_delay_days"] == 0
     t1, t2 = a.view(c1).truck, a.view(c2).truck
     from bele.domain.ranking import trip_cost
 
@@ -869,7 +894,7 @@ def s34():
     with _client(Path(tempfile.mkdtemp())) as c:
         body = _listing()
         body["lot"]["quantity_qtl"] = 1800
-        r = c.post("/api/cases", json=body)
+        r = c.post("/api/cases", json=body, headers=_person(c))
     msg = r.json().get("error", {}).get("message")
     return r.status_code == 422, (f"typed 1,800 qtl listing -> {r.status_code} ({msg}); the API takes 2 to 500 qtl, "
                                   f"bigger lots go through the Cafe"), {}
@@ -908,8 +933,326 @@ def s35():
         {"waits": waits}
 
 
+
+
+
+# ------------------------------------------------------------------ F. raised by the jury review of 9 Dec 2026
+
+def rs_(paise: int) -> str:
+    return f"Rs {paise / 100:,.0f}"
+
+
+@scenario("S36", "F. Jury review", "Farmer does not want his lender to know he is taking bids",
+          "His no is a valid answer: nobody contacts the lender, there is no last look, and the lender is still paid first")
+def s36():
+    a = mk()
+    cid = a.new_case("F1", LOT, DUES)
+    a.approve(cid, Gate.SHARE_LOT, None, "farmer", "voice", "ಹೌದು")
+    a.approve(cid, Gate.RECORD_DUES, None, "farmer", "voice", "ಹೌದು")
+    v = a.run(cid)
+    asked_first = v.state is State.ASK_TRADER and "trader_dues_asked" not in types(v) and "bids_invited" not in types(v)
+    a.decline_last_look(cid)
+    v = to_options(a, cid)
+    contacted = {"trader_dues_asked", "match_offered", "match_answer"} & set(types(v))
+    v = sell(a, cid)
+    first = v.settlement["payouts"][0]
+    ok = asked_first and not contacted and first["to"] == "trader:T01" and first["paise"] == 1620000
+    return ok, (f"asked before any contact: {asked_first}; after his no the lender was contacted: {bool(contacted)}; "
+                f"slip still pays him first, {rs_(first['paise'])}"), {}
+
+
+@scenario("S37", "F. Jury review", "Lender's book shows a bigger debt than the farmer said",
+          "Lender is asked to confirm; on a dispute only the farmer decides which figure is paid; the difference is said and never paid by Bele alone")
+def s37():
+    a = mk(failures=FailurePlan(forced={"dues_dispute"}))
+    cid = a.new_case("F1", LOT, DUES)
+    consent(a, cid, True)
+    v = a.run(cid)
+    his = v.trader_dues["total_paise"]
+    stuck = v.state is State.DUES_DISPUTE and "bids_invited" not in types(v)
+    a.approve(cid, Gate.RECORD_DUES, None, "farmer", "voice", "ನಾನು ಹೇಳಿದ ಮೊತ್ತ")
+    a.settle_dues_dispute(cid, "mine")
+    v = to_options(a, cid)
+    if v.state is State.MATCH_WINDOW:
+        a.clock.advance(200)
+        v = a.run(cid)
+    v = payout(a, sell(a, cid).case_id)
+    paid_t = v.settlement["payouts"][0]["paise"]
+    ok = stuck and paid_t == 1620000 and v.settlement["disputed_by_lender_paise"] == his - 1620000 \
+        and v.trader_receipt["kind"] == "part"
+    return ok, (f"lender said {rs_(his)}, farmer said Rs 16,200; bids held until the farmer chose; paid the lender "
+                f"{rs_(paid_t)}; {rs_(v.settlement['disputed_by_lender_paise'])} written on the slip as disputed; "
+                f"receipt kind '{v.trader_receipt['kind']}'"), {}
+
+
+@scenario("S38", "F. Jury review", "Lender takes the money and does not acknowledge it",
+          "Farmer is told, and holds the bank reference of the transfer as proof; the Cafe follows up")
+def s38():
+    a = mk(failures=FailurePlan(forced={"receipt_refused"}))
+    cid = a.new_case("F1", LOT, DUES)
+    consent(a, cid, True, tell=False)
+    to_options(a, cid)
+    v = payout(a, sell(a, cid).case_id)
+    r = v.trader_receipt
+    ok = v.state is State.PAID and r["acknowledged"] is False and r["utr"] in v.last_message_en
+    return ok, f"paid {rs_(r['paid_paise'])}, not acknowledged; farmer told bank reference {r['utr']} is his proof", {}
+
+
+@scenario("S39", "F. Jury review", "Buyer says at his gate that moisture is high and wants a bigger cut",
+          "The farm-gate reading and the table he bid under decide the slip; his claim is recorded for the Cafe and does not cut the farmer's money")
+def s39():
+    a = mk(failures=FailurePlan(forced={"quality_claim"}))
+    cid = a.new_case("F1", LOT, None)
+    consent(a, cid, False)
+    v = to_options(a, cid)
+    told = v.ranking[0]["in_hand_paise"]
+    v = sell(a, cid)
+    c = [e for e in v.events if e.type == "quality_claim"][0].data
+    ok = v.settlement["farmer_paise"] == told and c["applied"] is False and c["sent_to_cafe"]
+    return ok, (f"buyer claimed a {c['claimed_cut_pct'] * 100:g}% cut at his gate; applied: {c['applied']}; farmer told "
+                f"{rs_(told)}, slip pays {rs_(v.settlement['farmer_paise'])}; claim sent to the Cafe"), {}
+
+
+@scenario("S40", "F. Jury review", "Crop weighs a little less and reads wetter at pickup",
+          "Slip is recomputed on the weighed quantity and the published moisture table; he hears the new figure beside the one he was told, before any money moves")
+def s40():
+    a = mk(failures=FailurePlan(forced={"short_weight", "wet_crop"}))
+    cid = a.new_case("F1", LOT, DUES)
+    consent(a, cid, True, tell=False)
+    v = to_options(a, cid)
+    told = v.ranking[0]["in_hand_paise"]
+    v = sell(a, cid)
+    pk, st = v.pickup, v.settlement
+    ok = st["farmer_paise"] < told and st["balanced"] and st["buyer_refund_paise"] > 0 \
+        and "When you chose, I said" in v.last_message_en and v.state is State.AWAITING_PAYOUT_OK
+    return ok, (f"weighed {pk['weighment_qtl']:g} of {pk['declared_qtl']:g} qtl, moisture {pk['moisture_pct']:g}% "
+                f"(cut {pk['moisture_cut_pct'] * 100:g}%); told {rs_(told)}, slip {rs_(st['farmer_paise'])}; buyer refunded "
+                f"{rs_(st['buyer_refund_paise'])}; lender still paid in full first; waits for his yes"), {}
+
+
+@scenario("S41", "F. Jury review", "Crop is far too wet when the truck arrives",
+          "Nothing is loaded, the buyer gets his money back, the farmer keeps his crop and is told to dry it and list again")
+def s41():
+    a = mk()
+    a.sys.transport.weigh = lambda *_a, **_k: {"simulated": True, "weighed_qtl": 20.0, "moisture_pct": 19.5, "where": "farm gate"}
+    cid = a.new_case("F1", LOT, None)
+    consent(a, cid, False)
+    to_options(a, cid)
+    v = sell(a, cid)
+    t = types(v)
+    ok = v.state is State.STOPPED and "picked_up" not in t and "funds_refunded" in t
+    return ok, f"stopped: '{v.stop_reason}'; loaded: {'picked_up' in t}; buyer refunded: {'funds_refunded' in t}", {}
+
+
+@scenario("S42", "F. Jury review", "Buyer takes the crop and then delays or refuses to pay",
+          "Cannot happen: in every sale the buyer's money is in settlement before a truck is booked")
+def s42():
+    orders = []
+    for seed in (7, 11, 99):
+        for dues in (None, DUES):
+            a = mk(seed)
+            cid = a.new_case("F1", LOT, dues)
+            consent(a, cid, dues is not None)
+            v = to_options(a, cid)
+            for _ in range(4):  # a thin round widens the radius once; a matched lender answers in his window
+                if v.state is State.AWAITING_FARMER:
+                    break
+                a.clock.advance(300)
+                v = a.run(cid)
+            v = sell(a, cid)
+            t = types(v)
+            orders.append(t.index("funds_received") < t.index("truck_booked") < t.index("picked_up"))
+    return all(orders), f"{sum(orders)} of {len(orders)} sales: money in, then truck, then loading", {}
+
+
+@scenario("S43", "F. Jury review", "Farmer says no at the payout slip",
+          "Money stays in settlement, nobody is paid, the Cafe is told; it is released only when he says yes")
+def s43():
+    a = mk()
+    cid = a.new_case("F1", LOT, DUES)
+    consent(a, cid, True, tell=False)
+    to_options(a, cid)
+    sell(a, cid)
+    v = a.hold_payout(cid)
+    a.clock.advance(60 * 24 * 7)
+    week = a.run(cid)
+    held = week.state is State.AWAITING_PAYOUT_OK and week.payout_held and "paid_out" not in types(week)
+    v = payout(a, cid)
+    return held and v.state is State.PAID, (f"after his no and a week: paid out: {'paid_out' in types(week)}, held: "
+                                            f"{week.payout_held}; after his yes: '{v.state.value}'"), {}
+
+
+@scenario("S44", "F. Jury review", "Farmer changes his mind after agreeing, before the truck is loaded",
+          "He can cancel: the buyer is refunded, the truck released, and he is back at his offers. After loading it is too late")
+def s44():
+    a = mk()
+    cid = a.new_case("F1", LOT, None)
+    consent(a, cid, False)
+    v = to_options(a, cid)
+    best = v.ranking[0]
+    a.approve(cid, Gate.ACCEPT_SALE, a.amount_for(cid, "sell", best["bid_id"]), "farmer", "voice")
+    a.choose(cid, "sell", best["bid_id"])
+    a.run(cid)
+    a.clock.advance(60 * 24 * best["payment_delay_days"] + 1)
+    a.run(cid)
+    v = a.cancel_sale(cid)
+    undone = v.chosen is None and v.truck is None and "funds_refunded" in types(v) and "picked_up" not in types(v)
+    v = a.run(cid)
+    if v.state is State.BIDDING:
+        v = to_options(a, cid)
+    sell(a, cid)
+    try:
+        a.cancel_sale(cid)
+        late = "ACCEPTED"
+    except ValueError as e:
+        late = f"refused ({e})"
+    return undone and late.startswith("refused"), f"cancel before loading: undone={undone}; cancel after loading: {late}", {}
+
+
+@scenario("S45", "F. Jury review", "Someone lists a lot in a farmer's name",
+          "Listing needs the farmer's own mobile number proved by a one-time code; a farmer id in the request is ignored")
+def s45():
+    with _client(Path(tempfile.mkdtemp())) as c:
+        op, demo, buyer = _stage(c)
+        body = {**_listing(), "farmer_id": "F-victim"}
+        codes = [c.post("/api/cases", json=body).status_code, c.post("/api/cases", json=body, headers=_h(op)).status_code,
+                 c.post("/api/cases", json=body, headers=_h(buyer)).status_code]
+        c.post("/api/farmers/otp", json={"phone": "9812345678"})
+        guess = c.post("/api/farmers/verify", json={"phone": "9812345678", "code": "123456", "name": "Thief"}).status_code
+        v = c.post("/api/cases", json=body, headers=_person(c, "9800000002")).json()
+        fid = c.app.state.agent.view(v["case_id"]).farmer_id
+    ok = all(x in (401, 403) for x in codes) and guess == 403 and fid != "F-victim"
+    return ok, (f"no key, Cafe key, buyer key -> {codes}; guessed code -> {guess}; with a real code the lot belongs to "
+                f"the number that proved it, not to the id in the body"), {}
+
+
+@scenario("S46", "F. Jury review", "Cafe operator tries to read bids and debts, or to sign a loan early",
+          "Operator sees a need-to-know view: no debts, no bids, no farmer id. Bids are sealed for everyone until the round closes. He can witness a loan only after the farmer's yes")
+def s46():
+    with _client(Path(tempfile.mkdtemp())) as c:
+        op, demo, buyer = _stage(c)
+        cid, fk = _open(c, _listing())
+        pid = c.get("/api/buyer/lots", headers=_h(buyer)).json()[0]["lot_id"]
+        c.post(f"/api/buyer/lots/{pid}/bids", headers=_h(buyer), json={
+            "mandi": "Davangere", "price_per_qtl": 1615, "quantity_qtl": 20, "payment_delay_days": 0}).raise_for_status()
+        op_case = c.get(f"/api/cases/{cid}", headers=_h(op)).text
+        op_list = c.get("/api/cases", headers=_h(op)).text
+        mine = c.get(f"/api/cases/{cid}", headers=_h(fk)).text
+        early = c.post(f"/api/cases/{cid}/operator/cosign", headers=_h(op)).status_code
+    # a number counts as shown only when it stands alone: "1615" inside a timestamp's microseconds or a random id is
+    # not the bid price (the plain substring check failed about one run in eight on exactly that)
+    def shown(num: str, text: str) -> bool:
+        return re.search(rf"(?<![\w.]){num}(?:\.0+)?(?![\w])", text) is not None
+
+    leaks = [x for x in ("Kanakappa", "farmer_id", "9900011122") if x in op_case or x in op_list]
+    leaks += [x for x in ("47321", "1615") if shown(x, op_case) or shown(x, op_list)]
+    sealed = not shown("1615", mine)
+    ok = not leaks and sealed and early == 400
+    return ok, (f"operator view leaks: {leaks or 'none'}; live bid price visible on the farmer's own screen during the "
+                f"round: {not sealed}; witness signature before the farmer's yes -> {early}"), {}
+
+
+@scenario("S47", "F. Jury review", "Farmer leaves his debt out, and the lender has lodged a claim at the Cafe",
+          "The claim is put to the farmer in the read-back; if he goes ahead, the lender is paid first")
+def s47():
+    with _client(Path(tempfile.mkdtemp())) as c:
+        op, demo, buyer = _stage(c)
+        c.post("/api/operator/claims", headers=_h(op), json={"farmer_phone": "9900011122", "trader_id": "T01",
+                                                             "total_rupees": 22000}).raise_for_status()
+        v = c.post("/api/cases", json={**_listing(), "dues": None}, headers=_person(c)).json()
+        asked = "has told the JanAI Cafe that you owe him ₹22,000" in v["last_message_en"]
+        fk = v["farmer_key"]
+        c.post(f"/api/cases/{v['case_id']}/reply", json={"intent": "yes"}, headers=_h(fk))
+        c.post(f"/api/cases/{v['case_id']}/reply", json={"intent": "no"}, headers=_h(fk))
+        c.post("/api/demo/advance", json={"minutes": 400}, headers=_h(demo))
+        o = c.get(f"/api/cases/{v['case_id']}", headers=_h(fk)).json()["pending"]["options"][0]
+    return asked and o["to_trader_paise"] == 2200000, (f"claim read to him before consent: {asked}; best offer shows "
+                                                       f"{rs_(o['to_trader_paise'])} to the lender first"), {}
+
+
+@scenario("S48", "F. Jury review", "Farmer hides a debt and the lender has lodged nothing",
+          "Bele should know about the debt")
+def s48():
+    a = mk()
+    cid = a.new_case("F1", LOT, None)  # he really owes Rs 15,000 and does not say so
+    consent(a, cid, False)
+    to_options(a, cid)
+    v = payout(a, sell(a, cid).case_id)
+    kept_all = not any(p["to"].startswith("trader:") for p in v.settlement["payouts"])
+    said_none = "you owe no trader anything" in " ".join(said_en(v))
+    return not kept_all, (f"NOT DETECTED: Bele cannot see a debt nobody tells it about; the farmer kept the whole sale. "
+                          f"What exists: the read-back says 'you owe no trader anything' out loud ({said_none}) and a "
+                          f"lender can lodge a claim through the Cafe (S47)"), {}
+
+
+@scenario("S49", "F. Jury review", "Options are read to a farmer who owes Rs 16,200",
+          "Every offer says what reaches his hand after the lender and the truck, and that is what he is paid")
+def s49():
+    a = mk()
+    cid = a.new_case("F1", LOT, DUES)
+    consent(a, cid, True, tell=False)
+    v = to_options(a, cid)
+    best = v.ranking[0]
+    en = v.last_message_en
+    from bele.agent.messages import rs
+    heard = f"{rs(best['in_hand_paise'] / 100)} reaches you" in en and "Manjunath gets ₹16,200 first" in en
+    before_dues_said = rs(best["cash_paise"] / 100) in en
+    v = sell(a, cid)
+    ok = heard and not before_dues_said and v.settlement["farmer_paise"] == best["in_hand_paise"]
+    return ok, (f"he heard '{rs(best['in_hand_paise'] / 100)} reaches you' with the lender's Rs 16,200 named first; "
+                f"the before-dues figure was read out: {before_dues_said}; slip pays {rs_(v.settlement['farmer_paise'])}"), {}
+
+
+@scenario("S50", "F. Jury review", "Farmer says 'option one' by voice or tap",
+          "Naming an offer commits nothing; Bele reads back buyer, in-hand and the rules, and only a yes to that sells")
+def s50():
+    with _client(Path(tempfile.mkdtemp())) as c:
+        op, demo, buyer = _stage(c)
+        cid, fk = _open(c, _listing())
+        c.post("/api/demo/advance", json={"minutes": 400}, headers=_h(demo))
+        v = c.post(f"/api/cases/{cid}/reply", json={"intent": "choose_option", "option": 1}, headers=_h(fk)).json()
+        named = v["state"] == "awaiting_farmer" and v["chosen"] is None and v["pending"]["kind"] == "confirm"
+        readback = v["pending"]["option"]["buyer_name"] in v["last_message_en"] and "Shall I confirm this sale?" in v["last_message_en"]
+        back = c.post(f"/api/cases/{cid}/reply", json={"intent": "no"}, headers=_h(fk)).json()
+        c.post(f"/api/cases/{cid}/reply", json={"intent": "choose_option", "option": 1}, headers=_h(fk))
+        v2 = c.post(f"/api/cases/{cid}/reply", json={"intent": "yes"}, headers=_h(fk)).json()
+    ok = named and readback and back["pending"]["kind"] == "choose" and v2["state"] in ("awaiting_funds", "sell_arranging")  # a same-day payer is already in: either way the sale is agreed and nothing is loaded
+    return ok, (f"after naming option 1: sold={not named}, read-back with buyer and in-hand: {readback}; 'no' returns to "
+                f"the offers: {back['pending']['kind'] == 'choose'}; yes to the read-back -> '{v2['state']}'"), {}
+
+
+@scenario("S51", "F. Jury review", "Buyers in one taluk agree to all bid Rs 30 under the yard rate",
+          "Bele should notice the ring")
+def s51():
+    floor_said = []
+    for quote in (None, 1590.0):
+        a = mk()
+        cid = a.new_case("F1", LOT.model_copy(update={"trader_quote_per_qtl": quote}), None)
+        consent(a, cid, False)
+        v = a.run(cid)
+        ring = [{**b, "price_per_qtl": DEMO_PRICES["maize"][b["mandi"]] - 30} for b in v.bids]
+        for b in ring:
+            v = a._emit(v, ("bid_received", f"buyer:{b['buyer_id']}", b, True))
+        a.clock.advance(300)
+        v = a.run(cid)
+        floor_said.append("your own trader quoted leaves you more in hand" in v.last_message_en)
+    return False, (f"NOT DETECTED: a ring that bids Rs 30 low on every lot looks like a normal round to Bele. What "
+                   f"exists is a floor, not a detector: if the farmer said what his own trader quoted and no offer "
+                   f"beats it, Bele tells him so (without a quote: {floor_said[0]}; with his trader's Rs 1,590: "
+                   f"{floor_said[1]})"), {"floor_said": floor_said}
+
+
+@scenario("S52", "F. Jury review", "Someone stands next to the farmer and tells him to say yes",
+          "Bele should tell a coerced yes from a free one")
+def s52():
+    return False, ("NOT DETECTED and not detectable in this prototype: a yes is a yes. What exists: the choice is two "
+                   "steps with the in-hand figure read back, a sale can be cancelled until the truck is loaded, and a no "
+                   "at the slip holds the money. A private call-back to his own number needs a telephony line (not built)"), {}
+
+
 ALL = [s01, s02, s03, s04, s05, s06, s07, s08, s09, s10, s11, s12, s13, s14, s15, s16, s17, s18, s19, s20, s21, s22,
-       s23, s24, s25, s26, s27, s28, s28b, s29, s30, s31, s32, s33, s34, s35]
+       s23, s24, s25, s26, s27, s28, s28b, s29, s30, s31, s32, s33, s34, s35,
+       s36, s37, s38, s39, s40, s41, s42, s43, s44, s45, s46, s47, s48, s49, s50, s51, s52]
 
 
 def main() -> None:

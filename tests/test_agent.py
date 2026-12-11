@@ -27,10 +27,17 @@ def agent(tmp_path, seed=7, failures=None, ranges=FLAT, clock=None, db="t.db"):
                        deterministic_ids=True)
 
 
-def consent(a, cid, dues=True):
+def consent(a, cid, dues=True, tell=True):
+    """The farmer's yes to sharing the lot and noting the dues and, as its own answer, whether his lender may
+    be told (yes here unless a test says otherwise)."""
     a.approve(cid, Gate.SHARE_LOT, None, "farmer", "voice", "ಹೌದು")
     if dues:
         a.approve(cid, Gate.RECORD_DUES, None, "farmer", "voice", "ಹೌದು")
+        a.run(cid)
+        if tell:
+            a.approve(cid, Gate.TELL_TRADER, None, "farmer", "voice", "ಹೌದು")
+        else:
+            a.decline_last_look(cid)
 
 
 def to_options(a, cid):
@@ -40,11 +47,11 @@ def to_options(a, cid):
 
 
 def through_pickup(a, cid):
-    """Trucks collect at the next loading slot and late payers get reminders hours apart: move the clock until
-    the case needs a human again."""
+    """The buyer's money has to be in before a truck is booked, trucks collect at the next loading slot, and late
+    payers get reminders hours apart: move the clock until the case needs a human again."""
     v = a.run(cid)
     for _ in range(30):
-        if v.state not in (State.SELL_ARRANGING, State.SETTLING):
+        if v.state not in (State.AWAITING_FUNDS, State.SELL_ARRANGING, State.SETTLING):
             return v
         a.clock.advance(60 * C.PICKUP_LEAD_HOURS)
         v = a.run(cid)
@@ -341,17 +348,24 @@ def test_neighbours_share_a_truck_and_the_first_lot_pays_less(tmp_path):
         a.approve(cid, Gate.ACCEPT_SALE, a.amount_for(cid, "sell", pick["bid_id"]), "farmer", "voice")
         a.choose(cid, "sell", pick["bid_id"])
         a.run(cid)
+    # no truck is booked until each buyer's money is in; both paid on the same day, so the lots share one truck
+    assert picks[0]["bid_id"].rsplit("-", 1)[1] == picks[1]["bid_id"].rsplit("-", 1)[1]
+    a.clock.advance(60 * 24 * picks[0]["payment_delay_days"] + 1)
+    for cid in ids:
+        a.run(cid)
     first, second = a.view(ids[0]), a.view(ids[1])
     assert second.truck["shared_with"] == [ids[0]] and first.truck["shared_with"] == [ids[1]]
     solo = round(picks[0]["price_per_qtl"] * 20 * 100) - picks[0]["cash_paise"]  # his truck cost when he booked alone
     assert 0 < first.truck["transport_paise"] < solo
     assert first.truck["booking_id"] == second.truck["booking_id"]
     v1, v2 = through_pickup(a, ids[0]), through_pickup(a, ids[1])
+    assert v1.state is v2.state is State.AWAITING_PAYOUT_OK
     assert v1.settlement["farmer_paise"] > picks[0]["cash_paise"]  # sharing only ever lowers his truck cost
 
 
-def test_payment_reminders_are_hours_apart(tmp_path):
-    """S16: the 2, 24 and 48 hour reminders used to fire in the same minute."""
+def test_payment_reminders_are_hours_apart_and_no_truck_moves_without_the_money(tmp_path):
+    """S16: the 2, 24 and 48 hour reminders used to fire in the same minute. Since the 9 Dec review the money
+    is collected BEFORE pickup, so a buyer who never pays costs the farmer time, not his crop."""
     a = agent(tmp_path, failures=FailurePlan(payment_late=1.0))
     cid = a.new_case("F1", LOT, None)
     consent(a, cid, dues=False)
@@ -360,13 +374,20 @@ def test_payment_reminders_are_hours_apart(tmp_path):
     a.approve(cid, Gate.ACCEPT_SALE, a.amount_for(cid, "sell", pick["bid_id"]), "farmer", "voice")
     a.choose(cid, "sell", pick["bid_id"])
     v = through_pickup(a, cid)
-    assert v.state is State.STOPPED
+    # the buyer never paid in: three reminders hours apart, then his bid is dropped and the farmer is back at his
+    # offers. No truck was ever booked and the crop never left the farm (review L1)
+    # (by then the other offers are more than two days old, so Bele is already asking buyers again)
+    assert v.state in (State.AWAITING_FARMER, State.BIDDING) and v.chosen is None
+    assert not any(e.type in ("truck_booked", "picked_up") for e in v.events)
+    assert pick["bid_id"] not in {r["bid_id"] for r in v.ranking}
     chases = [e for e in v.events if e.type == "payment_chased"]
-    pick_at = v.picked_up_at
-    gaps = [(e.at - pick_at).total_seconds() / 3600 for e in chases]
+    due = [e for e in v.events if e.type == "funds_requested"][0]
+    due_at = __import__("datetime").datetime.fromisoformat(due.data["due_at"])
+    gaps = [(e.at - due_at).total_seconds() / 3600 for e in chases]
     assert len(chases) == 3 and gaps[0] < C.PAYMENT_CHASE_HOURS[0] <= gaps[1] and gaps[2] >= C.PAYMENT_CHASE_HOURS[1]
-    stop = [e for e in v.events if e.type == "stopped"][0]
-    assert (stop.at - pick_at).total_seconds() / 3600 >= C.PAYMENT_CHASE_HOURS[-1]
+    dropped = [e for e in v.events if e.type == "bid_withdrawn"][0]
+    assert (dropped.at - due_at).total_seconds() / 3600 >= C.PAYMENT_CHASE_HOURS[-1]
+    assert "did not pay in" in " ".join(e.data["en"] for e in v.events if e.type == "said")
 
 
 @pytest.mark.parametrize("crop", ["onion", "potato", "ragi", "tur", "tomato"])
@@ -405,3 +426,54 @@ def test_a_buyer_has_one_live_bid_per_lot(tmp_path):
     v = a._emit(v, ("bid_received", "buyer:WX", {**base, "bid_id": "b2", "price_per_qtl": 1550}))
     mine = [b for b in v.bids if b["buyer_id"] == "WX"]
     assert [b["bid_id"] for b in mine] == ["b2"]
+
+
+def test_village_load_is_told_to_buyers_and_the_farmer_and_pays_what_it_said(tmp_path):
+    """Three neighbours list maize in the same week. Buyers are told the size of the load and nothing about who is
+    in it. Each farmer hears the solo-truck figure plus what a shared truck would add. When all three pick the same
+    buyer, each gets exactly that much more than he was told."""
+    a = agent(tmp_path)
+    ids = []
+    for f in ("F1", "F2", "F3"):
+        cid = a.new_case(f, LOT, None)
+        consent(a, cid, dues=False)
+        ids.append(cid)
+    for cid in ids:
+        a.run(cid)
+    terms = [[e for e in a.view(c).events if e.type == "bids_invited"][-1].data["terms"] for c in ids]
+    assert "village_load" not in terms[0]  # the first lot went out alone; the next two were sent as part of a load
+    assert terms[2]["village_load"] == {"lots": 3, "quantity_qtl": 60.0}
+    assert set(terms[2]["village_load"]) == {"lots", "quantity_qtl"}  # no farmer id, name, debt or case id
+    a.clock.advance(300)
+    picks, told = [], []
+    for cid in ids:
+        v = a.run(cid)
+        pick = next(r for r in v.ranking if not r["pickup_by_buyer"] and r["mandi"] == "Davangere")
+        # 20 quintal alone pays the Rs 1,500 minimum fare; on a 60 quintal truck his share is Rs 500
+        assert pick["truck_paise"] == 1500_00 and pick["shared_truck_gain_paise"] == 1000_00
+        said = [e for e in v.events if e.type == "said"][-1].data["en"]
+        assert "2 more farmers from your village" in said and "on one truck, the truck costs you" in said
+        assert v.recommendation["village_load"]["quantity_qtl"] == 60.0
+        picks.append(pick)
+        told.append(pick["in_hand_paise"])
+        a.approve(cid, Gate.ACCEPT_SALE, a.amount_for(cid, "sell", pick["bid_id"]), "farmer", "voice")
+        a.choose(cid, "sell", pick["bid_id"])
+        a.run(cid)
+    a.clock.advance(60 * 24 * picks[0]["payment_delay_days"] + 1)
+    for cid in ids:
+        a.run(cid)
+    for cid, pick, t in zip(ids, picks, told):
+        v = through_pickup(a, cid)
+        assert len(a.view(cid).truck["shared_with"]) == 2
+        assert v.settlement["farmer_paise"] == t + pick["shared_truck_gain_paise"]
+
+
+def test_a_lot_on_its_own_hears_nothing_about_a_village_load(tmp_path):
+    a = agent(tmp_path)
+    cid = a.new_case("F1", LOT, None)
+    consent(a, cid, dues=False)
+    a.clock.advance(300)
+    v = a.run(cid)
+    assert all(r["shared_truck_gain_paise"] == 0 for r in v.ranking)
+    assert "village_load" not in (v.recommendation or {})
+    assert "from your village" not in [e for e in v.events if e.type == "said"][-1].data["en"]

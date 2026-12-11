@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from bele.constants import MIN_STORE_GAIN_PER_QTL
+from bele.constants import DEFAULT_TRADER_RATE_PA, MIN_STORE_GAIN_PER_QTL
 
 
 def rs(x: float) -> str:
@@ -36,23 +36,138 @@ CROP_KN = {"maize": "ಮೆಕ್ಕೆಜೋಳ", "onion": "ಈರುಳ್ಳ�
            "tur": "ತೊಗರಿ"}
 
 
-def ask_consent(crop: str, q: float, has_dues: bool, trader: str | None) -> tuple[str, str]:
-    c = CROP_KN.get(crop, crop)
-    kn = f"{qtl(q)} ಕ್ವಿಂಟಾಲ್ {c}. ನಿಮ್ಮ ಊರಿನ ಹೆಸರು ಮತ್ತು ಫೋನ್ ನಂಬರ್ ಕೊಡದೆ, ಹತ್ತಿರದ ಖರೀದಿದಾರರಿಗೆ ತಿಳಿಸಲೇ?"
-    en = f"{qtl(q)} quintal {crop}. Shall I tell nearby buyers, without your village name or phone number?"
-    if has_dues:
-        kn += f" {trader} ಅವರಿಗೆ ನೀವು ಕೊಡಬೇಕಾದ ಬಾಕಿಯನ್ನು ಕೂಡ ಬರೆದುಕೊಳ್ಳಲೇ? ಅದು ಖರೀದಿದಾರರಿಗೆ ಕಾಣುವುದಿಲ್ಲ."
-        en += f" Shall I also note what you owe {trader}? Buyers will not see it."
+NAMES_KN = {
+    # names he hears and reads are in Kannada script: a farmer who does not read English letters cannot read
+    # "Davangere Maize Merchants", and a Kannada voice stumbles on it. Unknown names are left as they were given
+    "(raised his price)": "(ದರ ಹೆಚ್ಚಿಸಿದ್ದಾರೆ)",
+    "KMF Cattle Feed Plant (Shikaripura)": "ಕೆಎಂಎಫ್ ಪಶು ಆಹಾರ ಘಟಕ (ಶಿಕಾರಿಪುರ)",
+    "Davangere Vegetable Commission Mandi": "ದಾವಣಗೆರೆ ತರಕಾರಿ ಕಮಿಷನ್ ಮಂಡಿ",
+    "Shivamogga Fresh Tomato Aggregators": "ಶಿವಮೊಗ್ಗ ಟೊಮೆಟೊ ಸಂಗ್ರಾಹಕರು",
+    "Harihara Onion and Potato Traders": "ಹರಿಹರ ಈರುಳ್ಳಿ ಆಲೂಗಡ್ಡೆ ವ್ಯಾಪಾರಸ್ಥರು",
+    "Harappanahalli Starch Works": "ಹರಪನಹಳ್ಳಿ ಸ್ಟಾರ್ಚ್ ವರ್ಕ್ಸ್",
+    "Davangere Maize Merchants": "ದಾವಣಗೆರೆ ಮೆಕ್ಕೆಜೋಳ ವ್ಯಾಪಾರಸ್ಥರು",
+    "Shivamogga Poultry Feeds": "ಶಿವಮೊಗ್ಗ ಪೌಲ್ಟ್ರಿ ಫೀಡ್ಸ್",
+    "Sri Basaveshwara Traders": "ಶ್ರೀ ಬಸವೇಶ್ವರ ಟ್ರೇಡರ್ಸ್",
+    "Honnali Commission Mandi": "ಹೊನ್ನಾಳಿ ಕಮಿಷನ್ ಮಂಡಿ",
+    "Tungabhadra Raitha FPO": "ತುಂಗಭದ್ರಾ ರೈತ ಎಫ್‌ಪಿಒ",
+    "Vijayanagara Grains": "ವಿಜಯನಗರ ಗ್ರೇನ್ಸ್",
+    "Harihara Feed Mills": "ಹರಿಹರ ಫೀಡ್ ಮಿಲ್ಸ್",
+    "Shiva Agro Traders": "ಶಿವ ಆಗ್ರೋ ಟ್ರೇಡರ್ಸ್",
+    "Malnad Agro Bulk": "ಮಲೆನಾಡು ಆಗ್ರೋ ಬಲ್ಕ್",
+    "Manjunath": "ಮಂಜುನಾಥ", "Basavaraj": "ಬಸವರಾಜ", "Shivappa": "ಶಿವಪ್ಪ", "Lakshmamma": "ಲಕ್ಷ್ಮಮ್ಮ",
+}
+
+
+def kn_names(text: str) -> str:
+    """A Kannada line with the names it mentions written in Kannada script. Longest names first, so a short name
+    inside a longer one is not replaced on its own."""
+    for en in sorted(NAMES_KN, key=len, reverse=True):
+        if en in text:
+            text = text.replace(en, NAMES_KN[en])
+    return text
+
+
+def rate_words(rate_pa: float) -> str:
+    """An annual rate the way a farmer says it: rupees per hundred per month (0.24 a year is "2")."""
+    return f"{rate_pa * 100 / 12:g}"
+
+
+def months_words(days: int) -> str:
+    return f"{round(days / 30, 1):g}"
+
+
+def ask_consent(lot, dues, d) -> tuple[str, str]:
+    """The read-back before anything is shared. The lot, then the debt in full: amount, rate in his own unit,
+    months, and today's total with interest. A debt he did not mention is said as "no dues", so its absence is
+    heard too. `d` is the Dues object settlement will use, so the total read here is the total paid later."""
+    c = CROP_KN.get(lot.crop, lot.crop)
+    kn = f"ನಾನು ಕೇಳಿದ್ದು: {qtl(lot.quantity_qtl)} ಕ್ವಿಂಟಾಲ್ {c}."
+    en = f"I heard: {qtl(lot.quantity_qtl)} quintal {lot.crop}."
+    if lot.moisture_pct is not None:
+        kn += f" ತೇವ {lot.moisture_pct:g}%."
+        en += f" Moisture {lot.moisture_pct:g}%."
+    if lot.trader_quote_per_qtl:
+        kn += f" ನಿಮ್ಮ ವ್ಯಾಪಾರಿ ಹೇಳಿದ ಬೆಲೆ ಕ್ವಿಂಟಾಲ್‌ಗೆ {rs(lot.trader_quote_per_qtl)}."
+        en += f" Your trader quoted you {rs(lot.trader_quote_per_qtl)} a quintal."
+    if dues is not None:
+        t = dues.trader_name
+        if dues.source == "trader_claim":
+            kn += f" {t} ಅವರು ಜನ್‌ಎಐ ಕೆಫೆಗೆ ನಿಮ್ಮ ಬಾಕಿ {rs(d.total_paise / 100)} ಎಂದು ತಿಳಿಸಿದ್ದಾರೆ."
+            en += f" {t} has told the JanAI Cafe that you owe him {rs(d.total_paise / 100)}."
+        elif dues.agreed_total_rupees is not None:
+            kn += f" {t} ಅವರಿಗೆ ನಿಮ್ಮ ಬಾಕಿ ಒಟ್ಟು {rs(d.total_paise / 100)}."
+            en += f" You owe {t} {rs(d.total_paise / 100)} in all."
+        else:
+            said_rate = dues.rate_pa is not None
+            r = rate_words(dues.rate_pa if said_rate else DEFAULT_TRADER_RATE_PA)
+            m = months_words(dues.days_outstanding)
+            kn += (f" {t} ಅವರಿಗೆ ನಿಮ್ಮ ಬಾಕಿ {rs(dues.principal_rupees)}, ನೂರಕ್ಕೆ ತಿಂಗಳಿಗೆ {r} ರೂಪಾಯಿ ಬಡ್ಡಿ, {m} ತಿಂಗಳಿಂದ. "
+                   f"ಬಡ್ಡಿ ಸೇರಿ ಇಂದಿಗೆ {rs(d.total_paise / 100)}.")
+            en += (f" You owe {t} {rs(dues.principal_rupees)}, at {r} rupees per hundred per month, for {m} months. "
+                   f"With interest that is {rs(d.total_paise / 100)} today.")
+            if not said_rate:
+                kn += f" ನೀವು ಬಡ್ಡಿ ಹೇಳಲಿಲ್ಲ, ಹಾಗಾಗಿ ನೂರಕ್ಕೆ ತಿಂಗಳಿಗೆ {r} ರೂಪಾಯಿ ಎಂದು ಲೆಕ್ಕ ಹಾಕಿದ್ದೇನೆ. ಬೇರೆ ಇದ್ದರೆ ಹೇಳಿ."
+                en += f" You did not say the interest, so I used {r} rupees per hundred per month. Tell me if it is different."
+        # a statement, not a second question: the one question that follows gets the one yes or no
+        kn += f" {t} ಅವರ ಪುಸ್ತಕದಲ್ಲಿ ಬೇರೆ ಇದ್ದರೆ ಈಗಲೇ ಹೇಳಿ."
+        en += f" If {t}'s book says something different, tell me now."
+    else:
+        kn += " ಯಾವ ವ್ಯಾಪಾರಿಗೂ ಬಾಕಿ ಇಲ್ಲ ಎಂದು ಬರೆದುಕೊಂಡಿದ್ದೇನೆ."
+        en += " I have noted that you owe no trader anything."
+    kn += " ಸರಿ ಇದ್ದರೆ, ಹತ್ತಿರದ ಖರೀದಿದಾರರಿಂದ ಬೆಲೆ ಕೇಳಲೇ? ನಿಮ್ಮ ಹೆಸರು, ಊರು, ಫೋನ್ ನಂಬರ್ ಮತ್ತು ಬಾಕಿ ಅವರಿಗೆ ತಿಳಿಯುವುದಿಲ್ಲ."
+    en += (" If this is right, shall I ask nearby buyers for prices? They will not get your name, village, phone "
+           "number or what you owe.")
     return kn, en
 
 
+def ask_tell_trader(t: str) -> tuple[str, str]:
+    """Its own question, its own yes: before this, nobody has contacted the lender. It leads with what he gains
+    (the figure pinned, his own lender bidding up), says plainly what telling means, and says plainly what a no
+    means, so a yes pressed out of habit is not the thing that hurts him."""
+    return (f"ಇನ್ನೊಂದು ಪ್ರಶ್ನೆ. ನಿಮ್ಮ ಬಾಕಿ ಎಷ್ಟು ಎಂದು {t} ಅವರನ್ನೇ ಕೇಳಿ ಪಕ್ಕಾ ಮಾಡಲೇ? ಹಾಗೆ ಮಾಡಿದರೆ, ಬೇರೆಯವರ ದರ ಬಂದ ಮೇಲೆ "
+            f"ಅದಕ್ಕಿಂತ ಹೆಚ್ಚು ಕೊಡಲು {t} ಅವರಿಗೂ ಒಂದು ಅವಕಾಶ ಸಿಗುತ್ತದೆ; ಅವರು ಕೊಟ್ಟರೆ ನೀವು ಅವರಿಗೇ ಮಾರಬಹುದು. ಇದಕ್ಕಾಗಿ, ನೀವು ಬೇರೆ "
+            f"ದರ ಕೇಳುತ್ತಿದ್ದೀರಿ ಎಂದು ಅವರಿಗೆ ತಿಳಿಯುತ್ತದೆ. ಬೇಡ ಎಂದರೆ, ಅವರಿಗೆ ಈಗ ಏನೂ ಹೇಳುವುದಿಲ್ಲ; ಮಾರಾಟದ ಹಣದಿಂದ ಅವರ ಬಾಕಿ "
+            f"ತೀರಿದಾಗ ಮಾತ್ರ ಅವರಿಗೆ ಗೊತ್ತಾಗುತ್ತದೆ.",
+            f"One more question. Shall I ask {t} himself to confirm what you owe? If I do, then once the other "
+            f"prices are in he also gets one chance to pay more than the best of them, and you can sell to him if he "
+            f"does. For this, he will know you are taking other prices. If you say no, I tell him nothing now; he "
+            f"will know only when his dues reach him from the sale.")
+
+
+def last_look_skipped(t: str) -> tuple[str, str]:
+    return (f"ಸರಿ. {t} ಅವರಿಗೆ ಈಗ ಏನೂ ತಿಳಿಸುವುದಿಲ್ಲ. ಖರೀದಿದಾರರನ್ನು ಕೇಳುತ್ತಿದ್ದೇನೆ.",
+            f"All right. I will not tell {t} anything now. I am asking buyers.")
+
+
+def trader_agreed(t: str, total: float) -> tuple[str, str]:
+    return (f"{t} ಅವರು ಬಾಕಿ {rs(total)} ಎಂದು ಒಪ್ಪಿದ್ದಾರೆ.", f"{t} has confirmed the figure: {rs(total)}.")
+
+
+def dues_dispute(t: str, mine: float, his: float) -> tuple[str, str]:
+    return (f"{t} ಅವರ ಪುಸ್ತಕದಲ್ಲಿ {rs(his)} ಇದೆ. ನೀವು ಹೇಳಿದ್ದು {rs(mine)}. ಮಾರಾಟದಿಂದ ಯಾವ ಮೊತ್ತ ಕೊಡಬೇಕು? ಒಂದು: ನೀವು ಹೇಳಿದ "
+            f"{rs(mine)}. ಎರಡು: ಅವರು ಹೇಳಿದ {rs(his)}. ಒಂದು ಎಂದರೆ, ಉಳಿದ ವ್ಯತ್ಯಾಸವನ್ನು ಚೀಟಿಯಲ್ಲಿ ಬರೆಯುತ್ತೇನೆ; ಅದನ್ನು ನಾನು ಕೊಡುವುದಿಲ್ಲ.",
+            f"{t}'s book says {rs(his)}. You said {rs(mine)}. Which amount should the sale pay him? One: your "
+            f"figure, {rs(mine)}. Two: his figure, {rs(his)}. If you say one, the difference is written on the slip "
+            f"as disputed and I do not pay it.")
+
+
+def dues_dispute_settled(t: str, choice: str, paying: float, disputed: float) -> tuple[str, str]:
+    if choice == "his":
+        return (f"ಸರಿ. ಮಾರಾಟದಿಂದ {t} ಅವರಿಗೆ ಅವರು ಹೇಳಿದ {rs(paying)} ಕೊಡುತ್ತೇನೆ.",
+                f"All right. The sale pays {t} his figure, {rs(paying)}.")
+    return (f"ಸರಿ. ಮಾರಾಟದಿಂದ {t} ಅವರಿಗೆ {rs(paying)} ಕೊಡುತ್ತೇನೆ. ಅವರು ಹೇಳುವ ಇನ್ನೂ {rs(disputed)} ನಿಮ್ಮಿಬ್ಬರ ನಡುವಿನ ವಿಷಯ; "
+            f"ಚೀಟಿಯಲ್ಲಿ ಬರೆದಿರುತ್ತೇನೆ.",
+            f"All right. The sale pays {t} {rs(paying)}. The further {rs(disputed)} he claims is between the two of "
+            f"you; it is written on the slip.")
+
+
 def bids_open(n_invited: int) -> tuple[str, str]:
-    return (f"{n_invited} ಖರೀದಿದಾರರಿಗೆ ಕಳುಹಿಸಿದ್ದೇನೆ. ಮುಚ್ಚಿದ ಬೆಲೆ ಬಂದ ಮೇಲೆ ತಿಳಿಸುತ್ತೇನೆ.",
-            f"Sent to {n_invited} buyers. I will tell you when the sealed bids are in.")
+    return (f"{n_invited} ವ್ಯಾಪಾರಸ್ಥರನ್ನು ಕೇಳಿದ್ದೇನೆ. ಅವರು ದರ ಹಾಕಿದ ಮೇಲೆ ತಿಳಿಸುತ್ತೇನೆ. ಒಬ್ಬರ ದರ ಇನ್ನೊಬ್ಬರಿಗೆ ಗೊತ್ತಾಗುವುದಿಲ್ಲ.",
+            f"Sent to {n_invited} buyers. I will tell you when the sealed bids are in. No buyer sees another's price.")
 
 
 def widened() -> tuple[str, str]:
-    return ("ಬೆಲೆಗಳು ಕಡಿಮೆ ಬಂದವು. ಇನ್ನೂ ದೂರದ ಖರೀದಿದಾರರನ್ನು ಕೇಳುತ್ತಿದ್ದೇನೆ.",
+    return ("ಕಡಿಮೆ ಖರೀದಿದಾರರು ಮಾತ್ರ ಬೆಲೆ ಕೊಟ್ಟಿದ್ದಾರೆ. ಇನ್ನೂ ಸ್ವಲ್ಪ ದೂರದ ಖರೀದಿದಾರರನ್ನು ಕೇಳುತ್ತಿದ್ದೇನೆ.",
             "Too few bids. I am asking buyers a little further away.")
 
 
@@ -61,34 +176,68 @@ def _days_kn(d: float) -> str:
 
 
 def _days_en(d: float) -> str:
-    return "same day" if not d else f"in {int(d)} day{'s' if d != 1 else ''}"
+    return "the same day" if not d else f"in {int(d)} day{'s' if d != 1 else ''}"
+
+
+def _in_hand(r: dict) -> float:
+    """What reaches the farmer for this option, after the lender or bank and the truck. Older rows (before
+    in-hand was computed) fall back to cash after the truck."""
+    if "in_hand_paise" in r:
+        return r["in_hand_paise"] / 100
+    return r.get("cash_paise", r["net_per_qtl"] * r["quantity_qtl"] * 100) / 100
+
+
+def _first_lines(r: dict, trader: str | None) -> tuple[str, str]:
+    """Who is paid before him, and the truck: the lines between the price and the in-hand figure."""
+    kn = en = ""
+    if r.get("to_bank_paise"):
+        kn += f" ಮೊದಲು ಬ್ಯಾಂಕ್ ಸಾಲಕ್ಕೆ {rs(r['to_bank_paise'] / 100)}."
+        en += f" The bank loan takes {rs(r['to_bank_paise'] / 100)} first."
+    if r.get("to_trader_paise") and trader:
+        kn += f" ಮೊದಲು {trader} ಅವರಿಗೆ {rs(r['to_trader_paise'] / 100)}."
+        en += f" {trader} gets {rs(r['to_trader_paise'] / 100)} first."
+    if r.get("truck_paise"):
+        kn += f" ಲಾರಿ {rs(r['truck_paise'] / 100)}."
+        en += f" Truck {rs(r['truck_paise'] / 100)}."
+    return kn, en
 
 
 def options(rows: list[dict], rec: dict | None, matched_by: str | None,
-            reserve: float | None = None) -> tuple[str, str]:
-    """The offers, best take-home first. The amount read out is the exact money settlement will pay for the lot
-    after the truck (before any dues), and when it is paid; the order also prices the wait for payment."""
-    kn_parts, en_parts = [], []
-    for i, r in enumerate(rows[:3], 1):
-        cash = r.get("cash_paise", r["net_per_qtl"] * r["quantity_qtl"] * 100) / 100
-        low_kn = " (ನಿಮ್ಮ ಕನಿಷ್ಠ ಬೆಲೆಗಿಂತ ಕಡಿಮೆ)" if r.get("below_reserve") else ""
-        low_en = " (below your minimum)" if r.get("below_reserve") else ""
-        kn_parts.append(f"{i}. {r['buyer_name']}: ಕ್ವಿಂಟಾಲ್‌ಗೆ {rs(r['price_per_qtl'])}, ಲಾರಿ ಕಳೆದು ನಿಮಗೆ {rs(cash)}, "
-                        f"{_days_kn(r['payment_delay_days'])}{low_kn}")
-        en_parts.append(f"{i}. {r['buyer_name']}: {rs(r['price_per_qtl'])} a quintal, {rs(cash)} to you after the truck, "
-                        f"paid {_days_en(r['payment_delay_days'])}{low_en}")
-    kn = "ಉತ್ತಮ ಆಯ್ಕೆ ಮೊದಲು: " + ". ".join(kn_parts) + "."
-    en = "Best take-home first: " + ". ".join(en_parts) + "."
-    if reserve and rows and all(r.get("below_reserve") for r in rows[:3]):
+            reserve: float | None = None, trader: str | None = None) -> tuple[str, str]:
+    """One decision per turn. The best offer is said in full, ending on the figure that reaches HIS hand after
+    the lender and the truck. The other offers get one short line each: buyer, in-hand, when. The order is by
+    take-home, which also prices the wait for the money."""
+    if not rows:
+        return ("ಈಗ ಯಾವ ಬೆಲೆಯೂ ಇಲ್ಲ.", "There are no offers right now.")
+    b = rows[0]
+    low_kn = " (ನಿಮ್ಮ ಕನಿಷ್ಠ ಬೆಲೆಗಿಂತ ಕಡಿಮೆ)"
+    low_en = " (below your minimum)"
+    fk, fe = _first_lines(b, trader)
+    kn = (f"ಉತ್ತಮ ಬೆಲೆ: {b['buyer_name']}, ಕ್ವಿಂಟಾಲ್‌ಗೆ {rs(b['price_per_qtl'])}.{fk} ನಿಮ್ಮ ಕೈಗೆ {rs(_in_hand(b))}, "
+          f"{_days_kn(b['payment_delay_days'])}{low_kn if b.get('below_reserve') else ''}.")
+    en = (f"Best offer: {b['buyer_name']}, {rs(b['price_per_qtl'])} a quintal.{fe} {rs(_in_hand(b))} reaches you, "
+          f"{_days_en(b['payment_delay_days'])}{low_en if b.get('below_reserve') else ''}.")
+    if b.get("dues_left_paise") and trader:
+        kn += f" {trader} ಅವರಿಗೆ ಇನ್ನೂ {rs(b['dues_left_paise'] / 100)} ಬಾಕಿ ಉಳಿಯುತ್ತದೆ."
+        en += f" {rs(b['dues_left_paise'] / 100)} would still be owed to {trader}."
+    others = rows[1:3]
+    if others:
+        kn += " ಬೇರೆ ಆಯ್ಕೆಗಳು: " + " ".join(
+            f"{i}. {r['buyer_name']}, ನಿಮ್ಮ ಕೈಗೆ {rs(_in_hand(r))}, {_days_kn(r['payment_delay_days'])}"
+            f"{low_kn if r.get('below_reserve') else ''}." for i, r in enumerate(others, 2))
+        en += " Other offers: " + " ".join(
+            f"{i}. {r['buyer_name']}, {rs(_in_hand(r))} reaches you, {_days_en(r['payment_delay_days'])}"
+            f"{low_en if r.get('below_reserve') else ''}." for i, r in enumerate(others, 2))
+    if reserve and all(r.get("below_reserve") for r in rows[:3]):
         kn += f" ಯಾವ ಬೆಲೆಯೂ ನೀವು ಹೇಳಿದ ಕನಿಷ್ಠ {rs(reserve)} ತಲುಪಿಲ್ಲ. ಬೇಕಾದರೆ ಆರಿಸಬಹುದು, ಅಥವಾ 'ಬೇಡ' ಎಂದು ಹೇಳಿ."
         en += f" None of these reaches the minimum of {rs(reserve)} you set. You can still pick one, or say no."
     if matched_by:
-        kn += f" {matched_by} ಅವರು ಅತ್ಯುತ್ತಮ ಬೆಲೆಗೆ ಸಮ ಮಾಡಿದ್ದಾರೆ."
-        en += f" {matched_by} matched the best price."
+        kn += f" ಬೇರೆಯವರ ದರ ನೋಡಿ, {matched_by} ಅವರು ಎಲ್ಲರಿಗಿಂತ ಹೆಚ್ಚು ದರ ಕೊಟ್ಟಿದ್ದಾರೆ."
+        en += f" Seeing the other prices, {matched_by} has offered more than the best of them."
     if rec and rec.get("action") == "store":
-        kn += (f" ಸಂಗ್ರಹಿಸಿದರೆ {rec['horizon_days']} ದಿನದಲ್ಲಿ ಕನಿಷ್ಠ {rs(rec['low'])} ಸಿಗುವ ಸಾಧ್ಯತೆ ಇದೆ "
-               f"(10 ರಲ್ಲಿ 8 ಬಾರಿ ಈ ಶ್ರೇಣಿಯಲ್ಲಿ). ಗೋದಾಮಿನ ಸಾಲ ಸಿಗುತ್ತದೆ.")
-        en += (f" If you store, after {rec['horizon_days']} days you would likely get at least {rs(rec['low'])} "
+        kn += (f" ಸಂಗ್ರಹಿಸಿದರೆ {rec['horizon_days']} ದಿನದಲ್ಲಿ ಕ್ವಿಂಟಾಲ್‌ಗೆ ಕನಿಷ್ಠ {rs(rec['low'])} ಸಿಗುವ ಸಾಧ್ಯತೆ ಇದೆ "
+               f"(ಹಿಂದಿನ ವರ್ಷಗಳಲ್ಲಿ ಹತ್ತು ಸಲಕ್ಕೆ ಎಂಟು ಸಲ ಇಷ್ಟಾದರೂ ಸಿಕ್ಕಿದೆ). ಗೋದಾಮಿನ ಸಾಲ ಸಿಗುತ್ತದೆ.")
+        en += (f" If you store, after {rec['horizon_days']} days you would likely get at least {rs(rec['low'])} a quintal "
                f"(8 times in 10 within this range). A warehouse loan is available.")
     elif rec and rec.get("mid") is not None and rec["mid"] - rec["best_now_per_qtl"] >= MIN_STORE_GAIN_PER_QTL:
         # the middle of the range beats today but the low end does not: say so, do not pretend waiting has no upside
@@ -97,9 +246,95 @@ def options(rows: list[dict], rec: dict | None, matched_by: str | None,
     elif rec:
         kn += " ಕಾಯುವುದರಿಂದ ಲಾಭ ಕಾಣುತ್ತಿಲ್ಲ, ಈಗ ಮಾರುವುದು ಒಳ್ಳೆಯದು."
         en += " Waiting does not look worth it; selling now is better."
-    kn += " ಯಾವುದು ಬೇಕು ಎಂದು ಹೇಳಿ."
-    en += " Tell me which one you want."
+    n = min(len(rows), 3)
+    if n == 1:
+        kn += " ಇದು ಬೇಕಾದರೆ 'ಒಂದು' ಎಂದು ಹೇಳಿ."
+        en += " Say one to take it."
+    else:
+        kn += " ಯಾವುದು ಬೇಕು? ಒಂದು" + (", ಎರಡು ಅಥವಾ ಮೂರು" if n == 3 else " ಅಥವಾ ಎರಡು") + " ಎಂದು ಹೇಳಿ."
+        en += " Which one? Say one" + (", two or three." if n == 3 else " or two.")
     return kn, en
+
+
+def village_load(neighbours: int, gain: float, buyer: str) -> tuple[str, str]:
+    """Said after the offers when neighbours' lots of the same crop are on offer too. The figures he was just told
+    assume he hires the truck alone; this is what he gets on top if they ride together. A plain fact, no push."""
+    return (f"ನಿಮ್ಮ ಊರಿನ ಇನ್ನೂ {neighbours} ರೈತರು ಇದೇ ಬೆಳೆ ಮಾರುತ್ತಿದ್ದಾರೆ. ಎಲ್ಲರ ಬೆಳೆ {buyer} ಅವರಿಗೆ ಒಂದೇ ಲಾರಿಯಲ್ಲಿ ಹೋದರೆ, "
+            f"ನಿಮಗೆ ಲಾರಿ ಖರ್ಚು {rs(gain)} ಕಡಿಮೆ ಆಗುತ್ತದೆ; ಅಷ್ಟು ಹಣ ನಿಮ್ಮ ಕೈಗೆ ಹೆಚ್ಚು ಬರುತ್ತದೆ.",
+            f"{neighbours} more farmer{'s' if neighbours != 1 else ''} from your village {'are' if neighbours != 1 else 'is'} "
+            f"selling the same crop. If the lots go to {buyer} on one truck, the truck costs you {rs(gain)} less, and "
+            f"that much more reaches you.")
+
+
+def quote_is_better(quote: float) -> tuple[str, str]:
+    return (f"ಗಮನಿಸಿ: ನಿಮ್ಮ ವ್ಯಾಪಾರಿ ಹೇಳಿದ ಕ್ವಿಂಟಾಲ್‌ಗೆ {rs(quote)} ಈ ಎಲ್ಲಾ ಬೆಲೆಗಳಿಗಿಂತ ಕೈಗೆ ಹೆಚ್ಚು ತರುತ್ತದೆ. ಇವುಗಳಲ್ಲಿ ಯಾವುದನ್ನೂ "
+            f"ತೆಗೆದುಕೊಳ್ಳಬೇಕಾಗಿಲ್ಲ.",
+            f"Note: the {rs(quote)} a quintal your own trader quoted leaves you more in hand than any offer here. "
+            f"You do not have to take any of these.")
+
+
+def confirm_sale(r: dict, trader: str | None, qty: float) -> tuple[str, str]:
+    """Step two of two. The buyer by name, the lot, who is paid first, the truck, and the figure that reaches
+    him; then the two rules that protect him. His yes is to exactly this."""
+    gross = r["price_per_qtl"] * r["quantity_qtl"]
+    fk, fe = _first_lines(r, trader)
+    kn = (f"ನೀವು ಆರಿಸಿದ್ದು {r['buyer_name']}. {qtl(r['quantity_qtl'])} ಕ್ವಿಂಟಾಲ್, ಕ್ವಿಂಟಾಲ್‌ಗೆ {rs(r['price_per_qtl'])}: ಒಟ್ಟು "
+          f"{rs(gross)}.{fk} ನಿಮ್ಮ ಕೈಗೆ {rs(_in_hand(r))}, {_days_kn(r['payment_delay_days'])}. ಖರೀದಿದಾರರ ಹಣ ಬಂದ ಮೇಲೆ ಮಾತ್ರ "
+          f"ಲಾರಿ ಬರುತ್ತದೆ. ಲೋಡ್ ಮಾಡುವ ಮೊದಲು ನಿಮ್ಮ ಹೊಲದಲ್ಲೇ ತೂಕ ಮತ್ತು ತೇವ ನೋಡುತ್ತೇವೆ; ನೀವು ಹೇಳಿದ್ದಕ್ಕಿಂತ ಬೇರೆ ಬಂದರೆ, ಹಣ "
+          f"ಕಳಿಸುವ ಮೊದಲು ಹೊಸ ಲೆಕ್ಕ ಓದಿ ಹೇಳುತ್ತೇನೆ. ಈ ಮಾರಾಟ ಪಕ್ಕಾ ಮಾಡಲೇ?")
+    en = (f"You chose {r['buyer_name']}. {qtl(r['quantity_qtl'])} quintal at {rs(r['price_per_qtl'])}: {rs(gross)} in "
+          f"all.{fe} {rs(_in_hand(r))} reaches you, {_days_en(r['payment_delay_days'])}. The truck comes only after "
+          f"the buyer's money is in. The crop is weighed and its moisture read at your farm before loading; if that "
+          f"differs from what you told me, I read you the new figure before any money moves. Shall I confirm this sale?")
+    return kn, en
+
+
+def confirm_store(loan: float, trader: str | None, to_trader: float, to_farmer: float, rate_pa: float) -> tuple[str, str]:
+    # the bank's rate in the unit he uses for his lender's, so the two can be compared by ear
+    r, m = f"{rate_pa * 100:g}", f"{round(rate_pa * 100 / 12, 1):g}"
+    kn = (f"ನೀವು ಗೋದಾಮು ಆರಿಸಿದ್ದೀರಿ. ಬೆಳೆ ಗೋದಾಮಿಗೆ ಹೋಗುತ್ತದೆ; ಅದರ ಮೇಲೆ {rs(loan)} ಸಾಲ, ನೂರಕ್ಕೆ ತಿಂಗಳಿಗೆ ಸುಮಾರು {m} ರೂಪಾಯಿ "
+          f"ಬಡ್ಡಿ.")
+    en = (f"You chose to store. The crop goes to the warehouse and is pledged for a loan of {rs(loan)} at about {m} "
+          f"rupee{'s' if m != '1' else ''} per hundred per month ({r}% a year).")
+    if trader and to_trader:
+        kn += f" ಅದರಲ್ಲಿ ಮೊದಲು {trader} ಅವರಿಗೆ {rs(to_trader)}."
+        en += f" {rs(to_trader)} of it goes to {trader} first."
+    kn += (f" ಈಗ ನಿಮ್ಮ ಕೈಗೆ {rs(to_farmer)}. ಸಾಲ ಮತ್ತು ಬಡ್ಡಿ ಮುಂದೆ ಬೆಳೆ ಮಾರಿದಾಗ ಕಳೆಯುತ್ತದೆ. ಜನ್‌ಎಐ ಕೆಫೆ ಸಹಾಯಕರು ಇದನ್ನು ನಿಮಗೆ "
+           f"ಓದಿ ಹೇಳಿದ್ದಕ್ಕೆ ಸಾಕ್ಷಿ ಮಾತ್ರ; ಸಾಲಕ್ಕೆ ಅವರು ಜಾಮೀನು ಅಲ್ಲ. ಪಕ್ಕಾ ಮಾಡಲೇ?")
+    en += (f" {rs(to_farmer)} reaches you now. The loan and its interest come off the sale later. The JanAI Cafe "
+           f"operator signs only as a witness that this was read to you; he does not guarantee the loan. Shall I confirm?")
+    return kn, en
+
+
+def sale_agreed(buyer: str, delay_days: float) -> tuple[str, str]:
+    by_kn = "ಇಂದೇ" if not delay_days else f"{int(delay_days)} ದಿನದೊಳಗೆ"
+    by_en = "today" if not delay_days else f"within {int(delay_days)} day{'s' if delay_days != 1 else ''}"
+    return (f"{buyer} ಜೊತೆ ಮಾರಾಟ ಒಪ್ಪಿಗೆಯಾಗಿದೆ. ಅವರು {by_kn} ಹಣ ಜಮೆ ಮಾಡಬೇಕು. ಹಣ ಬರುವವರೆಗೆ ಲಾರಿ ಬರುವುದಿಲ್ಲ. ಲಾರಿ ಲೋಡ್ "
+            f"ಆಗುವವರೆಗೆ ನೀವು ರದ್ದು ಮಾಡಬಹುದು.",
+            f"Sale agreed with {buyer}. He has to pay into settlement {by_en}. No truck comes until his money is "
+            f"in. Until the truck is loaded you can still cancel.")
+
+
+def funds_in(buyer: str) -> tuple[str, str]:
+    return (f"{buyer} ಅವರ ಹಣ ಜಮೆಯಾಗಿದೆ. ಈಗ ಲಾರಿ ಬುಕ್ ಮಾಡುತ್ತಿದ್ದೇನೆ.",
+            f"{buyer}'s money is in settlement. Booking the truck now.")
+
+
+def buyer_did_not_pay(buyer: str) -> tuple[str, str]:
+    return (f"{buyer} ಹಣ ಜಮೆ ಮಾಡಲಿಲ್ಲ, ಹಾಗಾಗಿ ಅವರ ಬೆಲೆಯನ್ನು ತೆಗೆದುಹಾಕಿದ್ದೇನೆ. ನಿಮ್ಮ ಬೆಳೆ ನಿಮ್ಮ ಬಳಿಯೇ ಇದೆ.",
+            f"{buyer} did not pay in, so his offer is dropped. Your crop is still with you.")
+
+
+def sale_cancelled(buyer: str) -> tuple[str, str]:
+    return (f"{buyer} ಜೊತೆಗಿನ ಮಾರಾಟ ರದ್ದಾಗಿದೆ. ನಿಮ್ಮ ಬೆಳೆ ನಿಮ್ಮ ಬಳಿಯೇ ಇದೆ.",
+            f"The sale to {buyer} is cancelled. Your crop is with you.")
+
+
+def payout_held() -> tuple[str, str]:
+    return ("ಸರಿ, ಹಣ ಯಾರಿಗೂ ಕಳಿಸಿಲ್ಲ. ಅದು ಸುರಕ್ಷಿತವಾಗಿ ಇದೆ. ಜನ್‌ಎಐ ಕೆಫೆ ಸಹಾಯಕರು ನಿಮಗೆ ಕರೆ ಮಾಡುತ್ತಾರೆ. ಒಪ್ಪಿಗೆ ಇದ್ದಾಗ "
+            "'ಹೌದು' ಎಂದು ಹೇಳಿ.",
+            "All right, nothing has been paid to anyone. The money is held safely. The JanAI Cafe operator will "
+            "call you. Say yes when you agree.")
 
 
 def buyer_backed_out(name: str) -> tuple[str, str]:
@@ -112,12 +347,19 @@ def offers_expired() -> tuple[str, str]:
             "These offers are more than two days old. I am asking buyers again.")
 
 
+def _clock_kn(t: datetime) -> str:
+    """The time the way it is said: morning, afternoon, evening or night, on a 12 hour clock. Not "19:35"."""
+    part = "ಬೆಳಿಗ್ಗೆ" if 4 <= t.hour < 12 else "ಮಧ್ಯಾಹ್ನ" if 12 <= t.hour < 16 else "ಸಂಜೆ" if 16 <= t.hour < 20 else "ರಾತ್ರಿ"
+    return f"{part} {t.hour % 12 or 12}:{t.minute:02d}"
+
+
 def truck_booked(vehicle: str, shared: int, pickup_at: datetime | None = None) -> tuple[str, str]:
     extra_kn = f" ನಿಮ್ಮ ಊರಿನ ಇನ್ನೂ {shared} ಜನರ ಜೊತೆ ಹಂಚಿಕೊಂಡು ಖರ್ಚು ಕಡಿಮೆ." if shared else ""
     extra_en = f" Shared with {shared} neighbour{'s' if shared != 1 else ''} to cut the cost." if shared else ""
-    when_kn = f" {pickup_at:%H:%M} ಕ್ಕೆ ಬರುತ್ತದೆ." if pickup_at else ""
+    when_kn = f" {_clock_kn(pickup_at)} ಕ್ಕೆ ಬರುತ್ತದೆ." if pickup_at else ""
     when_en = f" Pickup at {pickup_at:%H:%M}." if pickup_at else ""
-    return (f"ಲಾರಿ ಬುಕ್ ಆಗಿದೆ ({vehicle}).{when_kn}{extra_kn}", f"Truck booked ({vehicle}).{when_en}{extra_en}")
+    # the vehicle class ("7 t LCV") is fleet English: it stays in the English line and on the case file only
+    return (f"ಲಾರಿ ಬುಕ್ ಆಗಿದೆ.{when_kn}{extra_kn}", f"Truck booked ({vehicle}).{when_en}{extra_en}")
 
 
 def truck_rebooked() -> tuple[str, str]:
@@ -126,19 +368,34 @@ def truck_rebooked() -> tuple[str, str]:
 
 
 def payment_chased(n: int, hours: int | None = None) -> tuple[str, str]:
-    after_kn = f" (ಲಾರಿ ಹೊರಟು {hours} ಗಂಟೆ)" if hours else ""
-    after_en = f" ({hours} hours after pickup)" if hours else ""
-    return (f"ಖರೀದಿದಾರರ ಹಣ ಇನ್ನೂ ಬಂದಿಲ್ಲ. ನೆನಪಿಸಿದ್ದೇನೆ ({n}){after_kn}.",
-            f"The buyer's money has not arrived. Reminder {n} sent{after_en}.")
+    return (f"ಖರೀದಿದಾರರ ಹಣ ಇನ್ನೂ ಬಂದಿಲ್ಲ, ಹಾಗಾಗಿ ಲಾರಿ ಕಳಿಸಿಲ್ಲ. ನಿಮ್ಮ ಬೆಳೆ ನಿಮ್ಮ ಬಳಿಯೇ ಇದೆ. ನೆನಪಿಸಿದ್ದೇನೆ ({n}).",
+            f"The buyer's money has not arrived, so no truck has been sent. Your crop is with you. Reminder {n} sent.")
 
 
 def settlement_slip(gross: float, trader: str | None, trader_amt: float, transport: float, farmer: float,
                     loan: bool = False, dues_total: float = 0.0, still_owed: float = 0.0,
                     trader_after_loan: str | None = None, trader_after_loan_paid: float = 0.0,
-                    trader_after_loan_owed: float = 0.0) -> tuple[str, str]:
-    """Every line the farmer hears adds up to the sale, and any debt the sale does not clear is said out loud."""
-    kn = f"ಒಟ್ಟು ಮಾರಾಟ {rs(gross)}."
-    en = f"Total sale {rs(gross)}."
+                    trader_after_loan_owed: float = 0.0, weighed_qtl: float | None = None,
+                    declared_qtl: float | None = None, moisture_pct: float | None = None,
+                    moisture_cut_pct: float = 0.0, told_in_hand: float | None = None, disputed: float = 0.0,
+                    claim: bool = False, payee: str | None = None) -> tuple[str, str]:
+    """Every line the farmer hears adds up to the sale, and any debt the sale does not clear is said out loud.
+    If the weighed quantity or the moisture at pickup changed the sale, that is said first, and the figure he
+    was told when he chose is said beside the new one."""
+    kn = en = ""
+    if weighed_qtl is not None and declared_qtl is not None and abs(weighed_qtl - declared_qtl) > 1e-9:
+        kn += f"ತೂಕ {qtl(weighed_qtl)} ಕ್ವಿಂಟಾಲ್ ಬಂದಿದೆ (ನೀವು ಹೇಳಿದ್ದು {qtl(declared_qtl)}). "
+        en += f"Weighed {qtl(weighed_qtl)} quintal (you said {qtl(declared_qtl)}). "
+    if moisture_cut_pct:
+        kn += (f"ತೇವ {moisture_pct:g}% ಬಂದಿದೆ; ಖರೀದಿದಾರರಿಗೆ ಮೊದಲೇ ತೋರಿಸಿದ ಪಟ್ಟಿಯಂತೆ ಬೆಲೆಯಲ್ಲಿ ಶೇಕಡ "
+               f"{moisture_cut_pct * 100:g} ಕಡಿತ. ")
+        en += (f"Moisture read {moisture_pct:g}%: the price is cut {moisture_cut_pct * 100:g}% by the table buyers "
+               f"were shown before bidding. ")
+    if claim:
+        kn += "ಖರೀದಿದಾರರು ತಮ್ಮ ಗೇಟಿನಲ್ಲಿ ಹೆಚ್ಚು ಕಡಿತ ಕೇಳಿದ್ದಾರೆ; ಅದನ್ನು ಹಾಕಿಲ್ಲ, ಕೆಫೆಗೆ ತಿಳಿಸಿದ್ದೇನೆ. "
+        en += "The buyer asked for a bigger cut at his gate. It is not applied; the Cafe has it as a dispute. "
+    kn += f"ಒಟ್ಟು ಮಾರಾಟ {rs(gross)}."
+    en += f"Total sale {rs(gross)}."
     if loan:
         kn += f" ಗೋದಾಮಿನ ಸಾಲ ಬಡ್ಡಿ ಸೇರಿ {rs(trader_amt)} ಬ್ಯಾಂಕಿಗೆ ಮೊದಲು ತೀರಿಸಲಾಗುವುದು."
         en += f" The warehouse loan with interest, {rs(trader_amt)}, is repaid to the bank first."
@@ -156,21 +413,44 @@ def settlement_slip(gross: float, trader: str | None, trader_amt: float, transpo
     if trader_after_loan and trader_after_loan_owed > 0:
         kn += f" {trader_after_loan} ಅವರಿಗೆ ಇನ್ನೂ {rs(trader_after_loan_owed)} ಬಾಕಿ ಉಳಿಯುತ್ತದೆ."
         en += f" {rs(trader_after_loan_owed)} is still owed to {trader_after_loan}."
+    if disputed > 0 and trader:
+        kn += f" {trader} ಅವರು ಹೇಳುವ ಇನ್ನೂ {rs(disputed)} ಇನ್ನೂ ಇತ್ಯರ್ಥ ಆಗಿಲ್ಲ; ಅದನ್ನು ಕೊಟ್ಟಿಲ್ಲ."
+        en += f" The further {rs(disputed)} that {trader} claims is disputed and is not paid."
     if transport:
         kn += f" ಲಾರಿ {rs(transport)}."
         en += f" Truck {rs(transport)}."
-    kn += f" ನಿಮ್ಮ ಖಾತೆಗೆ {rs(farmer)}. ಹಣ ಬಿಡುಗಡೆ ಮಾಡಲೇ?"
-    en += f" To your account {rs(farmer)}. Shall I release the money?"
+    kn += f" ನಿಮ್ಮ ಖಾತೆಗೆ {rs(farmer)}" + (f" ({payee} ಅವರ ಹೆಸರಿನ ಖಾತೆ)." if payee else ".")
+    en += f" To your account {rs(farmer)}" + (f" (the account in the name of {payee})." if payee else ".")
+    if told_in_hand is not None and abs(told_in_hand - farmer) >= 1:
+        kn += f" (ನೀವು ಆರಿಸಿದಾಗ ಹೇಳಿದ್ದು {rs(told_in_hand)}.)"
+        en += f" (When you chose, I said {rs(told_in_hand)}.)"
+    kn += " ಹಣ ಕಳಿಸಲೇ?"
+    en += " Shall I release the money?"
     return kn, en
 
 
-def paid(farmer: float) -> tuple[str, str]:
-    return (f"{rs(farmer)} ನಿಮ್ಮ ಖಾತೆಗೆ ಜಮೆಯಾಗಿದೆ. ಧನ್ಯವಾದಗಳು.", f"{rs(farmer)} credited to your account. Thank you.")
+def paid(farmer: float, trader: str | None = None, to_trader: float = 0.0, receipt: dict | None = None) -> tuple[str, str]:
+    """The payout, and the lender's acknowledgement: full, part, or none yet (then the bank reference is the proof)."""
+    kn = f"{rs(farmer)} ನಿಮ್ಮ ಖಾತೆಗೆ ಜಮೆಯಾಗಿದೆ."
+    en = f"{rs(farmer)} credited to your account."
+    if trader and receipt:
+        if receipt.get("acknowledged") and receipt.get("kind") == "full":
+            kn += f" {trader} ಅವರಿಗೆ {rs(to_trader)} ತಲುಪಿದೆ; ನಿಮ್ಮ ಲೆಕ್ಕ ಪೂರ್ತಿ ತೀರಿದೆ ಎಂದು ಅವರು ರಸೀದಿ ಕೊಟ್ಟಿದ್ದಾರೆ."
+            en += f" {trader} has received {rs(to_trader)} and given a receipt that your account is settled in full."
+        elif receipt.get("acknowledged"):
+            kn += f" {trader} ಅವರಿಗೆ {rs(to_trader)} ತಲುಪಿದೆ; ಇದು ಭಾಗಶಃ ಪಾವತಿ ಎಂದು ಅವರು ರಸೀದಿ ಕೊಟ್ಟಿದ್ದಾರೆ."
+            en += f" {trader} has received {rs(to_trader)} and given a receipt for it as part payment."
+        else:
+            kn += (f" {trader} ಅವರಿಗೆ {rs(to_trader)} ಕಳಿಸಿದ್ದೇನೆ. ಅವರು ಇನ್ನೂ ರಸೀದಿ ಕೊಟ್ಟಿಲ್ಲ; ಬ್ಯಾಂಕ್ ಉಲ್ಲೇಖ ಸಂಖ್ಯೆ "
+                   f"{receipt.get('utr')} ನಿಮ್ಮ ಪುರಾವೆ. ಕೆಫೆಯವರು ಅವರನ್ನು ಕೇಳುತ್ತಾರೆ.")
+            en += (f" {rs(to_trader)} has been sent to {trader}. He has not acknowledged it yet; bank reference "
+                   f"{receipt.get('utr')} is your proof, and the Cafe will follow up.")
+    return kn + " ಧನ್ಯವಾದಗಳು.", en + " Thank you."
 
 
 def loan_slip(loan: float, trader: str | None, trader_amt: float, farmer: float, ewr: str,
               still_owed: float = 0.0) -> tuple[str, str]:
-    kn = f"ಗೋದಾಮಿನ ರಸೀದಿ {ewr}. ಸಾಲ {rs(loan)} ಮಂಜೂರಾಗಿದೆ."
+    kn = f"ಗೋದಾಮಿನ ರಸೀದಿ ಬಂದಿದೆ; ಅದರ ನಂಬರ್ SMS ನಲ್ಲಿ ಇದೆ. ಸಾಲ {rs(loan)} ಮಂಜೂರಾಗಿದೆ."
     en = f"Warehouse receipt {ewr}. Loan of {rs(loan)} approved."
     if trader and still_owed > 0:
         kn += (f" ಮೊದಲು {trader} ಅವರಿಗೆ {rs(trader_amt)}. ಇನ್ನೂ {rs(still_owed)} ಬಾಕಿ ಉಳಿಯುತ್ತದೆ; "
@@ -180,7 +460,7 @@ def loan_slip(loan: float, trader: str | None, trader_amt: float, farmer: float,
     elif trader:
         kn += f" ಮೊದಲು {trader} ಅವರ ಬಾಕಿ {rs(trader_amt)} ಪೂರ್ತಿ ತೀರಿಸಲಾಗುವುದು."
         en += f" First {trader}'s dues of {rs(trader_amt)} are cleared in full."
-    kn += f" ನಿಮಗೆ {rs(farmer)}. ಬಿಡುಗಡೆ ಮಾಡಲೇ?"
+    kn += f" ನಿಮಗೆ {rs(farmer)}. ಹಣ ಕಳಿಸಲೇ?"
     en += f" You get {rs(farmer)}. Shall I release it?"
     return kn, en
 

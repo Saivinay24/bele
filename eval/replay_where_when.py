@@ -7,6 +7,20 @@ Baseline = sell at the home mandi at its modal price. Bele = the best take-home 
 Rs per quintal and per lot, share of weeks the best option is not the home mandi.
 Caveat stated in the output: a modal price is a market average, not a firm bid; real sealed bids vary.
 
+R-where, realistic variants (added 9 Dec 2026 after a blind jury review; definitions taken from the review,
+section 4.1, and fixed before our own run). The published figure is a hindsight upper bound: it picks the best
+mandi with that same week's realised prices, lets the farmer go to any of the 7 mandis, and charges the Rs 1,500
+minimum truck fare even for the home mandi. Each variant removes one of those, and "all three" removes them
+together:
+  within_60km   only mandis within INVITE_RADIUS_KM road km of the home mandi (the product's own invite radius)
+  lagged        choose the mandi on LAST week's prices, realise THIS week's price there (if that mandi reports no
+                price this week, he sells at home). This one can lose money, and the share that does is reported
+  tractor_home  the home mandi is a tractor trip at HOME_TRACTOR_RS_PER_QTL, not a hired truck
+  within_60km_and_tractor_home   the two cost-and-reach corrections, still choosing on the same week's price.
+                This is the case a firm bid is meant to create: the farmer knows today's price at each buyer
+                before the crop moves. It still treats a modal price as if it were a firm bid
+  all_three     the three together: what he would get from price information alone, a week old
+
 R-when: on the held-out forecast origins from forecast_backtest.py, the farmer can sell now at the
 home-mandi price or follow Bele's recommendation (sell / store / split, decided on the calibrated range
 at 4 and 8 weeks). Realised value uses the actual price at the chosen horizon, net of storage, shrink and
@@ -31,27 +45,52 @@ from bele.geo import MANDIS, farm_to_mandi_km
 
 LOT_QTL = 20.0
 CROP = "maize"
+HOME_TRACTOR_RS_PER_QTL = 25.0
+"""[assumed] Cost of taking 20 quintal to the home mandi by tractor. The reviewer's figure; not sourced. The
+published replay charges the Rs 1,500 minimum truck fare here (Rs 75 a quintal), which makes moving look free."""
 
 
-def replay_where(df: pd.DataFrame) -> dict:
+def _net(home: str, m: str, price: float, tractor_home: bool) -> float:
+    """Take-home per quintal for a farmer near `home` selling at mandi `m` at `price`."""
+    th = take_home(Bid(m, m, "mandi", float(price), LOT_QTL, farm_to_mandi_km(home, m), 0), CROP, LOT_QTL)
+    if tractor_home and m == home:
+        return th.net_per_qtl + th.transport_per_qtl - HOME_TRACTOR_RS_PER_QTL
+    return th.net_per_qtl
+
+
+def replay_where(df: pd.DataFrame, within_km: float | None = None, lagged: bool = False,
+                 tractor_home: bool = False) -> dict:
+    """The same farmer-weeks for every variant: a week counts when at least 3 cluster mandis report and the home
+    mandi is one of them. Only the choice set, the information used to choose, and the home transport change."""
+    from bele.geo import road_km
+
     weekly = pd.DataFrame({m: market_series(df, "Karnataka", m) for m in MANDIS})
     weekly = weekly.loc["2015-01-01":]
     rows = []
+    prev = None  # last week's prices, for the lagged variant
     for week, prices in weekly.iterrows():
         avail = prices.dropna()
         if len(avail) < 3:
+            prev = avail if len(avail) else prev
             continue
         for home in MANDIS:
             if home not in avail:
                 continue
-            opts = []
-            for m, p in avail.items():
-                b = Bid(f"{m}", m, "mandi", float(p), LOT_QTL, farm_to_mandi_km(home, m), 0)
-                opts.append((m, take_home(b, CROP, LOT_QTL).net_per_qtl))
-            local = dict(opts)[home]
-            best_m, best = max(opts, key=lambda x: x[1])
+            reach = [m for m in avail.index if within_km is None or m == home or road_km(home, m) <= within_km]
+            local = _net(home, home, avail[home], tractor_home)
+            if lagged:
+                # he only knows last week's prices; he goes where they were best and gets today's price there
+                known = prev if prev is not None else avail
+                cands = [(m, _net(home, m, known[m], tractor_home)) for m in reach if m in known.index]
+                pick = max(cands, key=lambda x: x[1])[0] if cands else home
+                if pick not in avail.index:
+                    pick = home
+                best_m, best = pick, _net(home, pick, avail[pick], tractor_home)
+            else:
+                best_m, best = max(((m, _net(home, m, avail[m], tractor_home)) for m in reach), key=lambda x: x[1])
             rows.append({"week": str(week.date()), "home": home, "local": local, "best": best,
                          "best_mandi": best_m, "gain_qtl": best - local})
+        prev = avail
     t = pd.DataFrame(rows)
     return {
         "lot_qtl": LOT_QTL, "farmer_weeks": int(len(t)),
@@ -59,12 +98,36 @@ def replay_where(df: pd.DataFrame) -> dict:
         "median_gain_per_qtl": round(float(t.gain_qtl.median()), 1),
         "p90_gain_per_qtl": round(float(t.gain_qtl.quantile(0.9)), 1),
         "mean_gain_per_lot": round(float(t.gain_qtl.mean() * LOT_QTL), 0),
+        "median_gain_per_lot": round(float(t.gain_qtl.median() * LOT_QTL), 0),
         "share_weeks_better_elsewhere": round(float((t.best_mandi != t.home).mean()), 3),
+        "share_weeks_worse_than_home": round(float((t.gain_qtl < -1e-9).mean()), 3),
+        # the weeks Bele changes the sale: a better buyer than home existed. What it was worth then
+        "mean_gain_when_better_per_qtl": round(float(t.gain_qtl[t.best_mandi != t.home].mean()), 1),
+        "mean_gain_when_better_per_lot": round(float(t.gain_qtl[t.best_mandi != t.home].mean() * LOT_QTL), 0),
+        "best_decile_gain_per_lot": round(float(t.gain_qtl.quantile(0.9) * LOT_QTL), 0),
         "mean_local_take_home_per_qtl": round(float(t.local.mean()), 1),
         "by_home": json.loads(t.groupby("home").gain_qtl.mean().round(1).to_json()),
         "caveat": "Modal mandi prices stand in for bids. Real sealed bids differ; this measures the information "
                   "gain from seeing nearby prices net of transport, not a guaranteed sale price.",
     }
+
+
+def where_variants(df: pd.DataFrame) -> dict:
+    r = C.INVITE_RADIUS_KM
+    keep = ("farmer_weeks", "mean_gain_per_qtl", "median_gain_per_qtl", "mean_gain_per_lot", "median_gain_per_lot",
+            "share_weeks_better_elsewhere", "share_weeks_worse_than_home", "mean_gain_when_better_per_qtl",
+            "mean_gain_when_better_per_lot", "p90_gain_per_qtl", "best_decile_gain_per_lot")
+    out = {
+        "as_published_hindsight_upper_bound": replay_where(df),
+        "within_60km": replay_where(df, within_km=r),
+        "lagged_one_week": replay_where(df, lagged=True),
+        "tractor_home": replay_where(df, tractor_home=True),
+        "within_60km_and_tractor_home": replay_where(df, within_km=r, tractor_home=True),
+        "all_three": replay_where(df, within_km=r, lagged=True, tractor_home=True),
+    }
+    return {"assumptions": {"radius_km": r, "home_tractor_rs_per_qtl": HOME_TRACTOR_RS_PER_QTL,
+                            "home_tractor_cost_is": "assumed (the reviewer's figure), not sourced"},
+            **{k: {x: v[x] for x in keep} for k, v in out.items()}}
 
 
 POLICIES = [(g, s) for g in (0.0, 50.0, 100.0, 150.0, 200.0) for s in (True, False)]
@@ -141,7 +204,7 @@ def replay_when(forecasts_csv: Path) -> dict:
 def main() -> None:
     df = load("data/raw/maize", CROP)
     res = {"source": "Agmarknet maize, Davangere cluster, via github.com/iancovert/Agmarknet",
-           "protocol": __doc__.strip(), "where": replay_where(df),
+           "protocol": __doc__.strip(), "where": replay_where(df), "where_variants": where_variants(df),
            "when": replay_when(Path("evidence/forecasts_maize.csv"))}
     stamp = datetime.now().strftime("%Y%m%d-%H%M")
     out = Path("evidence") / f"R-where-when_maize_{stamp}.json"

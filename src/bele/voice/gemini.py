@@ -25,13 +25,41 @@ API = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateC
 
 KN_DIGITS = str.maketrans("೦೧೨೩೪೫೬೭೮೯", "0123456789")
 
-# Kannada number words a farmer is likely to say for quantities and money, for grounding checks.
-KN_NUMBER_WORDS = {
-    "ಒಂದು": 1, "ಎರಡು": 2, "ಮೂರು": 3, "ನಾಲ್ಕು": 4, "ಐದು": 5, "ಆರು": 6, "ಏಳು": 7, "ಎಂಟು": 8, "ಒಂಬತ್ತು": 9,
-    "ಹತ್ತು": 10, "ಹನ್ನೆರಡು": 12, "ಹದಿನೈದು": 15, "ಇಪ್ಪತ್ತು": 20, "ಇಪ್ಪತ್ತೈದು": 25, "ಮೂವತ್ತು": 30,
-    "ಮೂವತ್ತೈದು": 35, "ನಲವತ್ತು": 40, "ಐವತ್ತು": 50, "ಅರವತ್ತು": 60, "ಎಪ್ಪತ್ತು": 70, "ಎಂಬತ್ತು": 80,
-    "ತೊಂಬತ್ತು": 90, "ನೂರು": 100, "ಸಾವಿರ": 1000, "ಲಕ್ಷ": 100000,
-}
+def _kn_number_words() -> dict[str, float]:
+    """Kannada number words for grounding checks: every number from 1 to 99, the hundreds, the multipliers, and
+    the halves and quarters farmers use for interest and bags ("ಎರಡೂವರೆ" = two and a half).
+
+    11 to 99 are built from the tens stem plus the unit ending, with the common spoken contraction for 3 and 4
+    (ಇಪ್ಪತ್ತಮೂರು / ಇಪ್ಪತ್ಮೂರು). Before the review of 9 Dec 2026 the table had only 25 hand-picked words, so
+    "eighteen bags" said in words could never be grounded. A native reader should still check the list once."""
+    units = {"ಒಂದು": 1, "ಎರಡು": 2, "ಮೂರು": 3, "ನಾಲ್ಕು": 4, "ಐದು": 5, "ಆರು": 6, "ಏಳು": 7, "ಎಂಟು": 8, "ಒಂಬತ್ತು": 9}
+    w: dict[str, float] = dict(units)
+    w.update({"ಹತ್ತು": 10, "ಹನ್ನೊಂದು": 11, "ಹನ್ನೆರಡು": 12, "ಹದಿಮೂರು": 13, "ಹದಿನಾಲ್ಕು": 14, "ಹದಿನೈದು": 15,
+              "ಹದಿನಾರು": 16, "ಹದಿನೇಳು": 17, "ಹದಿನೆಂಟು": 18, "ಹತ್ತೊಂಬತ್ತು": 19})
+    stems = {"ಇಪ್ಪತ್ತ": 20, "ಮೂವತ್ತ": 30, "ನಲವತ್ತ": 40, "ಐವತ್ತ": 50, "ಅರವತ್ತ": 60, "ಎಪ್ಪತ್ತ": 70, "ಎಂಬತ್ತ": 80,
+             "ತೊಂಬತ್ತ": 90}
+    endings = {1: ["ೊಂದು"], 2: ["ೆರಡು"], 3: ["ಮೂರು"], 4: ["ನಾಲ್ಕು"], 5: ["ೈದು"], 6: ["ಾರು"], 7: ["ೇಳು"], 8: ["ೆಂಟು"],
+               9: ["ೊಂಬತ್ತು"]}
+    for stem, tens in stems.items():
+        w[stem + "ು"] = tens
+        for u, ends in endings.items():
+            for e in ends:
+                w[stem + e] = tens + u
+                if u in (3, 4):  # spoken contraction drops the stem's last vowel: ಇಪ್ಪತ್ + ಮೂರು
+                    w[stem[:-1] + e] = tens + u
+    w.update({"ನೂರು": 100, "ನೂರ": 100, "ಇನ್ನೂರು": 200, "ಮುನ್ನೂರು": 300, "ನಾನೂರು": 400, "ಐನೂರು": 500, "ಆರುನೂರು": 600,
+              "ಏಳುನೂರು": 700, "ಎಂಟುನೂರು": 800, "ಒಂಬೈನೂರು": 900, "ಸಾವಿರ": 1000, "ಸಾವಿರದ": 1000, "ಲಕ್ಷ": 100000,
+              "ಲಕ್ಷದ": 100000, "ಅರ್ಧ": 0.5, "ಕಾಲು": 0.25, "ಮುಕ್ಕಾಲು": 0.75})
+    for word, n in list(units.items()) + [("ಹತ್ತು", 10)]:
+        # "-ೂವರೆ" = and a half: ಒಂದೂವರೆ 1.5, ಎರಡೂವರೆ 2.5 ... (the final ು of the unit becomes ೂ)
+        if word.endswith("ು"):
+            w[word[:-1] + "ೂವರೆ"] = n + 0.5
+    return w
+
+
+KN_NUMBER_WORDS = _kn_number_words()
+MULTIPLIERS = {"ನೂರು": 100, "ನೂರ": 100, "ಸಾವಿರ": 1000, "ಸಾವಿರದ": 1000, "ಲಕ್ಷ": 100000, "ಲಕ್ಷದ": 100000}
+DEBT_WORDS = ("ಬಾಕಿ", "ಸಾಲ", "ಕೊಡಬೇಕು", "ಕೊಡಬೇಕಿದೆ", "ಉದ್ರಿ", "owe", "loan", "udhar", "udhaar")
 
 LISTING_SCHEMA = {
     "type": "OBJECT",
@@ -56,6 +84,10 @@ LISTING_SCHEMA = {
         "interest_span": {"type": "STRING"},
         "reserve_price_per_qtl": {"type": "NUMBER", "nullable": True},
         "reserve_span": {"type": "STRING"},
+        "trader_quote_per_qtl": {"type": "NUMBER", "nullable": True,
+                                 "description": "the price per quintal his own trader offered him, if he said it"},
+        "trader_quote_span": {"type": "STRING"},
+        "moisture_pct": {"type": "NUMBER", "nullable": True, "description": "moisture reading in percent, if he said one"},
     },
     "required": ["transcript", "english", "crop", "crop_span", "quantity", "quantity_unit", "quantity_span",
                  "has_dues"],
@@ -66,13 +98,16 @@ Kannada, a Kannada dialect, or mix Kannada with English or Hindi words. Transcri
 fill the fields. For every field you fill, copy into its *_span field the exact words from your transcript that
 it came from (character for character). If he did not say something, leave the field null and the span empty.
 Never guess a number he did not say. Interest: 'ಎರಡು ರೂಪಾಯಿ ಬಡ್ಡಿ' style rates mean rupees per 100 per month
-(2 per month = 24 per year). Units: quintal = 100 kg; a tonne = 10 quintal."""
+(2 per month = 24 per year; 'ಎರಡೂವರೆ' is two and a half = 30 per year). Units: quintal = 100 kg; a tonne = 10
+quintal. If he counts in bags (ಚೀಲ) and does not say the weight of a bag, leave bag_kg null: do not assume one.
+If he says what his own trader offered per quintal, put it in trader_quote_per_qtl. The minimum he wants is a
+different thing and goes in reserve_price_per_qtl."""
 
 INTENT_SCHEMA = {
     "type": "OBJECT",
     "properties": {
         "transcript": {"type": "STRING"},
-        "intent": {"type": "STRING", "enum": ["yes", "no", "choose_option", "store", "question", "unclear"]},
+        "intent": {"type": "STRING", "enum": ["yes", "no", "choose_option", "store", "cancel", "question", "unclear"]},
         "option_number": {"type": "INTEGER", "nullable": True},
         "span": {"type": "STRING"},
     },
@@ -81,7 +116,8 @@ INTENT_SCHEMA = {
 
 INTENT_PROMPT = """A farmer is answering a question from his selling assistant: "{question}". He may speak Kannada
 or mixed Kannada/English. Transcribe him and classify: yes (ಹೌದು, ಸರಿ, ಆಯ್ತು, ok, haan), no (ಬೇಡ, ಇಲ್ಲ),
-choose_option (he names option 1/2/3, ಒಂದನೇದು etc.), store (he wants to store / wait), question, or unclear.
+choose_option (he names option 1/2/3, ಒಂದು, ಒಂದನೇದು, ಎರಡು etc.), store (he wants to store / wait), cancel (he wants
+to undo a sale already agreed: ರದ್ದು, ಬೇಡ ಅಂತ ಮಾಡಿ), question, or unclear.
 Copy the exact words that decided it into span. If in any doubt, answer unclear: a wrong yes moves his money."""
 
 
@@ -113,6 +149,31 @@ def plausibility(raw: dict) -> list["FieldCheck"]:
                               f"{q:g} quintal is outside a usual single-farmer lot ({LOT_QTL_MIN:g} to {LOT_QTL_MAX:g})"))
     if raw.get("has_dues") and not raw.get("trader_name"):
         out.append(FieldCheck("trader_name", None, "", False, "dues mentioned but no name heard"))
+    if raw.get("quantity") is not None and raw.get("quantity_unit") == "bag" and not raw.get("bag_kg"):
+        # a bag is 50 to 100 kg depending on crop and gunny; never assume, ask (review 2.3)
+        out.append(FieldCheck("quantity", q, raw.get("quantity_span", ""), False,
+                              "counted in bags with no weight per bag said; ask how many kilos a bag holds"))
+    tr = (raw.get("transcript") or "").lower()
+    if not (raw.get("has_dues") and raw.get("dues_rupees")) and any(w in tr for w in DEBT_WORDS):
+        # the checks above only test fields the model filled; a debt it left out is silent (HONEST_LOG 22).
+        # If the words speak of a debt and no debt was filled in, ask.
+        out.append(FieldCheck("dues", None, "", False, "the words mention a debt but none was filled in; ask about it"))
+    return out
+
+
+def rate_check(raw: dict, transcript: str) -> list["FieldCheck"]:
+    """The interest rate said as rupees per hundred per month must be in the words: 'two and a half rupees'
+    reported as 24% a year (2 a month) is flagged. Months outstanding are checked the same way."""
+    out = []
+    pct, span = raw.get("interest_rate_pct_per_year"), raw.get("interest_span") or ""
+    if pct:
+        if not span or span.strip() not in transcript:
+            out.append(FieldCheck("interest_rate", pct, span, False, "span not found in transcript"))
+        else:
+            nums = numbers_in(span)
+            if not any(abs(n - pct / 12) < 1e-6 or abs(n - pct) < 1e-6 for n in nums):
+                out.append(FieldCheck("interest_rate", pct, span, False,
+                                      f"{pct:g}% a year is {pct / 12:g} a month; the words say {sorted(nums)}"))
     return out
 
 
@@ -142,12 +203,13 @@ def numbers_in(text: str) -> set[float]:
     'ಇಪ್ಪತ್ತು ಸಾವಿರ' (20 x 1000)."""
     t = text.translate(KN_DIGITS).replace(",", "")
     out = {float(x) for x in re.findall(r"\d+(?:\.\d+)?", t)}
-    words = [KN_NUMBER_WORDS[w] for w in re.findall(r"[ಀ-೿]+", t) if w in KN_NUMBER_WORDS]
+    found = [w for w in re.findall(r"[ಀ-೿]+", t) if w in KN_NUMBER_WORDS]
+    words = [(KN_NUMBER_WORDS[w], w in MULTIPLIERS) for w in found]
     acc = 0.0
     cur = 0.0
-    for w in words:
+    for w, mult in words:
         out.add(float(w))
-        if w in (100, 1000, 100000):
+        if mult:
             cur = (cur or 1) * w
             if w >= 1000:
                 acc += cur
@@ -225,6 +287,10 @@ class Gemini:
         if raw.get("has_dues"):
             checks += [ground(tr, "trader_name", raw.get("trader_name"), raw.get("trader_span", ""), False),
                        ground(tr, "dues_rupees", raw.get("dues_rupees"), raw.get("dues_span", ""), True)]
+            checks += rate_check(raw, tr)
+        if raw.get("trader_quote_per_qtl"):
+            checks.append(ground(tr, "trader_quote_per_qtl", raw.get("trader_quote_per_qtl"),
+                                 raw.get("trader_quote_span", ""), True))
         if raw.get("reserve_price_per_qtl"):
             checks.append(ground(tr, "reserve_price_per_qtl", raw.get("reserve_price_per_qtl"),
                                  raw.get("reserve_span", ""), True))
@@ -233,7 +299,7 @@ class Gemini:
 
     def hear_intent(self, audio: bytes, question: str, mime: str = "audio/wav") -> dict:
         raw = self._json(audio, mime, INTENT_PROMPT.format(question=question), INTENT_SCHEMA)
-        if raw["intent"] in ("yes", "no", "choose_option") and (not raw.get("span") or raw["span"] not in raw["transcript"]):
+        if raw["intent"] in ("yes", "no", "choose_option", "store", "cancel") and (not raw.get("span") or raw["span"] not in raw["transcript"]):
             raw["intent"] = "unclear"  # ungrounded yes is not a yes
         return raw
 

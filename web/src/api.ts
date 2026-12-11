@@ -5,17 +5,29 @@ export type Ranked = {
   price_per_qtl: number; quantity_qtl: number; net_per_qtl: number; payment_delay_days: number
   pickup_by_buyer: boolean; distance_km: number; is_match?: boolean
   cash_paise: number; cash_per_qtl: number; below_reserve: boolean
+  in_hand_paise?: number; to_trader_paise?: number; to_bank_paise?: number; truck_paise?: number
   deductions: Record<string, number>
 }
 
+export type Option = { n: number; bid_id: string; buyer_name: string; net_per_qtl: number; price_per_qtl: number; cash_paise: number; in_hand_paise: number; to_trader_paise: number; to_bank_paise: number; truck_paise: number; payment_delay_days: number; below_reserve: boolean; amount_paise: number }
+export type StoreOffer = { amount_paise: number; to_trader_paise: number; to_farmer_paise: number; farmer_said_yes: boolean; operator_signed: boolean }
+
+// What Bele is waiting on from the farmer. One question per turn; every money figure is the one that reaches him.
 export type Pending =
-  | { kind: 'consent' | 'payout' | 'loan_payout'; gates: string[]; amount_paise: number | null; to_farmer_paise?: number; to_trader_paise?: number; still_owed_paise?: number }
-  | { kind: 'choose'; options: { n: number; bid_id: string; buyer_name: string; net_per_qtl: number; price_per_qtl: number; cash_paise: number; payment_delay_days: number; below_reserve: boolean; amount_paise: number }[]; store: { amount_paise: number; needs_operator_cosign: boolean; operator_signed: boolean } | null; recommended?: string; reserve_price_per_qtl?: number | null }
+  | { kind: 'consent' | 'payout' | 'loan_payout'; gates: string[]; amount_paise: number | null; to_farmer_paise?: number; to_trader_paise?: number; still_owed_paise?: number; held?: boolean }
+  | { kind: 'tell_trader'; trader_name: string }
+  | { kind: 'dues_dispute'; trader_name: string; mine_paise: number; his_paise: number }
+  | { kind: 'choose'; options: Option[]; store: StoreOffer | null; recommended?: string; reserve_price_per_qtl?: number | null }
+  | { kind: 'confirm'; action: 'sell'; option: Option; amount_paise: number }
+  | { kind: 'confirm'; action: 'store'; store: StoreOffer; amount_paise: number }
+  | { kind: 'waiting'; for: 'buyer_money' | 'truck'; due_at: string | null; pickup_at: string | null; can_cancel: boolean }
 
 export type Case = {
   case_id: string; farmer_id: string; state: string; terminal: boolean
   lot: { crop: string; quantity_qtl: number; home_mandi: string; village_cluster: string; ready_date?: string | null; reserve_price_per_qtl?: number | null } | null
-  dues: { trader_name: string; principal_rupees: number; rate_pa: number | null; days_outstanding: number } | null
+  dues: { trader_name: string; principal_rupees: number; rate_pa: number | null; days_outstanding: number; agreed_total_rupees?: number | null; disputed_rupees?: number; source?: string } | null
+  last_look?: string | null; trader_dues?: any; funds?: any; pickup?: any; payout_held?: boolean; trader_receipt?: any
+  assisted_by?: string | null; payee_name?: string | null; picked?: any
   ranking: Ranked[]; recommendation: any; settlement: any; loan: any; warehouse: any; truck: any
   match: any; plan: string[]; last_message_kn: string | null; last_message_en: string | null
   stop_reason: string | null; events: Event[]; pending: Pending | null; approvals: any[]
@@ -29,23 +41,27 @@ async function j<T>(r: Response): Promise<T> {
 
 // Keys the server signed for this browser. A farmer key exists only on the phone that listed the lot; the
 // stage demo is also handed the JanAI Cafe's and one buyer's keys (BELE_DEMO=1 only).
-type Keys = { farmer: Record<string, string>; operator: string; demo: string; buyer: string; buyerName: string }
+type Me = { key: string; name: string; last4: string }
+type Keys = { farmer: Record<string, string>; operator: string; demo: string; buyer: string; buyerName: string; person: Me | null; sample: { phone: string; name: string } | null }
 const KEYS_AT = 'bele.keys'
 const K: Keys = (() => {
-  try { return { farmer: {}, operator: '', demo: '', buyer: '', buyerName: '', ...JSON.parse(localStorage.getItem(KEYS_AT) || '{}') } }
-  catch { return { farmer: {}, operator: '', demo: '', buyer: '', buyerName: '' } }
+  try { return { farmer: {}, operator: '', demo: '', buyer: '', buyerName: '', person: null, sample: null, ...JSON.parse(localStorage.getItem(KEYS_AT) || '{}') } }
+  catch { return { farmer: {}, operator: '', demo: '', buyer: '', buyerName: '', person: null, sample: null } }
 })()
 const save = () => { try { localStorage.setItem(KEYS_AT, JSON.stringify(K)) } catch { /* private window: keys live for this tab */ } }
-const auth = (key?: string, json = false): HeadersInit => ({
+const auth = (key?: string, json = false, person = false): HeadersInit => ({
   ...(key ? { authorization: `Bearer ${key}` } : {}), ...(json ? { 'content-type': 'application/json' } : {}),
+  ...(person && K.person ? { 'x-bele-person': K.person.key } : {}),
 })
-const post = (url: string, key: string | undefined, body?: any) =>
-  fetch(url, { method: 'POST', headers: auth(key, body !== undefined), body: body !== undefined ? JSON.stringify(body) : undefined })
+const post = (url: string, key: string | undefined, body?: any, person = false) =>
+  fetch(url, { method: 'POST', headers: auth(key, body !== undefined, person), body: body !== undefined ? JSON.stringify(body) : undefined })
 
 export const keys = {
   isFarmer: (id: string) => !!K.farmer[id],
   hasStage: () => !!K.operator,
   buyerName: () => K.buyerName,
+  farmerKey: (id: string) => K.farmer[id],
+  person: () => K.person,
 }
 
 export const api = {
@@ -53,28 +69,48 @@ export const api = {
   meta: () => fetch('/api/meta').then(j<any>),
   session: async () => {
     const s = await post('/api/demo/session', undefined).then(j<any>)
-    Object.assign(K, { operator: s.operator_key, demo: s.demo_key, buyer: s.buyer_key, buyerName: s.buyer.name }); save()
+    Object.assign(K, { operator: s.operator_key, demo: s.demo_key, buyer: s.buyer_key, buyerName: s.buyer.name, sample: s.sample_farmer }); save()
     return s
+  },
+  // a farmer's key is bound to his mobile number by a one-time code. The SMS gateway is simulated: on the stage demo
+  // the server hands back the SMS it would have sent, and the sample farmer is registered through that same route.
+  otp: (phone: string) => post('/api/farmers/otp', undefined, { phone }).then(j<any>),
+  verify: async (phone: string, code: string, name?: string) => {
+    const r = await post('/api/farmers/verify', undefined, { phone, code, name: name || undefined }).then(j<any>)
+    K.person = { key: r.person_key, name: r.name, last4: r.phone_last4 }; save()
+    return r
+  },
+  registerSample: async () => {
+    if (!K.sample) return null
+    const o = await api.otp(K.sample.phone)
+    const code = String(o.simulated_sms || '').split('code is ')[1]?.slice(0, 6)
+    return code ? api.verify(K.sample.phone, code, K.sample.name) : null
   },
   cases: () => fetch('/api/cases', { headers: auth(K.operator) }).then(j<any[]>),
   get: (id: string) => fetch(`/api/cases/${id}`, { headers: auth(K.farmer[id] || K.operator) }).then(j<Case>),
   create: async (body: any) => {
-    const r = await post('/api/cases', undefined, body).then(j<Case & { farmer_key: string }>)
+    const r = await post('/api/cases', undefined, body, true).then(j<Case & { farmer_key: string }>)
     K.farmer[r.case_id] = r.farmer_key; save()
     return r
   },
   reply: (id: string, body: any) => post(`/api/cases/${id}/reply`, K.farmer[id], body).then(j<Case>),
   replyVoice: (id: string, blob: Blob) => { const f = new FormData(); f.append('audio', blob, 'reply.webm'); return fetch(`/api/cases/${id}/reply/voice`, { method: 'POST', headers: auth(K.farmer[id]), body: f }).then(j<any>) },
-  listingVoice: (blob: Blob, home_mandi: string) => { const f = new FormData(); f.append('audio', blob, 'note.webm'); f.append('home_mandi', home_mandi); return fetch('/api/voice/listing', { method: 'POST', body: f }).then(j<any>) },
-  cosign: (id: string) => post(`/api/cases/${id}/operator/cosign`, K.operator).then(j<Case>),
-  relist: (id: string) => post(`/api/cases/${id}/relist`, K.farmer[id] || K.operator).then(j<Case>),
+  listingVoice: (blob: Blob, home_mandi: string) => { const f = new FormData(); f.append('audio', blob, 'note.webm'); f.append('home_mandi', home_mandi); return fetch('/api/voice/listing', { method: 'POST', headers: auth(undefined, false, true), body: f }).then(j<any>) },
+  // the Cafe gets its own need-to-know view back; the stage screen then re-reads the lot with the farmer's key
+  cosign: async (id: string) => { await post(`/api/cases/${id}/operator/cosign`, K.operator).then(j<any>); return api.get(id) },
+  relist: async (id: string) => { await post(`/api/cases/${id}/relist`, K.farmer[id] || K.operator).then(j<any>); return api.get(id) },
   buyerLots: () => fetch('/api/buyer/lots', { headers: auth(K.buyer) }).then(j<any[]>),
   bid: (id: string, body: any) => post(`/api/buyer/lots/${id}/bids`, K.buyer, body).then(j<any>),
   advance: (minutes: number) => post('/api/demo/advance', K.demo, { minutes }).then(j<any>),
+  passbook: (id: string) => fetch(`/api/passbook?case_id=${id}`, { headers: auth(K.farmer[id] || K.demo) }).then(j<any>),
+  sharePassbook: (id: string) => post('/api/passbook/share', K.farmer[id], {}).then(j<any>),
+  sharedPassbook: (key: string) => fetch('/api/passbook/shared', { headers: auth(key) }).then(j<any>),
+  buyerSupply: () => fetch('/api/buyer/supply', { headers: auth(K.buyer) }).then(j<any>),
+  neighbours: () => post('/api/demo/neighbours', K.demo, {}).then(j<any>),
   failNext: (kind: string, case_id?: string) => post('/api/demo/fail-next', K.demo, { kind, case_id }).then(j<any>),
   evidence: () => fetch('/api/evidence').then(j<any>),
   tts: async (text: string, id?: string) => {
-    const r = await post('/api/tts', (id && K.farmer[id]) || K.operator || K.demo, { text })
+    const r = await post('/api/tts', (id && K.farmer[id]) || K.person?.key || K.operator || K.demo, { text })
     if (!r.ok) throw new Error('voice is off')
     return URL.createObjectURL(await r.blob())
   },

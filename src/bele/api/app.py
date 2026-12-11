@@ -4,8 +4,11 @@ The farmer never picks a "gate" or types an amount: the server knows what it is 
 a voice "ಹೌದು" or a tap on "Yes" is bound to exactly that action and amount.
 
 Who may do what (every key is signed by the server; nothing is taken on the client's word):
+  person    a farmer's mobile number, proved by a one-time code (SMS gateway simulated). Needed to list a lot.
+            The farmer id is a keyed hash of the number and comes from this key, never from the request body.
   farmer    one key per lot, returned once when the lot is created. Reads his case, answers, voice replies.
-  operator  the JanAI Cafe. Sees every case, co-signs loans, re-lists stored crop, onboards buyers.
+  operator  the JanAI Cafe. Sees a need-to-know view of each case (no debts, no bids, no farmer id), witnesses
+            loans after the farmer's yes, re-lists stored crop, onboards buyers, records a lender's claim.
   buyer     onboarded by the Cafe. Sees open lots (crop, quantity, area only) and places one sealed bid per lot.
   demo      stage controls (skip the clock, inject a failure). Exist only when BELE_DEMO=1.
 """
@@ -15,13 +18,14 @@ from __future__ import annotations
 import hashlib
 import hmac
 import logging
+import json
 import os
 import re
 import secrets
 import threading
 import time
 import uuid
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -37,6 +41,8 @@ from bele.adapters.simulated import TRADERS, FailurePlan, PriceBook
 from bele.agent.case import TERMINAL, CaseView, DuesIn, Lot, State
 from bele.agent.messages import CROP_KN
 from bele.agent.orchestrator import Agent, ApprovalNeeded, Clock
+from bele.agent import messages as MSG
+from bele.domain import records
 from bele.domain.approvals import Gate
 from bele.geo import MANDIS
 from bele.repos.store import ServerStore
@@ -112,6 +118,19 @@ class Keys:
         return "P" + self._sig(f"lot:{case_id}")[:10].upper()
 
 
+def _usual_arrivals_table() -> dict[str, dict[int, dict]]:
+    """What each cluster yard usually receives in each week of the year (tonnes, quarter marks across years), from
+    the same Agmarknet history the prices come from. Empty when the data has not been downloaded."""
+    folder = DATA / "raw" / "maize"
+    if not (folder.exists() and any(folder.glob("*.csv"))):
+        return {}
+    from bele.forecast.data import load, usual_arrivals
+
+    df = load(folder, "maize")
+    df = df[(df.state == "Karnataka") & df.market.isin(list(MANDIS))]
+    return {m: {w: r for w in range(1, 54) if (r := usual_arrivals(df, "Karnataka", m, w))} for m in MANDIS}
+
+
 def _price_book_and_ranges():
     folder = DATA / "raw" / "maize"
     if folder.exists() and any(folder.glob("*.csv")):
@@ -146,6 +165,8 @@ class LotIn(BaseModel):
     home_mandi: str
     village_cluster: str = Field(min_length=1, max_length=60)
     reserve_price_per_qtl: float | None = Field(default=None, gt=0, le=100000)
+    moisture_pct: float | None = Field(default=None, ge=5, le=40)
+    trader_quote_per_qtl: float | None = Field(default=None, gt=0, le=100000)
 
     @field_validator("crop")
     @classmethod
@@ -185,7 +206,8 @@ class DuesInApi(BaseModel):
 
 
 class ListingIn(BaseModel):
-    farmer_id: str = Field(min_length=1, max_length=40)
+    """Who is listing comes from the caller's `person` key, never from this body."""
+
     lot: LotIn
     dues: DuesInApi | None = None
     utterance: str = Field(default="", max_length=500)
@@ -195,8 +217,58 @@ class ReplyIn(BaseModel):
     """A tap from the farmer's phone. The channel is always "tap" and the words logged are the button's own:
     a client cannot claim a voice yes or put words in his mouth (the voice route records what was heard)."""
 
-    intent: str  # yes | no | choose_option | store
+    intent: str  # yes | no | choose_option | store | cancel
     option: int | None = None
+
+
+class OtpIn(BaseModel):
+    phone: str = Field(pattern=r"^[6-9]\d{9}$")  # an Indian mobile number, 10 digits
+
+
+class VerifyIn(BaseModel):
+    phone: str = Field(pattern=r"^[6-9]\d{9}$")
+    code: str = Field(pattern=r"^\d{6}$")
+    name: str | None = Field(default=None, min_length=2, max_length=60)  # name on the bank account; first time only
+
+    @field_validator("name")
+    @classmethod
+    def _n(cls, v: str | None) -> str | None:
+        if v is not None and not _NAME.match(v):
+            raise ValueError("name has characters Bele cannot read aloud")
+        return v
+
+
+class LenderAdvanceIn(BaseModel):
+    """An advance a lender gives a farmer, written down at the Cafe on the day it is given, with both of them
+    there. At harvest Bele reads it back to the farmer and, on his yes, repays it first from the sale."""
+
+    farmer_phone: str = Field(pattern=r"^[6-9]\d{9}$")
+    trader_id: str
+    principal_rupees: int = Field(gt=0, le=C.MAX_DUES_RUPEES)
+    rupees_per_hundred_per_month: float = Field(ge=0, le=10)
+    purpose: str = Field(default="inputs", max_length=60)
+
+    @field_validator("trader_id")
+    @classmethod
+    def _t(cls, v: str) -> str:
+        if v not in TRADERS:
+            raise ValueError("unknown trader; the Cafe registers traders first")
+        return v
+
+
+class ClaimIn(BaseModel):
+    """A lender's claim, recorded by the Cafe operator who has seen his book."""
+
+    farmer_phone: str = Field(pattern=r"^[6-9]\d{9}$")
+    trader_id: str
+    total_rupees: int = Field(gt=0, le=C.MAX_DUES_RUPEES)
+
+    @field_validator("trader_id")
+    @classmethod
+    def _t(cls, v: str) -> str:
+        if v not in TRADERS:
+            raise ValueError("unknown trader; the Cafe registers traders first")
+        return v
 
 
 class BuyerIn(BaseModel):
@@ -247,7 +319,22 @@ class SpeakIn(BaseModel):
     text: str = Field(min_length=1, max_length=1200)
 
 
-TAP_WORDS = {"yes": "ಹೌದು", "no": "ಬೇಡ", "store": "ಗೋದಾಮಿನಲ್ಲಿ ಇಡಿ", "payout": "ಹೌದು, ಕಳಿಸಿ"}
+TAP_WORDS = {"yes": "ಹೌದು", "no": "ಬೇಡ", "store": "ಗೋದಾಮಿನಲ್ಲಿ ಇಡಿ", "payout": "ಹೌದು, ಕಳಿಸಿ", "cancel": "ರದ್ದು ಮಾಡಿ",
+             "confirm": "ಹೌದು, ಖಚಿತ", "mine": "ನಾನು ಹೇಳಿದ ಮೊತ್ತ", "his": "ಅವರು ಹೇಳಿದ ಮೊತ್ತ"}
+
+
+class SimulatedSms:
+    """Stands in for an SMS gateway. Messages are kept in memory, labelled simulated, and only handed back to a
+    client when the demo flag is on. A real gateway implements `send` and nothing else changes."""
+
+    simulated = True
+
+    def __init__(self) -> None:
+        self.outbox: list[dict] = []
+
+    def send(self, farmer_id: str, last4: str, text: str) -> None:
+        self.outbox.append({"to": farmer_id, "last4": last4, "text": text, "simulated": True})
+        del self.outbox[:-200]
 DEMO_BUYER = ("Shiva Agro Traders", "trader", "Davangere")
 
 
@@ -256,16 +343,24 @@ def create_app(db_url: str | None = None, *, price_book: PriceBook | None = None
     """Build the app. Tests inject a price book and fixed ranges (no model load) and switch voice off."""
     load_dotenv(ROOT / ".env")
     demo_on = demo if demo is not None else os.environ.get("BELE_DEMO", "0") == "1"
-    app = FastAPI(title="Bele", version="0.4.0")
+    app = FastAPI(title="Bele", version="0.5.0")
     origins = os.environ.get("BELE_CORS", "http://localhost:5173").split(",")
     app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["*"], allow_headers=["*"])
     if price_book is None or ranges is None:
         pb, ranges = _price_book_and_ranges()
+        arrivals_box: dict = {}
+        # read in the background: the supply calendar shows the usual-arrivals line once it is ready
+        threading.Thread(target=lambda: _safe(lambda: arrivals_box.update(_usual_arrivals_table())), daemon=True).start()
     else:
         pb = price_book
+        arrivals_box = {}
     failures = FailurePlan()
     db = db_url or os.environ.get("BELE_DB", f"sqlite:///{ROOT / 'bele.sqlite3'}")
-    agent: Agent = build_agent(db, int(os.environ.get("BELE_SEED", "2026")), failures, pb, ranges, None)
+    # BELE_DEMO_IDS=<n>, demo mode only: lot ids come from that seed, so a fresh database replays the same lots (the
+    # simulated buyers bid by lot id) and the stage demo shows the figures the deck quotes
+    demo_ids = os.environ.get("BELE_DEMO_IDS") if demo_on else None
+    agent: Agent = build_agent(db, int(os.environ.get("BELE_SEED", "2026")), failures, pb, ranges, None,
+                               id_seed=int(demo_ids) if demo_ids else None)
     server = ServerStore(agent.store.engine)
     clock = WallClock(server)
     agent.clock = clock
@@ -283,6 +378,8 @@ def create_app(db_url: str | None = None, *, price_book: PriceBook | None = None
         voice = Gemini(os.environ["GEMINI_API_KEY"], cache_dir=DATA / "voice_cache")
     app.state.agent, app.state.clock, app.state.failures, app.state.voice = agent, clock, failures, voice
     app.state.keys, app.state.demo = keys, demo_on
+    sms = SimulatedSms()
+    app.state.sms = sms
 
     if not isinstance(ranges, _NoRanges):
         # warm the model in the background so the first options step is fast
@@ -341,6 +438,21 @@ def create_app(db_url: str | None = None, *, price_book: PriceBook | None = None
             raise HTTPException(403, {"code": "FORBIDDEN", "message": f"a {role} key cannot do this"})
         return who
 
+    def person(request: Request) -> tuple[str, dict]:
+        """The registered farmer behind a listing call: (farmer id, his record)."""
+        h = request.headers.get("x-bele-person") or ""
+        who = keys.read(h) or caller(request)
+        if who is None or who[0] != "person":
+            raise HTTPException(401, {"code": "UNAUTHENTICATED",
+                                      "message": "listing needs a mobile number verified by a one-time code"})
+        f = server.farmer(who[1])
+        if f is None:
+            raise HTTPException(403, {"code": "FORBIDDEN", "message": "this number is not registered"})
+        return who[1], f
+
+    def farmer_id_of(phone: str) -> str:
+        return "F" + keys._sig(f"phone:{phone}")[:12].upper()
+
     def need_demo(request: Request) -> None:
         if not demo_on:
             raise HTTPException(404, {"code": "NOT_FOUND", "message": "demo controls are off (BELE_DEMO=1 turns them on)"})
@@ -371,24 +483,174 @@ def create_app(db_url: str | None = None, *, price_book: PriceBook | None = None
                           for k, v in C.CROPS.items()},
                 "mandis": list(MANDIS), "traders": {k: {"name": t["name"], "mandi": t["mandi"]} for k, t in TRADERS.items()},
                 "buyer_kinds": list(C.BUYER_KINDS), "price_reference": pb.source("maize"),
-                "simulated_systems": ["buyer network (invites and their bids)", "trader last look", "transport",
-                                      "warehouse + eNWR", "pledge loan", "settlement / escrow"]}
+                "simulated_systems": ["buyer network (invites and their bids)", "lender (confirming dues, last look, receipt)",
+                                      "transport, weighbridge and moisture meter", "warehouse + eNWR", "pledge loan",
+                                      "settlement / escrow", "SMS (one-time code, written slips)"]}
 
     # ------------------------------------------------------------------ farmer
 
+    @app.post("/api/farmers/otp")
+    def send_otp(body: OtpIn):
+        """Step one of binding a key to a person: a six-digit code to his own mobile number."""
+        fid = farmer_id_of(body.phone)
+        code = f"{secrets.randbelow(10**6):06d}"
+        server.put_otp(fid, keys._sig(f"otp:{fid}:{code}"), clock.now() + timedelta(minutes=C.OTP_TTL_MINUTES))
+        sms.send(fid, body.phone[-4:], f"Bele: your code is {code}. Do not tell it to anyone who calls you.")
+        out: dict[str, Any] = {"sent": True, "sms_gateway": "simulated", "registered": server.farmer(fid) is not None}
+        if demo_on:
+            out["simulated_sms"] = sms.outbox[-1]["text"]  # the stage demo shows the SMS it would have sent
+        return out
+
+    @app.post("/api/farmers/verify")
+    def verify_otp(body: VerifyIn):
+        fid = farmer_id_of(body.phone)
+        res = server.try_otp(fid, keys._sig(f"otp:{fid}:{body.code}"), clock.now(), C.OTP_MAX_TRIES)
+        if res != "ok":
+            raise HTTPException(403, {"code": "BAD_CODE", "message": {
+                "wrong": "that code is not right", "expired": "the code has expired; ask for a new one",
+                "locked": "too many wrong tries; ask for a new code"}[res]})
+        known = server.farmer(fid)
+        if known is None and not body.name:
+            raise HTTPException(422, {"code": "INVALID_INPUT", "message": "name: the name on your bank account is needed the first time"})
+        if known is None or body.name:
+            server.save_farmer(fid, body.name or known["name"], body.phone[-4:], clock.now())
+        f = server.farmer(fid)
+        return {"person_key": keys.issue("person", fid), "name": f["name"], "phone_last4": f["phone_last4"]}
+
     @app.post("/api/cases")
-    def create_case(body: ListingIn):
+    def create_case(body: ListingIn, request: Request):
+        fid, f = person(request)
+        # a Cafe operator's key on the same call marks the lot as listed on the Cafe's device (assisted). Every
+        # yes still needs the farmer's own lot key, which only a code sent to HIS number can produce.
+        op = caller(request)
+        assisted_by = op[1] if op and op[0] == "operator" else None
         lot = Lot(**body.lot.model_dump())
         dues = DuesIn(**body.dues.model_dump()) if body.dues else None
+        adv = open_advance(fid)
+        if adv and dues is None:
+            # an advance written down on Bele when it was given: principal, rate and date are on record, so the
+            # read-back can say them in full and work out today's total the lender's own way. His yes is still needed
+            days = max(0, (clock.now() - datetime.fromisoformat(adv["given_at"])).days)
+            dues = DuesIn(trader_id=adv["trader_id"], trader_name=adv["trader_name"],
+                          principal_rupees=adv["principal_rupees"], rate_pa=adv["rupees_per_hundred_per_month"] * 12 / 100,
+                          days_outstanding=days, source="bele_advance")
+        claim = server.open_claim(fid)
+        if claim and dues is None:
+            # the lender has lodged a claim at the Cafe and the farmer did not mention a debt: it is put to him in
+            # the consent read-back. He can say no and list again with his own figure; he cannot list it away.
+            dues = DuesIn(trader_id=claim["trader_id"], trader_name=claim["trader_name"], principal_rupees=claim["total_rupees"],
+                          rate_pa=0.0, days_outstanding=0, agreed_total_rupees=claim["total_rupees"], source="trader_claim")
         with lock:
-            cid = agent.new_case(body.farmer_id, lot, dues, body.utterance)
+            cid = agent.new_case(fid, lot, dues, body.utterance, assisted_by=assisted_by, payee_name=f["name"])
+        if adv and dues is not None and dues.source == "bele_advance":
+            mark_advance(fid, adv["id"], cid)
         out = case_out(run(cid))
         out["farmer_key"] = keys.issue("farmer", cid)  # shown once, kept on his phone
         return out
 
+    # ------------------------------------------------------------------ advances written down on Bele
+
+    def advances(fid: str) -> list[dict]:
+        return json.loads(server.get(f"advances:{fid}") or "[]")
+
+    def open_advance(fid: str) -> dict | None:
+        """The newest advance not yet repaid through a sale: never used, or used on a lot that did not get paid."""
+        for a in reversed(advances(fid)):
+            cid = a.get("case_id")
+            if cid is None:
+                return a
+            try:
+                v = agent.view(cid)
+            except KeyError:
+                return a
+            if v.state is State.STOPPED or (v.state is State.PAID and (v.settlement or {}).get("dues_carried_forward_paise")):
+                return a
+            return None  # in progress, stored, or repaid in full
+        return None
+
+    def mark_advance(fid: str, advance_id: str, cid: str) -> None:
+        rows = advances(fid)
+        for a in rows:
+            if a["id"] == advance_id:
+                a["case_id"] = cid
+        server.put(f"advances:{fid}", json.dumps(rows))
+
+    @app.post("/api/operator/advances")
+    def record_advance(body: LenderAdvanceIn, request: Request):
+        _, operator_id = need(request, "operator")
+        fid = farmer_id_of(body.farmer_phone)
+        rows = advances(fid)
+        row = {"id": f"A{len(rows) + 1}", "trader_id": body.trader_id,
+               "trader_name": TRADERS[body.trader_id]["name"].split(" (")[0], "principal_rupees": body.principal_rupees,
+               "rupees_per_hundred_per_month": body.rupees_per_hundred_per_month, "purpose": body.purpose,
+               "given_at": clock.now().isoformat(), "recorded_by": operator_id, "case_id": None}
+        server.put(f"advances:{fid}", json.dumps(rows + [row]))
+        return {"recorded": True, "advance_id": row["id"],
+                "read_back_to_farmer": "when he next lists a lot; repaid first from that sale on his yes"}
+
+    # ------------------------------------------------------------------ the farmer's passbook
+
+    def passbook_of(fid: str) -> dict:
+        pbk = records.passbook(agent.views_of(fid))
+        used = {v.case_id: v for v in agent.views_of(fid)}
+        pbk["advances"] = [{k: a[k] for k in ("id", "trader_name", "principal_rupees", "rupees_per_hundred_per_month",
+                                               "purpose", "given_at")}
+                           | {"status": ("open" if a.get("case_id") is None or a["case_id"] not in used
+                                         else "repaid" if used[a["case_id"]].state is State.PAID
+                                         and not (used[a["case_id"]].settlement or {}).get("dues_carried_forward_paise")
+                                         else "in a sale now")}
+                           for a in advances(fid)]
+        return pbk
+
+    @app.get("/api/passbook")
+    def my_passbook(request: Request, case_id: str | None = None):
+        """His own record: every sale finished on Bele, what reached him, every debt cleared and how it was
+        acknowledged. Opened with the key of any of his lots, or with his verified number."""
+        who = keys.read(request.headers.get("x-bele-person") or "") or caller(request)
+        if who and who[0] == "person":
+            fid = who[1]
+        elif who and who[0] == "farmer":
+            fid = get(who[1]).farmer_id
+        elif who and who[0] == "demo" and demo_on and case_id:
+            fid = get(case_id).farmer_id
+        else:
+            raise HTTPException(401, {"code": "UNAUTHENTICATED", "message": "the passbook opens with the farmer's own key"})
+        return passbook_of(fid)
+
+    @app.post("/api/passbook/share")
+    def share_passbook(request: Request, case_id: str | None = None):
+        """His yes to show the passbook to a bank or a society: a read-only key he hands over himself. Nobody can
+        make one for him; an operator's or a buyer's key is refused."""
+        who = keys.read(request.headers.get("x-bele-person") or "") or caller(request)
+        if who and who[0] == "person":
+            fid = who[1]
+        elif who and who[0] == "farmer":
+            fid = get(who[1]).farmer_id
+        else:
+            raise HTTPException(403, {"code": "FORBIDDEN", "message": "only the farmer can share his passbook"})
+        return {"passbook_key": keys.issue("passbook", fid)}
+
+    @app.get("/api/passbook/shared")
+    def shared_passbook(request: Request):
+        """What a bank or society sees with the key the farmer gave it: the summary and the dated entries. Buyer
+        names and case ids are left out; they are not the lender's business."""
+        _, fid = need(request, "passbook")
+        pbk = passbook_of(fid)
+        return {"summary": pbk["summary"], "advances": pbk["advances"],
+                "entries": [{k: v for k, v in e.items() if k not in ("buyer_name", "case_id")} for e in pbk["entries"]]}
+
+    @app.post("/api/operator/claims")
+    def record_claim(body: ClaimIn, request: Request):
+        _, operator_id = need(request, "operator")
+        fid = farmer_id_of(body.farmer_phone)
+        server.add_claim(fid, body.trader_id, TRADERS[body.trader_id]["name"].split(" (")[0], body.total_rupees,
+                         operator_id, clock.now())
+        return {"recorded": True, "put_to_farmer": "when he next lists a lot"}
+
     @app.post("/api/voice/listing")
-    async def voice_listing(audio: UploadFile = File(...), home_mandi: str = Form("Davangere"),
+    async def voice_listing(request: Request, audio: UploadFile = File(...), home_mandi: str = Form("Davangere"),
                             village_cluster: str = Form("Mayakonda")):
+        person(request)  # a verified number, so the speech service cannot be spent by anyone with the URL
         if voice is None:
             raise HTTPException(503, {"code": "VOICE_OFF", "message": "set GEMINI_API_KEY in .env to enable voice"})
         if home_mandi not in MANDIS:
@@ -404,51 +666,90 @@ def create_app(db_url: str | None = None, *, price_book: PriceBook | None = None
         draft: dict[str, Any] = {"crop": raw.get("crop"), "quantity_qtl": q, "ready_date": raw.get("ready_when"),
                                  "home_mandi": home_mandi, "village_cluster": village_cluster,
                                  "reserve_price_per_qtl": raw.get("reserve_price_per_qtl")}
+        draft["trader_quote_per_qtl"] = raw.get("trader_quote_per_qtl")
+        draft["moisture_pct"] = raw.get("moisture_pct")
         dues = None
+        unconfirmed = list(h.unconfirmed)
         if raw.get("has_dues") and raw.get("dues_rupees"):
             months = raw.get("dues_months")
             rate = raw.get("interest_rate_pct_per_year")
+            # months are never assumed: if he did not say how long, the field is left empty and asked
             dues = {"trader_id": "T01", "trader_name": raw.get("trader_name") or "trader",
                     "principal_rupees": raw["dues_rupees"], "rate_pa": rate / 100 if rate else None,
-                    "days_outstanding": int(months * 30) if months else 90}
+                    "days_outstanding": int(round(months * 30)) if months else None}
+            if not months:
+                unconfirmed.append("dues_months")
+            if not rate:
+                unconfirmed.append("interest_rate")
         return {"transcript": h.transcript, "english": h.english, "draft_lot": draft, "draft_dues": dues,
-                "checks": [c.__dict__ for c in h.checks], "unconfirmed": h.unconfirmed, "model": voice.last_model}
+                "checks": [c.__dict__ for c in h.checks], "unconfirmed": unconfirmed, "model": voice.last_model}
 
     def pending(v: CaseView) -> dict | None:
         """What the agent is waiting on from the farmer (or operator), with the exact gate and amount."""
         if v.state is State.DRAFT:
             gates = [Gate.SHARE_LOT] + ([Gate.RECORD_DUES] if v.dues else [])
             return {"kind": "consent", "gates": [g.value for g in gates], "amount_paise": None}
+        if v.state is State.ASK_TRADER and v.last_look is None:
+            return {"kind": "tell_trader", "gates": ["tell_trader"], "amount_paise": None,
+                    "trader_name": v.dues.trader_name}
+        if v.state is State.DUES_DISPUTE and not (v.trader_dues or {}).get("settled"):
+            return {"kind": "dues_dispute", "trader_name": v.dues.trader_name,
+                    "mine_paise": agent._trader_dues(v.dues).total_paise, "his_paise": v.trader_dues["total_paise"]}
         if v.state is State.AWAITING_FARMER:
-            opts = [{"n": i + 1, "bid_id": r["bid_id"], "buyer_name": r["buyer_name"], "net_per_qtl": r["net_per_qtl"],
-                     "price_per_qtl": r["price_per_qtl"], "cash_paise": r.get("cash_paise"),
-                     "payment_delay_days": r["payment_delay_days"], "below_reserve": r.get("below_reserve", False),
-                     "amount_paise": agent.amount_for(v.case_id, "sell", r["bid_id"])}
-                    for i, r in enumerate(v.ranking[:3])]
+            def opt(i: int, r: dict) -> dict:
+                return {"n": i + 1, "bid_id": r["bid_id"], "buyer_name": r["buyer_name"],
+                        "buyer_name_kn": MSG.kn_names(r["buyer_name"]), "net_per_qtl": r["net_per_qtl"],
+                        "price_per_qtl": r["price_per_qtl"], "cash_paise": r.get("cash_paise"),
+                        "in_hand_paise": r.get("in_hand_paise", r.get("cash_paise")),
+                        "to_trader_paise": r.get("to_trader_paise", 0), "to_bank_paise": r.get("to_bank_paise", 0),
+                        "truck_paise": r.get("truck_paise", 0),
+                        "buyer_standing": r.get("buyer_standing"),
+                        "shared_truck_gain_paise": r.get("shared_truck_gain_paise", 0),
+                        "payment_delay_days": r["payment_delay_days"], "below_reserve": r.get("below_reserve", False),
+                        "amount_paise": agent.amount_for(v.case_id, "sell", r["bid_id"])}
+
+            opts = [opt(i, r) for i, r in enumerate(v.ranking[:3])]
             store = None
             if v.recommendation and v.recommendation.get("store_available"):
-                store = {"amount_paise": agent.amount_for(v.case_id, "store"), "needs_operator_cosign": True,
-                         "operator_signed": any(a["by"] == "operator" and a["gate"] == "store_and_pledge"
-                                                and a["approval_id"] not in v.used_approval_ids for a in v.approvals)}
+                live = [a for a in v.approvals if a["gate"] == "store_and_pledge" and a["approval_id"] not in v.used_approval_ids]
+                loan = agent.amount_for(v.case_id, "store")
+                d = agent._dues_for_settlement(v)
+                owed = d.total_paise if d else 0
+                store = {"amount_paise": loan, "needs_operator_witness": True, "to_trader_paise": min(owed, loan),
+                         "to_farmer_paise": max(0, loan - owed),
+                         "farmer_said_yes": any(a["by"] == "farmer" for a in live),
+                         "operator_signed": any(a["by"] == "operator" for a in live)}
+            if v.picked:
+                # step two: he named it, now he hears it back and says yes to exactly that
+                if v.picked["action"] == "store":
+                    return {"kind": "confirm", "action": "store", "store": store, "amount_paise": store["amount_paise"]}
+                r = next(r for r in v.ranking if r["bid_id"] == v.picked["bid_id"])
+                o = opt(v.ranking.index(r), r)
+                return {"kind": "confirm", "action": "sell", "option": o, "amount_paise": o["amount_paise"]}
             return {"kind": "choose", "options": opts, "store": store,
                     "recommended": (v.recommendation or {}).get("action"),
                     "reserve_price_per_qtl": v.lot.reserve_price_per_qtl if v.lot else None}
+        if v.state in (State.AWAITING_FUNDS, State.SELL_ARRANGING) and v.chosen:
+            shared = bool(v.truck and v.truck.get("shared_with"))
+            return {"kind": "waiting", "for": "buyer_money" if v.state is State.AWAITING_FUNDS else "truck",
+                    "due_at": (v.funds or {}).get("due_at"), "pickup_at": (v.truck or {}).get("pickup_at"),
+                    "can_cancel": not shared}
         if v.state is State.AWAITING_PAYOUT_OK:
             s = v.settlement
             to_trader = sum(p["paise"] for p in s["payouts"] if p["to"].startswith("trader:"))
             return {"kind": "payout", "gates": ["release_payout"], "amount_paise": s["farmer_paise"],
                     "to_farmer_paise": s["farmer_paise"], "to_trader_paise": to_trader,
-                    "still_owed_paise": s.get("dues_carried_forward_paise", 0)}
+                    "still_owed_paise": s.get("dues_carried_forward_paise", 0), "held": v.payout_held}
         if v.state is State.AWAITING_LOAN_PAYOUT_OK:
             # the approval binds the whole loan; the farmer is shown what reaches him and what clears the trader
             return {"kind": "loan_payout", "gates": ["release_payout"], "amount_paise": v.loan["amount_paise"],
                     "to_farmer_paise": v.loan["farmer_paise"], "to_trader_paise": v.loan["trader_paise"],
-                    "still_owed_paise": v.loan.get("trader_still_owed_paise", 0)}
+                    "still_owed_paise": v.loan.get("trader_still_owed_paise", 0), "held": v.payout_held}
         return None
 
     def apply_reply(cid: str, r: ReplyIn, channel: str, heard: str | None = None) -> CaseView:
-        if r.intent not in ("yes", "no", "choose_option", "store"):
-            raise ValueError("answer yes, no, an option number, or store")
+        if r.intent not in ("yes", "no", "choose_option", "store", "cancel"):
+            raise ValueError("answer yes, no, an option number, store, or cancel")
         v = get(cid)
         p = pending(v)
         if p is None:
@@ -457,35 +758,72 @@ def create_app(db_url: str | None = None, *, price_book: PriceBook | None = None
         def words(key: str) -> str:
             return heard if heard is not None else TAP_WORDS.get(key, key)
 
+        def heard_line(key: str, en: str) -> None:
+            agent._emit(agent.view(cid), ("said", "farmer", {"kn": words(key), "en": en, "channel": channel}))
+
         with lock:
+            kind = p["kind"]
+            if r.intent == "cancel":
+                if kind != "waiting":
+                    raise ValueError("there is no agreed sale to cancel right now")
+                heard_line("cancel", "farmer cancelled the sale")
+                agent.cancel_sale(cid)
+                return run(cid)
+            if kind == "waiting":
+                raise ValueError("nothing to answer right now; you can cancel the sale until the truck is loaded")
             if r.intent == "no":
-                agent._emit(v, ("said", "farmer", {"kn": words("no"), "en": "farmer said no", "channel": channel}))
+                if kind == "tell_trader":
+                    agent.decline_last_look(cid, words("no"), channel)  # a valid answer: skip the last look
+                    return run(cid)
+                if kind in ("payout", "loan_payout"):
+                    return agent.hold_payout(cid, words("no"), channel)  # money stays in settlement; the Cafe is told
+                heard_line("no", "farmer said no")
+                if kind == "confirm":
+                    agent.clear_pick(cid)  # back to the offers, nothing committed
                 return agent.view(cid)
-            if p["kind"] in ("consent", "payout", "loan_payout"):
+            if kind in ("consent", "tell_trader", "payout", "loan_payout"):
                 if r.intent != "yes":
                     raise ValueError("please answer yes or no")
-                key = "payout" if p["kind"] != "consent" else "yes"
+                key = "payout" if kind in ("payout", "loan_payout") else "yes"
                 for g in p["gates"]:
                     agent.approve(cid, Gate(g), p["amount_paise"], "farmer", channel, words(key))
-            elif p["kind"] == "choose":
+            elif kind == "dues_dispute":
+                if r.intent != "choose_option" or r.option not in (1, 2):
+                    raise ValueError("say one for your figure, or two for his")
+                choice = "mine" if r.option == 1 else "his"
+                agent.approve(cid, Gate.RECORD_DUES, None, "farmer", channel, words(choice))
+                agent.settle_dues_dispute(cid, choice)
+            elif kind == "choose":
+                # step one of two: naming an offer commits nothing. The agent reads it back and asks for the yes.
                 if r.intent == "store":
-                    s = p["store"]
-                    if not s:
+                    if not p["store"]:
                         raise ValueError("storage is not offered for this lot")
-                    agent.approve(cid, Gate.STORE_AND_PLEDGE, s["amount_paise"], "farmer", channel, words("store"))
-                    try:
-                        agent.choose(cid, "store")
-                    except ApprovalNeeded:
-                        pass  # waits for the Cafe operator's co-sign; the farmer's yes is recorded
+                    heard_line("store", "farmer named storage")
+                    agent.pick(cid, "store")
                 elif r.intent == "choose_option" and r.option is not None:
                     opt = next((o for o in p["options"] if o["n"] == r.option), None)
                     if opt is None:
                         raise ValueError(f"no option {r.option}; say 1 to {len(p['options'])}")
-                    agent.approve(cid, Gate.ACCEPT_SALE, opt["amount_paise"], "farmer", channel, words(str(r.option)))
-                    agent.choose(cid, "sell", opt["bid_id"])
+                    heard_line(str(r.option), f"farmer named option {r.option}")
+                    agent.pick(cid, "sell", opt["bid_id"])
                 else:
                     # a bare yes must not sell to whoever happens to be first: he names the buyer
                     raise ValueError(f"say which option, 1 to {len(p['options'])}" + (", or store" if p["store"] else ""))
+                return agent.view(cid)
+            elif kind == "confirm":
+                if r.intent != "yes":
+                    raise ValueError("please answer yes to confirm, or no to go back to the offers")
+                if p["action"] == "store":
+                    if p["store"]["farmer_said_yes"]:
+                        raise ValueError("your yes is recorded; waiting for the JanAI Cafe operator to witness the loan")
+                    agent.approve(cid, Gate.STORE_AND_PLEDGE, p["amount_paise"], "farmer", channel, words("confirm"))
+                    try:
+                        agent.choose(cid, "store")
+                    except ApprovalNeeded:
+                        pass  # waits for the Cafe operator to witness it; the farmer's yes is recorded
+                else:
+                    agent.approve(cid, Gate.ACCEPT_SALE, p["amount_paise"], "farmer", channel, words("confirm"))
+                    agent.choose(cid, "sell", p["option"]["bid_id"])
         return run(cid)
 
     @app.post("/api/cases/{cid}/reply")
@@ -506,7 +844,7 @@ def create_app(db_url: str | None = None, *, price_book: PriceBook | None = None
         r = ReplyIn(intent=heard["intent"], option=heard.get("option_number"))
         try:
             return {"heard": heard, "case": case_out(apply_reply(cid, r, "voice", heard["transcript"][:200]))}
-        except ValueError as e:
+        except (ValueError, ApprovalNeeded) as e:
             return {"heard": heard, "note": str(e), "case": case_out(get(cid))}
 
     @app.get("/api/cases")
@@ -515,22 +853,71 @@ def create_app(db_url: str | None = None, *, price_book: PriceBook | None = None
         out = []
         for cid, farmer, at in agent.store.list_cases():
             v = agent.view(cid)
-            out.append({"case_id": cid, "farmer_id": farmer, "created_at": at, "state": v.state.value,
+            # need to know only: no farmer id, no debts. "needs_cafe" is what the operator is actually for
+            out.append({"case_id": cid, "created_at": at, "state": v.state.value,
                         "crop": v.lot.crop if v.lot else None, "quantity_qtl": v.lot.quantity_qtl if v.lot else None,
-                        "home_mandi": v.lot.home_mandi if v.lot else None, "has_dues": v.dues is not None,
-                        "waiting_on": (pending(v) or {}).get("kind")})
+                        "home_mandi": v.lot.home_mandi if v.lot else None, "assisted": v.assisted_by is not None,
+                        "needs_cafe": needs_cafe(v), "waiting_on": (pending(v) or {}).get("kind")})
         return out
 
     @app.get("/api/cases/{cid}")
     def case(cid: str, request: Request):
-        need(request, "farmer", "operator", case_id=cid)
-        return case_out(run(cid))
+        role, _ = need(request, "farmer", "operator", case_id=cid)
+        v = run(cid)
+        return case_out(v) if role == "farmer" else operator_view(v)
+
+    def needs_cafe(v: CaseView) -> str | None:
+        p = pending(v) or {}
+        if v.state is State.STOPPED:
+            return "handed back: " + (v.stop_reason or "")
+        if v.payout_held:
+            return "farmer said no at the slip; money is held"
+        if p.get("kind") == "confirm" and p.get("action") == "store" and p["store"]["farmer_said_yes"] \
+                and not p["store"]["operator_signed"]:
+            return "witness the loan"
+        if any(e.type == "quality_claim" for e in v.events) and v.state is not State.PAID:
+            return "buyer's quality claim to look at"
+        return None
+
+    SEALED = ("price_per_qtl", "payment_delay_days", "pickup_by_buyer", "quantity_qtl", "mandi", "distance_km")
 
     def case_out(v: CaseView) -> dict:
+        """The farmer's own view of his lot. While the round is open the bids are sealed for him too: he sees
+        how many came in, not what they say, so nothing on this screen can be passed to a late bidder."""
         d = v.model_dump(mode="json")
+        if v.state is State.BIDDING:
+            for b in d["bids"]:
+                for k in SEALED:
+                    b[k] = None
+            since = max((e["seq"] for e in d["events"] if e["type"] == "bids_invited"), default=0)
+            for e in d["events"]:
+                if e["type"] == "bid_received" and e["seq"] > since:
+                    e["data"] = {"bid_id": e["data"].get("bid_id"), "sealed": True}
         d["pending"] = pending(v)
         d["terminal"] = v.state in TERMINAL
         return d
+
+    OPERATOR_EVENTS = {"bids_invited", "truck_booked", "picked_up", "warehouse_booked", "stopped", "payout_held",
+                       "quality_claim", "pickup_refused", "recovery", "paid_out", "loan_paid_out", "back_to_farmer"}
+
+    def operator_view(v: CaseView) -> dict:
+        """What the Cafe operator may see of someone else's lot: enough to help, not enough to trade on. No farmer
+        id, no debts, no bids, no ranking, no slip, none of what was said. A case Bele has stopped and handed to
+        him keeps the stop reason; the farmer brings his own phone for anything more."""
+        p = pending(v) or {}
+        store = None
+        if p.get("kind") == "confirm" and p.get("action") == "store":
+            s = p["store"]
+            store = {"amount_paise": s["amount_paise"], "farmer_said_yes": s["farmer_said_yes"],
+                     "operator_signed": s["operator_signed"]}
+        return {"case_id": v.case_id, "view": "operator", "state": v.state.value, "terminal": v.state in TERMINAL,
+                "lot": {"crop": v.lot.crop, "quantity_qtl": v.lot.quantity_qtl, "home_mandi": v.lot.home_mandi} if v.lot else None,
+                "assisted": v.assisted_by is not None, "needs_cafe": needs_cafe(v), "stop_reason": v.stop_reason,
+                "plan": v.plan, "waiting_on": p.get("kind"), "store": store,
+                "truck": {k: v.truck.get(k) for k in ("vehicle", "pickup_at", "shared_with")} if v.truck else None,
+                "warehouse": v.warehouse,
+                "events": [{"seq": e.seq, "type": e.type, "at": e.at.isoformat(), "actor": e.actor.split(":")[0],
+                            "simulated": e.simulated} for e in v.events if e.type in OPERATOR_EVENTS]}
 
     # ------------------------------------------------------------------ JanAI Cafe operator
 
@@ -539,23 +926,23 @@ def create_app(db_url: str | None = None, *, price_book: PriceBook | None = None
         _, operator_id = need(request, "operator")
         v = get(cid)
         p = pending(v)
-        if not p or p["kind"] != "choose" or not p.get("store"):
-            raise ValueError("no loan waiting for a co-sign")
+        if not p or p["kind"] != "confirm" or p.get("action") != "store" or not p["store"]["farmer_said_yes"]:
+            # a witness signs after the thing he witnesses: the farmer's own yes to the loan terms read to him
+            raise ValueError("no loan is waiting for a witness: the farmer has not said yes to one")
         with lock:
-            agent.approve(cid, Gate.STORE_AND_PLEDGE, p["store"]["amount_paise"], "operator", "cafe", operator_id)
-            farmer_yes = any(a["by"] == "farmer" and a["gate"] == "store_and_pledge"
-                             and a["approval_id"] not in v.used_approval_ids for a in agent.view(cid).approvals)
-            if farmer_yes:
-                agent.choose(cid, "store")
-        return case_out(run(cid))
+            agent.approve(cid, Gate.STORE_AND_PLEDGE, p["amount_paise"], "operator", "cafe",
+                          f"witness, not guarantor: {operator_id}")
+            agent.choose(cid, "store")
+        return operator_view(run(cid))
 
     @app.post("/api/cases/{cid}/relist")
     def relist(cid: str, request: Request):
-        need(request, "farmer", "operator", case_id=cid)
+        role, _ = need(request, "farmer", "operator", case_id=cid)
         get(cid)
         with lock:
             agent.relist_from_storage(cid)
-        return case_out(run(cid))
+        v = run(cid)
+        return case_out(v) if role == "farmer" else operator_view(v)
 
     @app.post("/api/operator/buyers")
     def register_buyer(body: BuyerIn, request: Request):
@@ -576,6 +963,33 @@ def create_app(db_url: str | None = None, *, price_book: PriceBook | None = None
                 out[keys.public_lot_id(cid)] = v
         return out
 
+    @app.get("/api/buyer/supply")
+    def buyer_supply(request: Request):
+        """What is coming up for sale within reach of this buyer, week by week, so he can plan trucks and money:
+        lots farmers have agreed to show (counts and quintals, never who), beside what his yard usually receives in
+        that week of the year. And his own standing: how he has paid so far."""
+        from bele.geo import road_km
+
+        _, bid = need(request, "buyer")
+        b = server.buyer(bid)
+        if b is None:
+            raise HTTPException(403, {"code": "FORBIDDEN", "message": "buyer not registered"})
+        today = clock.now().date()
+        rows = [r for r in records.supply_calendar(agent.all_views(), today)
+                if r["near"] not in MANDIS or road_km(b["mandi"], r["near"]) <= C.INVITE_RADIUS_KM]
+        weeks = sorted({r["week_start"] for r in rows} | {(today - timedelta(days=today.weekday())).isoformat()})
+        usual = {}
+        for w in weeks:
+            u = (arrivals_box.get(b["mandi"]) or {}).get(date.fromisoformat(w).isocalendar().week)
+            if u:
+                usual[w] = u
+        st = agent.standing().get(bid) or {"won": 0, "paid_on_time": 0, "paid_late": 0, "never_paid": 0}
+        return {"within_km": C.INVITE_RADIUS_KM, "of": b["mandi"], "listed": rows,
+                "usual_yard_arrivals": {"mandi": b["mandi"], "by_week": usual,
+                                        "source": "Agmarknet arrivals, same week of the year in past years"},
+                "your_standing": {k: st[k] for k in ("won", "paid_on_time", "paid_late", "never_paid")},
+                "rules": {"no_payin_cooldown_days": C.NO_PAYIN_COOLDOWN_DAYS, "fee_per_qtl": C.BUYER_FEE_PER_QTL}}
+
     @app.get("/api/buyer/me")
     def buyer_me(request: Request):
         _, bid = need(request, "buyer")
@@ -589,9 +1003,17 @@ def create_app(db_url: str | None = None, *, price_book: PriceBook | None = None
         need(request, "buyer")
         lots = []
         for pid, v in open_lots().items():
+            inv = [e for e in v.events if e.type == "bids_invited"][-1].data
             lots.append({"lot_id": pid, "crop": v.lot.crop, "quantity_qtl": v.lot.quantity_qtl,
+                         # how this unnamed seller's earlier lots weighed and tested against what he had said
+                         "seller_record": records.seller_record(agent.views_of(v.farmer_id)),
                          "grade": v.lot.grade, "area": f"near {v.lot.home_mandi}",
-                         "bids_close_at": v.bid_round_closes_at})
+                         "bids_close_at": v.bid_round_closes_at,
+                         # the rules he bids under, fixed before the bid: nothing is invented at the gate
+                         # the village load is the one figure that moves while the round is open: a neighbour may
+                         # list after this lot went out. It is a count and a weight, nothing about who
+                         "terms": {**{k: x for k, x in (inv.get("terms") or {}).items() if k != "village_load"},
+                                   **({"village_load": load} if (load := agent._village_load(v)) else {})}})
         return lots  # never: case id, farmer id, village, phone, dues, trader, other bids
 
     @app.post("/api/buyer/lots/{lot_id}/bids")
@@ -640,7 +1062,9 @@ def create_app(db_url: str | None = None, *, price_book: PriceBook | None = None
             server.add_buyer("WDEMO001", *DEMO_BUYER, op, clock.now())
             b = server.buyer("WDEMO001")
         return {"operator_key": keys.issue("operator", op), "operator_id": op, "demo_key": keys.issue("demo", "stage"),
-                "buyer_key": keys.issue("buyer", b["buyer_id"]), "buyer": {"name": b["name"], "mandi": b["mandi"]}}
+                "buyer_key": keys.issue("buyer", b["buyer_id"]), "buyer": {"name": b["name"], "mandi": b["mandi"]},
+                # the stage phone registers this sample number through the real one-time-code route
+                "sample_farmer": {"phone": "9900011122", "name": "Basavaraj"}}
 
     @app.post("/api/demo/advance")
     def advance(body: AdvanceIn, request: Request):
@@ -651,6 +1075,23 @@ def create_app(db_url: str | None = None, *, price_book: PriceBook | None = None
                 if agent.view(cid).state not in TERMINAL:
                     agent.run(cid)
         return {"now": clock.now().isoformat(), "demo_offset_min": clock.offset.total_seconds() / 60}
+
+    @app.post("/api/demo/neighbours")
+    def neighbours(request: Request):
+        """Stage control: two neighbours from the same village cluster list the same crop, so the village load can
+        be shown. They are ordinary lots that go through the ordinary bid round; each has said yes to sharing his
+        lot and has no dues."""
+        need_demo(request)
+        made = []
+        with lock:
+            for i, name in enumerate(("Shivappa", "Lakshmamma")):
+                fid = f"demo-neighbour-{i + 1}"
+                cid = agent.new_case(fid, Lot(crop="maize", quantity_qtl=20, home_mandi="Davangere",
+                                              village_cluster="Mayakonda"), None, payee_name=name)
+                agent.approve(cid, Gate.SHARE_LOT, None, "farmer", "voice", "ಹೌದು")
+                agent.run(cid)
+                made.append(cid)
+        return {"cases": made}
 
     @app.post("/api/demo/fail-next")
     def fail_next(body: FailIn, request: Request):
@@ -666,10 +1107,14 @@ def create_app(db_url: str | None = None, *, price_book: PriceBook | None = None
 
     @app.post("/api/tts")
     def tts(body: SpeakIn, request: Request):
-        need(request, "farmer", "operator", "buyer", "demo")
+        need(request, "farmer", "operator", "buyer", "demo", "person")
         if voice is None:
             raise HTTPException(503, {"code": "VOICE_OFF", "message": "voice disabled"})
-        return Response(voice.speak(body.text), media_type="audio/wav")
+        try:
+            return Response(voice.speak(body.text), media_type="audio/wav")
+        except RuntimeError as e:  # the speech service is overloaded or over quota: the text is still on screen
+            log.warning("tts failed: %s", str(e)[:120])
+            raise HTTPException(503, {"code": "VOICE_BUSY", "message": "the speech service is busy; read the message on screen"})
 
     @app.get("/api/evidence")
     def evidence():
@@ -703,6 +1148,7 @@ def evidence_summary(folder: Path) -> dict:
     v_files = sorted(folder.glob("E-voice*_*.json"), key=lambda p: p.stem.rsplit("_", 1)[-1])
     v_name, vv = (v_files[-1].name, json.loads(v_files[-1].read_text())) if v_files else (None, None)
     x_name, x = newest("H-http_*.json")
+    s_name, sc = newest("S-scenarios_*.json")
     by_seed: dict[str, Path] = {}
     for p in sorted(folder.glob("H-agent_seed*_*.json")):
         by_seed[p.name.split("_")[1]] = p  # sorted by time within a seed, so the last one wins
@@ -717,14 +1163,20 @@ def evidence_summary(folder: Path) -> dict:
                                 for k in sorted({k for r in runs for k in r.get("attack_mix", {})})},
                  "invariant_violations": {k: sum(r["invariant_violations"].get(k, 0) for r in runs)
                                           for k in {k for r in runs for k in r["invariant_violations"]}},
-                 "recovered": sum(sum(r["failures_injected_and_recovered"].values()) for r in runs)}
+                 "recovered": sum(sum(r["failures_injected_and_recovered"].values()) for r in runs),
+                 "what_happened": {k: sum(r.get("what_happened", {}).get(k, 0) for r in runs)
+                                   for k in sorted({k for r in runs for k in r.get("what_happened", {})})}}
     return {"forecast": {"file": f_name, "by_horizon_weeks": f and f["by_horizon_weeks"]},
             "where": {"file": w_name, **({k: w["where"][k] for k in ("mean_gain_per_qtl", "median_gain_per_qtl",
                                                                     "mean_gain_per_lot", "share_weeks_better_elsewhere",
                                                                     "farmer_weeks")} if w else {})},
+            # every variant of the replay; the panel leads with the product's own setup (60 km invite radius,
+            # the ladder's own truck costs, this week's bids)
+            "where_variants": (w or {}).get("where_variants"),
             "when": {"file": w_name, **(w["when"]["held_out_2015_2017"] if w else {})},
             "agent": agent,
             "http": {"file": x_name, **({k: x[k] for k in ("probes", "held", "failed")} if x else {})},
+            "scenarios": {"file": s_name, **({k: sc[k] for k in ("scenarios", "passed", "failed", "failed_ids")} if sc else {})},
             "voice": {"file": v_name, **({k: vv.get(k) for k in ("n", "errors", "completed", "lots_fully_correct",
                                                                 "wrong_fields", "wrong_fields_flagged_by_checker", "field_counts")}
                                          if vv else {})}}

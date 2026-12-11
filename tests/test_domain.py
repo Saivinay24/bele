@@ -129,9 +129,9 @@ def test_worked_example_release():
     s = settle(path=Path.RELEASE, buyer_id="FPO7", price_per_qtl_paise=1850_00, quantity_qtl=20,
                transport_paise=1500_00, dues=d)
     assert s.gross_paise == 37_000_00
-    # 25,000 x 0.24 x 120/365 = 1,972.60, rounded down to a whole rupee in the farmer's favour
-    assert d.interest_paise == 1972_00
-    assert s.farmer_paise == 37_000_00 - 26_972_00 - 1500_00
+    # Rs 2 per hundred a month for 4 months on 25,000 = 2,000 (30/360, the lender's own book)
+    assert d.interest_paise == 2000_00
+    assert s.farmer_paise == 37_000_00 - 27_000_00 - 1500_00
 
 
 def test_slip_lines_are_whole_rupees_and_add_up():

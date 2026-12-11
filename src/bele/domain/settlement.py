@@ -17,7 +17,8 @@ class Path(StrEnum):
 
 @dataclass(frozen=True)
 class Dues:
-    """What the farmer owes the trader who advanced inputs, as the farmer confirmed it."""
+    """What the farmer owes the lender who advanced inputs: the figure the farmer stated and, when the farmer let
+    him be told, the lender confirmed (or the lender's own total, if the farmer accepted it after a dispute)."""
 
     trader_id: str
     principal_paise: int
@@ -26,9 +27,10 @@ class Dues:
 
     @property
     def interest_paise(self) -> int:
-        # simple interest, rounded down to a whole rupee in the farmer's favour, so every amount on the
-        # slip is in whole rupees and the lines the farmer hears add up exactly
-        exact = int(self.principal_paise * self.rate_pa * self.days_outstanding // 365)
+        # simple interest the way the lender's own book keeps it: so many rupees per hundred per month, a month
+        # being 30 days (30/360). "2 rupees per hundred a month for 4 months" on 15,000 is 1,200, the figure both
+        # men would say. Rounded down to a whole rupee in the farmer's favour, so the lines he hears add up exactly
+        exact = int(self.principal_paise * self.rate_pa * self.days_outstanding // 360)
         return exact // 100 * 100
 
     @property
@@ -72,6 +74,7 @@ def settle(
     transport_paise: int,
     dues: Dues | None,
     allow_partial_dues: bool = False,
+    whole_rupees: bool = False,
 ) -> Settlement:
     """Split the gross sale value between trader dues, transport and the farmer, in that order.
 
@@ -88,6 +91,10 @@ def settle(
     if transport_paise < 0:
         raise ValueError("transport cannot be negative")
     gross = int(round(price_per_qtl_paise * quantity_qtl))
+    if whole_rupees:
+        # a weighed quantity times a moisture-adjusted price rarely lands on a rupee; the slip is read aloud in
+        # whole rupees, so the sale value is rounded to the nearest one before it is split
+        gross = int(round(gross / 100)) * 100
     payouts: list[Payout] = []
     remaining = gross
     carried = 0
@@ -112,7 +119,7 @@ def settle(
     if transport_paise:
         if transport_paise > remaining:
             raise SettlementRefused("sale value does not cover transport")
-        payouts.append(Payout("transporter", transport_paise, "shared truck"))
+        payouts.append(Payout("transporter", transport_paise, "truck hire"))
         remaining -= transport_paise
     payouts.append(Payout("farmer", remaining, "balance to the farmer"))
     s = Settlement(path, buyer_id, gross, tuple(payouts), carried)

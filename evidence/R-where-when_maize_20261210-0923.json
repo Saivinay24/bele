@@ -1,0 +1,192 @@
+{
+  "source": "Agmarknet maize, Davangere cluster, via github.com/iancovert/Agmarknet",
+  "protocol": "R-where and R-when: replay Bele's two decisions on real Agmarknet weeks.\n\nR-where (protocol fixed before the run): for each farmer home mandi in the Davangere cluster and every\nweek of 2015-01 to 2017-06 where at least 3 cluster mandis reported, the farmer has a 20 quintal maize lot.\nBaseline = sell at the home mandi at its modal price. Bele = the best take-home across cluster mandis\n(modal price as the bid, minus transport from the farm, weighment). Reported: mean and median gain in\nRs per quintal and per lot, share of weeks the best option is not the home mandi.\nCaveat stated in the output: a modal price is a market average, not a firm bid; real sealed bids vary.\n\nR-where, realistic variants (added 9 Dec 2026 after a blind jury review; definitions taken from the review,\nsection 4.1, and fixed before our own run). The published figure is a hindsight upper bound: it picks the best\nmandi with that same week's realised prices, lets the farmer go to any of the 7 mandis, and charges the Rs 1,500\nminimum truck fare even for the home mandi. Each variant removes one of those, and \"all three\" removes them\ntogether:\n  within_60km   only mandis within INVITE_RADIUS_KM road km of the home mandi (the product's own invite radius)\n  lagged        choose the mandi on LAST week's prices, realise THIS week's price there (if that mandi reports no\n                price this week, he sells at home). This one can lose money, and the share that does is reported\n  tractor_home  the home mandi is a tractor trip at HOME_TRACTOR_RS_PER_QTL, not a hired truck\n  within_60km_and_tractor_home   the two cost-and-reach corrections, still choosing on the same week's price.\n                This is the case a firm bid is meant to create: the farmer knows today's price at each buyer\n                before the crop moves. It still treats a modal price as if it were a firm bid\n  all_three     the three together: what he would get from price information alone, a week old\n\nR-when: on the held-out forecast origins from forecast_backtest.py, the farmer can sell now at the\nhome-mandi price or follow Bele's recommendation (sell / store / split, decided on the calibrated range\nat 4 and 8 weeks). Realised value uses the actual price at the chosen horizon, net of storage, shrink and\nloan interest (same constants as the product). Reported: mean gain vs always-sell-now and vs\nalways-store-8-weeks, and how often a store decision lost money.",
+  "where": {
+    "lot_qtl": 20.0,
+    "farmer_weeks": 910,
+    "mean_gain_per_qtl": 71.9,
+    "median_gain_per_qtl": 24.0,
+    "p90_gain_per_qtl": 162.5,
+    "mean_gain_per_lot": 1438.0,
+    "median_gain_per_lot": 479.0,
+    "share_weeks_better_elsewhere": 0.626,
+    "share_weeks_worse_than_home": 0.0,
+    "mean_gain_when_better_per_qtl": 114.8,
+    "mean_gain_when_better_per_lot": 2296.0,
+    "best_decile_gain_per_lot": 3250.0,
+    "mean_local_take_home_per_qtl": 1328.9,
+    "by_home": {
+      "Davangere": 108.3,
+      "H.B. Halli": 54.4,
+      "Harappana Halli": 42.3,
+      "Harihara": 36.6,
+      "Honnali": 54.3,
+      "Shikaripura": 167.3,
+      "Shimoga": 40.2
+    },
+    "caveat": "Modal mandi prices stand in for bids. Real sealed bids differ; this measures the information gain from seeing nearby prices net of transport, not a guaranteed sale price."
+  },
+  "where_variants": {
+    "assumptions": {
+      "radius_km": 60.0,
+      "home_tractor_rs_per_qtl": 25.0,
+      "home_tractor_cost_is": "assumed (the reviewer's figure), not sourced"
+    },
+    "as_published_hindsight_upper_bound": {
+      "farmer_weeks": 910,
+      "mean_gain_per_qtl": 71.9,
+      "median_gain_per_qtl": 24.0,
+      "mean_gain_per_lot": 1438.0,
+      "median_gain_per_lot": 479.0,
+      "share_weeks_better_elsewhere": 0.626,
+      "share_weeks_worse_than_home": 0.0,
+      "mean_gain_when_better_per_qtl": 114.8,
+      "mean_gain_when_better_per_lot": 2296.0,
+      "p90_gain_per_qtl": 162.5,
+      "best_decile_gain_per_lot": 3250.0
+    },
+    "within_60km": {
+      "farmer_weeks": 910,
+      "mean_gain_per_qtl": 60.6,
+      "median_gain_per_qtl": 19.9,
+      "mean_gain_per_lot": 1212.0,
+      "median_gain_per_lot": 398.0,
+      "share_weeks_better_elsewhere": 0.608,
+      "share_weeks_worse_than_home": 0.0,
+      "mean_gain_when_better_per_qtl": 99.8,
+      "mean_gain_when_better_per_lot": 1995.0,
+      "p90_gain_per_qtl": 155.7,
+      "best_decile_gain_per_lot": 3115.0
+    },
+    "lagged_one_week": {
+      "farmer_weeks": 910,
+      "mean_gain_per_qtl": 34.4,
+      "median_gain_per_qtl": 0.0,
+      "mean_gain_per_lot": 687.0,
+      "median_gain_per_lot": 0.0,
+      "share_weeks_better_elsewhere": 0.629,
+      "share_weeks_worse_than_home": 0.153,
+      "mean_gain_when_better_per_qtl": 54.7,
+      "mean_gain_when_better_per_lot": 1094.0,
+      "p90_gain_per_qtl": 136.7,
+      "best_decile_gain_per_lot": 2735.0
+    },
+    "tractor_home": {
+      "farmer_weeks": 910,
+      "mean_gain_per_qtl": 47.1,
+      "median_gain_per_qtl": 0.0,
+      "mean_gain_per_lot": 941.0,
+      "median_gain_per_lot": 0.0,
+      "share_weeks_better_elsewhere": 0.378,
+      "share_weeks_worse_than_home": 0.0,
+      "mean_gain_when_better_per_qtl": 124.5,
+      "mean_gain_when_better_per_lot": 2489.0,
+      "p90_gain_per_qtl": 112.5,
+      "best_decile_gain_per_lot": 2250.0
+    },
+    "within_60km_and_tractor_home": {
+      "farmer_weeks": 910,
+      "mean_gain_per_qtl": 36.8,
+      "median_gain_per_qtl": 0.0,
+      "mean_gain_per_lot": 736.0,
+      "median_gain_per_lot": 0.0,
+      "share_weeks_better_elsewhere": 0.362,
+      "share_weeks_worse_than_home": 0.0,
+      "mean_gain_when_better_per_qtl": 101.8,
+      "mean_gain_when_better_per_lot": 2036.0,
+      "p90_gain_per_qtl": 105.7,
+      "best_decile_gain_per_lot": 2115.0
+    },
+    "all_three": {
+      "farmer_weeks": 910,
+      "mean_gain_per_qtl": 16.4,
+      "median_gain_per_qtl": 0.0,
+      "mean_gain_per_lot": 327.0,
+      "median_gain_per_lot": 0.0,
+      "share_weeks_better_elsewhere": 0.362,
+      "share_weeks_worse_than_home": 0.109,
+      "mean_gain_when_better_per_qtl": 45.2,
+      "mean_gain_when_better_per_lot": 905.0,
+      "p90_gain_per_qtl": 87.1,
+      "best_decile_gain_per_lot": 1742.0
+    }
+  },
+  "when": {
+    "policy_sweep_on_calibration_2012_2014": [
+      {
+        "min_gain": 0.0,
+        "allow_split": true,
+        "cal_mean_gain_vs_sell_now": -0.75
+      },
+      {
+        "min_gain": 0.0,
+        "allow_split": false,
+        "cal_mean_gain_vs_sell_now": 0.0
+      },
+      {
+        "min_gain": 50.0,
+        "allow_split": true,
+        "cal_mean_gain_vs_sell_now": -0.25
+      },
+      {
+        "min_gain": 50.0,
+        "allow_split": false,
+        "cal_mean_gain_vs_sell_now": 0.0
+      },
+      {
+        "min_gain": 100.0,
+        "allow_split": true,
+        "cal_mean_gain_vs_sell_now": -0.26
+      },
+      {
+        "min_gain": 100.0,
+        "allow_split": false,
+        "cal_mean_gain_vs_sell_now": 0.0
+      },
+      {
+        "min_gain": 150.0,
+        "allow_split": true,
+        "cal_mean_gain_vs_sell_now": 0.0
+      },
+      {
+        "min_gain": 150.0,
+        "allow_split": false,
+        "cal_mean_gain_vs_sell_now": 0.0
+      },
+      {
+        "min_gain": 200.0,
+        "allow_split": true,
+        "cal_mean_gain_vs_sell_now": 0.0
+      },
+      {
+        "min_gain": 200.0,
+        "allow_split": false,
+        "cal_mean_gain_vs_sell_now": 0.0
+      }
+    ],
+    "chosen_policy": {
+      "min_gain": 0.0,
+      "allow_split": false,
+      "cal_mean_gain_vs_sell_now": 0.0
+    },
+    "held_out_2015_2017": {
+      "decisions": 427,
+      "action_mix": {
+        "sell_now": 427
+      },
+      "mean_gain_vs_sell_now_per_qtl": 0.0,
+      "mean_gain_vs_always_store8_per_qtl": 18.1,
+      "always_store8_vs_sell_now_per_qtl": -18.1,
+      "store_decisions": 0,
+      "store_decisions_that_lost_money": 0,
+      "mean_gain_when_bele_said_wait_per_qtl": null,
+      "worst_store_outcome_per_qtl": null,
+      "costs_used_": {
+        "storage_rs_qtl_month": 10.0,
+        "shrink_per_month": 0.005,
+        "loan_rate": 0.125,
+        "ltv": 0.7
+      }
+    }
+  }
+}

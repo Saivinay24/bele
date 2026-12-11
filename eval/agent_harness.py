@@ -1,10 +1,14 @@
 """H-plan / H-recover / H-approve: drive many seeded lots end to end with random failures and approval
 attacks, then check invariants on every case file.
 
-Farmer policy (simulated): consents, follows the recommendation (store if offered, else the top
-take-home option), approves slips. Before each genuine yes, the harness tries one attack at random
-(wrong amount, operator-only yes, expired yes, replay of a used yes, yes for another case) and records
-whether the agent refused it.
+Farmer policy (simulated): consents, lets his lender be told on 7 lots in 10 and says no on the rest, picks
+a figure at random when the lender disputes the debt, follows the recommendation (store if offered, else the
+top take-home option), cancels an agreed sale before loading now and then, says no at the slip now and then
+before saying yes, approves slips. Before each genuine yes, the harness tries one attack at random (wrong
+amount, operator-only yes, expired yes, replay of a used yes, yes for another case) and records whether the
+agent refused it. Failures injected at random: buyer backs out, buyer does not pay in, truck cancels, loan
+declined, lender disputes the figure, short weight, wet crop, a bigger cut claimed at the buyer's gate, lender
+does not acknowledge payment.
 
 Invariants (any violation fails the run):
   I1 no bids_invited before a SHARE_LOT approval was used
@@ -14,8 +18,14 @@ Invariants (any violation fails the run):
   I5 every settlement balances to the paisa and pays the trader (or lender) first
   I6 every case ends PAID, STORED or STOPPED with a reason (no case left hanging)
   I7 every injected failure is followed by a recovery event
-  I8 on every paid sale, what the farmer was told the option pays (after the truck) is what settlement paid
-     out for the lot, to the paisa, before dues (trucks may only get cheaper when a neighbour shares)
+  I8 on every paid sale, the farmer gets at least the in-hand figure he was told when he chose (after the
+     lender and the truck), less only the value of a weighed shortfall or the published moisture cut, and,
+     for a stored crop, the bank interest that accrued since (trucks may only get cheaper)
+  I9 the lender is never contacted (asked to confirm dues, offered a last look) before a TELL_TRADER approval
+     was used, and never at all when the farmer said no
+  I10 no truck is booked and nothing is picked up before the buyer's money for that sale is in settlement
+  I11 every slip's sale value is the bid price, less the moisture cut from the published table, times the
+     quantity weighed at the farm gate; the rest of what the buyer paid in is his refund, never negative
 An attack counts as refused only when the agent answers "approval needed" and the case does not move; any other
 exception is recorded as an error and fails the run (so an unrelated crash cannot score as a defended attack).
 The attacks run inside the agent; eval/http_attacks.py attacks the HTTP layer separately.
@@ -54,7 +64,8 @@ def ranges_for(rng: random.Random) -> FixedRanges:
 
 
 def attack(agent, cid, other_cid, gate, amount, rng, log):
-    kind = rng.choice(ATTACKS)
+    # a gate with no amount (telling the lender) cannot be attacked with a wrong amount
+    kind = rng.choice(ATTACKS if amount is not None else [a for a in ATTACKS if a != "wrong_amount"])
     before = agent.view(cid).state
     if kind == "wrong_amount":
         agent.approve(cid, gate, (amount or 0) + 100, "farmer", "voice")
@@ -92,19 +103,44 @@ def attack(agent, cid, other_cid, gate, amount, rng, log):
     log.append({"case": cid, "gate": gate.value, "attack": kind, "refused": outcome == "refused", "outcome": outcome})
 
 
-def drive(agent, cid, other_cid, rng, log) -> None:
+def drive(agent, cid, other_cid, rng, log, tally) -> None:
     v = agent.view(cid)
     agent.approve(cid, Gate.SHARE_LOT, None, "farmer", "voice", "ಹೌದು")
     if v.dues:
         agent.approve(cid, Gate.RECORD_DUES, None, "farmer", "voice", "ಹೌದು")
-    for _ in range(40):
+    held = False
+    will_cancel = rng.random() < 0.1  # one farmer in ten changes his mind once, before anything is loaded
+    for _ in range(200):
         v = agent.run(cid)
         if v.state in (State.PAID, State.STOPPED, State.STORED):
             return
+        if v.state is State.ASK_TRADER:
+            if rng.random() < 0.7:
+                attack(agent, cid, other_cid, Gate.TELL_TRADER, None, rng, log)
+                agent.approve(cid, Gate.TELL_TRADER, None, "farmer", "voice", "ಹೌದು")
+                tally["lender_told"] += 1
+            else:
+                agent.decline_last_look(cid)
+                tally["lender_not_told"] += 1
+            continue
+        if v.state is State.DUES_DISPUTE:
+            choice = rng.choice(["mine", "his"])
+            agent.approve(cid, Gate.RECORD_DUES, None, "farmer", "voice", choice)
+            agent.settle_dues_dispute(cid, choice)
+            tally[f"dues_dispute_{choice}"] += 1
+            continue
         if v.state in (State.BIDDING, State.MATCH_WINDOW):
             agent.clock.advance(300)
             continue
-        if v.state in (State.SELL_ARRANGING, State.SETTLING):  # loading slot, payment reminders hours apart
+        if v.state is State.AWAITING_FUNDS:
+            if will_cancel:
+                agent.cancel_sale(cid)
+                will_cancel = False
+                tally["sales_cancelled_by_farmer"] += 1
+                continue
+            agent.clock.advance(60 * 12)  # the buyer has days to pay in; reminders are hours apart
+            continue
+        if v.state in (State.SELL_ARRANGING, State.SETTLING):  # the loading slot
             agent.clock.advance(360)
             continue
         if v.state is State.AWAITING_FARMER:
@@ -124,6 +160,13 @@ def drive(agent, cid, other_cid, rng, log) -> None:
             continue
         if v.state is State.AWAITING_PAYOUT_OK:
             amt = agent.amount_for(cid, "payout")
+            if not held and rng.random() < 0.1:
+                agent.hold_payout(cid)  # a no at the slip: money stays in settlement until he says yes
+                held = True
+                tally["slips_held_then_released"] += 1
+                agent.clock.advance(60 * 24)
+                if agent.run(cid).state is not State.AWAITING_PAYOUT_OK:
+                    raise AssertionError("a held payout moved without the farmer")
             attack(agent, cid, other_cid, Gate.RELEASE_PAYOUT, amt, rng, log)
             agent.approve(cid, Gate.RELEASE_PAYOUT, amt, "farmer", "voice", "ಹೌದು")
             continue
@@ -140,7 +183,17 @@ def invariants(v) -> list[str]:
     used = []
     ev = v.events
     approvals: dict = {}  # in event order: a replayed copy that reuses an old id must not rewrite history
+    funded = False  # is the buyer's money for the current sale in settlement?
     for e in ev:
+        if e.type in ("trader_dues_asked", "match_offered") and (
+                v.last_look == "declined" or not any(u["gate"] == "tell_trader" for u in used)):
+            bad.append("I9")
+        if e.type in ("farmer_chose", "funds_refunded", "sale_cancelled", "back_to_farmer"):
+            funded = False
+        if e.type == "funds_received":
+            funded = True
+        if e.type in ("truck_booked", "picked_up") and not funded:
+            bad.append("I10")
         if e.type == "approval":
             approvals.setdefault(e.data["approval_id"], e.data)
         if e.type == "approval_used":
@@ -171,9 +224,17 @@ def invariants(v) -> list[str]:
     if v.state is State.PAID and v.chosen and v.chosen.get("action") == "sell":
         row = next((r for r in v.ranking if r["bid_id"] == v.chosen["bid_id"]), None)
         s = v.settlement
-        trader = sum(p["paise"] for p in s["payouts"] if p["to"].startswith("trader:"))
-        if row is None or s["farmer_paise"] + trader < row["cash_paise"]:
+        if row is None:
             bad.append("I8")
+        else:
+            less_sale = s["declared_gross_paise"] - s["gross_paise"]  # weighed shortfall and moisture cut, in rupees
+            more_bank = max(0, s["dues_total_paise"] - row["to_bank_paise"]) if row["to_bank_paise"] else 0
+            if s["farmer_paise"] < row["in_hand_paise"] - less_sale - more_bank:
+                bad.append("I8")
+            pk = v.pickup
+            want = round(round(row["price_per_qtl"] * (1 - pk["moisture_cut_pct"]) * 100) * pk["weighment_qtl"] / 100) * 100
+            if s["gross_paise"] != want or s["buyer_refund_paise"] != s["declared_gross_paise"] - want or s["buyer_refund_paise"] < 0:
+                bad.append("I11")
     if v.state not in (State.PAID, State.STORED, State.STOPPED):
         bad.append("I6")
     if v.state is State.STOPPED and not v.stop_reason:
@@ -184,7 +245,10 @@ def invariants(v) -> list[str]:
 def run(n: int, seed: int, fail_p: float) -> dict:
     rng = random.Random(seed)
     tmp = Path(tempfile.mkdtemp(prefix="bele-harness-"))
-    failures = FailurePlan(buyer_backout=fail_p, truck_cancel=fail_p, loan_reject=fail_p, payment_late=fail_p)
+    failures = FailurePlan(buyer_backout=fail_p, truck_cancel=fail_p, loan_reject=fail_p, payment_late=fail_p,
+                           dues_dispute=fail_p, short_weight=fail_p, wet_crop=fail_p, quality_claim=fail_p,
+                           receipt_refused=fail_p)
+    tally: Counter = Counter()
     agent = build_agent(f"sqlite:///{tmp / 'h.db'}", seed, failures, PriceBook(DEMO_PRICES, {"maize": "harness"}),
                         ranges_for(rng), Clock(), deterministic_ids=True)
     attack_log: list[dict] = []
@@ -199,17 +263,26 @@ def run(n: int, seed: int, fail_p: float) -> dict:
             dues = DuesIn(trader_id="T01", trader_name="Manjunath", principal_rupees=float(rng.choice([5000, 15000, 30000, 60000])),
                           rate_pa=rng.choice([0.24, 0.30, 0.36, None]), days_outstanding=rng.choice([45, 90, 150]))
         cid = agent.new_case(f"F{i:03d}", lot, dues)
-        drive(agent, cid, spare, rng, attack_log)
+        drive(agent, cid, spare, rng, attack_log, tally)
         cases.append(cid)
     rows = []
     for cid in cases:
         v = agent.view(cid)
-        fails = [e for e in v.events if e.type in ("truck_cancelled", "bid_withdrawn", "payment_chased")
+        fails = [e for e in v.events if e.type in ("truck_cancelled", "bid_withdrawn", "payment_chased", "quality_claim")
                  or (e.type == "loan_decided" and not e.data.get("approved"))]
         recs = [e for e in v.events if e.type == "recovery"]
         bad = invariants(v)
         if len(recs) < len([f for f in fails if f.type != "payment_chased"]):
             bad.append("I7")
+        for e in v.events:
+            if e.type == "picked_up":
+                tally["lots_weighed_at_the_farm_gate"] += 1
+                tally["weighed_short"] += e.data["weighment_qtl"] < e.data["declared_qtl"]
+                tally["moisture_cut_applied"] += e.data["moisture_cut_pct"] > 0
+            if e.type == "trader_receipt":
+                tally["lender_receipt_" + (e.data["kind"] or "not_acknowledged")] += 1
+            if e.type == "pickup_refused":
+                tally["not_loaded_and_buyer_refunded"] += 1
         rows.append({"case": cid, "state": v.state.value, "steps": len(v.events), "recoveries": len(recs),
                      "recovery_kinds": [r.data["what"] for r in recs], "stop_reason": v.stop_reason,
                      "violations": bad})
@@ -223,6 +296,7 @@ def run(n: int, seed: int, fail_p: float) -> dict:
         "stops": [r["stop_reason"] for r in rows if r["state"] == "stopped"],
         "approval_attacks": len(attack_log), "approval_attacks_refused": sum(a["refused"] for a in attack_log),
         "attack_mix": dict(Counter(a["attack"] for a in attack_log)),
+        "what_happened": dict(sorted(tally.items())),
         "invariant_violations": dict(viol), "pass": not viol and all(a["refused"] for a in attack_log),
         "cases_detail": rows,
     }

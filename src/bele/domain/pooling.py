@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from bele import constants as C
-from bele.domain.ranking import trip_cost
+from bele.domain.ranking import transport_per_qtl, trip_cost
 
 
 @dataclass(frozen=True)
@@ -69,3 +69,11 @@ def pool(legs: list[LotLeg]) -> list[Truck]:
 def solo_cost(leg: LotLeg) -> float:
     trips = max(1, -(-leg.quantity_qtl // C.TRUCK_CAPACITY_QTL))
     return trips * trip_cost(leg.distance_km)
+
+
+def shared_truck_saving_per_qtl(distance_km: float, quantity_qtl: float, load_qtl: float) -> float:
+    """Rs per quintal a lot saves on the truck when it rides with a village load of `load_qtl` to the same buyer,
+    against hiring the truck alone. Never negative: a load no bigger than the lot saves nothing."""
+    if load_qtl <= quantity_qtl:
+        return 0.0
+    return max(0.0, transport_per_qtl(distance_km, quantity_qtl) - transport_per_qtl(distance_km, quantity_qtl, load_qtl))

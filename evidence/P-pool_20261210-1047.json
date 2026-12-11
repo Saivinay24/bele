@@ -1,0 +1,77 @@
+{
+  "what": "P-pool: what a village load saves on the truck, from the product's own cost model.\n\nA lot that hires a truck alone pays the minimum fare. Lots of the same crop from one village cluster that go to the\nsame buyer ride together and split the trip by weight (`domain/pooling.py`, tested in `tests/test_agent.py`). This\nscript reports the saving per quintal for 20 quintal lots at the distances in the Davangere cluster. It is arithmetic\non our truck-cost constants (tagged [assumed] in `constants.py`), not a field measurement, and it makes no claim that\nbuyers bid more for a bigger load.",
+  "lot_qtl": 20.0,
+  "truck_capacity_qtl": 70.0,
+  "truck_min_fare": 1500.0,
+  "truck_cost_per_km": 32.0,
+  "home_village_near": "Davangere",
+  "rows": [
+    {
+      "buyer_at": "Davangere",
+      "km": 15.0,
+      "solo_rs_per_qtl": 75.0,
+      "saving_2_lots_rs_per_qtl": 37.5,
+      "saving_2_lots_rs_per_lot": 750,
+      "saving_3_lots_rs_per_qtl": 50.0,
+      "saving_3_lots_rs_per_lot": 1000
+    },
+    {
+      "buyer_at": "Harihara",
+      "km": 32.6,
+      "solo_rs_per_qtl": 75.0,
+      "saving_2_lots_rs_per_qtl": 37.5,
+      "saving_2_lots_rs_per_lot": 750,
+      "saving_3_lots_rs_per_qtl": 50.0,
+      "saving_3_lots_rs_per_lot": 1000
+    },
+    {
+      "buyer_at": "Honnali",
+      "km": 65.4,
+      "solo_rs_per_qtl": 104.6,
+      "saving_2_lots_rs_per_qtl": 52.3,
+      "saving_2_lots_rs_per_lot": 1046,
+      "saving_3_lots_rs_per_qtl": 69.8,
+      "saving_3_lots_rs_per_lot": 1395
+    },
+    {
+      "buyer_at": "Shimoga",
+      "km": 106.8,
+      "solo_rs_per_qtl": 170.9,
+      "saving_2_lots_rs_per_qtl": 85.4,
+      "saving_2_lots_rs_per_lot": 1709,
+      "saving_3_lots_rs_per_qtl": 113.9,
+      "saving_3_lots_rs_per_lot": 2278
+    },
+    {
+      "buyer_at": "Shikaripura",
+      "km": 100.0,
+      "solo_rs_per_qtl": 160.0,
+      "saving_2_lots_rs_per_qtl": 80.0,
+      "saving_2_lots_rs_per_lot": 1600,
+      "saving_3_lots_rs_per_qtl": 106.7,
+      "saving_3_lots_rs_per_lot": 2133
+    },
+    {
+      "buyer_at": "H.B. Halli",
+      "km": 106.0,
+      "solo_rs_per_qtl": 169.6,
+      "saving_2_lots_rs_per_qtl": 84.8,
+      "saving_2_lots_rs_per_lot": 1696,
+      "saving_3_lots_rs_per_qtl": 113.1,
+      "saving_3_lots_rs_per_lot": 2261
+    },
+    {
+      "buyer_at": "Harappana Halli",
+      "km": 62.8,
+      "solo_rs_per_qtl": 100.5,
+      "saving_2_lots_rs_per_qtl": 50.2,
+      "saving_2_lots_rs_per_lot": 1005,
+      "saving_3_lots_rs_per_qtl": 67.0,
+      "saving_3_lots_rs_per_lot": 1340
+    }
+  ],
+  "headline": {
+    "at_home_mandi_3_lots_rs_per_qtl": 50.0,
+    "at_home_mandi_3_lots_rs_per_lot": 1000
+  }
+}

@@ -16,13 +16,16 @@ from bele import constants as C
 class Gate(StrEnum):
     RECORD_DUES = "record_dues"  # personal data: what the farmer owes and to whom
     SHARE_LOT = "share_lot"  # personal data leaves to buyers (crop, qty, area only)
+    TELL_TRADER = "tell_trader"  # personal data: the lender learns the farmer is taking bids, and the best price
     ACCEPT_SALE = "accept_sale"  # legal commitment + money
     STORE_AND_PLEDGE = "store_and_pledge"  # warehouse + loan (money, legal)
     RELEASE_PAYOUT = "release_payout"  # money moves to trader / farmer
 
 
 NEEDS_OPERATOR_COSIGN = {Gate.STORE_AND_PLEDGE}
-"""[ours] A loan is a legal commitment the farmer may not fully read; the JanAI Cafe operator co-signs."""
+"""[ours] A loan is a legal commitment the farmer may not fully read. The JanAI Cafe operator signs as a WITNESS
+that the terms were read to the farmer in Kannada and that he agreed. It is not a guarantee: the operator
+carries no liability for repayment, and he can only sign after the farmer's own yes."""
 
 
 @dataclass(frozen=True)
@@ -76,6 +79,8 @@ def check(
         if stale:
             return Decision(False, "approval was for a different amount")
         return Decision(False, "no farmer approval for this action")
-    if gate in NEEDS_OPERATOR_COSIGN and not any(matches(a, "operator") for a in approvals):
-        return Decision(False, "loan needs the JanAI Cafe operator's co-sign")
+    if gate in NEEDS_OPERATOR_COSIGN:
+        first_yes = min(a.at for a in farmer)
+        if not any(matches(a, "operator") and a.at >= first_yes for a in approvals):
+            return Decision(False, "loan needs the JanAI Cafe operator to witness it, after the farmer's yes")
     return Decision(True, "approved")

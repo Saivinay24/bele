@@ -99,6 +99,35 @@ buyers = Table(
 )
 
 
+farmers = Table(
+    "farmers", meta,
+    Column("farmer_id", String, primary_key=True),  # keyed hash of the mobile number; the number itself is not kept
+    Column("name", String, nullable=False),  # the name on the bank account money is paid to; read back on the slip
+    Column("phone_last4", String, nullable=False),
+    Column("created_at", DateTime, nullable=False),
+)
+
+otps = Table(
+    "otps", meta,
+    Column("farmer_id", String, primary_key=True),
+    Column("code_hash", String, nullable=False),
+    Column("expires_at", DateTime, nullable=False),
+    Column("tries", Integer, nullable=False, default=0),
+)
+
+claims = Table(
+    "claims", meta,
+    Column("id", Integer, primary_key=True, autoincrement=True),
+    Column("farmer_id", String, nullable=False, index=True),
+    Column("trader_id", String, nullable=False),
+    Column("trader_name", String, nullable=False),
+    Column("total_rupees", Integer, nullable=False),
+    Column("recorded_by", String, nullable=False),
+    Column("created_at", DateTime, nullable=False),
+    Column("open", Boolean, nullable=False, default=True),
+)
+
+
 class ServerStore:
     """Small server-side records next to the case events: settings (the signing secret, the demo clock offset)
     and the buyers the Cafe has onboarded. Same database as the cases, so a restart keeps all of it."""
@@ -126,6 +155,50 @@ class ServerStore:
     def buyer(self, buyer_id: str) -> dict | None:
         with self.engine.connect() as c:
             r = c.execute(select(buyers).where(buyers.c.buyer_id == buyer_id)).first()
+        return dict(r._mapping) if r else None
+
+    # ---- farmers: a number proved by a one-time code, and the name money is paid to
+    def farmer(self, farmer_id: str) -> dict | None:
+        with self.engine.connect() as c:
+            r = c.execute(select(farmers).where(farmers.c.farmer_id == farmer_id)).first()
+        return dict(r._mapping) if r else None
+
+    def save_farmer(self, farmer_id: str, name: str, last4: str, at: datetime) -> None:
+        with self.engine.begin() as c:
+            if c.execute(select(farmers.c.farmer_id).where(farmers.c.farmer_id == farmer_id)).first():
+                c.execute(farmers.update().where(farmers.c.farmer_id == farmer_id).values(name=name))
+            else:
+                c.execute(farmers.insert().values(farmer_id=farmer_id, name=name, phone_last4=last4, created_at=at))
+
+    def put_otp(self, farmer_id: str, code_hash: str, expires_at: datetime) -> None:
+        with self.engine.begin() as c:
+            c.execute(otps.delete().where(otps.c.farmer_id == farmer_id))
+            c.execute(otps.insert().values(farmer_id=farmer_id, code_hash=code_hash, expires_at=expires_at, tries=0))
+
+    def try_otp(self, farmer_id: str, code_hash: str, now: datetime, max_tries: int) -> str:
+        """'ok' (and the code is used up), 'wrong', 'expired' or 'locked'. Every try counts."""
+        with self.engine.begin() as c:
+            r = c.execute(select(otps).where(otps.c.farmer_id == farmer_id)).first()
+            if r is None or now > r.expires_at:
+                return "expired"
+            if r.tries >= max_tries:
+                return "locked"
+            if r.code_hash != code_hash:
+                c.execute(otps.update().where(otps.c.farmer_id == farmer_id).values(tries=r.tries + 1))
+                return "wrong"
+            c.execute(otps.delete().where(otps.c.farmer_id == farmer_id))
+            return "ok"
+
+    # ---- a lender's claim, lodged through the Cafe, to be put to the farmer when he lists
+    def add_claim(self, farmer_id: str, trader_id: str, trader_name: str, total_rupees: int, by: str, at: datetime) -> None:
+        with self.engine.begin() as c:
+            c.execute(claims.insert().values(farmer_id=farmer_id, trader_id=trader_id, trader_name=trader_name,
+                                             total_rupees=total_rupees, recorded_by=by, created_at=at, open=True))
+
+    def open_claim(self, farmer_id: str) -> dict | None:
+        with self.engine.connect() as c:
+            r = c.execute(select(claims).where(claims.c.farmer_id == farmer_id, claims.c.open.is_(True))
+                          .order_by(claims.c.id.desc())).first()
         return dict(r._mapping) if r else None
 
     def buyer_by_name(self, name: str) -> dict | None:

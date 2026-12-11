@@ -2,23 +2,24 @@ import { CROP_EN, CROP_KN, rs, rsPaise, type Case, type Ranked } from './api'
 import { Shield, Truck } from './icons'
 
 const STEPS: { key: string; label: string; states: string[] }[] = [
-  { key: 'heard', label: 'Heard and agreed', states: ['draft'] },
+  { key: 'heard', label: 'Heard and agreed', states: ['draft', 'ask_trader', 'dues_dispute'] },
   { key: 'bids', label: 'Buyers bid', states: ['bidding', 'match_window'] },
   { key: 'choice', label: 'Farmer chooses', states: ['awaiting_farmer'] },
+  { key: 'funds', label: 'Buyer pays in', states: ['awaiting_funds'] },
   { key: 'move', label: 'Truck or warehouse', states: ['sell_arranging', 'store_arranging', 'stored'] },
-  { key: 'money', label: 'Money settled', states: ['settling', 'awaiting_payout_ok', 'awaiting_loan_payout_ok'] },
+  { key: 'money', label: 'Slip and his yes', states: ['settling', 'awaiting_payout_ok', 'awaiting_loan_payout_ok'] },
   { key: 'paid', label: 'Paid', states: ['paid'] },
 ]
 
 const DEDUCTION_LABEL: Record<string, string> = {
-  transport: 'Truck', commission: 'Commission', weighment: 'Weighing loss', waiting_for_payment: 'Waiting for payment', spoilage_on_road: 'Spoilage',
+  transport: 'Truck', commission: 'Commission', weighment: 'Weighing loss', waiting_for_payment: 'Waiting for payment', spoilage_on_road: 'Spoilage on the road', spoilage_while_waiting: 'Spoilage while waiting',
 }
 
 export default function CaseFile({ c }: { c: Case | null }) {
   if (!c) return (
     <section className="casefile empty">
       <h1>Every rupee, before he says yes.</h1>
-      <p>When a farmer lists a lot, this is where you watch Bele work: buyers bidding, the trader he owes getting a last look, the price range for waiting, and the exact slip of who gets paid what.</p>
+      <p>When a farmer lists a lot, this is where you watch Bele work: his debt read back and confirmed, buyers bidding, the buyer's money in before any truck, the crop weighed at his gate, and the exact slip of who gets paid what.</p>
       <p className="muted">Speak a voice note on the phone, or use the sample farmer.</p>
     </section>
   )
@@ -39,7 +40,8 @@ export default function CaseFile({ c }: { c: Case | null }) {
             <div className={'dues-card' + (cleared ? ' cleared' : '')}>
               <div className="muted">{cleared ? `Paid to ${c.dues.trader_name}` : `Owes ${c.dues.trader_name}`}</div>
               <b>{cleared ? rsPaise(traderPaid) : rs(c.dues.principal_rupees)}</b>
-              <div className="muted">{cleared ? 'cleared with interest, before the farmer' : `${c.dues.rate_pa != null ? `${Math.round(c.dues.rate_pa * 100)}% a year` : 'rate not stated'} · ${c.dues.days_outstanding} days`}</div>
+              <div className="muted">{cleared ? 'paid before the farmer' : c.dues.agreed_total_rupees != null ? 'total agreed after the lender disputed it' : `${c.dues.rate_pa != null ? `₹${Math.round(c.dues.rate_pa * 10000 / 12) / 100} per 100 a month` : 'rate not said: ₹2 per 100 a month used, read back to him'} · ${Math.round(c.dues.days_outstanding / 3) / 10} months`}</div>
+              <div className="muted">{c.last_look === 'allowed' ? (c.trader_dues?.agrees ? 'lender told, figure confirmed by him' : c.trader_dues ? `lender told; his book says ₹${(c.trader_dues.total_paise / 100).toLocaleString('en-IN')}` : 'lender may be told') : c.last_look === 'declined' ? 'farmer said: do not tell the lender' : 'lender not contacted'}{c.trader_receipt ? ` · receipt: ${c.trader_receipt.acknowledged ? c.trader_receipt.kind + ' payment' : 'not yet acknowledged, bank ref ' + c.trader_receipt.utr}` : ''}</div>
             </div>
           )
         })()}
@@ -54,6 +56,11 @@ export default function CaseFile({ c }: { c: Case | null }) {
       </ol>
       {c.state === 'stopped' && <div className="stopped">Bele stopped and handed this back: {c.stop_reason}</div>}
       {c.state === 'stored' && <div className="note">Crop is in the warehouse and the trader is cleared. Bele will re-list it when the price is right.</div>}
+      {c.assisted_by && <div className="note">Listed on the JanAI Cafe's device ({c.assisted_by}). Every yes still came from the farmer's own key, issued to his verified number.</div>}
+      {c.state === 'awaiting_funds' && <div className="note">Sale agreed. No truck is booked until the buyer's money is in settlement{c.funds?.due_at ? ` (he promised it by ${new Date(c.funds.due_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })})` : ''}. The crop is still on the farm and the farmer can cancel.</div>}
+      {c.payout_held && <div className="stopped">The farmer said no at the slip. The money is held in settlement, nobody has been paid, and the Cafe has been told.</div>}
+      {c.recommendation?.village_load && <div className="note load">Village load: {c.recommendation.village_load.lots} lots of this crop from his village cluster are on offer together, {c.recommendation.village_load.quantity_qtl} quintal in all. Buyers were told the size of the load, not who is in it. If the lots ride one truck to {c.recommendation.village_load.buyer_name}, his truck costs ₹{(c.recommendation.village_load.shared_truck_gain_paise / 100).toLocaleString('en-IN')} less than the ₹{(c.recommendation.village_load.truck_paise / 100).toLocaleString('en-IN')} he was told, and that much more reaches him. Each farmer still chooses alone.</div>}
+      {c.recommendation?.trader_quote && <div className="note">His own trader quoted ₹{c.recommendation.trader_quote.trader_quote_per_qtl.toLocaleString('en-IN')} a quintal (₹{Math.round(c.recommendation.trader_quote.trader_quote_take_home_per_qtl).toLocaleString('en-IN')} in hand after his trip). Best offer here leaves ₹{Math.round(c.recommendation.trader_quote.best_take_home_per_qtl).toLocaleString('en-IN')}: a gap of ₹{Math.round(c.recommendation.trader_quote.gap_per_qtl)} a quintal. Logged per lot; this is how the cost of the debt tie gets measured. The bids here are simulated.</div>}
 
       {(c.state === 'bidding' || c.state === 'match_window') && <Bidding c={c} />}
       {c.ranking.length > 0 && <Ladder rows={c.ranking} qty={c.lot?.quantity_qtl ?? 0} />}
@@ -98,7 +105,7 @@ function Ladder({ rows, qty }: { rows: Ranked[]; qty: number }) {
     <div className="block">
       <div className="block-head">
         <h2>The take-home ladder</h2>
-        <span className="muted">Ranked by take-home: price minus the truck, the weighing loss and what waiting for payment costs him. The bold figure is the cash settlement pays him per quintal.</span>
+        <span className="muted">Ranked by take-home: price minus the truck, the weighing loss and what waiting for payment costs him. The bold figure is the cash per quintal after the truck; what reaches his hand after his lender is on his phone and in the line below.</span>
       </div>
       <div className="ladder">
         {top.map((r, i) => {
@@ -127,7 +134,7 @@ function Ladder({ rows, qty }: { rows: Ranked[]; qty: number }) {
       <div className="legend">
         <span><i className="sw keep" />Reaches the farmer</span>
         {['transport', 'commission', 'weighment', 'waiting_for_payment'].map((k) => <span key={k}><i className={'sw ' + k} />{DEDUCTION_LABEL[k]}</span>)}
-        <span className="muted">Scale starts at {rs(floor)}. Best option pays {rs((top[0].cash_paise ?? top[0].net_per_qtl * qty * 100) / 100)} for the lot.</span>
+        <span className="muted">Scale starts at {rs(floor)}. Best option: {rs((top[0].cash_paise ?? top[0].net_per_qtl * qty * 100) / 100)} for the lot after the truck{top[0].to_trader_paise || top[0].to_bank_paise ? `, ${rs(((top[0].to_trader_paise ?? 0) + (top[0].to_bank_paise ?? 0)) / 100)} to his lender first, ${rs((top[0].in_hand_paise ?? 0) / 100)} in his hand` : ''}.</span>
       </div>
     </div>
   )
@@ -182,7 +189,9 @@ function Slip({ s, truck }: { s: any; truck: any }) {
       </div>
       <table>
         <tbody>
-          <tr><td>Buyer paid</td><td className="num">{rsPaise(s.gross_paise)}</td><td className="muted">UTR {s.utr}</td></tr>
+          {s.declared_gross_paise != null && s.buyer_refund_paise > 0 && <tr><td>Buyer paid in before the truck</td><td className="num">{rsPaise(s.declared_gross_paise)}</td><td className="muted">for the quantity the farmer said</td></tr>}
+          {s.buyer_refund_paise > 0 && <tr><td>Back to the buyer</td><td className="num">{rsPaise(s.buyer_refund_paise)}</td><td className="muted">weighed {s.weighed_qtl} of {s.declared_qtl} quintal{s.moisture_cut_pct ? `, moisture cut ${Math.round(s.moisture_cut_pct * 1000) / 10}% by the table shown before bidding` : ''}</td></tr>}
+          <tr><td>Sale value</td><td className="num">{rsPaise(s.gross_paise)}</td><td className="muted">weighed at the farm gate; money was in before the truck</td></tr>
           {s.payouts.map((p: any, i: number) => (
             <tr key={i} className={p.to === 'farmer' ? 'farmer' : ''}>
               <td>{p.to === 'farmer' ? 'To the farmer' : p.to === 'trader:lender' ? 'Warehouse loan repaid to the bank' : p.to.startsWith('trader') ? 'To the trader he owes' : p.to.startsWith('transport') ? 'To the truck' : p.to}</td>
@@ -190,6 +199,8 @@ function Slip({ s, truck }: { s: any; truck: any }) {
             </tr>
           ))}
           {s.dues_carried_forward_paise > 0 && <tr><td>Dues still owed</td><td className="num">{rsPaise(s.dues_carried_forward_paise)}</td><td className="muted">carried forward, told to the farmer first</td></tr>}
+          {s.disputed_by_lender_paise > 0 && <tr><td>Claimed by the lender, disputed</td><td className="num">{rsPaise(s.disputed_by_lender_paise)}</td><td className="muted">not paid by Bele; between the farmer and him</td></tr>}
+          {s.told_in_hand_paise != null && s.told_in_hand_paise !== s.farmer_paise && <tr><td>He was told when he chose</td><td className="num">{rsPaise(s.told_in_hand_paise)}</td><td className="muted">the difference is the weighing and moisture above, read to him before his yes</td></tr>}
         </tbody>
       </table>
       {truck && <p className="muted"><Truck size={14} /> {truck.vehicle}{truck.shared_with?.length ? `, shared with ${truck.shared_with.length} other lot(s)` : ''}</p>}

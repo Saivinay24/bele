@@ -30,8 +30,10 @@ COMMISSION_PCT_FARMER = 0.0
 Configurable per market because fruit and vegetable yards in the south often deduct it from the farmer."""
 
 TIED_SALE_DISCOUNT = 0.07
-"""[research] How far below the open market a trader who advanced inputs typically quotes the farmer he has tied
-(design/04: 5 to 10% hidden discount). Used only as the simulated trader's opening quote."""
+"""[assumed, simulation only] How far below the open market the simulated lender quotes a farmer he has tied.
+No public dataset measures this per lot (research/01_problem_evidence.md), so it is NOT evidence of anything. It
+is used only as the simulated lender's opening quote when the farmer did not say what he was quoted. The real
+figure is what `Lot.trader_quote_per_qtl` collects, lot by lot."""
 
 WEIGHMENT_LOSS_PCT = 0.01
 """[assumed] Weighment and handling deduction at pickup (1%). Field visit to confirm."""
@@ -80,6 +82,27 @@ CROPS: dict[str, CropProfile] = {
 MATCH_WINDOW_MINUTES = 120
 """[research] design/04: the trader who advanced inputs gets a 2 hour last look."""
 
+LAST_LOOK_BEAT_PER_QTL = 10.0
+"""[ours] The lender's last look is not a free match. To take the lot he must leave the farmer at least this much
+more per quintal than the best open bid does. A straight match lets him see the market for nothing and teaches
+outside buyers to stay away; a beat pays the farmer for the look. Rs 10 is one bid increment; to agree with
+buyers and lenders before a pilot."""
+
+BUYER_FEE_PER_QTL = 5.0
+"""[assumed] What the winning buyer pays Bele per quintal he wins (docs/BUSINESS.md). Shown on every lot before he
+bids, so it is priced into the bid and never taken from the farmer. Not charged in the prototype's settlement."""
+
+GATE_TOLERANCE_WEIGHT_PCT = 0.005
+GATE_TOLERANCE_MOISTURE_POINTS = 1.0
+"""[assumed] How far the buyer's own reading at his gate may differ from the farm-gate reading before it counts as
+a dispute: half a percent of weight, one point of moisture. Inside this, the farm-gate reading stands. Outside it,
+the sample sealed at loading goes to the yard laboratory through the Cafe; the farm-gate reading is what the slip
+pays meanwhile. Placeholders to agree with buyers before a pilot."""
+
+NO_PAYIN_COOLDOWN_DAYS = 30
+"""[ours] A buyer who wins a lot and never pays in is not invited to bid for this many days. Winning costs nothing
+until he pays, so without this a bid would be a free option on the farmer's crop."""
+
 MIN_BIDS_TO_RANK = 2
 """[ours] With fewer than two firm bids there is no market signal; the agent widens the invite radius."""
 
@@ -96,8 +119,32 @@ MAX_RECOVERY_ATTEMPTS = 3
 """[ours] After 3 failed recoveries (buyers backing out, trucks cancelling) the agent stops and asks the farmer."""
 
 PAYMENT_CHASE_HOURS = (2, 24, 48)
-"""[ours] Hours after pickup at which the agent reminds a late payer (one reminder each), then escalates
-to the Cafe operator."""
+"""[ours] The buyer's money must be in the settlement account BEFORE a truck is booked. If it is not there on
+the day he promised, the agent reminds him this many hours later (one reminder each). After the last one the
+bid is dropped and the farmer hears the remaining offers. His crop never left the farm."""
+
+MOISTURE_BASE_PCT = {"maize": 14.0}
+"""[research] Moisture a bid is priced for. 14% is the maximum in the Government of India uniform (FAQ)
+specification for maize. Crops with no entry are sold on the declared grade with no moisture table."""
+
+MOISTURE_CUT_PER_POINT = 0.015
+"""[assumed] Price cut per percentage point of moisture above the base, read at pickup (1.5% of price per
+point). A placeholder to agree with buyers before a pilot; what matters is that the table is fixed and shown to
+buyers before they bid, so nobody can invent a deduction at the gate."""
+
+MOISTURE_REJECT_PCT = {"maize": 18.0}
+"""[assumed] Above this reading at pickup the lot is not loaded: the sale is cancelled, the buyer is refunded
+and the farmer is told to dry the crop and list again."""
+
+WEIGH_TOLERANCE_PCT = 0.02
+"""[ours] The buyer funds the declared quantity. If the weighed quantity at pickup is lower, the difference is
+refunded to the buyer and the slip is recomputed. More than this far below the declared quantity and the agent
+stops and asks the farmer first."""
+
+OTP_TTL_MINUTES = 10
+"""[ours] A one-time code sent to the farmer's number is valid for 10 minutes and 5 tries."""
+
+OTP_MAX_TRIES = 5
 
 BID_VALID_HOURS = 48
 """[ours] A sealed bid holds for 2 days after the round closes. After that the agent asks buyers again

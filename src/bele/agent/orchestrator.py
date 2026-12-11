@@ -20,7 +20,8 @@ from bele.agent import messages as MSG
 from bele.agent.case import TERMINAL, CaseView, DuesIn, Event, Lot, State, fold
 from bele.domain.approvals import Approval, Gate, check
 from bele.domain.decision import recommend
-from bele.domain.pooling import LotLeg, pool
+from bele.domain import records
+from bele.domain.pooling import LotLeg, pool, shared_truck_saving_per_qtl
 from bele.domain.ranking import Bid, rank_bids, take_home
 from bele.domain.settlement import Dues, Path, SettlementRefused, settle
 from bele.forecast.service import RangeProvider
@@ -98,18 +99,25 @@ class Agent:
 
     @staticmethod
     def _say(pair: tuple[str, str]) -> tuple[str, str, dict]:
-        return ("said", "agent", {"kn": pair[0], "en": pair[1]})
+        return ("said", "agent", {"kn": MSG.kn_names(pair[0]), "en": pair[1]})
 
     def _plan(self, v: CaseView) -> tuple[str, str, dict]:
         steps = {
-            State.DRAFT: ["get the farmer's consent", "invite nearby buyers", "rank sealed bids by take-home",
-                          "offer the trader a last look", "farmer chooses", "truck and settlement", "pay the farmer"],
-            State.BIDDING: ["close the sealed bid round", "rank by take-home", "trader's last look", "farmer chooses"],
-            State.MATCH_WINDOW: ["wait for the trader's answer", "read options to the farmer"],
-            State.AWAITING_FARMER: ["farmer chooses sell or store", "confirm buyer", "book truck or warehouse"],
-            State.SELL_ARRANGING: ["pickup and weighment", "buyer pays into settlement", "read the slip", "pay out"],
-            State.SETTLING: ["collect buyer payment (chase if late)", "read the slip", "pay out"],
-            State.AWAITING_PAYOUT_OK: ["farmer approves the slip", "trader first, then farmer"],
+            State.DRAFT: ["read the lot and the debt back, get the farmer's yes", "ask before telling the lender",
+                          "invite nearby buyers", "rank sealed bids by what reaches his hand", "farmer chooses, then confirms",
+                          "buyer's money in before any truck", "weigh, slip, pay"],
+            State.ASK_TRADER: ["farmer says whether the lender may be told", "lender confirms the figure",
+                               "invite nearby buyers"],
+            State.DUES_DISPUTE: ["farmer decides which figure is paid", "invite nearby buyers"],
+            State.BIDDING: ["close the sealed bid round", "rank by what reaches his hand", "lender's last look if allowed",
+                            "farmer chooses"],
+            State.MATCH_WINDOW: ["wait for the lender's answer", "read the best offer to the farmer"],
+            State.AWAITING_FARMER: ["farmer names an offer or storage", "farmer confirms it", "buyer pays in, then truck"],
+            State.AWAITING_FUNDS: ["wait for the buyer's money in settlement", "remind him if late, drop him if he does not pay",
+                                   "book the truck only after the money is in"],
+            State.SELL_ARRANGING: ["weigh and read moisture at the farm gate", "load", "read the slip", "pay out"],
+            State.SETTLING: ["draw up the slip on the weighed quantity", "read the slip", "pay out"],
+            State.AWAITING_PAYOUT_OK: ["farmer approves the slip", "lender first, then farmer", "lender's receipt"],
             State.STORE_ARRANGING: ["warehouse receipt", "pledge loan", "clear the trader from the loan"],
             State.AWAITING_LOAN_PAYOUT_OK: ["farmer approves the loan payout", "trader cleared first"],
             State.STORED: ["watch the price range", "re-auction when the price is right", "repay the loan from the sale"],
@@ -130,15 +138,30 @@ class Agent:
 
     # ------------------------------------------------------------------ inputs from people
 
-    def new_case(self, farmer_id: str, lot: Lot, dues: DuesIn | None, utterance: str = "") -> str:
+    def new_case(self, farmer_id: str, lot: Lot, dues: DuesIn | None, utterance: str = "",
+                 assisted_by: str | None = None, payee_name: str | None = None) -> str:
         case_id = "L" + self._new_id()
+        if self._ids:  # repeatable ids (tests, the stage demo): after a restart on the same database, skip ids already used
+            taken = {c[0] for c in self.store.list_cases()}
+            while case_id in taken:
+                case_id = "L" + self._new_id()
         self.store.create(case_id, farmer_id, self.clock.now())
         v = fold(case_id, farmer_id, [])
-        trader = dues.trader_name if dues else None
         v = self._emit(v, ("lot_drafted", "farmer", {"lot": lot.model_dump(), "dues": dues.model_dump() if dues else None,
-                                                     "utterance": utterance}))
-        self._emit(v, self._plan(v), self._say(MSG.ask_consent(lot.crop, lot.quantity_qtl, dues is not None, trader)))
+                                                     "utterance": utterance, "assisted_by": assisted_by,
+                                                     "payee_name": payee_name}))
+        self._emit(v, self._plan(v), self._say(MSG.ask_consent(lot, dues, self._trader_dues(dues) if dues else None)))
         return case_id
+
+    @staticmethod
+    def _trader_dues(d: DuesIn) -> Dues:
+        """The lender's dues as they will be settled. Either the figure the farmer stated (principal, rate and
+        days; the rate defaults to the lower usual one and is read back to him), or a total he accepted after
+        the lender disputed it, on which Bele computes nothing further."""
+        if d.agreed_total_rupees is not None:
+            return Dues(d.trader_id, int(round(d.agreed_total_rupees)) * 100, 0.0, 0)
+        rate = d.rate_pa if d.rate_pa is not None else C.DEFAULT_TRADER_RATE_PA
+        return Dues(d.trader_id, _paise(d.principal_rupees), rate, d.days_outstanding)
 
     def approve(self, case_id: str, gate: Gate, amount_paise: int | None, by: str, channel: str,
                 utterance: str = "") -> str:
@@ -189,6 +212,103 @@ class Agent:
             return self._emit(v, *used, ("farmer_chose", "farmer", {"action": "store"}))
         raise ValueError(action)
 
+    def pick(self, case_id: str, action: str, bid_id: str | None = None) -> CaseView:
+        """Step one of two. The farmer names an offer (or storage); nothing is committed. The agent reads back
+        the buyer, what reaches his hand and when, and asks for a yes to exactly that."""
+        v = self.view(case_id)
+        if v.state != State.AWAITING_FARMER or v.chosen:
+            raise ValueError(f"not waiting for a choice (state {v.state})")
+        if action == "sell":
+            row = next((r for r in v.ranking if r["bid_id"] == bid_id), None)
+            if row is None:
+                raise ValueError("unknown option")
+            if self._offers_expired(v):
+                raise ValueError("these offers are more than 2 days old; Bele is asking buyers again")
+            trader = v.dues.trader_name if v.dues else None
+            return self._emit(v, ("farmer_picked", "farmer", {"action": "sell", "bid_id": bid_id}),
+                              self._say(MSG.confirm_sale(row, trader, v.lot.quantity_qtl)))
+        if action == "store":
+            if not (v.recommendation and v.recommendation.get("store_available")):
+                raise ValueError("storage is not available for this lot")
+            loan = self._loan_paise(v)
+            d = self._dues_for_settlement(v)
+            owed = d.total_paise if d else 0
+            return self._emit(v, ("farmer_picked", "farmer", {"action": "store"}),
+                              self._say(MSG.confirm_store(loan / 100, v.dues.trader_name if v.dues else None,
+                                                          min(owed, loan) / 100, max(0, loan - owed) / 100,
+                                                          C.WAREHOUSE_LOAN_RATE_PA)))
+        raise ValueError(action)
+
+    def clear_pick(self, case_id: str) -> CaseView:
+        v = self.view(case_id)
+        if not v.picked:
+            return v
+        return self._emit(v, ("pick_cleared", "farmer", {}))
+
+    def decline_last_look(self, case_id: str, words: str = "ಬೇಡ", channel: str = "tap") -> CaseView:
+        """The farmer's no to telling his lender. A valid answer: nobody contacts the lender, there is no last
+        look, and he is still paid first from the sale."""
+        v = self.view(case_id)
+        if v.state != State.ASK_TRADER or v.last_look is not None:
+            raise ValueError("not waiting for that answer")
+        return self._emit(v, ("said", "farmer", {"kn": words, "en": "farmer said no", "channel": channel}),
+                          ("last_look_answer", "farmer", {"allowed": False}),
+                          self._say(MSG.last_look_skipped(v.dues.trader_name)))
+
+    def settle_dues_dispute(self, case_id: str, choice: str) -> CaseView:
+        """The lender's book shows more than the farmer said. Only the farmer decides which figure the sale
+        pays: "mine" keeps his figure and writes the difference on the slip as disputed, not paid; "his" pays
+        the lender's total and computes nothing more. Needs a fresh RECORD_DUES yes."""
+        v = self.view(case_id)
+        if v.state != State.DUES_DISPUTE or (v.trader_dues or {}).get("settled"):
+            raise ValueError("no dues dispute is waiting")
+        if choice not in ("mine", "his"):
+            raise ValueError("choose 'mine' or 'his'")
+        v, used = self._use_approval(v, Gate.RECORD_DUES, None)
+        his = int(v.trader_dues["total_paise"])
+        mine = self._trader_dues(v.dues).total_paise
+        if choice == "his":
+            dues = v.dues.model_copy(update={"agreed_total_rupees": his / 100, "disputed_rupees": 0.0})
+        else:
+            dues = v.dues.model_copy(update={"disputed_rupees": max(0, his - mine) / 100})
+        return self._emit(v, *used, ("dues_dispute_settled", "farmer", {"choice": choice, "dues": dues.model_dump()}),
+                          self._say(MSG.dues_dispute_settled(dues.trader_name, choice, (his if choice == "his" else mine) / 100,
+                                                             dues.disputed_rupees)))
+
+    def hold_payout(self, case_id: str, words: str = "ಬೇಡ", channel: str = "tap") -> CaseView:
+        """A no at the slip. The money stays in settlement, nobody is paid, the Cafe is told, and the farmer can
+        still say yes later. It is never released without him."""
+        v = self.view(case_id)
+        if v.state not in (State.AWAITING_PAYOUT_OK, State.AWAITING_LOAN_PAYOUT_OK):
+            raise ValueError("no payout is waiting")
+        return self._emit(v, ("said", "farmer", {"kn": words, "en": "farmer said no", "channel": channel}),
+                          ("payout_held", "agent", {"why": "farmer said no at the slip", "cafe_told": True}),
+                          self._say(MSG.payout_held()))
+
+    def cancel_sale(self, case_id: str) -> CaseView:
+        """Undo, until the truck is loaded. The buyer is refunded if he had paid in, the truck is released, and
+        the farmer is back at his offers. A truck already shared with a neighbour is not unpicked by code: the
+        Cafe handles that one by phone."""
+        v = self.view(case_id)
+        if v.state not in (State.AWAITING_FUNDS, State.SELL_ARRANGING) or not v.chosen:
+            raise ValueError("nothing to cancel: the crop is either not sold yet or already loaded")
+        if v.truck and v.truck.get("shared_with"):
+            raise ValueError("this truck is shared with a neighbour; call the JanAI Cafe to cancel")
+        bid = next(r for r in v.ranking if r["bid_id"] == v.chosen["bid_id"])
+        items: list = []
+        if v.funds and v.funds.get("received"):
+            items.append(("funds_refunded", "system:settlement", {"amount_paise": v.funds["amount_paise"],
+                                                                 "to": f"buyer:{bid['buyer_id']}"}, True))
+        if v.truck:
+            items.append(("truck_released", "agent", {"booking_id": v.truck.get("booking_id")}, True))
+        items += [("sale_cancelled", "farmer", {"bid_id": bid["bid_id"]}), self._say(MSG.sale_cancelled(bid["buyer_name"]))]
+        v = self._emit(v, *items)
+        if self._offers_expired(v):
+            return v  # the other offers are more than two days old: the next step asks buyers again
+        who = None if self._from_storage(v) else (v.dues.trader_name if v.dues else None)
+        return self._emit(v, self._say(MSG.options(v.ranking, None, None, v.lot.reserve_price_per_qtl, who)),
+                          self._plan(v))
+
     def relist_from_storage(self, case_id: str) -> CaseView:
         v = self.view(case_id)
         if v.state != State.STORED:
@@ -209,8 +329,10 @@ class Agent:
     def step(self, case_id: str) -> CaseView:
         v = self.view(case_id)
         handler = {
-            State.DRAFT: self._on_draft, State.BIDDING: self._on_bidding, State.MATCH_WINDOW: self._on_match,
-            State.AWAITING_FARMER: self._on_awaiting_farmer, State.SELL_ARRANGING: self._on_sell_arranging,
+            State.DRAFT: self._on_draft, State.ASK_TRADER: self._on_ask_trader,
+            State.DUES_DISPUTE: self._on_dues_dispute, State.BIDDING: self._on_bidding, State.MATCH_WINDOW: self._on_match,
+            State.AWAITING_FARMER: self._on_awaiting_farmer, State.AWAITING_FUNDS: self._on_awaiting_funds,
+            State.SELL_ARRANGING: self._on_sell_arranging,
             State.SETTLING: self._on_settling, State.AWAITING_PAYOUT_OK: self._on_payout_ok,
             State.STORE_ARRANGING: self._on_store_arranging, State.AWAITING_LOAN_PAYOUT_OK: self._on_loan_payout_ok,
         }.get(v.state)
@@ -230,19 +352,101 @@ class Agent:
             _, used2 = self._use_approval(v, Gate.RECORD_DUES, None)
             items += used2 + [("dues_recorded", "agent", {"dues": v.dues.model_dump()})]
         v = self._emit(v, *items)
+        if v.dues:
+            # telling the lender is its own question: he learns the farmer is taking bids, and later the best
+            # price. Nobody contacts him before the farmer answers.
+            return self._emit(v, ("trader_asked", "agent", {"trader_id": v.dues.trader_id}),
+                              self._say(MSG.ask_tell_trader(v.dues.trader_name)),
+                              self._plan(v.model_copy(update={"state": State.ASK_TRADER})))
         return self._invite(v, 1)
+
+    def _on_ask_trader(self, v: CaseView) -> CaseView:
+        if v.last_look is None:
+            v, used = self._use_approval(v, Gate.TELL_TRADER, None)
+            v = self._emit(v, *used, ("last_look_answer", "farmer", {"allowed": True}))
+        if v.last_look == "allowed" and v.trader_dues is None:
+            d = self._trader_dues(v.dues)
+            ans = self.sys.trader.confirm_dues(v.case_id, v.dues.trader_id, d.total_paise)
+            v = self._emit(v, ("trader_dues_asked", "agent", {"trader_id": v.dues.trader_id, "total_paise": d.total_paise}, True),
+                           ("trader_dues_answer", f"trader:{v.dues.trader_id}", ans, True))
+            if not ans["agrees"]:
+                return self._emit(v, self._say(MSG.dues_dispute(v.dues.trader_name, d.total_paise / 100,
+                                                                ans["total_paise"] / 100)), self._plan(v))
+            v = self._emit(v, self._say(MSG.trader_agreed(v.dues.trader_name, d.total_paise / 100)))
+        return self._invite(v, 1)
+
+    def _on_dues_dispute(self, v: CaseView) -> CaseView:
+        if not (v.trader_dues or {}).get("settled"):
+            return v  # waiting for the farmer to decide which figure is paid
+        return self._invite(v, 1)
+
+    def _terms(self, v: CaseView) -> dict:
+        """What every invited buyer is told before he bids. Fixed terms, so nothing is invented at the gate."""
+        base = C.MOISTURE_BASE_PCT.get(v.lot.crop)
+        return {"pay_before_pickup": True, "weighed_at_farm_gate": True,
+                "moisture_base_pct": base, "moisture_cut_per_point": C.MOISTURE_CUT_PER_POINT if base else None,
+                "moisture_reject_pct": C.MOISTURE_REJECT_PCT.get(v.lot.crop),
+                "moisture_at_listing_pct": v.lot.moisture_pct, "grade": v.lot.grade,
+                # the same on every lot. Saying "a last look applies to THIS lot" would tell every buyer that this
+                # farmer owes a lender, which is the one thing they are never told. The rule is public; who it
+                # applies to is not
+                "last_look": {"possible_on_any_lot": True, "beat_by_per_qtl": C.LAST_LOOK_BEAT_PER_QTL},
+                "buyer_fee_per_qtl": C.BUYER_FEE_PER_QTL,
+                "gate_tolerance": {"weight_pct": C.GATE_TOLERANCE_WEIGHT_PCT * 100,
+                                   "moisture_points": C.GATE_TOLERANCE_MOISTURE_POINTS},
+                "no_payin_cooldown_days": C.NO_PAYIN_COOLDOWN_DAYS}
+
+    def all_views(self) -> list[CaseView]:
+        return [self.view(cid) for cid, _f, _at in self.store.list_cases()]
+
+    def views_of(self, farmer_id: str) -> list[CaseView]:
+        return [self.view(cid) for cid, f, _at in self.store.list_cases() if f == farmer_id]
+
+    def standing(self) -> dict[str, dict]:
+        """How every buyer has paid so far, read off the case files (domain/records.py)."""
+        return records.buyer_standing(self.all_views())
+
+    def _village_load(self, v: CaseView) -> dict | None:
+        """Neighbours' lots of the same crop from the same village cluster that are on offer at the same time.
+        Buyers are told the size of the load (never who is in it), because a full truck is worth coming for; the
+        farmer is told what the truck would cost him if the lots ride together. Each farmer still chooses alone."""
+        if not v.lot or self._from_storage(v):
+            return None
+        lots, qtl = 1, v.lot.quantity_qtl
+        for cid, _f, _at in self.store.list_cases():
+            if cid == v.case_id:
+                continue
+            o = self.view(cid)
+            if o.lot and o.lot.crop == v.lot.crop and o.lot.village_cluster == v.lot.village_cluster \
+                    and not self._from_storage(o) and (
+                        o.state in (State.BIDDING, State.MATCH_WINDOW, State.AWAITING_FARMER, State.AWAITING_FUNDS)
+                        # a neighbour who has already sold still counts until his truck is loaded
+                        or (o.state is State.SELL_ARRANGING and not (o.truck or {}).get("picked_up"))):
+                lots, qtl = lots + 1, qtl + o.lot.quantity_qtl
+        return {"lots": lots, "quantity_qtl": qtl} if lots > 1 else None
 
     def _invite(self, v: CaseView, round_no: int, from_storage: bool = False, reauction: bool = False,
                 widen: bool = False) -> CaseView:
         # every auction starts at the first ring and may widen once
         radius = C.INVITE_RADIUS_KM * (2 if widen else 1)
-        res = self.sys.network.invite(v.case_id, round_no, v.lot.crop, v.lot.quantity_qtl, v.lot.home_mandi, radius)
+        terms = self._terms(v)
+        load = None if from_storage else self._village_load(v)
+        if load:
+            terms["village_load"] = load
+        res = self.sys.network.invite(v.case_id, round_no, v.lot.crop, v.lot.quantity_qtl, v.lot.home_mandi, radius,
+                                      terms)
         closes = self.clock.now() + timedelta(minutes=C.BID_ROUND_MINUTES)
         items: list = [("bids_invited", "agent", {"round": round_no, "radius_km": radius, "invited": res["invited"],
                                                   "closes_at": closes.isoformat(), "from_storage": from_storage,
-                                                  "reauction": reauction,
+                                                  "reauction": reauction, "terms": terms,
                                                   "reference_source": res["reference_source"]}, True)]
+        # a buyer who won a lot and never paid in is not invited for a while: his bid is not put to the farmer
+        cooling = records.cooling_off(self.standing(), self.clock.now(), C.NO_PAYIN_COOLDOWN_DAYS)
         for b in res["bids"]:
+            if b["buyer_id"] in cooling:
+                items.append(("bid_not_invited", "agent", {"buyer_id": b["buyer_id"], "why": "won a lot and did not pay in",
+                                                           "cooldown_days": C.NO_PAYIN_COOLDOWN_DAYS}))
+                continue
             b = {**b, "distance_km": round(farm_to_mandi_km(v.lot.home_mandi, b["mandi"]), 1)}
             items.append(("bid_received", f"buyer:{b['buyer_id']}", b, True))
         items.append(self._say(MSG.bids_open(len(res["invited"]))))
@@ -253,24 +457,43 @@ class Agent:
         bids = [Bid(b["bid_id"], b["buyer_id"], b["buyer_kind"], b["price_per_qtl"], b["quantity_qtl"],
                     b["distance_km"], b["payment_delay_days"], b["pickup_by_buyer"]) for b in v.bids]
         meta = {b["bid_id"]: b for b in v.bids}
-        return [self._row(v, th, meta[th.bid.bid_id]) for th in rank_bids(bids, v.lot.crop, v.lot.quantity_qtl)]
+        load, standing = self._village_load(v), self.standing()
+        rows = [self._row(v, th, meta[th.bid.bid_id], load) for th in rank_bids(bids, v.lot.crop, v.lot.quantity_qtl)]
+        for r in rows:  # how this buyer has paid before, for the farmer's screen. It does not change the order
+            st = standing.get(r["buyer_id"])
+            r["buyer_standing"] = ({k: st[k] for k in ("won", "paid_on_time", "paid_late", "never_paid")} if st else None)
+        return rows
 
-    @staticmethod
-    def _row(v: CaseView, th, m: dict) -> dict:
+    def _row(self, v: CaseView, th, m: dict, load: dict | None = None) -> dict:
         """One option as the farmer hears it. Ranked by `net_per_qtl` (take-home, which also prices the wait for
-        payment and the weighing loss); `cash_paise` is the exact money settlement will pay out for the lot before
-        any dues, computed the same way settlement computes it, so what he is told is what he is paid."""
+        payment and the weighing loss). `cash_paise` is the sale after the truck; `in_hand_paise` is what reaches
+        HIM after the lender (or the bank, for a stored crop) is paid first. Both are computed the way settlement
+        computes them for the declared quantity, so what he is told at the moment he chooses is what he is paid,
+        unless the weighed quantity or the moisture read at pickup differ, and then the slip says by how much."""
         qty = min(th.bid.quantity_qtl, v.lot.quantity_qtl)
         gross = _paise(th.bid.price_per_qtl * qty)
         truck = 0 if th.bid.pickup_by_buyer else _whole_rupees_paise(th.transport_per_qtl * qty)
         cash = gross - truck - _paise(th.commission_per_qtl * qty)
         reserve = v.lot.reserve_price_per_qtl
+        d = self._dues_for_settlement(v)
+        owed = d.total_paise if d else 0
+        first = min(owed, cash)  # the lender, or the bank for a stored crop
+        left = cash - first
+        after_loan_owed = int((v.loan or {}).get("trader_still_owed_paise") or 0) if self._from_storage(v) else 0
+        after_loan = min(after_loan_owed, left)
+        to_bank = first if d and d.trader_id == "lender" else 0
         return {"bid_id": th.bid.bid_id, "buyer_id": th.bid.buyer_id, "buyer_name": m["buyer_name"],
                 "buyer_kind": m["buyer_kind"], "mandi": m["mandi"], "price_per_qtl": th.bid.price_per_qtl,
                 "quantity_qtl": qty, "net_per_qtl": round(th.net_per_qtl, 2), "cash_paise": cash,
+                "truck_paise": truck, "to_bank_paise": to_bank, "to_trader_paise": first - to_bank + after_loan,
+                "in_hand_paise": left - after_loan, "dues_left_paise": (owed - first) + (after_loan_owed - after_loan),
                 "cash_per_qtl": round(cash / 100 / qty, 2), "below_reserve": bool(reserve and th.bid.price_per_qtl < reserve),
                 "deductions": th.deductions, "payment_delay_days": th.bid.payment_delay_days,
                 "pickup_by_buyer": th.bid.pickup_by_buyer, "distance_km": th.bid.distance_km,
+                # what the truck costs him less if the village load rides together to this buyer. Not in the figure
+                # he is told: that stays the solo truck, so a shared truck can only ever pay him more than he heard
+                "shared_truck_gain_paise": (0 if th.bid.pickup_by_buyer or not load else _whole_rupees_paise(
+                    shared_truck_saving_per_qtl(th.bid.distance_km, qty, load["quantity_qtl"]) * qty)),
                 **({"is_match": True} if m.get("is_match") else {})}
 
     def _offers_expired(self, v: CaseView) -> bool:
@@ -285,7 +508,7 @@ class Agent:
         price = best["price_per_qtl"]
         for _ in range(200):
             th = take_home(Bid("m", "t", "trader", price, v.lot.quantity_qtl, km, 0), v.lot.crop, v.lot.quantity_qtl)
-            if th.net_per_qtl >= best["net_per_qtl"]:
+            if th.net_per_qtl >= best["net_per_qtl"] + C.LAST_LOOK_BEAT_PER_QTL:
                 return price
             price += 5
         return price
@@ -301,7 +524,8 @@ class Agent:
             return self._stop(v, "not enough buyers bid, even after widening the radius")
         ranking = self._rank(v)
         v = self._emit(v, ("ranked", "agent", {"ranking": ranking}))
-        if v.dues and v.match is None and not self._from_storage(v):
+        v = self._log_quote_gap(v, ranking)
+        if v.dues and v.last_look == "allowed" and v.match is None and not self._from_storage(v):
             best = ranking[0]
             match_price = self._match_price(v, best)
             closes = self.clock.now() + timedelta(minutes=C.MATCH_WINDOW_MINUTES)
@@ -311,9 +535,25 @@ class Agent:
             # the simulated trader's own opening quote: the farmer's stated minimum if he gave one, else the
             # usual tied-sale discount (C.TIED_SALE_DISCOUNT)
             ans = self.sys.trader.last_look(v.case_id, v.dues.trader_id, match_price,
-                                            v.lot.reserve_price_per_qtl or best["price_per_qtl"] * (1 - C.TIED_SALE_DISCOUNT))
+                                            v.lot.trader_quote_per_qtl or v.lot.reserve_price_per_qtl
+                                            or best["price_per_qtl"] * (1 - C.TIED_SALE_DISCOUNT))
             return self._emit(v, ("match_answer", f"trader:{v.dues.trader_id}", ans, True))
         return self._present(v)
+
+    def _log_quote_gap(self, v: CaseView, ranking: list[dict]) -> CaseView:
+        """If the farmer said what his lender quoted, log it beside the best bid, both as take-home at the home
+        mandi. A real quote against real bids is the measurement of the tied-sale gap that no public dataset
+        has; in this prototype the bids are simulated, and the event says so."""
+        q = v.lot.trader_quote_per_qtl
+        if not q or not ranking or self._from_storage(v):
+            return v
+        km = farm_to_mandi_km(v.lot.home_mandi, v.lot.home_mandi)
+        quote_net = take_home(Bid("q", "t", "trader", q, v.lot.quantity_qtl, km, 0), v.lot.crop, v.lot.quantity_qtl).net_per_qtl
+        best = ranking[0]
+        return self._emit(v, ("quote_gap_logged", "agent", {
+            "trader_quote_per_qtl": q, "trader_quote_take_home_per_qtl": round(quote_net, 2),
+            "best_bid_per_qtl": best["price_per_qtl"], "best_take_home_per_qtl": best["net_per_qtl"],
+            "gap_per_qtl": round(best["net_per_qtl"] - quote_net, 2), "bids_simulated": True}))
 
     def _on_match(self, v: CaseView) -> CaseView:
         if v.match and v.match.get("status") in {"matched", "declined"}:
@@ -336,7 +576,7 @@ class Agent:
             km = round(farm_to_mandi_km(v.lot.home_mandi, v.lot.home_mandi), 1)
             b = Bid(f"{v.case_id}-match-{t.trader_id}", t.trader_id, "trader", price, v.lot.quantity_qtl, km, 0)
             trader_bid = self._row(v, take_home(b, v.lot.crop, v.lot.quantity_qtl),
-                                   {"buyer_name": f"{t.trader_name} (matched)", "buyer_kind": "trader",
+                                   {"buyer_name": f"{t.trader_name} (raised his price)", "buyer_kind": "trader",
                                     "mandi": v.lot.home_mandi, "is_match": True})
             ranking = [trader_bid] + ranking
             matched_by = t.trader_name
@@ -371,10 +611,25 @@ class Agent:
         reserve = v.lot.reserve_price_per_qtl
         rec_d["reserve_price_per_qtl"] = reserve
         rec_d["options_meeting_reserve"] = sum(1 for r in ranking[:3] if not r["below_reserve"]) if reserve else None
-        said = MSG.options(ranking, rec_d if fr else None, matched_by, reserve)
+        who = None if self._from_storage(v) else (v.dues.trader_name if v.dues else None)
+        said = MSG.options(ranking, rec_d if fr else None, matched_by, reserve, who)
+        load = self._village_load(v)
+        with_truck = max(ranking[:3], key=lambda r: r.get("shared_truck_gain_paise", 0), default=None)
+        if load and with_truck and with_truck.get("shared_truck_gain_paise"):
+            rec_d["village_load"] = {**load, "shared_truck_gain_paise": with_truck["shared_truck_gain_paise"],
+                                     "truck_paise": with_truck["truck_paise"], "buyer_name": with_truck["buyer_name"]}
+            extra = MSG.village_load(load["lots"] - 1, with_truck["shared_truck_gain_paise"] / 100, with_truck["buyer_name"])
+            said = (said[0] + " " + extra[0], said[1] + " " + extra[1])
+        gap = next((e.data for e in reversed(v.events) if e.type == "quote_gap_logged"), None)
+        if gap and not self._from_storage(v):
+            rec_d["trader_quote"] = gap
+            if gap["gap_per_qtl"] <= 0 and not matched_by:
+                # the floor against a thin or rigged round: if no offer beats what his own trader quoted, say so
+                w = MSG.quote_is_better(gap["trader_quote_per_qtl"])
+                said = (said[0] + " " + w[0], said[1] + " " + w[1])
         if dues_check and not dues_check["covers"]:
-            w = MSG.dues_not_covered(v.dues.trader_name, dues_check["dues_paise"] / 100,
-                                     dues_check["carried_forward_paise"] / 100)
+            w = MSG.dues_not_covered(v.dues.trader_name if v.dues and not self._from_storage(v) else "the bank",
+                                     dues_check["dues_paise"] / 100, dues_check["carried_forward_paise"] / 100)
             said = (w[0] + " " + said[0], w[1] + " " + said[1])
         return self._emit(v, ("options_presented", "agent", {"recommendation": rec_d}),
                           self._say(said), self._plan(
@@ -397,6 +652,50 @@ class Agent:
             conf = self.sys.network.confirm(v.case_id, bid["bid_id"], attempt)
             if not conf["confirmed"]:
                 return self._recover_buyer(v, bid, conf["reason"])
+        # no truck yet: the buyer's money has to be in settlement first. A lender who matched pays in the
+        # sale less the dues he is netting off.
+        gross = _paise(bid["price_per_qtl"] * bid["quantity_qtl"])
+        netted = bid["to_trader_paise"] if bid.get("is_match") else 0
+        due = self.clock.now() + timedelta(days=float(bid["payment_delay_days"]))
+        said = MSG.sale_agreed(bid["buyer_name"], bid["payment_delay_days"])
+        return self._emit(v, ("funds_requested", "agent", {"bid_id": bid["bid_id"], "buyer_id": bid["buyer_id"],
+                                                           "amount_paise": gross - netted, "netted_dues_paise": netted,
+                                                           "gross_paise": gross, "due_at": due.isoformat()}, True),
+                          self._say(said), self._sms(said),
+                          self._plan(v.model_copy(update={"state": State.AWAITING_FUNDS})))
+
+    @staticmethod
+    def _sms(pair: tuple[str, str]) -> tuple[str, str, dict, bool]:
+        """A written copy of every commitment, to the farmer's registered number. Voice is for understanding,
+        the written slip is what he can show someone. The SMS gateway is simulated."""
+        return ("receipt_sent", "system:sms", {"to": "farmer", "kn": MSG.kn_names(pair[0]), "en": pair[1]}, True)
+
+    def _on_awaiting_funds(self, v: CaseView) -> CaseView:
+        """Money before the truck. The crop stays on the farm until the buyer's payment is in settlement. If it
+        is not there on the day he promised: one reminder at each PAYMENT_CHASE_HOURS mark, then his bid is
+        dropped and the farmer hears the remaining offers."""
+        bid = next(r for r in v.ranking if r["bid_id"] == v.chosen["bid_id"])
+        due = datetime.fromisoformat(v.funds["due_at"])
+        k = v.payment_chases  # check k: on the due day (k=0), then at each reminder hour
+        if self.clock.now() < due + timedelta(hours=C.PAYMENT_CHASE_HOURS[k - 1] if k else 0):
+            return v
+        res = self.sys.network.pay(v.case_id, bid["bid_id"], int(v.funds["amount_paise"]), k)
+        if not res["paid"]:
+            if k >= len(C.PAYMENT_CHASE_HOURS):
+                return self._recover_buyer(v, bid, "the buyer did not pay in", what="buyer_no_funds",
+                                           said=MSG.buyer_did_not_pay(bid["buyer_name"]))
+            n = k + 1
+            nxt = due + timedelta(hours=C.PAYMENT_CHASE_HOURS[n - 1])
+            items: list = [("payment_chased", "agent", {"n": n, "after_hours": C.PAYMENT_CHASE_HOURS[n - 1],
+                                                        "next_check_at": nxt.isoformat()}, True),
+                           self._say(MSG.payment_chased(n, C.PAYMENT_CHASE_HOURS[n - 1]))]
+            if k == 0:
+                items.insert(0, ("recovery", "agent", {"what": "payment_late"}))
+            return self._emit(v, *items)
+        attempt = sum(1 for e in v.events if e.type == "recovery")
+        v = self._emit(v, ("funds_received", f"buyer:{bid['buyer_id']}", {"utr": res["utr"],
+                                                                         "amount_paise": int(v.funds["amount_paise"])}, True),
+                       self._say(MSG.funds_in(bid["buyer_name"])))
         if bid["pickup_by_buyer"]:
             pickup_at = self.clock.now() + timedelta(hours=C.PICKUP_LEAD_HOURS)
             return self._emit(v, ("truck_booked", "system:buyer", {"booking_id": "BUYER-PICKUP", "vehicle": "buyer's own truck",
@@ -447,8 +746,9 @@ class Agent:
         return self._emit(v, ("truck_booked", "system:transport", data, True),
                           self._say(MSG.truck_booked(tb["vehicle"], len(shared), pickup_at)))
 
-    def _recover_buyer(self, v: CaseView, bid: dict, reason: str) -> CaseView:
-        v = self._emit(v, ("recovery", "agent", {"what": "buyer_backout", "bid_id": bid["bid_id"], "reason": reason}),
+    def _recover_buyer(self, v: CaseView, bid: dict, reason: str, what: str = "buyer_backout",
+                       said: tuple[str, str] | None = None) -> CaseView:
+        v = self._emit(v, ("recovery", "agent", {"what": what, "bid_id": bid["bid_id"], "reason": reason}),
                        ("bid_withdrawn", f"buyer:{bid['buyer_id']}", {"bid_id": bid["bid_id"]}, True))
         if v.recovery_attempts >= C.MAX_RECOVERY_ATTEMPTS:
             return self._stop(v, f"{v.recovery_attempts} recoveries failed")
@@ -456,8 +756,12 @@ class Agent:
         if not remaining:
             return self._stop(v, "every bidder backed out")
         v = self._emit(v, ("ranked", "agent", {"ranking": remaining}),
-                       ("back_to_farmer", "agent", {"why": reason}), self._say(MSG.buyer_backed_out(bid["buyer_name"])))
-        return self._emit(v, self._say(MSG.options(remaining, None, None)))
+                       ("back_to_farmer", "agent", {"why": reason}),
+                       self._say(said or MSG.buyer_backed_out(bid["buyer_name"])))
+        if self._offers_expired(v):
+            return v  # the remaining offers are stale: the next step asks buyers again and says so
+        who = None if self._from_storage(v) else (v.dues.trader_name if v.dues else None)
+        return self._emit(v, self._say(MSG.options(remaining, None, None, v.lot.reserve_price_per_qtl, who)))
 
     def _on_sell_arranging(self, v: CaseView) -> CaseView:
         if v.truck.get("pickup_at") and self.clock.now() < datetime.fromisoformat(v.truck["pickup_at"]):
@@ -472,34 +776,62 @@ class Agent:
                 bid = next(r for r in v.ranking if r["bid_id"] == v.chosen["bid_id"])
                 v = self._book_truck(v, bid, v.recovery_attempts)
                 return self._emit(v, self._say(MSG.truck_rebooked()))
-        return self._emit(v, ("picked_up", "system:transport", {"weighment_qtl": v.lot.quantity_qtl}, True))
+        # weighed and metered at the farm gate, before loading, in front of the farmer: this reading, not a
+        # claim made later at the buyer's gate, decides the slip
+        bid = next(r for r in v.ranking if r["bid_id"] == v.chosen["bid_id"])
+        declared = bid["quantity_qtl"]
+        w = self.sys.transport.weigh(v.case_id, v.lot.crop, declared, v.lot.moisture_pct)
+        base, reject = C.MOISTURE_BASE_PCT.get(v.lot.crop), C.MOISTURE_REJECT_PCT.get(v.lot.crop)
+        m = w.get("moisture_pct")
+        if m is not None and reject is not None and m > reject:
+            return self._not_loaded(v, bid, w, f"moisture read {m:g}% at pickup, above the {reject:g}% limit; "
+                                               f"dry the crop and list it again")
+        if w["weighed_qtl"] < declared * (1 - C.WEIGH_TOLERANCE_PCT):
+            return self._not_loaded(v, bid, w, f"weighed {w['weighed_qtl']:g} quintal against {declared:g} said; "
+                                               f"the lot has to be listed again with the weighed quantity")
+        cut = round(max(0.0, m - base) * C.MOISTURE_CUT_PER_POINT, 4) if (m is not None and base is not None) else 0.0
+        return self._emit(v, ("picked_up", "system:transport", {
+            "weighment_qtl": min(w["weighed_qtl"], declared), "declared_qtl": declared, "moisture_pct": m,
+            "moisture_base_pct": base, "moisture_cut_pct": cut, "where": w["where"],
+            # a sample drawn and sealed at loading, in front of the farmer: the referee if the buyer's gate disagrees
+            "sample_id": f"S-{v.case_id}"}, True))
+
+    def _not_loaded(self, v: CaseView, bid: dict, w: dict, reason: str) -> CaseView:
+        """The reading at the farm gate is outside what was sold. Nothing is loaded, the buyer gets his money
+        back, and the farmer keeps his crop. Stops and hands to the Cafe: the lot must be listed again."""
+        v = self._emit(v, ("pickup_refused", "system:transport", {**w, "reason": reason}, True),
+                       ("funds_refunded", "system:settlement", {"amount_paise": v.funds["amount_paise"],
+                                                               "to": f"buyer:{bid['buyer_id']}"}, True))
+        return self._stop(v, reason)
 
     def _on_settling(self, v: CaseView) -> CaseView:
         bid = next(r for r in v.ranking if r["bid_id"] == v.chosen["bid_id"])
-        gross = _paise(bid["price_per_qtl"] * bid["quantity_qtl"])
-        k = v.payment_chases  # payment check k happens at pickup (k=0), then at each reminder hour
-        if k and self.clock.now() < (v.picked_up_at or self.clock.now()) + timedelta(hours=C.PAYMENT_CHASE_HOURS[k - 1]):
-            return v
-        res = self.sys.network.pay(v.case_id, bid["bid_id"], gross, k)
-        if not res["paid"]:
-            if k >= len(C.PAYMENT_CHASE_HOURS):
-                return self._stop(v, f"buyer payment overdue {C.PAYMENT_CHASE_HOURS[-1]} hours after pickup, after "
-                                     f"{k} reminders; Cafe operator escalates")
-            n = k + 1
-            due = (v.picked_up_at or self.clock.now()) + timedelta(hours=C.PAYMENT_CHASE_HOURS[n - 1])
-            items: list = [("payment_chased", "agent", {"n": n, "after_hours": C.PAYMENT_CHASE_HOURS[n - 1],
-                                                        "next_check_at": due.isoformat()}, True),
-                           self._say(MSG.payment_chased(n, C.PAYMENT_CHASE_HOURS[n - 1]))]
-            if k == 0:
-                items.insert(0, ("recovery", "agent", {"what": "payment_late"}))
-            return self._emit(v, *items)
+        pk = v.pickup or {"weighment_qtl": bid["quantity_qtl"], "moisture_cut_pct": 0.0}
+        qty, cut = pk["weighment_qtl"], pk.get("moisture_cut_pct") or 0.0
+        claim_items: list = []
+        if not bid.get("is_match"):
+            # the buyer may claim a bigger cut at his own gate. It is recorded and goes to the Cafe as a dispute;
+            # it does not change the slip, which rests on the farm-gate reading and the table he bid under
+            c = self.sys.network.delivery_claim(v.case_id, bid["bid_id"])
+            if c.get("claim"):
+                # inside the tolerance buyers agreed to before bidding, the farm-gate reading simply stands. Outside
+                # it, the sealed sample goes to the yard laboratory through the Cafe. Either way the slip pays on the
+                # farm-gate reading: a claim made after the truck has left cannot hold the farmer's money
+                tol = C.GATE_TOLERANCE_WEIGHT_PCT + C.GATE_TOLERANCE_MOISTURE_POINTS * C.MOISTURE_CUT_PER_POINT
+                beyond = (c.get("claimed_cut_pct") or 0.0) - cut > tol
+                claim_items = [("recovery", "agent", {"what": "quality_claim"}),
+                               ("quality_claim", f"buyer:{bid['buyer_id']}", {
+                                   **c, "allowed_cut_pct": cut, "applied": False, "sent_to_cafe": True,
+                                   "tolerance_cut_pct": round(tol, 4), "within_tolerance": not beyond,
+                                   "referred_to_lab": beyond, "sample_id": (v.pickup or {}).get("sample_id")}, True)]
         dues = self._dues_for_settlement(v)
         path = Path.MATCH if bid.get("is_match") else Path.RELEASE
+        declared_gross = _paise(bid["price_per_qtl"] * bid["quantity_qtl"])
         try:
             # partial clearance is allowed because the farmer heard the shortfall before choosing (options step)
-            s = settle(path=path, buyer_id=bid["buyer_id"], price_per_qtl_paise=_paise(bid["price_per_qtl"]),
-                       quantity_qtl=bid["quantity_qtl"], transport_paise=v.truck.get("transport_paise", 0), dues=dues,
-                       allow_partial_dues=True)
+            s = settle(path=path, buyer_id=bid["buyer_id"], price_per_qtl_paise=_paise(bid["price_per_qtl"] * (1 - cut)),
+                       quantity_qtl=qty, transport_paise=v.truck.get("transport_paise", 0), dues=dues,
+                       allow_partial_dues=True, whole_rupees=True)
         except SettlementRefused as e:
             return self._stop(v, f"sale does not cover dues and transport ({e})")
         payouts = [{"to": p.to, "paise": p.paise, "reason": p.reason} for p in s.payouts]
@@ -520,20 +852,31 @@ class Agent:
                                                   "reason": "rest of the trader's dues left after the loan"})
                 farmer -= leftover_paid
             leftover_owed -= leftover_paid
-        return self._emit(v, ("payment_received", f"buyer:{bid['buyer_id']}", {"utr": res["utr"], "gross_paise": s.gross_paise}, True),
+        disputed = (v.dues.disputed_rupees if v.dues and not from_storage else 0.0)
+        slip = MSG.settlement_slip(s.gross_paise / 100, who, tr / 100,
+                                   v.truck.get("transport_paise", 0) / 100, farmer / 100,
+                                   loan=from_storage and tr > 0,
+                                   dues_total=(dues.total_paise / 100) if dues else 0.0,
+                                   still_owed=carried / 100,
+                                   trader_after_loan=(v.dues.trader_name if leftover_paid or leftover_owed else None),
+                                   trader_after_loan_paid=leftover_paid / 100,
+                                   trader_after_loan_owed=leftover_owed / 100,
+                                   weighed_qtl=qty, declared_qtl=bid["quantity_qtl"], moisture_pct=pk.get("moisture_pct"),
+                                   moisture_cut_pct=cut, told_in_hand=bid.get("in_hand_paise", farmer) / 100,
+                                   disputed=disputed, claim=bool(claim_items), payee=v.payee_name)
+        return self._emit(v, *claim_items,
                           ("settlement_drafted", "agent", {"path": path.value, "gross_paise": s.gross_paise,
                                                            "payouts": payouts, "farmer_paise": farmer,
                                                            "balanced": sum(p["paise"] for p in payouts) == s.gross_paise,
                                                            "dues_total_paise": dues.total_paise if dues else 0,
-                                                           "dues_carried_forward_paise": carried + leftover_owed}),
-                          self._say(MSG.settlement_slip(s.gross_paise / 100, who, tr / 100,
-                                                        v.truck.get("transport_paise", 0) / 100, farmer / 100,
-                                                        loan=from_storage and tr > 0,
-                                                        dues_total=(dues.total_paise / 100) if dues else 0.0,
-                                                        still_owed=carried / 100,
-                                                        trader_after_loan=(v.dues.trader_name if leftover_paid or leftover_owed else None),
-                                                        trader_after_loan_paid=leftover_paid / 100,
-                                                        trader_after_loan_owed=leftover_owed / 100)),
+                                                           "dues_carried_forward_paise": carried + leftover_owed,
+                                                           "declared_gross_paise": declared_gross,
+                                                           "buyer_refund_paise": declared_gross - s.gross_paise,
+                                                           "weighed_qtl": qty, "declared_qtl": bid["quantity_qtl"],
+                                                           "moisture_cut_pct": cut,
+                                                           "told_in_hand_paise": bid.get("in_hand_paise"),
+                                                           "disputed_by_lender_paise": _paise(disputed)}),
+                          self._say(slip),
                           self._plan(v.model_copy(update={"state": State.AWAITING_PAYOUT_OK})))
 
     def _dues_for_settlement(self, v: CaseView) -> Dues | None:
@@ -541,14 +884,22 @@ class Agent:
             days = max(0, (self.clock.now() - datetime.fromisoformat(v.loan["disbursed_at"])).days)
             return Dues("lender", int(v.loan["amount_paise"]), v.loan["rate_pa"], days)
         if v.dues and not self._from_storage(v):
-            rate = v.dues.rate_pa if v.dues.rate_pa is not None else C.DEFAULT_TRADER_RATE_PA
-            return Dues(v.dues.trader_id, _paise(v.dues.principal_rupees), rate, v.dues.days_outstanding)
+            return self._trader_dues(v.dues)
         return None
 
     def _on_payout_ok(self, v: CaseView) -> CaseView:
         v, used = self._use_approval(v, Gate.RELEASE_PAYOUT, int(v.settlement["farmer_paise"]))
-        return self._emit(v, *used, ("paid_out", "system:settlement", {"payouts": v.settlement["payouts"]}, True),
-                          self._say(MSG.paid(v.settlement["farmer_paise"] / 100)))
+        items: list = [*used, ("paid_out", "system:settlement", {"payouts": v.settlement["payouts"]}, True)]
+        receipt = None
+        to_trader = sum(p["paise"] for p in v.settlement["payouts"] if p["to"].startswith("trader:"))
+        if to_trader and v.dues:
+            # the lender is a party: he is asked to acknowledge what he received, in full or in part. If he does
+            # not, the bank reference of the transfer is the farmer's proof
+            full = not v.settlement.get("dues_carried_forward_paise") and not v.settlement.get("disputed_by_lender_paise")
+            receipt = self.sys.trader.receipt(v.case_id, v.dues.trader_id, to_trader, full)
+            items.append(("trader_receipt", f"trader:{v.dues.trader_id}", receipt, True))
+        said = MSG.paid(v.settlement["farmer_paise"] / 100, v.dues.trader_name if receipt else None, to_trader / 100, receipt)
+        return self._emit(v, *items, self._say(said), self._sms(said))
 
     def _on_store_arranging(self, v: CaseView) -> CaseView:
         amount = self._loan_paise(v)
@@ -577,13 +928,24 @@ class Agent:
             payouts.append({"to": f"trader:{v.dues.trader_id}", "paise": v.loan["trader_paise"],
                             "reason": "first loan payout clears the trader"})
         payouts.append({"to": "farmer", "paise": v.loan["farmer_paise"], "reason": "balance of the loan"})
-        return self._emit(v, *used, ("loan_paid_out", "system:lender", {"payouts": payouts,
-                                                                       "disbursed_at": self.clock.now().isoformat()}, True),
-                          self._say(MSG.stored(v.loan.get("trader_still_owed_paise", 0) / 100)),
+        items: list = [*used, ("loan_paid_out", "system:lender", {"payouts": payouts,
+                                                                 "disbursed_at": self.clock.now().isoformat()}, True)]
+        if v.loan["trader_paise"]:
+            rc = self.sys.trader.receipt(v.case_id, v.dues.trader_id, int(v.loan["trader_paise"]),
+                                         not v.loan.get("trader_still_owed_paise") and not v.dues.disputed_rupees)
+            items.append(("trader_receipt", f"trader:{v.dues.trader_id}", rc, True))
+        said = MSG.stored(v.loan.get("trader_still_owed_paise", 0) / 100)
+        return self._emit(v, *items, self._say(said), self._sms(said),
                           self._plan(v.model_copy(update={"state": State.STORED})))
 
     def _stop(self, v: CaseView, reason: str) -> CaseView:
-        return self._emit(v, ("stopped", "agent", {"reason": reason}), self._say(MSG.stopped(reason)))
+        items: list = []
+        if v.funds and v.funds.get("received") and not (v.truck or {}).get("picked_up") and v.chosen:
+            # stopping with the buyer's money in settlement and nothing loaded: it goes back to him, so a stopped
+            # case never leaves money parked with nobody entitled to it
+            items.append(("funds_refunded", "system:settlement", {"amount_paise": v.funds["amount_paise"],
+                                                                 "to": f"buyer:{v.funds.get('buyer_id')}"}, True))
+        return self._emit(v, *items, ("stopped", "agent", {"reason": reason}), self._say(MSG.stopped(reason)))
 
 
 def trader_name(trader_id: str) -> str:

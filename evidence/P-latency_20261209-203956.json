@@ -1,0 +1,53 @@
+{
+  "protocol": "p50/p95 of the farmer-facing API on the real target (local server with Chronos-2 on Apple MPS).\nEach run: create lot -> consent -> lender question -> close bids (ranking + Chronos ranges + recommendation) -> name an\noffer -> confirm it. Needs the server started with BELE_DEMO=1 (stage keys, simulated SMS handed back).\nUsage: uv run python eval/latency.py [base_url] [runs]",
+  "base": "http://127.0.0.1:8012",
+  "runs": 20,
+  "machine": "MacBook Air M4 16GB, torch MPS",
+  "ms": {
+    "create_lot (read-back of lot and debt)": {
+      "p50": 2.3,
+      "p95": 2.6,
+      "n": 20
+    },
+    "consent_yes": {
+      "p50": 3.4,
+      "p95": 3.9,
+      "n": 20
+    },
+    "lender_question_yes (lender confirms, buyers invited)": {
+      "p50": 4.8,
+      "p95": 5.4,
+      "n": 20
+    },
+    "close_bids_and_rank (all open lots)": {
+      "p50": 15.6,
+      "p95": 26.4,
+      "n": 20
+    },
+    "name_option (read-back)": {
+      "p50": 6.0,
+      "p95": 6.8,
+      "n": 20
+    },
+    "confirm_sale": {
+      "p50": 6.6,
+      "p95": 13.9,
+      "n": 20
+    },
+    "read_case (2 s poll)": {
+      "p50": 2.0,
+      "p95": 2.3,
+      "n": 20
+    },
+    "chronos_load_plus_first_call": {
+      "p50": 6981.4,
+      "p95": 6981.4,
+      "n": 1
+    },
+    "chronos_cold_call_per_mandi": {
+      "p50": 35.1,
+      "p95": 42.1,
+      "n": 6
+    }
+  }
+}
