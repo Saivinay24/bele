@@ -14,7 +14,7 @@ export const codeIn = (sms: unknown) => String(sms ?? '').match(/\b(\d{6})\b/)?.
 export function CodeShown({ sms }: { sms: unknown }) {
   const code = codeIn(sms)
   return code
-    ? <div className="otp-shown" role="status"><b><L k="login_code_is" v={{ code }} /></b></div>
+    ? <div className="otp-shown" role="status"><b><L k="login_code_is" v={{ code }} /></b><small className="muted small" style={{ display: 'block', marginTop: 4 }}><L k="login_code_shown" /></small></div>
     : <p className="muted small"><L k="login_code_sent" /></p>
 }
 

@@ -174,6 +174,6 @@ function AccountSignIn({ role, tl, dl, back, done }: { role: 'buyer' | 'transpor
 function CodeShownIn({ sms, tl, dl }: { sms: unknown; tl: (k: Key, v?: Vars) => string; dl: DL }) {
   const code = String(sms ?? '').match(/\b(\d{6})\b/)?.[1]
   return code
-    ? <div className="otp-shown" role="status"><b lang={dl}>{tl('login_code_is', { code })}</b></div>
+    ? <div className="otp-shown" role="status"><b lang={dl}>{tl('login_code_is', { code })}</b><small className="muted small" style={{ display: 'block', marginTop: 4 }} lang={dl}>{tl('login_code_shown')}</small></div>
     : <p className="muted small" lang={dl}>{tl('login_code_sent')}</p>
 }
