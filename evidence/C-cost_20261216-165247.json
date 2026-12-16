@@ -1,0 +1,396 @@
+{
+  "protocol": "C-cost: what one full sale uses of the language model, speech, messages and calls, read from the app's own meter.\n\nOne sale, end to end, through the HTTP API in process (FastAPI TestClient, its own SQLite file, demo mode, the stage's\nsample lot BELE_DEMO_IDS=694: 20 quintal maize, owes Manjunath 15,000, his own trader quoted Rs 1,480), using every\nlevel a real sale uses:\n\n  research   GET /api/research/status and /api/research/prices (the shared store, run once)\n  listing    a registered farmer lists the lot; a transporter registered by the Cafe lists a vehicle by sentence\n             (the vehicle draft, an AI call) and by the form\n  quality    start, the photos the server asks for (bags and meter), assess with his typed meter reading, seal\n  seller     share, the sealed round with the seller level's outreach (messages first, calls only if needed), choose\n             the best offer, his yes\n  escrow     the registered transporter accepts (freight held, deposit taken), pickup proof with the seal, drop proof,\n             the buyer's confirm (simulated buyer: recorded for him), payout yes\n  after      steps, the Fair Price Receipt, the honesty score, his own question (POST /api/farmer/ask), an advisor\n             question (POST /api/advisor/ask), the public gains\n\nThen it reads the table `ai_usage` for that database (levels/_ai.py Meter.summary): per model and purpose, calls,\ntokens in and out, speech characters and audio seconds, live versus fallback. Message and call counts come from the\nseller level's `outreach_logged` events. Nothing here is estimated: every count is read back from the run.\n\nLive or fallback: the app reads GEMINI_API_KEY and AZURE_SPEECH_KEY from the environment (and from the repo's own\n.env, which this script never opens). It prints only \"key present: true/false\". With no key every model call is a\nfallback row with 0 tokens: then the live token cost was NOT measured, and the evidence file says so.\n\nPrompt sizes (always measured): the same sale runs a second time on a fresh database with a recording stand-in for the\nmodel that writes down each request the code would send (characters of text, image count and pixel size, audio\nbytes) and then refuses, so the level takes its fallback path. These sizes are the base of the clearly labelled live\ncost ESTIMATE; a model call that only follows a live answer (the grade from bag photos follows a live meter reading)\nis added from the code's own prompt constant and the stored bag photos, and said so.\n\nUsage: PYTHONPATH=src:tests python eval/cost_per_sale.py [--tmp DIR]\nWrites evidence/C-cost_<YYYYMMDD-HHMMSS>.json (never overwrites an older file).",
+  "at": "2026-12-16T16:52:47",
+  "gemini_key_present": false,
+  "azure_speech_key_present": false,
+  "mode": "fallback",
+  "live_token_cost": "live token cost not measured: no key on this machine",
+  "sale": {
+    "case_id": "LB3F96A64",
+    "final_state": "paid",
+    "best_offer_per_qtl": 1610.0,
+    "slip_rupees": {
+      "gross": 32200.0,
+      "lender": 16200.0,
+      "truck": 1500.0,
+      "farmer": 14500.0
+    },
+    "ledger_entries": 6,
+    "advisor_outcome": "answered"
+  },
+  "http_steps": [
+    {
+      "step": "research status",
+      "status": 200
+    },
+    {
+      "step": "vehicle by sentence (draft)",
+      "status": 200
+    },
+    {
+      "step": "vehicle by form",
+      "status": 200
+    },
+    {
+      "step": "list the lot",
+      "status": 200
+    },
+    {
+      "step": "research prices near him",
+      "status": 200
+    },
+    {
+      "step": "quality start",
+      "status": 200
+    },
+    {
+      "step": "quality photo bag_25",
+      "status": 200
+    },
+    {
+      "step": "quality photo bag_36",
+      "status": 200
+    },
+    {
+      "step": "quality photo meter",
+      "status": 200
+    },
+    {
+      "step": "quality assess",
+      "status": 200
+    },
+    {
+      "step": "quality photo sealed_sample",
+      "status": 200
+    },
+    {
+      "step": "quality seal",
+      "status": 200
+    },
+    {
+      "step": "transporter accepts",
+      "status": 200
+    },
+    {
+      "step": "pickup proof",
+      "status": 200
+    },
+    {
+      "step": "drop proof",
+      "status": 200
+    },
+    {
+      "step": "steps",
+      "status": 200
+    },
+    {
+      "step": "receipt",
+      "status": 200
+    },
+    {
+      "step": "honesty",
+      "status": 200
+    },
+    {
+      "step": "his own question",
+      "status": 200
+    },
+    {
+      "step": "advisor question",
+      "status": 200
+    },
+    {
+      "step": "gains",
+      "status": 200
+    }
+  ],
+  "ai_usage": {
+    "calls": 4,
+    "live_calls": 0,
+    "fallback_calls": 4,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "characters": 0,
+    "audio_seconds": 0.0,
+    "by": [
+      {
+        "level": "escrow",
+        "purpose": "vehicle_draft",
+        "provider": "none",
+        "model": null,
+        "mode": "fallback",
+        "calls": 1,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "characters": 0,
+        "audio_seconds": 0.0,
+        "seconds": 0.0
+      },
+      {
+        "level": "quality",
+        "purpose": "read_meter",
+        "provider": "none",
+        "model": null,
+        "mode": "fallback",
+        "calls": 1,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "characters": 0,
+        "audio_seconds": 0.0,
+        "seconds": 0.0
+      },
+      {
+        "level": "seller",
+        "purpose": "farmer_ask_intent",
+        "provider": "none",
+        "model": null,
+        "mode": "fallback",
+        "calls": 1,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "characters": 0,
+        "audio_seconds": 0.0,
+        "seconds": 0.0
+      },
+      {
+        "level": "seller",
+        "purpose": "outreach_message",
+        "provider": "none",
+        "model": null,
+        "mode": "fallback",
+        "calls": 1,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "characters": 0,
+        "audio_seconds": 0.0,
+        "seconds": 0.0
+      }
+    ]
+  },
+  "ai_usage_rows_with_this_case_id": {
+    "calls": 3,
+    "live_calls": 0,
+    "fallback_calls": 3,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "characters": 0,
+    "audio_seconds": 0.0,
+    "by": [
+      {
+        "level": "quality",
+        "purpose": "read_meter",
+        "provider": "none",
+        "model": null,
+        "mode": "fallback",
+        "calls": 1,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "characters": 0,
+        "audio_seconds": 0.0,
+        "seconds": 0.0
+      },
+      {
+        "level": "seller",
+        "purpose": "farmer_ask_intent",
+        "provider": "none",
+        "model": null,
+        "mode": "fallback",
+        "calls": 1,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "characters": 0,
+        "audio_seconds": 0.0,
+        "seconds": 0.0
+      },
+      {
+        "level": "seller",
+        "purpose": "outreach_message",
+        "provider": "none",
+        "model": null,
+        "mode": "fallback",
+        "calls": 1,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "characters": 0,
+        "audio_seconds": 0.0,
+        "seconds": 0.0
+      }
+    ]
+  },
+  "outreach_counts": {
+    "messages": 6,
+    "answered_by_message": 6,
+    "calls": 0,
+    "call_minutes": 0.0,
+    "bids": 6,
+    "invited": 6,
+    "simulated": true,
+    "note": "seller level outreach log: messages, answers, calls and call minutes are simulated from its seeded stream (params assumed)"
+  },
+  "outreach_log": [
+    {
+      "round": 1,
+      "sent_at": "2026-12-16T16:52:47",
+      "message": {
+        "text": "ಬೆಲೆ, Davangere ಹತ್ತಿರದ ಒಬ್ಬ ರೈತರಿಗಾಗಿ: ಮೆಕ್ಕೆಜೋಳ, 20 ಕ್ವಿಂಟಾಲ್ ಮಾರಾಟಕ್ಕಿದೆ. ಮುಚ್ಚಿದ ದರ 16/12 20:52ಕ್ಕೆ ಮುಗಿಯುತ್ತದೆ. ಕ್ವಿಂಟಾಲಿಗೆ ನಿಮ್ಮ ದರವನ್ನು ಬೆಲೆಯಲ್ಲಿ ಕಳಿಸಿ, ಅಥವಾ ಈ ಸಂದೇಶಕ್ಕೆ ಉತ್ತರಿಸಿ.",
+        "en": "Bele, for a farmer near Davangere: ಮೆಕ್ಕೆಜೋಳ, 20 quintal for sale. Sealed bids close at 16/12 20:52. Send your price per quintal on Bele, or reply to this message.",
+        "lang": "kn",
+        "ai": true,
+        "mode": "fallback",
+        "model": null,
+        "note": "prototype fallback: no AI key on this server, so this part did not use the language model"
+      },
+      "entries": [
+        {
+          "buyer_id": "B01",
+          "buyer_name": "Sri Basaveshwara Traders",
+          "contacted": true,
+          "channel": "message",
+          "message_sent": true,
+          "answered_by": "message",
+          "call": null,
+          "bid": true,
+          "simulated": true
+        },
+        {
+          "buyer_id": "B02",
+          "buyer_name": "Harihara Feed Mills",
+          "contacted": true,
+          "channel": "message",
+          "message_sent": true,
+          "answered_by": "message",
+          "call": null,
+          "bid": true,
+          "simulated": true
+        },
+        {
+          "buyer_id": "B03",
+          "buyer_name": "Tungabhadra Raitha FPO",
+          "contacted": true,
+          "channel": "message",
+          "message_sent": true,
+          "answered_by": "message",
+          "call": null,
+          "bid": true,
+          "simulated": true
+        },
+        {
+          "buyer_id": "B07",
+          "buyer_name": "Harappanahalli Starch Works",
+          "contacted": true,
+          "channel": "message",
+          "message_sent": true,
+          "answered_by": "message",
+          "call": null,
+          "bid": true,
+          "simulated": true
+        },
+        {
+          "buyer_id": "B08",
+          "buyer_name": "Davangere Maize Merchants",
+          "contacted": true,
+          "channel": "message",
+          "message_sent": true,
+          "answered_by": "message",
+          "call": null,
+          "bid": true,
+          "simulated": true
+        },
+        {
+          "buyer_id": "B10",
+          "buyer_name": "Honnali Commission Mandi",
+          "contacted": true,
+          "channel": "message",
+          "message_sent": true,
+          "answered_by": "message",
+          "call": null,
+          "bid": true,
+          "simulated": true
+        }
+      ],
+      "counts": {
+        "invited": 6,
+        "messages": 6,
+        "answered_by_message": 6,
+        "needed_a_call": 0,
+        "calls_answered": 0,
+        "call_minutes": 0,
+        "bids": 6,
+        "bids_on_app": 0
+      },
+      "simulated": true
+    }
+  ],
+  "prompt_capture": {
+    "calls_the_code_would_send": [
+      {
+        "call": "escrow/vehicle_draft",
+        "text_chars": 549,
+        "images": [],
+        "audio_bytes": 0,
+        "schema_chars": 687
+      },
+      {
+        "call": "quality/read_meter",
+        "text_chars": 320,
+        "images": [
+          [
+            1024,
+            768
+          ]
+        ],
+        "audio_bytes": 0,
+        "schema_chars": 163
+      },
+      {
+        "call": "seller/outreach_message",
+        "text_chars": 479,
+        "images": [],
+        "audio_bytes": 0,
+        "schema_chars": 84
+      },
+      {
+        "call": "seller/farmer_ask_intent",
+        "text_chars": 419,
+        "images": [],
+        "audio_bytes": 0,
+        "schema_chars": 189
+      },
+      {
+        "call": "retention/advisor_word",
+        "text_chars": 979,
+        "images": [],
+        "audio_bytes": 0,
+        "schema_chars": 166
+      },
+      {
+        "call": "quality/suggest_grade",
+        "text_chars": 705,
+        "images": [
+          [
+            1024,
+            768
+          ],
+          [
+            1024,
+            768
+          ]
+        ],
+        "audio_bytes": 0,
+        "schema_chars": 454,
+        "note": "not reached in the capture pass (it follows a live meter reading); sized from quality/ai.py GRADE_PROMPT and the stored bag photos"
+      }
+    ],
+    "attempted_in_capture_pass": [
+      "escrow/vehicle_draft",
+      "quality/read_meter",
+      "seller/outreach_message",
+      "seller/farmer_ask_intent",
+      "retention/advisor_word"
+    ],
+    "text_chars_total": 3451,
+    "images_total": 3,
+    "audio_bytes_total": 0,
+    "capture_sale_final_state": "paid"
+  }
+}

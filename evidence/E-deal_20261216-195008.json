@@ -1,0 +1,44 @@
+{
+  "protocol": "E-deal: one walk through the deal lock over HTTP, on a fresh temporary database, and the checks it must pass.\n\nA sanity walk, not a load test: one lot sold to a registered buyer (visit, deposit, binding bid, round close, the\nfarmer's yes, the full pay-in through the simulated bank, truck, pickup, slip, payout), and a second lot where the\nchosen buyer walks away (deposit to the farmer, standby offered). Writes evidence/E-deal_<stamp>.json and prints\nheld/total. Fixed forecast ranges, voice off, no key, no network.\n\n    PYTHONPATH=src .venv/bin/python eval/deal_walk.py",
+  "run_at": "2026-12-16T19:50:08",
+  "checks": [
+    {
+      "check": "a bid before the field visit is refused (409 VISIT_FIRST)",
+      "held": true
+    },
+    {
+      "check": "after the yes, no simulator pay-in for the registered buyer",
+      "held": true
+    },
+    {
+      "check": "a part payment is refused (422 PART_PAYMENT)",
+      "held": true
+    },
+    {
+      "check": "the full pay-in moves the lot at once (truck booked)",
+      "held": true
+    },
+    {
+      "check": "the sale is paid out",
+      "held": true
+    },
+    {
+      "check": "the deal ledger conserves money and every hold is back at zero",
+      "held": true
+    },
+    {
+      "check": "walking away forfeits the deposit to the farmer",
+      "held": true
+    },
+    {
+      "check": "the standby is put to the farmer, his yes still needed",
+      "held": true
+    },
+    {
+      "check": "the walk-away ledger conserves money",
+      "held": true
+    }
+  ],
+  "held": 9,
+  "total": 9
+}

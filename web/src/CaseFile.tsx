@@ -1,4 +1,5 @@
-import { CROP_EN, CROP_KN, rs, rsPaise, type Case, type Ranked } from './api'
+import { CROP_EN, rs, rsPaise, type Case, type Ranked } from './api'
+import { cropName, lotLang, NAME_EN } from './i18n'
 import { Shield, Truck } from './icons'
 
 const STEPS: { key: string; label: string; states: string[] }[] = [
@@ -25,12 +26,15 @@ export default function CaseFile({ c }: { c: Case | null }) {
   )
 
   const at = STEPS.findIndex((s) => s.states.includes(c.state))
+  // the lot runs in the language it was listed in (Kannada on a server without the language layer)
+  const lang = lotLang(c)
   return (
     <section className="casefile" lang="en" aria-label="Case file">
       <div className="cf-head">
         <div>
-          <div className="cf-crop"><span lang="kn">{CROP_KN[c.lot?.crop ?? ''] ?? c.lot?.crop}</span> {c.lot?.quantity_qtl} quintal</div>
+          <div className="cf-crop"><span lang={lang}>{cropName(c.lot?.crop, lang)}</span> {c.lot?.quantity_qtl} quintal</div>
           <div className="muted">{CROP_EN[c.lot?.crop ?? '']} from {c.lot?.village_cluster}, near {c.lot?.home_mandi} · case {c.case_id}</div>
+          <div className="muted">Language: {NAME_EN[lang]}</div>
         </div>
         {c.dues && (() => {
           const traderPaid = [...(c.loan?.payouts ?? []), ...(c.settlement?.paid_out ? c.settlement.payouts : [])]

@@ -1,8 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { api, offline, OFFLINE_MSG, type Case } from './api'
+import { api, keys, offline, STAGE, STAGE_CLOCK, type Case } from './api'
+import { chosenLang, lotLang, metaFailed, setMeta, t, useI18n } from './i18n'
 import Phone from './Phone'
+import Call from './Call'
 import CaseFile from './CaseFile'
 import Side from './Side'
+import { RoleSwitch } from './RolePicker'
+import Login from './Login'
+import BuyerScreen from './BuyerScreen'
+import TransporterScreen from './TransporterScreen'
+import MachineScreen from './MachineScreen'
+import CafeScreen from './CafeScreen'
+import SaleStrip from './SaleStrip'
+import { keepRole, storedRole, type Role } from './RoleKit'
+import { tr } from './i18n/roles'
+import TestControls from './TestControls'
 
 export default function App() {
   const [caseId, setCaseId] = useState<string | null>(() => { try { return localStorage.getItem('bele.case') } catch { return null } })
@@ -11,6 +23,13 @@ export default function App() {
   const [err, setErr] = useState<string | null>(null)
 
   const [down, setDown] = useState(false)
+  // the languages the server offers (none on a server without the language layer: Kannada only)
+  // harvest machines are shown only when the server switches them on (features.harvest_machines)
+  const [machines, setMachines] = useState(false)
+  useEffect(() => { api.meta().then((m) => { setMeta(m); setMachines(!!m?.features?.harvest_machines) }).catch(metaFailed) }, [])
+  const i18n = useI18n()
+  // "no network" in the language of what is on the phone
+  const OFFLINE_MSG = t(c ? lotLang(c) : chosenLang(i18n), 'offline')
   // The lot is re-read every 2 seconds. A read that left before he answered, or before he opened another lot, can
   // come back after it; shown as it is, it would put the old question and its buttons back on screen. `turn` moves
   // on with every answer and every change of lot, and a read from an earlier turn is dropped. A read of the same
@@ -50,10 +69,16 @@ export default function App() {
   }, [caseId, select, show])
 
   const [stage, setStage] = useState(false)
+  const [testing, setTesting] = useState(false) // the server's test controls (BELE_DEMO=1), prototype mode
+  const [calling, setCalling] = useState(false) // Call Bele: the simulated handset in the phone's place
   useEffect(() => {
     api.health().then(async (h) => {
       setHealth(h)
-      if (h.demo_controls) { try { await api.session(); setStage(true) } catch { /* not in demo mode */ } }
+      // the stage demo only with ?stage=1; otherwise the prototype keeps just the test-controls key and the Cafe's
+      if (h.demo_controls) {
+        if (STAGE) { try { await api.session(); setStage(true) } catch { /* not in demo mode */ } }
+        else { try { await api.testSession(); setTesting(true) } catch { /* not in demo mode */ } }
+      }
     }).catch(() => say('The Bele server is not reachable.'))
   }, [])
   useEffect(() => { refresh(); const t = setInterval(refresh, 2000); return () => clearInterval(t) }, [refresh])
@@ -70,11 +95,23 @@ export default function App() {
     finally { turn.current++ }
   }
 
-  const pills = health && <>
-    <span className={'pill ' + (health.forecast ? 'ok' : 'off')}>Forecast {health.forecast ? 'Chronos-2, calibrated' : 'off'}</span>
-    <span className={'pill ' + (health.voice ? 'ok' : 'off')}>Voice {health.voice ? 'on' : 'off'}</span>
-    <span className="pill sim" title={health.price_reference}>Buyers, lender, trucks, bank, SMS: simulated</span>
-  </>
+  // Who is using this screen. One app over the same lots and sale: the farmer, a buyer, a transporter, a harvest
+  // machine owner, the Cafe. The pick is kept in this browser. On the stage demo the five screens stay mounted once opened, so a switch keeps
+  // the farmer's open lot and a half-typed bid; only the one on show is visible (and polls).
+  const [role, setRoleNow] = useState<Role | null>(storedRole)
+  const shownRole: Role | null = role === 'machine' && !machines ? null : role
+  const [seen, setSeen] = useState<Role[]>(() => (role ? [role] : []))
+  const [picking, setPicking] = useState(false)
+  const setRole = (r: Role) => {
+    keepRole(r); setRoleNow(r); setPicking(false)
+    setSeen((s) => (s.includes(r) ? s : [...s, r]))
+    // off the stage, the farmer's phone opens only a lot this browser listed (the Cafe may have opened another)
+    if (!stage && r === 'farmer' && caseId && !keys.isFarmer(caseId)) select(null)
+  }
+  const slot = (r: Role, el: React.ReactNode) => (seen.includes(r) ? <div key={r} className="role-slot" hidden={role !== r}>{el}</div> : null)
+
+  /** Sign out on this phone: every key it holds is forgotten (the test-controls key stays), back to the first screen. */
+  const signOutAll = () => { keys.signOut(); select(null); keepRole(null); setRoleNow(null); setSeen([]); setPicking(false) }
 
   return (
     <div className="shell">
@@ -83,19 +120,35 @@ export default function App() {
           <img src="/bele.svg" alt="" width={34} height={34} />
           <div>
             <div className="brand-name">Bele <span lang="kn">ಬೆಲೆ</span></div>
-            <div className="brand-sub" lang="en">A selling agent that works for the farmer, in Kannada</div>
           </div>
         </div>
-        <div className="status" lang="en">{pills}</div>
+        {stage && role === 'farmer' && <div className="status" lang="en"><button className={'pill call-tab' + (calling ? ' on' : '')} onClick={() => setCalling(!calling)}>{calling ? 'Back to the app' : 'Call Bele'}</button></div>}
+        {stage ? <RoleSwitch role={shownRole} set={setRole} machines={machines} />
+          : shownRole && !picking && <div className="top-acts">
+            <button className="pill change-role" onClick={() => setPicking(true)}><span lang="en">{tr('en', 'change_role')}</span></button>
+            <button className="pill change-role" onClick={signOutAll}><span lang="en">Sign out</span></button>
+          </div>}
       </header>
       {(err || down) && <div className="toast" role="alert" onClick={() => { say(null); setDown(false) }}>{err || OFFLINE_MSG}</div>}
-      <main className="grid">
-        <Phone c={c} voice={!!health?.voice} stage={stage} act={act} onCreated={(x) => { select(x.case_id); setC(x) }} refresh={refresh} onNew={() => select(null)} />
-        <CaseFile c={c} />
-        <Side key={stage ? 'stage' : 'plain'} c={c} act={act} select={select} refresh={refresh} />
+      {!shownRole || (picking && !stage) ? <Login current={shownRole} machines={machines} stage={stage} done={setRole} /> : (
+      <main className={stage ? 'grid role-' + role : 'solo solo-' + shownRole}>
+        {slot('farmer', calling ? <Call stage={stage} voice={!!health?.voice} /> : <Phone c={c} voice={!!health?.voice} stage={stage} act={act} onCreated={(x) => { select(x.case_id); setC(x) }} refresh={refresh} onNew={() => select(null)} machines={machines} signOut={() => { select(null); if (!stage) { keepRole(null); setRoleNow(null) } }} />)}
+        {slot('buyer', <BuyerScreen stage={stage} active={role === 'buyer'} act={act} />)}
+        {slot('transporter', <TransporterScreen stage={stage} active={role === 'transporter'} act={act} />)}
+        {slot('machine', <MachineScreen stage={stage} active={role === 'machine'} act={act} />)}
+        {slot('operator', <CafeScreen stage={stage} active={role === 'operator'} c={c} act={act} select={select} />)}
+        {/* the farmer's file and the passbook: his own screen, and the stage. A buyer, a transporter or a machine owner never gets them */}
+        {stage ? (
+          <div className="cf-col">
+            <SaleStrip c={c} go={setRole} />
+            {role !== 'farmer' && c && <p className="stage-label" lang="en">Stage view of the lot. This is the farmer's own file: in the product a buyer, a transporter, a machine owner or the Cafe never sees it.</p>}
+            <CaseFile c={c} />
+          </div>
+        ) : null}
+        {stage && <Side key="stage" c={c} act={act} refresh={refresh} />}
       </main>
-      {/* on a phone-width screen the farmer's conversation comes first; what is simulated is still said, below it */}
-      <div className="status foot" lang="en">{pills}</div>
+      )}
+      {testing && STAGE_CLOCK && shownRole && !picking && <TestControls role={shownRole} />}
     </div>
   )
 }

@@ -1,0 +1,34 @@
+{
+ "about": "Official sources the crop advisor may answer from (levels/retention/advisor.py). Every passage in corpus.json names one of these. Passages are short statements of fact written by us from the source, or a few words quoted; no long passage is copied. Fetched 16 Dec 2026 by the build agent with no personal or project detail in any request.",
+ "sources": [
+  {"id": "niphm_ipm_maize_2014", "name": "Integrated Pest Management Package for Maize (2014)",
+   "publisher": "Directorate of Plant Protection, Quarantine and Storage (DPPQS) with NIPHM and NCIPM; compiled with the Directorate of Maize Research (now ICAR-Indian Institute of Maize Research)",
+   "url": "https://www.niphm.gov.in/IPMPackages/Maize.pdf", "fetched": "2026-12-16", "kind": "central IPM package of practices",
+   "note": "Written before fall armyworm reached India (2018). One spray it lists for borers (in its table of practices) names a pesticide banned on 8 Aug 2018 (S.O. 3951(E)); that line is NOT in this corpus."},
+  {"id": "dppqs_faw_2022", "name": "Advisory on Fall Army Worm (Spodoptera frugiperda) on Maize, to the Directors of Agriculture of all States and UTs (July 2022)",
+   "publisher": "Directorate of Plant Protection, Quarantine and Storage, Ministry of Agriculture and Farmers Welfare",
+   "url": "https://ppqs.gov.in/sites/default/files/faw_advisory0001.pdf", "fetched": "2026-12-16", "kind": "central pest advisory",
+   "note": "Scanned letter; read from its text layer. Where the scan was unreadable (the number of bird perches per acre) the figure is left out."},
+  {"id": "dppqs_faw_2024", "name": "Advisory on Fall Army worm (FAW) Spodoptera frugiperda on Maize, dated 12.07.2024 (to Maharashtra, copied to other maize growing states)",
+   "publisher": "Directorate of Plant Protection, Quarantine and Storage, Ministry of Agriculture and Farmers Welfare",
+   "url": "https://ppqs.gov.in/sites/default/files/faw_advisory.pdf", "fetched": "2026-12-16", "kind": "central pest advisory"},
+  {"id": "uasb_technologies_2000_2025", "name": "Agro-Technologies Developed by UASB, 2000 to 2025 (technologies for inclusion in the package of practices)",
+   "publisher": "University of Agricultural Sciences, Bangalore (state agricultural university, Karnataka)",
+   "url": "https://www.uasbangalore.edu.in/wp-content/uploads/2026/05/technologies-developed-2000-2025.pdf", "fetched": "2026-12-16", "kind": "state agricultural university recommendations",
+   "note": "The full UAS Bangalore or UAS Dharwad maize package of practices chapter was not found online on 16 Dec 2026; this compilation of UASB recommendations is used instead."},
+  {"id": "nbair_kvk_davangere_2019", "name": "Brief report of workshop on management of fall armyworm at ICAR-Taralabalu KVK, Davanagere (22 Aug 2019)",
+   "publisher": "ICAR-National Bureau of Agricultural Insect Resources (NBAIR)",
+   "url": "https://nbair.res.in/sites/default/files/2019-09/Davangere-meet.pdf", "fetched": "2026-12-16", "kind": "KVK event report",
+   "note": "The only KVK document found for Davanagere; it reports a farmer workshop and carries no doses. No current KVK Davanagere maize advisory was found online."},
+  {"id": "dppqs_banned_list_2026", "name": "List of pesticides which are banned, refused registration and restricted in use (updated on 31.10.2026)",
+   "publisher": "Directorate of Plant Protection, Quarantine and Storage (CIB&RC)",
+   "url": "https://ppqs.gov.in/sites/default/files/list_of_pesticides_which_are_banned_refused_registration_and_restricted_in_use%20%2831.10.26%29.pdf",
+   "fetched": "2026-12-16", "kind": "central list of banned pesticides (used by the code filter, banned.json)"},
+  {"id": "mkisan_kcc", "name": "About Kisan Call Centre", "publisher": "mKisan portal, Department of Agriculture and Farmers Welfare, Government of India",
+   "url": "https://mkisan.gov.in/Home/AboutKCC", "fetched": "2026-12-16", "kind": "official page for the helpline number"}
+ ],
+ "not_reached": [
+  {"name": "ICAR-Indian Institute of Maize Research website", "url": "https://iimr.icar.gov.in/", "tried": "2026-12-16",
+   "result": "host name did not resolve from the build machine (getaddrinfo ENOTFOUND); nothing taken from it. The 2014 IPM package above was compiled with the institute under its earlier name."}
+ ]
+}

@@ -1,0 +1,248 @@
+{
+ "what": "R-research-cost: what one daily research run costs, measured on this machine.\n\nOne daily run = the snapshot day (the newest day of the cached Agmarknet snapshot) for maize over the 18 research\nyards, after the six weeks before it are already in the store (so the own-last-price rule has history, as on any\nordinary day). The mirror file's in-process cache is cleared before each measured run, so the file read is counted,\nas a once-a-day job would pay it. Repeated REPS times, each on a fresh in-memory store; the median is reported.\n\nMeasured: seconds (wall clock), http calls and network bytes (the data.gov.in source runs only with DATA_GOV_IN_KEY;\non this machine it has no key, so it is \"not run\" and its calls are 0, said in the file), disk bytes read, rows real,\nestimated and missing, and language model tokens (the engine has no model call, so 0).\n\nCost per day: the run's seconds of one hour of the reference server (params.SERVER_PRICE_SOURCE, with its URL and\ndate). The reference size is assumed. No figure in this file is invented: every number is read from the run.\n\n    uv run python eval/research_cost.py",
+ "measured_at": "2026-12-16T13:36:58",
+ "machine": {
+  "platform": "macOS-26.3.1-arm64-arm-64bit",
+  "python": "3.12.11",
+  "note": "a laptop, not the server: the server's own seconds were not measured"
+ },
+ "day": "2017-06-22",
+ "crop": "maize",
+ "yards": 18,
+ "reps": 5,
+ "seconds": {
+  "median": 0.0198,
+  "max": 0.0279,
+  "all": [
+   0.0196,
+   0.0198,
+   0.0279,
+   0.0198,
+   0.0195
+  ]
+ },
+ "http_calls": 0,
+ "network_bytes": 0,
+ "disk_bytes": 2630869,
+ "rows_real": 5,
+ "rows_estimated": 12,
+ "rows_missing": 1,
+ "llm_tokens": 0,
+ "sources": {
+  "agmarknet_mirror": {
+   "status": "ok",
+   "real": true,
+   "rows": 14,
+   "http_calls": 0,
+   "bytes": 0,
+   "disk_bytes": 2630869
+  },
+  "data_gov_in": {
+   "status": "not run: no key",
+   "real": true,
+   "rows": 0,
+   "http_calls": 0,
+   "bytes": 0,
+   "disk_bytes": 0
+  }
+ },
+ "data_gov_in_key_present": false,
+ "not_measured": [
+  "a live data.gov.in fetch (no key on this machine): its calls and bytes are 0 here because it did not run, not because it is free"
+ ],
+ "server_price": {
+  "inr_per_hour": 4.1623,
+  "what": "Azure Linux VM Standard_B2s, Central India, pay as you go, INR per hour",
+  "url": "https://prices.azure.com/api/retail/prices?currencyCode=INR&$filter=armRegionName eq 'centralindia' and armSkuName eq 'Standard_B2s' and priceType eq 'Consumption' and serviceName eq 'Virtual Machines'",
+  "effective_from": "2025-10-01",
+  "checked": "2026-12-16",
+  "note": "assumed reference size: the size of the VM Bele would run on was not checked; the run's share is its seconds of that machine's hour"
+ },
+ "cost_per_day_inr": {
+  "one_crop": 2.3e-05,
+  "all_crops_if_same_cost": 0.000137,
+  "rule": "median seconds / 3600 x server INR per hour; per crop; shared by every user"
+ },
+ "detail": [
+  {
+   "wall_seconds": 0.0196,
+   "history_fill_seconds_not_counted": 0.716,
+   "run": {
+    "day": "2017-06-22",
+    "crop": "maize",
+    "started_at": "2026-12-16T09:00:00",
+    "seconds": 0.0195,
+    "http_calls": 0,
+    "bytes": 0,
+    "disk_bytes": 2630869,
+    "rows_real": 5,
+    "rows_estimated": 12,
+    "rows_missing": 1,
+    "llm_tokens": 0,
+    "sources": {
+     "agmarknet_mirror": {
+      "status": "ok",
+      "real": true,
+      "rows": 14,
+      "http_calls": 0,
+      "bytes": 0,
+      "disk_bytes": 2630869
+     },
+     "data_gov_in": {
+      "status": "not run: no key",
+      "real": true,
+      "rows": 0,
+      "http_calls": 0,
+      "bytes": 0,
+      "disk_bytes": 0
+     }
+    },
+    "already_run": false
+   }
+  },
+  {
+   "wall_seconds": 0.0198,
+   "history_fill_seconds_not_counted": 0.114,
+   "run": {
+    "day": "2017-06-22",
+    "crop": "maize",
+    "started_at": "2026-12-16T09:00:00",
+    "seconds": 0.0197,
+    "http_calls": 0,
+    "bytes": 0,
+    "disk_bytes": 2630869,
+    "rows_real": 5,
+    "rows_estimated": 12,
+    "rows_missing": 1,
+    "llm_tokens": 0,
+    "sources": {
+     "agmarknet_mirror": {
+      "status": "ok",
+      "real": true,
+      "rows": 14,
+      "http_calls": 0,
+      "bytes": 0,
+      "disk_bytes": 2630869
+     },
+     "data_gov_in": {
+      "status": "not run: no key",
+      "real": true,
+      "rows": 0,
+      "http_calls": 0,
+      "bytes": 0,
+      "disk_bytes": 0
+     }
+    },
+    "already_run": false
+   }
+  },
+  {
+   "wall_seconds": 0.0279,
+   "history_fill_seconds_not_counted": 0.129,
+   "run": {
+    "day": "2017-06-22",
+    "crop": "maize",
+    "started_at": "2026-12-16T09:00:00",
+    "seconds": 0.0277,
+    "http_calls": 0,
+    "bytes": 0,
+    "disk_bytes": 2630869,
+    "rows_real": 5,
+    "rows_estimated": 12,
+    "rows_missing": 1,
+    "llm_tokens": 0,
+    "sources": {
+     "agmarknet_mirror": {
+      "status": "ok",
+      "real": true,
+      "rows": 14,
+      "http_calls": 0,
+      "bytes": 0,
+      "disk_bytes": 2630869
+     },
+     "data_gov_in": {
+      "status": "not run: no key",
+      "real": true,
+      "rows": 0,
+      "http_calls": 0,
+      "bytes": 0,
+      "disk_bytes": 0
+     }
+    },
+    "already_run": false
+   }
+  },
+  {
+   "wall_seconds": 0.0198,
+   "history_fill_seconds_not_counted": 0.131,
+   "run": {
+    "day": "2017-06-22",
+    "crop": "maize",
+    "started_at": "2026-12-16T09:00:00",
+    "seconds": 0.0197,
+    "http_calls": 0,
+    "bytes": 0,
+    "disk_bytes": 2630869,
+    "rows_real": 5,
+    "rows_estimated": 12,
+    "rows_missing": 1,
+    "llm_tokens": 0,
+    "sources": {
+     "agmarknet_mirror": {
+      "status": "ok",
+      "real": true,
+      "rows": 14,
+      "http_calls": 0,
+      "bytes": 0,
+      "disk_bytes": 2630869
+     },
+     "data_gov_in": {
+      "status": "not run: no key",
+      "real": true,
+      "rows": 0,
+      "http_calls": 0,
+      "bytes": 0,
+      "disk_bytes": 0
+     }
+    },
+    "already_run": false
+   }
+  },
+  {
+   "wall_seconds": 0.0195,
+   "history_fill_seconds_not_counted": 0.116,
+   "run": {
+    "day": "2017-06-22",
+    "crop": "maize",
+    "started_at": "2026-12-16T09:00:00",
+    "seconds": 0.0194,
+    "http_calls": 0,
+    "bytes": 0,
+    "disk_bytes": 2630869,
+    "rows_real": 5,
+    "rows_estimated": 12,
+    "rows_missing": 1,
+    "llm_tokens": 0,
+    "sources": {
+     "agmarknet_mirror": {
+      "status": "ok",
+      "real": true,
+      "rows": 14,
+      "http_calls": 0,
+      "bytes": 0,
+      "disk_bytes": 2630869
+     },
+     "data_gov_in": {
+      "status": "not run: no key",
+      "real": true,
+      "rows": 0,
+      "http_calls": 0,
+      "bytes": 0,
+      "disk_bytes": 0
+     }
+    },
+    "already_run": false
+   }
+  }
+ ]
+}

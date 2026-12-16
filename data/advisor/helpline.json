@@ -1,0 +1,12 @@
+{
+ "name": "Kisan Call Centre",
+ "number": "1800-180-1551",
+ "toll_free": true,
+ "hours": "6 am to 10 pm, all seven days",
+ "verified": true,
+ "verified_on": "2026-12-16",
+ "source": "mkisan_kcc",
+ "url": "https://mkisan.gov.in/Home/AboutKCC",
+ "words_on_the_page": "A countrywide common eleven digit Toll Free number 1800-180-1551 has been allotted for Kisan Call Centre.",
+ "hours_on_the_page": "Call center services are available from 6.00 am to 10.00 pm on all seven days of the week at each KCC location."
+}

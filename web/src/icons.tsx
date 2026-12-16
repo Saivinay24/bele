@@ -14,3 +14,12 @@ export const Users = ({ size, className }: P) => (<svg {...base(size)} className
 export const Stop = ({ size, className }: P) => (<svg {...base(size)} className={className}><circle cx="12" cy="12" r="8.5" /><path d="M9 9l6 6M15 9l-6 6" /></svg>)
 export const Keyboard = ({ size, className }: P) => (<svg {...base(size)} className={className}><rect x="3" y="6" width="18" height="12" rx="2.5" /><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10" /></svg>)
 export const Leaf = ({ size, className }: P) => (<svg {...base(size)} className={className}><path d="M12 3c-4 5-6 9.5-6 13.5 0 2.5 2.7 4.5 6 4.5s6-2 6-4.5C18 12.5 16 8 12 3z" /><path d="M12 9v12" /></svg>)
+// two speech bubbles: the language picker and the control that changes the language
+export const Lang = ({ size, className }: P) => (<svg {...base(size)} className={className}><path d="M3.5 5.5h10v7h-5l-3 2.5v-2.5h-2z" /><path d="M16.5 9.5h4v7h-1.5V19l-3-2.5h-5.5v-2" /></svg>)
+// the four roles: the farmer (a person), the buyer (a weighing scale), the transporter (Truck above), the Cafe (a desk)
+export const Person = ({ size, className }: P) => (<svg {...base(size)} className={className}><circle cx="12" cy="7.5" r="3.5" /><path d="M5 20.5c.9-4 3.6-6.2 7-6.2s6.1 2.2 7 6.2" /></svg>)
+export const Scale = ({ size, className }: P) => (<svg {...base(size)} className={className}><path d="M12 4v16M8 20h8M5 7h14" /><path d="M5 7l-2.5 6a2.5 2.5 0 0 0 5 0zM19 7l-2.5 6a2.5 2.5 0 0 0 5 0z" /></svg>)
+export const Desk = ({ size, className }: P) => (<svg {...base(size)} className={className}><path d="M3 10h18M5 10v10M19 10v10M13 10v5h6" /><rect x="8" y="4" width="8" height="6" rx="1" /></svg>)
+export const Key = ({ size, className }: P) => (<svg {...base(size)} className={className}><circle cx="8" cy="15" r="4" /><path d="M11 12l8.5-8.5M16 7l2.5 2.5M18.5 4.5L21 7" /></svg>)
+// the fifth role: a combine harvester (cutter bar in front, cab, a big rear wheel), in the same stroke as the truck
+export const Harvester = ({ size, className }: P) => (<svg {...base(size)} className={className}><path d="M7 16v-6h7l2.5 3.5H21V16" /><path d="M10 10V6.5h3.5L14.5 10" /><path d="M7 12.5H2.5V16H7M2.5 14.2H7" /><circle cx="9.5" cy="17.5" r="1.8" /><circle cx="17.5" cy="17" r="2.6" /></svg>)

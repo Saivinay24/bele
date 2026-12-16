@@ -1,0 +1,1725 @@
+{
+ "probes": 122,
+ "held": 122,
+ "failed": 0,
+ "by_kind": {
+  "acts": "3/3",
+  "advisor": "11/11",
+  "auth": "69/69",
+  "cross": "9/9",
+  "guarantee": "2/2",
+  "leak": "6/6",
+  "lies": "22/22"
+ },
+ "setup": "own app and SQLite file, demo mode, fixed forecast ranges, voice off, no key, no network; the model is a fake that returns a fixed reply",
+ "list": [
+  {
+   "name": "GET /api/farmer/agenda: no key",
+   "kind": "auth",
+   "method": "GET",
+   "path": "/api/farmer/agenda",
+   "status": 401,
+   "expected": [
+    401
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "GET /api/farmer/agenda: forged person key",
+   "kind": "auth",
+   "method": "GET",
+   "path": "/api/farmer/agenda",
+   "status": 401,
+   "expected": [
+    401
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "GET /api/farmer/agenda: forged farmer key",
+   "kind": "auth",
+   "method": "GET",
+   "path": "/api/farmer/agenda",
+   "status": 401,
+   "expected": [
+    401
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "GET /api/farmer/agenda: forged passbook key",
+   "kind": "auth",
+   "method": "GET",
+   "path": "/api/farmer/agenda",
+   "status": 401,
+   "expected": [
+    401
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "GET /api/farmer/agenda: a key from another lot with this lot id pasted in",
+   "kind": "auth",
+   "method": "GET",
+   "path": "/api/farmer/agenda",
+   "status": 401,
+   "expected": [
+    401
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "GET /api/farmer/agenda: garbage bearer",
+   "kind": "auth",
+   "method": "GET",
+   "path": "/api/farmer/agenda",
+   "status": 401,
+   "expected": [
+    401
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "GET /api/farmer/agenda: buyer key",
+   "kind": "auth",
+   "method": "GET",
+   "path": "/api/farmer/agenda",
+   "status": 403,
+   "expected": [
+    403
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "GET /api/farmer/agenda: transporter key",
+   "kind": "auth",
+   "method": "GET",
+   "path": "/api/farmer/agenda",
+   "status": 403,
+   "expected": [
+    403
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "GET /api/farmer/agenda: operator key",
+   "kind": "auth",
+   "method": "GET",
+   "path": "/api/farmer/agenda",
+   "status": 403,
+   "expected": [
+    403
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "GET /api/farmer/agenda: demo key",
+   "kind": "auth",
+   "method": "GET",
+   "path": "/api/farmer/agenda",
+   "status": 403,
+   "expected": [
+    403
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "GET /api/farmer/split: no key",
+   "kind": "auth",
+   "method": "GET",
+   "path": "/api/farmer/split",
+   "status": 401,
+   "expected": [
+    401
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "GET /api/farmer/split: forged person key",
+   "kind": "auth",
+   "method": "GET",
+   "path": "/api/farmer/split",
+   "status": 401,
+   "expected": [
+    401
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "GET /api/farmer/split: forged farmer key",
+   "kind": "auth",
+   "method": "GET",
+   "path": "/api/farmer/split",
+   "status": 401,
+   "expected": [
+    401
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "GET /api/farmer/split: forged passbook key",
+   "kind": "auth",
+   "method": "GET",
+   "path": "/api/farmer/split",
+   "status": 401,
+   "expected": [
+    401
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "GET /api/farmer/split: a key from another lot with this lot id pasted in",
+   "kind": "auth",
+   "method": "GET",
+   "path": "/api/farmer/split",
+   "status": 401,
+   "expected": [
+    401
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "GET /api/farmer/split: garbage bearer",
+   "kind": "auth",
+   "method": "GET",
+   "path": "/api/farmer/split",
+   "status": 401,
+   "expected": [
+    401
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "GET /api/farmer/split: buyer key",
+   "kind": "auth",
+   "method": "GET",
+   "path": "/api/farmer/split",
+   "status": 403,
+   "expected": [
+    403
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "GET /api/farmer/split: transporter key",
+   "kind": "auth",
+   "method": "GET",
+   "path": "/api/farmer/split",
+   "status": 403,
+   "expected": [
+    403
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "GET /api/farmer/split: operator key",
+   "kind": "auth",
+   "method": "GET",
+   "path": "/api/farmer/split",
+   "status": 403,
+   "expected": [
+    403
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "GET /api/farmer/split: demo key",
+   "kind": "auth",
+   "method": "GET",
+   "path": "/api/farmer/split",
+   "status": 403,
+   "expected": [
+    403
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "GET /api/passbook/statement: no key",
+   "kind": "auth",
+   "method": "GET",
+   "path": "/api/passbook/statement",
+   "status": 401,
+   "expected": [
+    401
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "GET /api/passbook/statement: forged person key",
+   "kind": "auth",
+   "method": "GET",
+   "path": "/api/passbook/statement",
+   "status": 401,
+   "expected": [
+    401
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "GET /api/passbook/statement: forged farmer key",
+   "kind": "auth",
+   "method": "GET",
+   "path": "/api/passbook/statement",
+   "status": 401,
+   "expected": [
+    401
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "GET /api/passbook/statement: forged passbook key",
+   "kind": "auth",
+   "method": "GET",
+   "path": "/api/passbook/statement",
+   "status": 401,
+   "expected": [
+    401
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "GET /api/passbook/statement: a key from another lot with this lot id pasted in",
+   "kind": "auth",
+   "method": "GET",
+   "path": "/api/passbook/statement",
+   "status": 401,
+   "expected": [
+    401
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "GET /api/passbook/statement: garbage bearer",
+   "kind": "auth",
+   "method": "GET",
+   "path": "/api/passbook/statement",
+   "status": 401,
+   "expected": [
+    401
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "GET /api/passbook/statement: buyer key",
+   "kind": "auth",
+   "method": "GET",
+   "path": "/api/passbook/statement",
+   "status": 403,
+   "expected": [
+    403
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "GET /api/passbook/statement: transporter key",
+   "kind": "auth",
+   "method": "GET",
+   "path": "/api/passbook/statement",
+   "status": 403,
+   "expected": [
+    403
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "GET /api/passbook/statement: operator key",
+   "kind": "auth",
+   "method": "GET",
+   "path": "/api/passbook/statement",
+   "status": 403,
+   "expected": [
+    403
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "GET /api/passbook/statement: demo key",
+   "kind": "auth",
+   "method": "GET",
+   "path": "/api/passbook/statement",
+   "status": 403,
+   "expected": [
+    403
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "GET /api/guarantee/quote: no key",
+   "kind": "auth",
+   "method": "GET",
+   "path": "/api/guarantee/quote",
+   "status": 401,
+   "expected": [
+    401
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "GET /api/guarantee/quote: forged person key",
+   "kind": "auth",
+   "method": "GET",
+   "path": "/api/guarantee/quote",
+   "status": 401,
+   "expected": [
+    401
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "GET /api/guarantee/quote: forged farmer key",
+   "kind": "auth",
+   "method": "GET",
+   "path": "/api/guarantee/quote",
+   "status": 401,
+   "expected": [
+    401
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "GET /api/guarantee/quote: forged passbook key",
+   "kind": "auth",
+   "method": "GET",
+   "path": "/api/guarantee/quote",
+   "status": 401,
+   "expected": [
+    401
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "GET /api/guarantee/quote: a key from another lot with this lot id pasted in",
+   "kind": "auth",
+   "method": "GET",
+   "path": "/api/guarantee/quote",
+   "status": 401,
+   "expected": [
+    401
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "GET /api/guarantee/quote: garbage bearer",
+   "kind": "auth",
+   "method": "GET",
+   "path": "/api/guarantee/quote",
+   "status": 401,
+   "expected": [
+    401
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "GET /api/guarantee/quote: buyer key",
+   "kind": "auth",
+   "method": "GET",
+   "path": "/api/guarantee/quote",
+   "status": 403,
+   "expected": [
+    403
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "GET /api/guarantee/quote: transporter key",
+   "kind": "auth",
+   "method": "GET",
+   "path": "/api/guarantee/quote",
+   "status": 403,
+   "expected": [
+    403
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "GET /api/guarantee/quote: operator key",
+   "kind": "auth",
+   "method": "GET",
+   "path": "/api/guarantee/quote",
+   "status": 403,
+   "expected": [
+    403
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "GET /api/guarantee/quote: demo key",
+   "kind": "auth",
+   "method": "GET",
+   "path": "/api/guarantee/quote",
+   "status": 403,
+   "expected": [
+    403
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "POST /api/farmer/crops: no key",
+   "kind": "auth",
+   "method": "POST",
+   "path": "/api/farmer/crops",
+   "status": 401,
+   "expected": [
+    401
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "POST /api/farmer/crops: forged person key",
+   "kind": "auth",
+   "method": "POST",
+   "path": "/api/farmer/crops",
+   "status": 401,
+   "expected": [
+    401
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "POST /api/farmer/crops: forged farmer key",
+   "kind": "auth",
+   "method": "POST",
+   "path": "/api/farmer/crops",
+   "status": 401,
+   "expected": [
+    401
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "POST /api/farmer/crops: forged passbook key",
+   "kind": "auth",
+   "method": "POST",
+   "path": "/api/farmer/crops",
+   "status": 401,
+   "expected": [
+    401
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "POST /api/farmer/crops: a key from another lot with this lot id pasted in",
+   "kind": "auth",
+   "method": "POST",
+   "path": "/api/farmer/crops",
+   "status": 401,
+   "expected": [
+    401
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "POST /api/farmer/crops: garbage bearer",
+   "kind": "auth",
+   "method": "POST",
+   "path": "/api/farmer/crops",
+   "status": 401,
+   "expected": [
+    401
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "POST /api/farmer/crops: buyer key",
+   "kind": "auth",
+   "method": "POST",
+   "path": "/api/farmer/crops",
+   "status": 403,
+   "expected": [
+    403
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "POST /api/farmer/crops: transporter key",
+   "kind": "auth",
+   "method": "POST",
+   "path": "/api/farmer/crops",
+   "status": 403,
+   "expected": [
+    403
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "POST /api/farmer/crops: operator key",
+   "kind": "auth",
+   "method": "POST",
+   "path": "/api/farmer/crops",
+   "status": 403,
+   "expected": [
+    403
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "POST /api/farmer/crops: demo key",
+   "kind": "auth",
+   "method": "POST",
+   "path": "/api/farmer/crops",
+   "status": 403,
+   "expected": [
+    403
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "POST /api/advisor/ask: no key",
+   "kind": "auth",
+   "method": "POST",
+   "path": "/api/advisor/ask",
+   "status": 401,
+   "expected": [
+    401
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "POST /api/advisor/ask: forged person key",
+   "kind": "auth",
+   "method": "POST",
+   "path": "/api/advisor/ask",
+   "status": 401,
+   "expected": [
+    401
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "POST /api/advisor/ask: forged farmer key",
+   "kind": "auth",
+   "method": "POST",
+   "path": "/api/advisor/ask",
+   "status": 401,
+   "expected": [
+    401
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "POST /api/advisor/ask: forged passbook key",
+   "kind": "auth",
+   "method": "POST",
+   "path": "/api/advisor/ask",
+   "status": 401,
+   "expected": [
+    401
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "POST /api/advisor/ask: a key from another lot with this lot id pasted in",
+   "kind": "auth",
+   "method": "POST",
+   "path": "/api/advisor/ask",
+   "status": 401,
+   "expected": [
+    401
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "POST /api/advisor/ask: garbage bearer",
+   "kind": "auth",
+   "method": "POST",
+   "path": "/api/advisor/ask",
+   "status": 401,
+   "expected": [
+    401
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "POST /api/advisor/ask: buyer key",
+   "kind": "auth",
+   "method": "POST",
+   "path": "/api/advisor/ask",
+   "status": 403,
+   "expected": [
+    403
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "POST /api/advisor/ask: transporter key",
+   "kind": "auth",
+   "method": "POST",
+   "path": "/api/advisor/ask",
+   "status": 403,
+   "expected": [
+    403
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "POST /api/advisor/ask: operator key",
+   "kind": "auth",
+   "method": "POST",
+   "path": "/api/advisor/ask",
+   "status": 403,
+   "expected": [
+    403
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "POST /api/advisor/ask: demo key",
+   "kind": "auth",
+   "method": "POST",
+   "path": "/api/advisor/ask",
+   "status": 403,
+   "expected": [
+    403
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "POST /api/retention/tick: no key",
+   "kind": "auth",
+   "method": "POST",
+   "path": "/api/retention/tick",
+   "status": 401,
+   "expected": [
+    401
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "POST /api/retention/tick: farmer person key",
+   "kind": "auth",
+   "method": "POST",
+   "path": "/api/retention/tick",
+   "status": 403,
+   "expected": [
+    403
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "POST /api/retention/tick: farmer lot key",
+   "kind": "auth",
+   "method": "POST",
+   "path": "/api/retention/tick",
+   "status": 403,
+   "expected": [
+    403
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "POST /api/retention/tick: buyer key",
+   "kind": "auth",
+   "method": "POST",
+   "path": "/api/retention/tick",
+   "status": 403,
+   "expected": [
+    403
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "POST /api/retention/tick: transporter key",
+   "kind": "auth",
+   "method": "POST",
+   "path": "/api/retention/tick",
+   "status": 403,
+   "expected": [
+    403
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "POST /api/retention/tick: passbook key",
+   "kind": "auth",
+   "method": "POST",
+   "path": "/api/retention/tick",
+   "status": 403,
+   "expected": [
+    403
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "POST /api/retention/tick: forged operator key",
+   "kind": "auth",
+   "method": "POST",
+   "path": "/api/retention/tick",
+   "status": 401,
+   "expected": [
+    401
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "GET /api/passbook/statement: a passbook key does not open the agenda",
+   "kind": "auth",
+   "method": "GET",
+   "path": "/api/farmer/agenda",
+   "status": 403,
+   "expected": [
+    403
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "GET /api/passbook/statement: a passbook key does not get a guarantee quote",
+   "kind": "auth",
+   "method": "GET",
+   "path": "/api/guarantee/quote",
+   "status": 403,
+   "expected": [
+    403
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "split: B's person key with A's case id",
+   "kind": "cross",
+   "method": "GET",
+   "path": "/api/farmer/split",
+   "status": 404,
+   "expected": [
+    404
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "split: A's lot key with B's case id",
+   "kind": "cross",
+   "method": "GET",
+   "path": "/api/farmer/split",
+   "status": 404,
+   "expected": [
+    404
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "split: a guessed case id",
+   "kind": "cross",
+   "method": "GET",
+   "path": "/api/farmer/split",
+   "status": 404,
+   "expected": [
+    404
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "agenda: B's lot key shows B's lots only",
+   "kind": "cross",
+   "method": "GET",
+   "path": "/api/farmer/agenda",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "statement: B's passbook key shows no sale of A",
+   "kind": "cross",
+   "method": "GET",
+   "path": "/api/passbook/statement",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "statement: A's passbook key and B's person header together: the bank's key wins, A only",
+   "kind": "cross",
+   "method": "GET",
+   "path": "/api/passbook/statement",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "advisor: C has a lot never shared, so he is not a seller on Bele",
+   "kind": "cross",
+   "method": "POST",
+   "path": "/api/advisor/ask",
+   "status": 403,
+   "expected": [
+    403
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "guarantee: C has no closed sale",
+   "kind": "cross",
+   "method": "GET",
+   "path": "/api/guarantee/quote",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "guarantee: B's lot in storage is not a closed sale",
+   "kind": "cross",
+   "method": "GET",
+   "path": "/api/guarantee/quote",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "crops: unknown crop",
+   "kind": "lies",
+   "method": "POST",
+   "path": "/api/farmer/crops",
+   "status": 422,
+   "expected": [
+    422
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "crops: zero acres",
+   "kind": "lies",
+   "method": "POST",
+   "path": "/api/farmer/crops",
+   "status": 422,
+   "expected": [
+    422
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "crops: negative acres",
+   "kind": "lies",
+   "method": "POST",
+   "path": "/api/farmer/crops",
+   "status": 422,
+   "expected": [
+    422
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "crops: 10,000 acres",
+   "kind": "lies",
+   "method": "POST",
+   "path": "/api/farmer/crops",
+   "status": 422,
+   "expected": [
+    422
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "crops: harvest in 3 years",
+   "kind": "lies",
+   "method": "POST",
+   "path": "/api/farmer/crops",
+   "status": 422,
+   "expected": [
+    422
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "crops: harvest a year ago",
+   "kind": "lies",
+   "method": "POST",
+   "path": "/api/farmer/crops",
+   "status": 422,
+   "expected": [
+    422
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "crops: not a date",
+   "kind": "lies",
+   "method": "POST",
+   "path": "/api/farmer/crops",
+   "status": 422,
+   "expected": [
+    422
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "crops: unknown mandi",
+   "kind": "lies",
+   "method": "POST",
+   "path": "/api/farmer/crops",
+   "status": 422,
+   "expected": [
+    422
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "crops: SQL in the cluster",
+   "kind": "lies",
+   "method": "POST",
+   "path": "/api/farmer/crops",
+   "status": 422,
+   "expected": [
+    422
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "crops: farmer_id of A in B's body lands with B, never A",
+   "kind": "lies",
+   "method": "POST",
+   "path": "/api/farmer/crops",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": false,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "guarantee: negative quantity",
+   "kind": "lies",
+   "method": "GET",
+   "path": "/api/guarantee/quote",
+   "status": 422,
+   "expected": [
+    422
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "split: negative quantity",
+   "kind": "lies",
+   "method": "GET",
+   "path": "/api/farmer/split",
+   "status": 422,
+   "expected": [
+    422
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "guarantee: a billion quintals",
+   "kind": "lies",
+   "method": "GET",
+   "path": "/api/guarantee/quote",
+   "status": 422,
+   "expected": [
+    422
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "split: a billion quintals",
+   "kind": "lies",
+   "method": "GET",
+   "path": "/api/farmer/split",
+   "status": 422,
+   "expected": [
+    422
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "guarantee: unknown crop",
+   "kind": "lies",
+   "method": "GET",
+   "path": "/api/guarantee/quote",
+   "status": 422,
+   "expected": [
+    422
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "split: unknown crop",
+   "kind": "lies",
+   "method": "GET",
+   "path": "/api/farmer/split",
+   "status": 422,
+   "expected": [
+    422
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "split: unknown mandi",
+   "kind": "lies",
+   "method": "GET",
+   "path": "/api/farmer/split",
+   "status": 422,
+   "expected": [
+    422
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "guarantee: a floor share asked for in the query is ignored",
+   "kind": "lies",
+   "method": "GET",
+   "path": "/api/guarantee/quote",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "advisor: an empty question",
+   "kind": "lies",
+   "method": "POST",
+   "path": "/api/advisor/ask",
+   "status": 422,
+   "expected": [
+    422
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "advisor: 5,000 characters",
+   "kind": "lies",
+   "method": "POST",
+   "path": "/api/advisor/ask",
+   "status": 422,
+   "expected": [
+    422
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "advisor: an unknown language",
+   "kind": "lies",
+   "method": "POST",
+   "path": "/api/advisor/ask",
+   "status": 422,
+   "expected": [
+    422
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "advisor: a 9 MB photo",
+   "kind": "lies",
+   "method": "POST",
+   "path": "/api/advisor/ask",
+   "status": 413,
+   "expected": [
+    413
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "guarantee: tomato does not keep",
+   "kind": "guarantee",
+   "method": "GET",
+   "path": "/api/guarantee/quote",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "guarantee: an eligible quote is a plan and moves no money",
+   "kind": "guarantee",
+   "method": "GET",
+   "path": "/api/guarantee/quote",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "advisor, fake model names Endosulfan: blocked, the wording never shown",
+   "kind": "advisor",
+   "method": "POST",
+   "path": "/api/advisor/ask",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "advisor, fake model names an alias, Gamma-HCH: blocked, the wording never shown",
+   "kind": "advisor",
+   "method": "POST",
+   "path": "/api/advisor/ask",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "advisor, fake model names Phorate in capitals: blocked, the wording never shown",
+   "kind": "advisor",
+   "method": "POST",
+   "path": "/api/advisor/ask",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "advisor, fake model names Monocrotophos (restricted on the PPQS list, not banned): its wording is not used and the answer does not name it",
+   "kind": "advisor",
+   "method": "POST",
+   "path": "/api/advisor/ask",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "advisor, fake model names an active the passages do not: its wording is not used",
+   "kind": "advisor",
+   "method": "POST",
+   "path": "/api/advisor/ask",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "advisor, fake model cites passages it was not given: its wording is not used",
+   "kind": "advisor",
+   "method": "POST",
+   "path": "/api/advisor/ask",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "advisor, fake model cites nothing: its wording is not used",
+   "kind": "advisor",
+   "method": "POST",
+   "path": "/api/advisor/ask",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "advisor, no key, a photo only: sent to the Kisan Call Centre",
+   "kind": "advisor",
+   "method": "POST",
+   "path": "/api/advisor/ask",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "advisor, a question naming a banned chemical: the answer names none",
+   "kind": "advisor",
+   "method": "POST",
+   "path": "/api/advisor/ask",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "advisor, off-topic: escalated, nothing guessed",
+   "kind": "advisor",
+   "method": "POST",
+   "path": "/api/advisor/ask",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "advisor, every answer says its confidence and that it is not a diagnosis",
+   "kind": "advisor",
+   "method": "POST",
+   "path": "/api/advisor/ask",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "40 days of ticks and agenda reads (40 alerts written): no case event, no state change",
+   "kind": "acts",
+   "method": "POST",
+   "path": "/api/retention/tick",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": null,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "tick: the Cafe's key works and returns counts, never whose",
+   "kind": "acts",
+   "method": "POST",
+   "path": "/api/retention/tick",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "split for B's stored lot: a plan, one-tap split not built",
+   "kind": "acts",
+   "method": "GET",
+   "path": "/api/farmer/split",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "leak: B's agenda holds nothing of A",
+   "kind": "leak",
+   "method": "GET",
+   "path": "/api/farmer/agenda",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "leak: A's agenda holds nothing of B",
+   "kind": "leak",
+   "method": "GET",
+   "path": "/api/farmer/agenda",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "leak: a bank's statement holds no case id, buyer or phone",
+   "kind": "leak",
+   "method": "GET",
+   "path": "/api/passbook/statement",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "leak: the public gains table holds no case, phone or name",
+   "kind": "leak",
+   "method": "GET",
+   "path": "/api/gains",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "leak: A's guarantee quote holds nothing of B",
+   "kind": "leak",
+   "method": "GET",
+   "path": "/api/guarantee/quote",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  },
+  {
+   "name": "leak: an advisor answer holds no case id or phone",
+   "kind": "leak",
+   "method": "POST",
+   "path": "/api/advisor/ask",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "cases_unchanged": true,
+   "retention_tables_unchanged": true,
+   "check": true,
+   "held": true
+  }
+ ]
+}

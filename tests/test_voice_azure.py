@@ -47,3 +47,52 @@ def test_a_refusal_or_a_non_audio_answer_raises_and_is_not_cached(tmp_path, stat
     with pytest.raises(RuntimeError):
         a.speak("ನಮಸ್ಕಾರ")
     assert list(tmp_path.iterdir()) == []
+
+
+# ------------------------------------------------------------------ the language layer (16 Dec 2026)
+
+@pytest.mark.parametrize("lang,locale,voice,text", [
+    ("kn", "kn-IN", "kn-IN-GaganNeural", "ನಮಸ್ಕಾರ"),
+    ("te", "te-IN", "te-IN-MohanNeural", "నమస్కారం"),
+    ("hi", "hi-IN", "hi-IN-MadhurNeural", "नमस्ते"),
+])
+def test_each_language_is_spoken_with_its_own_locale_and_voice(lang, locale, voice, text):
+    a = AzureSpeech("k", "centralindia")
+    a.http = Fake()
+    assert a.speak(text, lang) == WAV
+    body = a.http.calls[0][1]
+    assert f"xml:lang='{locale}'" in body and f"<voice name='{voice}'>" in body and text in body
+    assert body.count("<voice ") == 1
+
+
+def test_an_unknown_language_is_refused_before_anything_is_sent():
+    a = AzureSpeech("k", "centralindia")
+    a.http = Fake()
+    with pytest.raises(ValueError):
+        a.speak("hello", "ta")
+    assert a.http.calls == []
+
+
+def test_the_voice_overrides_come_from_the_environment_per_language(monkeypatch):
+    from bele.lang import LANGUAGES
+
+    monkeypatch.setenv("AZURE_SPEECH_VOICE", "kn-IN-SapnaNeural")
+    monkeypatch.setenv("AZURE_SPEECH_VOICE_TE", "te-IN-ShrutiNeural")
+    monkeypatch.delenv("AZURE_SPEECH_VOICE_HI", raising=False)
+    # built the way the app builds it
+    a = AzureSpeech("k", "centralindia", voice=None, voices={c: L.voice_for() for c, L in LANGUAGES.items()})
+    assert (a.voice, a.voice_for("te"), a.voice_for("hi")) == ("kn-IN-SapnaNeural", "te-IN-ShrutiNeural",
+                                                              "hi-IN-MadhurNeural")
+    assert AzureSpeech("k", "r", voice="kn-IN-SapnaNeural").voice == "kn-IN-SapnaNeural"  # the old argument still works
+
+
+def test_the_cache_keeps_one_file_per_voice(tmp_path):
+    """The same words in two voices are two recordings: changing a language's voice must not replay the old one."""
+    one = AzureSpeech("k", "centralindia", cache_dir=tmp_path)
+    one.http = Fake()
+    two = AzureSpeech("k", "centralindia", cache_dir=tmp_path, voices={"te": "te-IN-ShrutiNeural"})
+    two.http = Fake()
+    one.speak("1", "te")
+    two.speak("1", "te")
+    one.speak("1", "te")
+    assert len(one.http.calls) == 1 and len(two.http.calls) == 1 and len(list(tmp_path.iterdir())) == 2

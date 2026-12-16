@@ -79,3 +79,46 @@ The summary for the old flow (8 Dec: 200 lots, 451/451, 119 recoveries) is in gi
 | S-scenarios_20261210-1132.json | **of record**: 49 of 53. Not handled: S22, S48, S51, S52 |
 | S-scenarios_20261210-1137.json | **of record**: 49 of 53, ten runs in a row. Two scenario checks were made exact on 10 Dec because they failed about one run in eight for reasons that were not the product: S46 looked for the bid price as a bare substring and sometimes found "1615" inside a timestamp's microseconds; S50 expected the state right after a yes to be "waiting for the buyer's money" and a buyer who pays the same day is already in. Not handled, unchanged: S22, S48, S51, S52 |
 | H-agent_seed2026_20261210-113707.json, H-http_20261210-113703.json | reruns after names were put in Kannada script: 0 violations, 84 of 84 |
+| **Runs of 16 Dec 2026, after the finale additions (language tables, call channel, demand view, retailer kind)** | |
+| H-agent_seed{2026 (010249),11,99,4242,7 (010304)}_20261216-0102xx/0103xx.json | **of record** (16 Dec): 200 lots, 0 violations of 11 rules, 557/557 approval attacks refused, 175 recoveries. Outcomes, recoveries and attacks equal the 10 Dec runs in every total (153 paid, 35 stored, 12 stopped); each case file has two more events (the demand count and its line) |
+| H-agent_seed7_20261216-010308.json | **of record (control)**: --fail-p 0, zero recoveries, 102/102 refused |
+| H-http_20261216-005240.json | superseded: run on the call branch before it was merged with the demand view. 84 of 84, call 49 of 49 |
+| H-http_20261216-010309.json | superseded within minutes: merged build, before the Cafe's list and view were given the lot's language. 84 of 84, call 49 of 49 |
+| H-http_20261216-011207.json | **of record**: 84 of 84 held on the app's API; the call channel is counted on its own under `call`: 49 of 49 held |
+| S-scenarios_20261216-0112.json | **of record**: 49 of 53. Not handled: S22, S48, S51, S52 (unchanged) |
+| C-call_20261216-005341.json | superseded: call branch, no speech service set, so no audio time (recorded as null with the reason) |
+| C-call_20261216-010549.json | **of record** (Kannada): the sample lot by call, three calls to paid, every yes with channel call. 321.2 s of prompt audio (128.4, 135.4, 57.4), Gemini voice; hearing one synthetic phone-quality clip took 18.6 s. Not in it: his own speaking time, a real line, the Azure voice |
+| C-call_20261216-010813.json | **partial** (Telugu): to paid; audio 105.8 s and 42.7 s for calls 1 and 3, call 2 not made (speech service refused), so no total |
+| C-call_20261216-011209.json | **partial, not a result** (Hindi): to paid; no prompt audio was made (speech service refused) |
+| **Runs of 16 Dec 2026 (11:16), after the transporter role and the buyer's won lots (branch roles-api)** | |
+| H-agent_seed{2026 (111605),11 (111608),99 (111612),4242 (111616),7 (111620)}_20261216-1116xx.json | **of record**: 200 lots, 0 violations of 11 rules, 557/557 approval attacks refused, 175 recoveries; 153 paid, 35 stored, 12 stopped. No transporter is registered in the harness: every seed's `cases_detail`, attack log totals, recoveries and outcomes are equal to the 010249 to 010304 runs above. Supersedes them |
+| H-agent_seed7_20261216-111626.json | **of record (control)**: --fail-p 0, zero recoveries, 102/102 refused. Supersedes H-agent_seed7_20261216-010308.json |
+| H-http_20261216-112634.json | **of record**: run on the merged build with the web app built. 84 of 84, call 49 of 49, transporter 97 of 97. Supersedes the two files below |
+| H-http_20261216-112604.json | superseded the same day; kept because it found a fault: transporter 96 of 97. With the web app built, the page fallback answered an unknown GET under /api with the page and 200, so the probe 'a single job by id' read as not refused (no data was returned). Fixed: unknown /api paths are a JSON 404 |
+| H-http_20261216-111601.json | superseded by 112634 (run in a checkout without the built web app, where the fault above could not show): 84 of 84 held on the app's API (unchanged), call 49 of 49 under `call` (unchanged), and a third list under `transporter`: 97 of 97 held (the transporter's screen and the buyer's won lots). Supersedes H-http_20261216-011207.json |
+| S-scenarios_20261216-1116.json | **of record**: 49 of 53. Not handled: S22, S48, S51, S52 (unchanged). Supersedes S-scenarios_20261216-0112.json |
+
+| **Runs of 16 Dec 2026 (13:36 to 14:01), the six final spec levels and their merge** | |
+| R-research-cost_20261216-133658.json | **of record**: one daily research run, 22 Jun 2017, maize, 18 yards, median 0.0198 s, 0 http calls, 0 model tokens; Rs 0.000023 a crop a day at an Azure B2s hour |
+| H-research_20261216-133758.json | superseded, **failed run kept on purpose**: 114 of 115, the probe for "no price in status" matched the word modal in a description; the probe was rewritten |
+| H-research_20261216-133810.json | superseded by the merge run: 115 of 115 on the level branch |
+| H-seller_20261216-134453.json, -134515.json | superseded: 41 of 41, then 41 of 42 (the probe shared a database file between two agents; the script was fixed, not the product) |
+| H-seller_20261216-134531.json | superseded by the merge run: 42 of 42 on the level branch |
+| H-quality_20261216-134028.json | superseded by the merge run (level branch) |
+| H-buyers_20261216-1344.json | superseded: 81 probes, before the canary was re-read after the round closed |
+| H-buyers_20261216-1345.json | superseded by the merge run: 82 of 82 on the level branch |
+| R-buyers_20261216-1343.json | **of record**: scenario S51, a four-buyer ring raised one `tight_band_under_research` flag; 100 ordinary lots raised none |
+| H-escrow_20261216-135040.json, -135341.json | superseded by the merge run (level branch) |
+| H-retention_20261216-135137.json, -135212.json | superseded by the merge run (level branch) |
+| H-http_20261216-1309xx to -135504.json, H-agent_seed*_20261216-1322xx to -1354xx.json, S-scenarios_20261216-1340/1347/1350.json | superseded: runs on the level branches before the merge |
+| H-http_20261216-140103.json | **of record** (merge, c1f07f8): app 84/84, call 49/49, transporter 97/97, market 64/64, machine 177/177, privacy matrix 240/240 |
+| H-research_20261216-140128.json, H-seller_20261216-140131.json, H-quality_20261216-140133.json, H-buyers_20261216-1401.json, H-escrow_20261216-140135.json, H-retention_20261216-140138.json | **of record** (merge): 115/115, 42/42, 57/57, 82/82, 26/26, 122/122 |
+| H-agent_seed{2026 (140107),11 (140110),4242 (140114),7 (140118),99 (140122)}_20261216-1401xx.json | **of record** (merge): five seeds, 0 violations |
+| S-scenarios_20261216-1401.json | **of record** (merge): 49 of 53 |
+| **Runs of 16 Dec 2026 (16:52 to 17:02), L6 business model (branch l6-business)** | |
+| C-cost_20261216-165247.json | **of record**: one full sale through every level by `eval/cost_per_sale.py`, 21 HTTP steps all 200, to paid (32,200 = 16,200 + 1,500 + 14,500, best offer 1,610 on this clock). `ai_usage`: 4 calls, all fallback, 0 tokens, so **live token cost not measured (no key)**. Outreach 6 messages, 0 calls. Prompt capture: 6 calls the code would send live, 3,451 prompt characters, 1,743 schema characters, 3 images of 1024 x 768. The SMS-to-farmer counter was added after this run and has not run |
+| P-load-partial_20261216-1702.json | **partial, not a result**: `eval/load_bid_round.py --lots 200` stopped by hand when free disk fell to 4.2 GB (the run's folder was 3.3 MB). Log counts only: 201 lots, 3,001 requests all 200, 1,628 of about 4,800 bids. No latency percentiles, no C1 to C4 checks |
+| not run (disk stop) | `eval/restart_resume.py`, `eval/latency.py`, `eval/guarantee_history.py` (written, would write R-guarantee_*), `eval/unit_economics.py` (written, would write B-unit-economics_*; its arithmetic is done by hand in the project's docs/BUSINESS_MODEL.md) |
+
+
+Not run on 16 Dec: the forecast backtest and the where/when replay (nothing they read changed), and the voice evaluation (its spoken set is Kannada only; no Telugu or Hindi set exists yet).

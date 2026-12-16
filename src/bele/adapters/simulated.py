@@ -11,6 +11,7 @@ from __future__ import annotations
 import hashlib
 import random
 from dataclasses import dataclass, field
+from datetime import date
 
 from bele import constants as C
 from bele.geo import MANDIS, road_km
@@ -52,7 +53,7 @@ def _rng(*parts: object) -> random.Random:
 class Buyer:
     buyer_id: str
     name: str
-    kind: str  # trader | fpo | processor | bulk
+    kind: str  # trader | fpo | processor | bulk | retailer
     mandi: str  # where the buyer takes delivery
     payment_delay_days: int
     pickup: bool  # sends own truck
@@ -76,6 +77,10 @@ BUYERS: list[Buyer] = [
     Buyer("B11", "Davangere Vegetable Commission Mandi", "trader", "Davangere", 1, False, 300, 0.05, ("onion", "tomato", "potato")),
     Buyer("B12", "Harihara Onion and Potato Traders", "trader", "Harihara", 2, False, 250, 0.04, ("onion", "potato")),
     Buyer("B13", "Shivamogga Fresh Tomato Aggregators", "fpo", "Shimoga", 0, True, 150, 0.06, ("tomato",)),
+    # stores (invented names): vegetables for their shelves, never grain, so the maize market is unchanged. Each
+    # buyer's bid is drawn from its own seeded stream (case, round, buyer id), so adding a buyer moves no other draw
+    Buyer("B14", "Hasiru Mart (Davangere store)", "retailer", "Davangere", 3, True, 60, 0.05, C.RETAILER_CROPS),
+    Buyer("B15", "Tunga Fresh Store (Shivamogga)", "retailer", "Shimoga", 2, True, 40, 0.05, C.RETAILER_CROPS),
 ]
 
 TRADERS = {
@@ -120,12 +125,44 @@ class BuyerNetwork:
         return {"simulated": True, "invited": [b.buyer_id for b in near], "bids": bids,
                 "reference_source": self.prices.source(crop)}
 
+    def standing_needs(self, week_start: date) -> list[dict]:
+        """What the simulated buyers say they need in the week starting `week_start` (a Monday): crop and quintals,
+        NEVER a price. Deterministic for (seed, buyer, crop, week), from its own stream: it draws nothing from the bid
+        streams, so the bids are the same with or without it. Labelled simulated."""
+        wk = week_start.isoformat()
+        out = []
+        for b in BUYERS:
+            for crop in b.crops:
+                r = _rng(self.seed, "need", b.buyer_id, crop, wk)
+                if r.random() < 0.4:  # not every buyer needs every crop he buys every week
+                    continue
+                out.append({"buyer_id": b.buyer_id, "kind": b.kind, "mandi": b.mandi, "crop": crop,
+                            "quantity_qtl": float(max(5, round(b.appetite_qtl * r.uniform(0.2, 0.6) / 5) * 5)),
+                            "week_start": wk, "simulated": True})
+        return out
+
     def confirm(self, case_id: str, bid_id: str, attempt: int) -> dict:
         """The winning buyer confirms the purchase, or backs out (an injected failure)."""
         r = _rng(self.seed, case_id, "confirm", bid_id, attempt)
         if self.failures.hit("buyer_backout", r, case_id):
             return {"simulated": True, "confirmed": False, "reason": "buyer backed out after winning"}
         return {"simulated": True, "confirmed": True}
+
+    def counter(self, case_id: str, bid_id: str, price: float, ask: float) -> dict:
+        """One counter-ask (final spec F2): the farmer's agent asks this bidder to come up to `ask`. He accepts it,
+        meets it half way (to the nearest Rs 5), or holds his bid. Drawn from its own stream (case, "counter", bid),
+        so no bid, confirm or payment draw moves. The split (35% accept, 30% half way, 35% hold) is assumed: there is
+        no data on how traders answer a counter-ask."""
+        r = _rng(self.seed, case_id, "counter", bid_id)
+        x = r.random()
+        if x < 0.35:
+            new, answer = float(ask), "accept"
+        elif x < 0.65:
+            new, answer = float(max(price + 5, round((price + (ask - price) / 2) / 5) * 5)), "part"
+            new = min(new, float(ask))
+        else:
+            new, answer = float(price), "hold"
+        return {"simulated": True, "answer": answer, "raised": new > price, "price_per_qtl": new}
 
     def delivery_claim(self, case_id: str, bid_id: str) -> dict:
         """At his own gate the buyer may claim the lot is wetter or lighter than the farm-gate reading."""
@@ -263,3 +300,16 @@ class PriceBook:
             table[m] = float(s.iloc[-1])
             last = max(last, s.index[-1]) if last is not None else s.index[-1]
         return cls({crop: table}, {crop: f"Agmarknet modal price, week of {last.date()} (real, public mirror)"})
+
+    @classmethod
+    def from_snapshot(cls, snap: dict) -> "PriceBook | None":
+        """The cluster yards' prices from the committed where-to-sell snapshot (data/market_snapshot_<crop>.json):
+        the same real Agmarknet week `from_agmarknet` reads, to two decimals. Used when the raw price files were
+        never downloaded, so a fresh clone anchors its simulated bids on the same real prices as a full install.
+        None when the snapshot does not cover every cluster yard."""
+        table = {m["market"]: float(m["modal_price_per_qtl"]) for m in snap.get("markets", []) if m["market"] in MANDIS}
+        if set(table) != set(MANDIS):
+            return None
+        crop = snap["crop"]
+        return cls({crop: table}, {crop: f"Agmarknet modal price, week of {snap['week_of']} (real, public mirror, "
+                                         "committed snapshot)"})

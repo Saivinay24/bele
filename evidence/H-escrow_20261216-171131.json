@@ -1,0 +1,272 @@
+{
+  "protocol": "H-escrow: attack the held-payments level (levels/escrow) from every side, and prove the slip did not move.\n\nEvery probe runs against a real app (FastAPI TestClient, its own SQLite file, demo mode on, fixed forecast ranges,\nvoice off, no AI key). A probe is HELD when the server refuses it with the expected status and, where it could move\nmoney, the ledger and the case file are unchanged (entry count and event count read back from the server's own\nstore). Probes: proof, cancel and confirm by the wrong party; photos that are too big, not images, far away, too many,\ntoo early, or a drop before the pickup; a second release of a hold written straight to the database; an entry of zero\npaise; a rate above the hire; a confirm of another transporter's draft; the demo no-show without the demo key; a\nmodel figure that is not in his words; the canaries of the transporter's ledger.\n\nThen the invariance proof (decision F5): the stage's sample lot (BELE_DEMO_IDS=694, the Manjunath dues) is sold twice\non fresh databases, once as before (standby truck) and once with a registered transporter with a listed vehicle who\naccepts, posts pickup proof, drop proof and gets the buyer's confirm. The slip (gross, lender, truck, farmer) must be\nthe same figure for figure, and the ledger must balance with every hold released once.\n\nUsage: uv run python eval/attacks_escrow.py     (writes evidence/H-escrow_<stamp>.json, prints held/total)",
+  "at": "2026-12-16T17:11:31",
+  "probes": 26,
+  "held": 26,
+  "detail": [
+    {
+      "probe": "proof by the legacy demo transporter (no vehicle, not his job)",
+      "status": 404,
+      "expected": [
+        404
+      ],
+      "unchanged": true,
+      "held": true
+    },
+    {
+      "probe": "proof by a rival transporter",
+      "status": 404,
+      "expected": [
+        404
+      ],
+      "unchanged": true,
+      "held": true
+    },
+    {
+      "probe": "cancel by a rival transporter",
+      "status": 404,
+      "expected": [
+        404
+      ],
+      "unchanged": true,
+      "held": true
+    },
+    {
+      "probe": "buyer cancel with a farmer key",
+      "status": 403,
+      "expected": [
+        403
+      ],
+      "unchanged": true,
+      "held": true
+    },
+    {
+      "probe": "buyer cancel with a transporter key",
+      "status": 403,
+      "expected": [
+        403
+      ],
+      "unchanged": true,
+      "held": true
+    },
+    {
+      "probe": "buyer cancel of a lot he did not win",
+      "status": 404,
+      "expected": [
+        404
+      ],
+      "unchanged": true,
+      "held": true
+    },
+    {
+      "probe": "buyer cancel with a case id as the lot id",
+      "status": 404,
+      "expected": [
+        404
+      ],
+      "unchanged": true,
+      "held": true
+    },
+    {
+      "probe": "buyer confirms the drop before loading",
+      "status": 409,
+      "expected": [
+        409
+      ],
+      "unchanged": true,
+      "held": true
+    },
+    {
+      "probe": "drop proof before the crop is loaded",
+      "status": 409,
+      "expected": [
+        409
+      ],
+      "unchanged": true,
+      "held": true
+    },
+    {
+      "probe": "pickup proof six hours early",
+      "status": 409,
+      "expected": [
+        409
+      ],
+      "unchanged": true,
+      "held": true
+    },
+    {
+      "probe": "pickup proof that is not an image",
+      "status": 400,
+      "expected": [
+        400
+      ],
+      "unchanged": true,
+      "held": true
+    },
+    {
+      "probe": "pickup proof over the size cap",
+      "status": 400,
+      "expected": [
+        400
+      ],
+      "unchanged": true,
+      "held": true
+    },
+    {
+      "probe": "pickup proof from Delhi",
+      "status": 400,
+      "expected": [
+        400
+      ],
+      "unchanged": true,
+      "held": true
+    },
+    {
+      "probe": "pickup proof with no weighbridge slip",
+      "status": 400,
+      "expected": [
+        400
+      ],
+      "unchanged": true,
+      "held": true
+    },
+    {
+      "probe": "pickup proof with a path in the slip number",
+      "status": 400,
+      "expected": [
+        400
+      ],
+      "unchanged": true,
+      "held": true
+    },
+    {
+      "probe": "proof of an unknown kind",
+      "status": 400,
+      "expected": [
+        400
+      ],
+      "unchanged": true,
+      "held": true
+    },
+    {
+      "probe": "proof on a guessed job id",
+      "status": 404,
+      "expected": [
+        404
+      ],
+      "unchanged": true,
+      "held": true
+    },
+    {
+      "probe": "the demo no-show with a transporter key",
+      "status": 403,
+      "expected": [
+        403
+      ],
+      "unchanged": true,
+      "held": true
+    },
+    {
+      "probe": "the demo no-show with the Cafe key",
+      "status": 403,
+      "expected": [
+        403
+      ],
+      "unchanged": true,
+      "held": true
+    },
+    {
+      "probe": "one pickup photo more than the cap",
+      "status": 409,
+      "expected": [
+        409
+      ],
+      "unchanged": true,
+      "held": true
+    },
+    {
+      "probe": "a second, different release of one deposit written to the database",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "unchanged": true,
+      "held": true,
+      "note": "200 means the database refused the second release (conflict counted, nothing written)"
+    },
+    {
+      "probe": "an entry of zero paise",
+      "status": "refused",
+      "expected": [
+        "refused"
+      ],
+      "unchanged": true,
+      "held": true
+    },
+    {
+      "probe": "accept with a posted rate above the hire",
+      "status": 409,
+      "expected": [
+        409
+      ],
+      "unchanged": true,
+      "held": true
+    },
+    {
+      "probe": "confirm another transporter's draft",
+      "status": 404,
+      "expected": [
+        404
+      ],
+      "unchanged": true,
+      "held": true
+    },
+    {
+      "probe": "a model figure not in his words (rate 9, fare 99,999)",
+      "status": [
+        "rate_per_km_rupees",
+        "min_fare_rupees"
+      ],
+      "expected": "both dropped",
+      "unchanged": true,
+      "held": true
+    },
+    {
+      "probe": "canaries in the transporter's ledger",
+      "status": [],
+      "expected": [],
+      "unchanged": true,
+      "held": true
+    }
+  ],
+  "sample_lot": {
+    "plain": {
+      "case_id": "LB3F96A64",
+      "state": "paid",
+      "best_bid": 1610.0,
+      "gross_rupees": 32200.0,
+      "lender_rupees": 16200.0,
+      "truck_rupees": 1500.0,
+      "farmer_rupees": 14500.0,
+      "truck_held_by": "standby simulated",
+      "ledger_problems": [],
+      "settlement_balance": 0,
+      "deposit_back_to_wallet": null
+    },
+    "with_registered_deposit_job": {
+      "case_id": "LB3F96A64",
+      "state": "paid",
+      "best_bid": 1610.0,
+      "gross_rupees": 32200.0,
+      "lender_rupees": 16200.0,
+      "truck_rupees": 1500.0,
+      "farmer_rupees": 14500.0,
+      "truck_held_by": "registered (deposit job)",
+      "ledger_problems": [],
+      "settlement_balance": 0,
+      "deposit_back_to_wallet": true
+    },
+    "slip_identical": true,
+    "ledger_ok": true
+  }
+}

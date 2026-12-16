@@ -1,146 +1,26 @@
 import { useEffect, useState } from 'react'
-import { api, CROP_EN, CROP_KN, keys, type Case } from './api'
-import { Bolt, Clock, Rupee, Users } from './icons'
+import { api, CROP_EN, keys, type Case } from './api'
+import { Bolt, Clock, Rupee, Truck, Users } from './icons'
+import { useOnce } from './RoleKit'
 
-type Props = { c: Case | null; act: (p: Promise<any>) => Promise<any>; select: (id: string | null) => void; refresh: () => void }
-type Tab = 'cafe' | 'buyer' | 'book' | 'proof'
+// The stage side panel: the farmer's passbook, what is measured, and the demo controls. The Cafe desk and the buyer
+// portal that used to be tabs here are role screens now (CafeScreen, BuyerScreen): no second copy is kept here.
+type Props = { c: Case | null; act: (p: Promise<any>) => Promise<any>; refresh: () => void }
+type Tab = 'book' | 'proof'
 
-export default function Side({ c, act, select, refresh }: Props) {
-  const [tab, setTab] = useState<Tab>('cafe')
+export default function Side({ c, act, refresh }: Props) {
+  const [tab, setTab] = useState<Tab>('book')
   return (
-    <section className="side" lang="en" aria-label="Operator, buyer and evidence">
-      <div className="tabs" role="tablist">
-        {([['cafe', 'JanAI Cafe'], ['buyer', 'Buyer portal'], ['book', 'Passbook'], ['proof', 'Measured']] as [Tab, string][]).map(([k, l]) => (
+    <section className="side" lang="en" aria-label="Passbook and evidence">
+      <div className="tabs two" role="tablist">
+        {([['book', 'Passbook'], ['proof', 'Measured']] as [Tab, string][]).map(([k, l]) => (
           <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>
         ))}
       </div>
-      {tab === 'cafe' && <Cafe c={c} act={act} select={select} />}
-      {tab === 'buyer' && <Buyer act={act} />}
       {tab === 'book' && <Passbook c={c} act={act} />}
       {tab === 'proof' && <Proof />}
       <Demo c={c} act={act} refresh={refresh} />
     </section>
-  )
-}
-
-// what the Cafe operator reads for each lot, in plain words
-const STATE: Record<string, string> = {
-  draft: 'being listed', ask_trader: 'lender question', dues_dispute: 'dues disputed', bidding: 'buyers are bidding', match_window: "lender's last look",
-  awaiting_farmer: 'waiting on the farmer', awaiting_funds: "waiting for the buyer's money", sell_arranging: 'truck on the way', store_arranging: 'going to the warehouse',
-  settling: 'settling', awaiting_payout_ok: 'waiting on the farmer', awaiting_loan_payout_ok: 'waiting on the farmer',
-}
-
-/** One tap, one request: the button is off until the answer is back. */
-function useOnce(): [boolean, (f: () => Promise<any>) => Promise<void>] {
-  const [busy, setBusy] = useState(false)
-  return [busy, async (f) => { if (busy) return; setBusy(true); try { await f() } catch { /* shown by the caller */ } finally { setBusy(false) } }]
-}
-
-function Cafe({ c, act, select }: Omit<Props, 'refresh'>) {
-  const [busy, once] = useOnce()
-  const [cases, setCases] = useState<any[]>([])
-  useEffect(() => { if (!keys.hasStage()) return; const f = () => api.cases().then(setCases).catch(() => {}); f(); const t = setInterval(f, 3000); return () => clearInterval(t) }, [])
-  const p = c?.pending
-  const loan = p?.kind === 'confirm' && p.action === 'store' ? p.store : p?.kind === 'choose' ? p.store : null
-  const needsCosign = !!loan && !loan.operator_signed
-  const farmerSaidStore = !!loan?.farmer_said_yes
-  return (
-    <div className="panel">
-      <p className="muted">The village JanAI Cafe operator helps when Bele stops, witnesses a loan after the farmer's own yes, and onboards buyers. His view of a lot has no debts, no bids and no farmer id, and he cannot say yes for a farmer.</p>
-      {!keys.hasStage() && <p className="muted">This screen has no Cafe key. Start the server with BELE_DEMO=1 for the single-screen demo.</p>}
-      {c && needsCosign && (
-        <div className={'cosign' + (farmerSaidStore ? ' urgent' : '')}>
-          <b>{farmerSaidStore ? 'The farmer said yes to the loan. Your signature as witness is needed.' : 'Storage is on offer for this lot.'}</b>
-          <p className="muted">Loan of ₹{((loan!.amount_paise) / 100).toLocaleString('en-IN')} against a warehouse receipt. You sign as a witness that the terms were read to him in Kannada and he agreed. You do not guarantee the loan, and you can sign only after his yes.</p>
-          <button className="btn" disabled={!farmerSaidStore || busy} onClick={() => once(() => act(api.cosign(c.case_id)))}>{farmerSaidStore ? 'Sign as witness' : 'Waiting for the farmer\'s yes'}</button>
-        </div>
-      )}
-      {c?.state === 'stored' && (
-        <div className="cosign">
-          <b>Crop is stored.</b>
-          <p className="muted">When prices rise, put it back in front of buyers. Bele settles the loan first, then the farmer.</p>
-          <button className="btn" disabled={busy} onClick={() => once(() => act(api.relist(c.case_id)))}>Re-list from storage</button>
-        </div>
-      )}
-      <ul className="cases">
-        {cases.slice().reverse().map((x) => (
-          <li key={x.case_id}>
-            <button className={c?.case_id === x.case_id ? 'on' : ''} onClick={() => select(x.case_id)}>
-              <span><span lang="kn">{CROP_KN[x.crop] ?? x.crop}</span> {x.quantity_qtl} quintal{x.assisted ? ' · listed at the Cafe' : ''}</span>
-              <span className={'state s-' + x.state}>{x.needs_cafe ? 'needs you: ' + x.needs_cafe : x.waiting_on && x.waiting_on !== 'waiting' ? 'waiting on the farmer' : STATE[x.state] ?? x.state.replace(/_/g, ' ')}</span>
-            </button>
-          </li>
-        ))}
-        {cases.length === 0 && <li className="muted">No cases yet.</li>}
-      </ul>
-    </div>
-  )
-}
-
-function Buyer({ act }: { act: Props['act'] }) {
-  const [busy, once] = useOnce()
-  const [lots, setLots] = useState<any[]>([])
-  const [form, setForm] = useState({ mandi: 'Davangere', price_per_qtl: '1590', payment_delay_days: '2', pickup_by_buyer: true })
-  const [sent, setSent] = useState<string | null>(null)
-  const [mandis, setMandis] = useState<string[]>(['Davangere'])
-  useEffect(() => { api.meta().then((m) => setMandis(m.mandis)).catch(() => {}) }, [])
-  useEffect(() => { if (!keys.hasStage()) return; const f = () => api.buyerLots().then(setLots).catch(() => {}); f(); const t = setInterval(f, 3000); return () => clearInterval(t) }, [])
-  const bid = async (lot: any) => {
-    const r = await act(api.bid(lot.lot_id, { ...form, price_per_qtl: Number(form.price_per_qtl), payment_delay_days: Number(form.payment_delay_days), quantity_qtl: lot.quantity_qtl }))
-    if (r?.ok) setSent(lot.lot_id)
-  }
-  return (
-    <div className="panel">
-      <p className="muted">What a buyer sees: crop, quantity, area, and the rules he bids under. Never the farmer's name, village, phone, his debts, or anyone else's bid. Buyers are onboarded by the Cafe; one live bid per buyer per lot, and a bid far from the market price is refused.</p>
-      {keys.buyerName() && <p className="muted">Bidding as <b>{keys.buyerName()}</b>.</p>}
-      <Supply />
-      {lots.length === 0 && <p className="muted">No lots open for bids right now.</p>}
-      {lots.map((l, i) => (
-        <div key={l.lot_id} className="lot">
-          <div className="lot-h"><b>{CROP_EN[l.crop]} · {l.quantity_qtl} quintal</b><span className="muted">{l.area}</span></div>
-          <div className="muted">Sealed bids close {l.bids_close_at?.slice(11, 16)}{l.grade ? ` · grade ${l.grade}` : ''}</div>
-          {l.seller_record?.lots_loaded > 0 && <div className="terms rec">This seller on Bele: {l.seller_record.lots_loaded} {l.seller_record.lots_loaded === 1 ? 'lot' : 'lots'} loaded, {l.seller_record.weight_as_said} at the weight he said, {l.seller_record.moisture_in_spec} within the moisture limit{l.seller_record.not_loaded ? `, ${l.seller_record.not_loaded} not loaded` : ''}. Farm-gate readings, not his word.</div>}
-          {l.terms && <details className="terms" open={i === 0}><summary>Rules you bid under, the same on every lot</summary>You pay into settlement before any truck is sent. Weight and moisture are read at the farm gate before loading, and a sample is sealed there.{l.terms.moisture_base_pct ? ` Priced for moisture up to ${l.terms.moisture_base_pct}%; ${l.terms.moisture_cut_per_point * 100}% off the price per point above; not loaded above ${l.terms.moisture_reject_pct}%.` : ''}{l.terms.moisture_at_listing_pct != null ? ` Farmer's reading: ${l.terms.moisture_at_listing_pct}%.` : ''}{l.terms.gate_tolerance ? ` If your own gate reads within ${l.terms.gate_tolerance.weight_pct}% on weight and ${l.terms.gate_tolerance.moisture_points} point on moisture, the farm-gate reading stands; beyond that the sealed sample goes to the yard laboratory.` : ''}{l.terms.last_look ? ` On any lot the farmer may give one buyer he already deals with a last chance, and that buyer must beat your bid by ₹${l.terms.last_look.beat_by_per_qtl} a quintal, not match it.` : ''}{l.terms.buyer_fee_per_qtl ? ` Fee if you win: ₹${l.terms.buyer_fee_per_qtl} a quintal.` : ''}{l.terms.no_payin_cooldown_days ? ` Win and do not pay in: no invitations for ${l.terms.no_payin_cooldown_days} days.` : ''}</details>}
-          {l.terms?.village_load && <div className="terms load">Village load: this lot is one of {l.terms.village_load.lots} from the same village cluster this week, {l.terms.village_load.quantity_qtl} quintal in all. Win them together and they come on one truck.</div>}
-          <div className="bid-form">
-            <label>Delivery mandi
-              <select value={form.mandi} onChange={(e) => setForm({ ...form, mandi: e.target.value })}>
-                {mandis.map((m) => <option key={m}>{m}</option>)}
-              </select>
-            </label>
-            <label>₹ per quintal<input inputMode="decimal" value={form.price_per_qtl} onChange={(e) => setForm({ ...form, price_per_qtl: e.target.value })} /></label>
-            <label>Pays in days<input inputMode="numeric" value={form.payment_delay_days} onChange={(e) => setForm({ ...form, payment_delay_days: e.target.value })} /></label>
-            <label className="check"><input type="checkbox" checked={form.pickup_by_buyer} onChange={(e) => setForm({ ...form, pickup_by_buyer: e.target.checked })} />I pick up from the farm</label>
-          </div>
-          <button className="btn" disabled={busy} onClick={() => once(() => bid(l))}>{sent === l.lot_id ? 'Bid placed. Replace my bid' : 'Place sealed bid'}</button>
-        </div>
-      ))}
-    </div>
-  )
-}
-
-function Supply() {
-  const [s, setS] = useState<any>(null)
-  useEffect(() => { if (!keys.hasStage()) return; const f = () => api.buyerSupply().then(setS).catch(() => {}); f(); const t = setInterval(f, 4000); return () => clearInterval(t) }, [])
-  if (!s) return null
-  const wk = (iso: string) => new Date(iso + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
-  const st = s.your_standing
-  return (
-    <div className="supply">
-      <div className="supply-h"><b>Coming up within {s.within_km} km of {s.of}</b><span className="muted">so you can plan trucks and money</span></div>
-      {s.listed.length === 0 && <p className="muted">Nothing listed yet for the coming weeks.</p>}
-      {s.listed.map((r: any) => {
-        const u = s.usual_yard_arrivals.by_week[r.week_start]
-        return (
-          <div key={r.crop + r.near + r.week_start} className="supply-row">
-            <span className="wk">week of {wk(r.week_start)}</span>
-            <span className="what"><b>{r.quantity_qtl} quintal {CROP_EN[r.crop]}</b> near {r.near} · {r.lots} {r.lots === 1 ? 'lot' : 'lots'} from {r.villages} {r.villages === 1 ? 'village' : 'villages'}{r.stored_qtl ? ` · ${r.stored_qtl} quintal already in a warehouse` : ''}</span>
-            {u && <span className="usual">{s.usual_yard_arrivals.mandi} yard usually receives {u.low_t.toLocaleString('en-IN')} to {u.high_t.toLocaleString('en-IN')} tonnes that week ({u.years} years of Agmarknet arrivals)</span>}
-          </div>
-        )
-      })}
-      <div className="supply-st">Your standing: {st.won === 0 ? 'no lots won yet' : `${st.paid_on_time} of ${st.won} paid on the promised day${st.paid_late ? `, ${st.paid_late} late` : ''}${st.never_paid ? `, ${st.never_paid} never paid` : ''}`}. Farmers hear this beside your offer.</div>
-    </div>
   )
 }
 
@@ -218,8 +98,9 @@ function Demo({ c, act, refresh }: { c: Case | null; act: Props['act']; refresh:
       </div>
       <div className="demo-row">
         <button disabled={busy} onClick={() => go(() => api.neighbours())}><Users size={14} /> Neighbours list too</button>
+        <button disabled={busy} onClick={() => go(() => api.nearbyLots())}><Users size={14} /> Lots at other villages</button>
         <button disabled={busy} onClick={() => go(() => api.failNext('buyer_backout', c?.case_id))}><Users size={14} /> Buyer backs out</button>
-        <button disabled={busy} onClick={() => go(() => api.failNext('truck_cancel', c?.case_id))}>Truck cancels</button>
+        <button disabled={busy} onClick={() => go(() => api.failNext('truck_cancel', c?.case_id))}><Truck size={14} /> Truck cancels</button>
         <button disabled={busy} onClick={() => go(() => api.failNext('payment_late', c?.case_id))}><Rupee size={14} /> Payment late</button>
         <button disabled={busy} onClick={() => go(() => api.failNext('loan_reject', c?.case_id))}>Loan declined</button>
       </div>

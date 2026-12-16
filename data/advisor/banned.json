@@ -1,0 +1,59 @@
+{
+ "about": "Names the crop advisor's code filter blocks (levels/retention/advisor.py). Transcribed from the DPPQS / CIB&RC list updated on 31.10.2026. 'banned' = section I.A (banned for manufacture, import and use) and I.B (banned for use, made for export only); 'withdrawn' = section I.C; 'refused' = section II (refused registration). Any of these named in an answer blocks the answer. 'restricted' = section III: allowed only under the stated restriction; naming one adds a caution, it does not block. Aliases are other spellings or short forms of the same name.",
+ "source": "dppqs_banned_list_2026",
+ "url": "https://ppqs.gov.in/sites/default/files/list_of_pesticides_which_are_banned_refused_registration_and_restricted_in_use%20%2831.10.26%29.pdf",
+ "as_on": "2026-10-31",
+ "fetched": "2026-12-16",
+ "banned": [
+  {"name": "Alachlor"}, {"name": "Aldicarb"}, {"name": "Aldrin"},
+  {"name": "Benzene Hexachloride", "aliases": ["BHC"]}, {"name": "Benomyl"}, {"name": "Calcium Cyanide"},
+  {"name": "Carbaryl"}, {"name": "Chlorbenzilate"}, {"name": "Chlordane"},
+  {"name": "Chlorofenvinphos", "aliases": ["Chlorfenvinphos"]}, {"name": "Copper Acetoarsenite"}, {"name": "Diazinon"},
+  {"name": "Dibromochloropropane", "aliases": ["DBCP"]}, {"name": "Dichlorovos", "aliases": ["Dichlorvos", "DDVP"]},
+  {"name": "Dicofol"}, {"name": "Dieldrin"}, {"name": "Dinocap"}, {"name": "Endosulfan"}, {"name": "Endrin"},
+  {"name": "Ethyl Mercury Chloride"}, {"name": "Ethyl Parathion"}, {"name": "Ethylene Dibromide", "aliases": ["EDB"]},
+  {"name": "Fenarimol"}, {"name": "Fenthion"}, {"name": "Heptachlor"}, {"name": "Lindane", "aliases": ["Gamma-HCH", "Gamma HCH"]},
+  {"name": "Linuron"}, {"name": "Maleic Hydrazide"}, {"name": "Menazon"}, {"name": "Methomyl"},
+  {"name": "Methoxy Ethyl Mercury Chloride"}, {"name": "Methyl Parathion"}, {"name": "Metoxuron"}, {"name": "Nitrofen"},
+  {"name": "Paraquat Dimethyl Sulphate"}, {"name": "Pentachloro Nitrobenzene", "aliases": ["PCNB"]},
+  {"name": "Pentachlorophenol", "aliases": ["PCP"]}, {"name": "Phenyl Mercury Acetate"}, {"name": "Phorate"},
+  {"name": "Phosphamidon"}, {"name": "Sodium Cyanide", "note": "banned for insecticidal purpose"},
+  {"name": "Sodium Methane Arsonate"}, {"name": "Tetradifon"}, {"name": "Thiometon"},
+  {"name": "Toxaphene", "aliases": ["Camphechlor"]}, {"name": "Triazophos"}, {"name": "Tridemorph"},
+  {"name": "Trichloro Acetic Acid", "aliases": ["Trichloroacetic Acid"]}, {"name": "Trichlorfon"},
+  {"name": "Paraquat Dichloride", "aliases": ["Paraquat"], "note": "S.O. 5234(E) dated 22.09.2026"},
+  {"name": "Captafol 80% Powder", "note": "section I.B: banned for use, made for export only"},
+  {"name": "Nicotine Sulfate", "aliases": ["Nicotin Sulfate", "Nicotine Sulphate"], "note": "section I.B"},
+  {"name": "Parathion", "note": "both parathions (ethyl and methyl) are banned; the bare word is blocked too"}
+ ],
+ "withdrawn": [
+  {"name": "Dalapon"}, {"name": "Ferbam"}, {"name": "Formothion"}, {"name": "Nickel Chloride"},
+  {"name": "Paradichlorobenzene", "aliases": ["PDCB"]}, {"name": "Simazine"}, {"name": "Sirmate"}, {"name": "Warfarin"}
+ ],
+ "refused": [
+  {"name": "2,4,5-T"}, {"name": "Ammonium Sulphamate"}, {"name": "Azinphos Ethyl"}, {"name": "Azinphos Methyl"},
+  {"name": "Binapacryl"}, {"name": "Calcium Arsenate"}, {"name": "Carbophenothion"},
+  {"name": "Chinomethionate", "aliases": ["Morestan"]}, {"name": "Dicrotophos"}, {"name": "EPN"},
+  {"name": "Fentin Acetate"}, {"name": "Fentin Hydroxide"}, {"name": "Lead Arsenate"}, {"name": "Leptophos", "aliases": ["Phosvel"]},
+  {"name": "Mephosfolan"}, {"name": "Mevinphos", "aliases": ["Phosdrin"]}, {"name": "Thiodemeton", "aliases": ["Disulfoton"]},
+  {"name": "Vamidothion"}
+ ],
+ "restricted": [
+  {"name": "Aluminium Phosphide", "restriction": "pest control operations only by government or approved operators, except the 15% 12 g and 6% tablets"},
+  {"name": "Captafol", "restriction": "seed dresser only; foliar spray banned"},
+  {"name": "Carbofuran", "restriction": "only the 3% encapsulated granule (CG) with its crop label"},
+  {"name": "Chlorpyriphos", "aliases": ["Chlorpyrifos"], "restriction": "banned on ber, citrus and tobacco"},
+  {"name": "Cypermethrin", "restriction": "the 3% smoke generator only through pest control operators"},
+  {"name": "Dazomet", "restriction": "not on tea"},
+  {"name": "DDT", "restriction": "agricultural use withdrawn"},
+  {"name": "Dimethoate", "restriction": "not on fruits and vegetables eaten raw"},
+  {"name": "Fenitrothion", "restriction": "banned in agriculture except locust control in scheduled desert areas"},
+  {"name": "Malathion", "restriction": "banned on sorghum, pea, soybean, castor, sunflower, bhindi, brinjal, cauliflower, radish, turnip, tomato, apple, mango and grape"},
+  {"name": "Mancozeb", "restriction": "banned on guava, jowar and tapioca"},
+  {"name": "Methyl Bromide", "restriction": "only by government or approved pest control operators"},
+  {"name": "Monocrotophos", "restriction": "banned on vegetables; the 36% SL formulation discontinued"},
+  {"name": "Oxyfluorfen", "restriction": "banned on potato and groundnut"},
+  {"name": "Quinalphos", "restriction": "banned on jute, cardamom and sorghum"},
+  {"name": "Trifluralin", "restriction": "only in wheat"}
+ ]
+}

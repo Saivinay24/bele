@@ -1,0 +1,332 @@
+{
+ "ask_consent/plain": {
+  "kn": "ನಾನು ಕೇಳಿದ್ದು: 20 ಕ್ವಿಂಟಾಲ್ ಮೆಕ್ಕೆಜೋಳ. ಯಾವ ವ್ಯಾಪಾರಿಗೂ ಬಾಕಿ ಇಲ್ಲ ಎಂದು ಬರೆದುಕೊಂಡಿದ್ದೇನೆ. ಸರಿ ಇದ್ದರೆ, ಹತ್ತಿರದ ಖರೀದಿದಾರರಿಂದ ಬೆಲೆ ಕೇಳಲೇ? ನಿಮ್ಮ ಹೆಸರು, ಊರು, ಫೋನ್ ನಂಬರ್ ಮತ್ತು ಬಾಕಿ ಅವರಿಗೆ ತಿಳಿಯುವುದಿಲ್ಲ.",
+  "en": "I heard: 20 quintal maize. I have noted that you owe no trader anything. If this is right, shall I ask nearby buyers for prices? They will not get your name, village, phone number or what you owe.",
+  "kn_named": "ನಾನು ಕೇಳಿದ್ದು: 20 ಕ್ವಿಂಟಾಲ್ ಮೆಕ್ಕೆಜೋಳ. ಯಾವ ವ್ಯಾಪಾರಿಗೂ ಬಾಕಿ ಇಲ್ಲ ಎಂದು ಬರೆದುಕೊಂಡಿದ್ದೇನೆ. ಸರಿ ಇದ್ದರೆ, ಹತ್ತಿರದ ಖರೀದಿದಾರರಿಂದ ಬೆಲೆ ಕೇಳಲೇ? ನಿಮ್ಮ ಹೆಸರು, ಊರು, ಫೋನ್ ನಂಬರ್ ಮತ್ತು ಬಾಕಿ ಅವರಿಗೆ ತಿಳಿಯುವುದಿಲ್ಲ."
+ },
+ "ask_consent/moisture_quote_claim": {
+  "kn": "ನಾನು ಕೇಳಿದ್ದು: 20 ಕ್ವಿಂಟಾಲ್ ಮೆಕ್ಕೆಜೋಳ. ತೇವ 14.5%. ನಿಮ್ಮ ವ್ಯಾಪಾರಿ ಹೇಳಿದ ಬೆಲೆ ಕ್ವಿಂಟಾಲ್‌ಗೆ ₹1,900. Manjunath ಅವರು ಜನ್‌ಎಐ ಕೆಫೆಗೆ ನಿಮ್ಮ ಬಾಕಿ ₹18,000 ಎಂದು ತಿಳಿಸಿದ್ದಾರೆ. Manjunath ಅವರ ಪುಸ್ತಕದಲ್ಲಿ ಬೇರೆ ಇದ್ದರೆ ಈಗಲೇ ಹೇಳಿ. ಸರಿ ಇದ್ದರೆ, ಹತ್ತಿರದ ಖರೀದಿದಾರರಿಂದ ಬೆಲೆ ಕೇಳಲೇ? ನಿಮ್ಮ ಹೆಸರು, ಊರು, ಫೋನ್ ನಂಬರ್ ಮತ್ತು ಬಾಕಿ ಅವರಿಗೆ ತಿಳಿಯುವುದಿಲ್ಲ.",
+  "en": "I heard: 20 quintal maize. Moisture 14.5%. Your trader quoted you ₹1,900 a quintal. Manjunath has told the JanAI Cafe that you owe him ₹18,000. If Manjunath's book says something different, tell me now. If this is right, shall I ask nearby buyers for prices? They will not get your name, village, phone number or what you owe.",
+  "kn_named": "ನಾನು ಕೇಳಿದ್ದು: 20 ಕ್ವಿಂಟಾಲ್ ಮೆಕ್ಕೆಜೋಳ. ತೇವ 14.5%. ನಿಮ್ಮ ವ್ಯಾಪಾರಿ ಹೇಳಿದ ಬೆಲೆ ಕ್ವಿಂಟಾಲ್‌ಗೆ ₹1,900. ಮಂಜುನಾಥ ಅವರು ಜನ್‌ಎಐ ಕೆಫೆಗೆ ನಿಮ್ಮ ಬಾಕಿ ₹18,000 ಎಂದು ತಿಳಿಸಿದ್ದಾರೆ. ಮಂಜುನಾಥ ಅವರ ಪುಸ್ತಕದಲ್ಲಿ ಬೇರೆ ಇದ್ದರೆ ಈಗಲೇ ಹೇಳಿ. ಸರಿ ಇದ್ದರೆ, ಹತ್ತಿರದ ಖರೀದಿದಾರರಿಂದ ಬೆಲೆ ಕೇಳಲೇ? ನಿಮ್ಮ ಹೆಸರು, ಊರು, ಫೋನ್ ನಂಬರ್ ಮತ್ತು ಬಾಕಿ ಅವರಿಗೆ ತಿಳಿಯುವುದಿಲ್ಲ."
+ },
+ "ask_consent/agreed": {
+  "kn": "ನಾನು ಕೇಳಿದ್ದು: 20 ಕ್ವಿಂಟಾಲ್ ಮೆಕ್ಕೆಜೋಳ. ನಿಮ್ಮ ವ್ಯಾಪಾರಿ ಹೇಳಿದ ಬೆಲೆ ಕ್ವಿಂಟಾಲ್‌ಗೆ ₹2,000. Manjunath ಅವರಿಗೆ ನಿಮ್ಮ ಬಾಕಿ ಒಟ್ಟು ₹16,400. Manjunath ಅವರ ಪುಸ್ತಕದಲ್ಲಿ ಬೇರೆ ಇದ್ದರೆ ಈಗಲೇ ಹೇಳಿ. ಸರಿ ಇದ್ದರೆ, ಹತ್ತಿರದ ಖರೀದಿದಾರರಿಂದ ಬೆಲೆ ಕೇಳಲೇ? ನಿಮ್ಮ ಹೆಸರು, ಊರು, ಫೋನ್ ನಂಬರ್ ಮತ್ತು ಬಾಕಿ ಅವರಿಗೆ ತಿಳಿಯುವುದಿಲ್ಲ.",
+  "en": "I heard: 20 quintal maize. Your trader quoted you ₹2,000 a quintal. You owe Manjunath ₹16,400 in all. If Manjunath's book says something different, tell me now. If this is right, shall I ask nearby buyers for prices? They will not get your name, village, phone number or what you owe.",
+  "kn_named": "ನಾನು ಕೇಳಿದ್ದು: 20 ಕ್ವಿಂಟಾಲ್ ಮೆಕ್ಕೆಜೋಳ. ನಿಮ್ಮ ವ್ಯಾಪಾರಿ ಹೇಳಿದ ಬೆಲೆ ಕ್ವಿಂಟಾಲ್‌ಗೆ ₹2,000. ಮಂಜುನಾಥ ಅವರಿಗೆ ನಿಮ್ಮ ಬಾಕಿ ಒಟ್ಟು ₹16,400. ಮಂಜುನಾಥ ಅವರ ಪುಸ್ತಕದಲ್ಲಿ ಬೇರೆ ಇದ್ದರೆ ಈಗಲೇ ಹೇಳಿ. ಸರಿ ಇದ್ದರೆ, ಹತ್ತಿರದ ಖರೀದಿದಾರರಿಂದ ಬೆಲೆ ಕೇಳಲೇ? ನಿಮ್ಮ ಹೆಸರು, ಊರು, ಫೋನ್ ನಂಬರ್ ಮತ್ತು ಬಾಕಿ ಅವರಿಗೆ ತಿಳಿಯುವುದಿಲ್ಲ."
+ },
+ "ask_consent/rate_said": {
+  "kn": "ನಾನು ಕೇಳಿದ್ದು: 20 ಕ್ವಿಂಟಾಲ್ ಮೆಕ್ಕೆಜೋಳ. ತೇವ 13%. Manjunath ಅವರಿಗೆ ನಿಮ್ಮ ಬಾಕಿ ₹15,000, ನೂರಕ್ಕೆ ತಿಂಗಳಿಗೆ 2.5 ರೂಪಾಯಿ ಬಡ್ಡಿ, 4 ತಿಂಗಳಿಂದ. ಬಡ್ಡಿ ಸೇರಿ ಇಂದಿಗೆ ₹16,500. Manjunath ಅವರ ಪುಸ್ತಕದಲ್ಲಿ ಬೇರೆ ಇದ್ದರೆ ಈಗಲೇ ಹೇಳಿ. ಸರಿ ಇದ್ದರೆ, ಹತ್ತಿರದ ಖರೀದಿದಾರರಿಂದ ಬೆಲೆ ಕೇಳಲೇ? ನಿಮ್ಮ ಹೆಸರು, ಊರು, ಫೋನ್ ನಂಬರ್ ಮತ್ತು ಬಾಕಿ ಅವರಿಗೆ ತಿಳಿಯುವುದಿಲ್ಲ.",
+  "en": "I heard: 20 quintal maize. Moisture 13%. You owe Manjunath ₹15,000, at 2.5 rupees per hundred per month, for 4 months. With interest that is ₹16,500 today. If Manjunath's book says something different, tell me now. If this is right, shall I ask nearby buyers for prices? They will not get your name, village, phone number or what you owe.",
+  "kn_named": "ನಾನು ಕೇಳಿದ್ದು: 20 ಕ್ವಿಂಟಾಲ್ ಮೆಕ್ಕೆಜೋಳ. ತೇವ 13%. ಮಂಜುನಾಥ ಅವರಿಗೆ ನಿಮ್ಮ ಬಾಕಿ ₹15,000, ನೂರಕ್ಕೆ ತಿಂಗಳಿಗೆ 2.5 ರೂಪಾಯಿ ಬಡ್ಡಿ, 4 ತಿಂಗಳಿಂದ. ಬಡ್ಡಿ ಸೇರಿ ಇಂದಿಗೆ ₹16,500. ಮಂಜುನಾಥ ಅವರ ಪುಸ್ತಕದಲ್ಲಿ ಬೇರೆ ಇದ್ದರೆ ಈಗಲೇ ಹೇಳಿ. ಸರಿ ಇದ್ದರೆ, ಹತ್ತಿರದ ಖರೀದಿದಾರರಿಂದ ಬೆಲೆ ಕೇಳಲೇ? ನಿಮ್ಮ ಹೆಸರು, ಊರು, ಫೋನ್ ನಂಬರ್ ಮತ್ತು ಬಾಕಿ ಅವರಿಗೆ ತಿಳಿಯುವುದಿಲ್ಲ."
+ },
+ "ask_consent/rate_default": {
+  "kn": "ನಾನು ಕೇಳಿದ್ದು: 20 ಕ್ವಿಂಟಾಲ್ ಮೆಕ್ಕೆಜೋಳ. Manjunath ಅವರಿಗೆ ನಿಮ್ಮ ಬಾಕಿ ₹15,000, ನೂರಕ್ಕೆ ತಿಂಗಳಿಗೆ 2 ರೂಪಾಯಿ ಬಡ್ಡಿ, 3.2 ತಿಂಗಳಿಂದ. ಬಡ್ಡಿ ಸೇರಿ ಇಂದಿಗೆ ₹16,140. ನೀವು ಬಡ್ಡಿ ಹೇಳಲಿಲ್ಲ, ಹಾಗಾಗಿ ನೂರಕ್ಕೆ ತಿಂಗಳಿಗೆ 2 ರೂಪಾಯಿ ಎಂದು ಲೆಕ್ಕ ಹಾಕಿದ್ದೇನೆ. ಬೇರೆ ಇದ್ದರೆ ಹೇಳಿ. Manjunath ಅವರ ಪುಸ್ತಕದಲ್ಲಿ ಬೇರೆ ಇದ್ದರೆ ಈಗಲೇ ಹೇಳಿ. ಸರಿ ಇದ್ದರೆ, ಹತ್ತಿರದ ಖರೀದಿದಾರರಿಂದ ಬೆಲೆ ಕೇಳಲೇ? ನಿಮ್ಮ ಹೆಸರು, ಊರು, ಫೋನ್ ನಂಬರ್ ಮತ್ತು ಬಾಕಿ ಅವರಿಗೆ ತಿಳಿಯುವುದಿಲ್ಲ.",
+  "en": "I heard: 20 quintal maize. You owe Manjunath ₹15,000, at 2 rupees per hundred per month, for 3.2 months. With interest that is ₹16,140 today. You did not say the interest, so I used 2 rupees per hundred per month. Tell me if it is different. If Manjunath's book says something different, tell me now. If this is right, shall I ask nearby buyers for prices? They will not get your name, village, phone number or what you owe.",
+  "kn_named": "ನಾನು ಕೇಳಿದ್ದು: 20 ಕ್ವಿಂಟಾಲ್ ಮೆಕ್ಕೆಜೋಳ. ಮಂಜುನಾಥ ಅವರಿಗೆ ನಿಮ್ಮ ಬಾಕಿ ₹15,000, ನೂರಕ್ಕೆ ತಿಂಗಳಿಗೆ 2 ರೂಪಾಯಿ ಬಡ್ಡಿ, 3.2 ತಿಂಗಳಿಂದ. ಬಡ್ಡಿ ಸೇರಿ ಇಂದಿಗೆ ₹16,140. ನೀವು ಬಡ್ಡಿ ಹೇಳಲಿಲ್ಲ, ಹಾಗಾಗಿ ನೂರಕ್ಕೆ ತಿಂಗಳಿಗೆ 2 ರೂಪಾಯಿ ಎಂದು ಲೆಕ್ಕ ಹಾಕಿದ್ದೇನೆ. ಬೇರೆ ಇದ್ದರೆ ಹೇಳಿ. ಮಂಜುನಾಥ ಅವರ ಪುಸ್ತಕದಲ್ಲಿ ಬೇರೆ ಇದ್ದರೆ ಈಗಲೇ ಹೇಳಿ. ಸರಿ ಇದ್ದರೆ, ಹತ್ತಿರದ ಖರೀದಿದಾರರಿಂದ ಬೆಲೆ ಕೇಳಲೇ? ನಿಮ್ಮ ಹೆಸರು, ಊರು, ಫೋನ್ ನಂಬರ್ ಮತ್ತು ಬಾಕಿ ಅವರಿಗೆ ತಿಳಿಯುವುದಿಲ್ಲ."
+ },
+ "ask_consent/onion_bags": {
+  "kn": "ನಾನು ಕೇಳಿದ್ದು: 7.5 ಕ್ವಿಂಟಾಲ್ ಈರುಳ್ಳಿ. ಯಾವ ವ್ಯಾಪಾರಿಗೂ ಬಾಕಿ ಇಲ್ಲ ಎಂದು ಬರೆದುಕೊಂಡಿದ್ದೇನೆ. ಸರಿ ಇದ್ದರೆ, ಹತ್ತಿರದ ಖರೀದಿದಾರರಿಂದ ಬೆಲೆ ಕೇಳಲೇ? ನಿಮ್ಮ ಹೆಸರು, ಊರು, ಫೋನ್ ನಂಬರ್ ಮತ್ತು ಬಾಕಿ ಅವರಿಗೆ ತಿಳಿಯುವುದಿಲ್ಲ.",
+  "en": "I heard: 7.5 quintal onion. I have noted that you owe no trader anything. If this is right, shall I ask nearby buyers for prices? They will not get your name, village, phone number or what you owe.",
+  "kn_named": "ನಾನು ಕೇಳಿದ್ದು: 7.5 ಕ್ವಿಂಟಾಲ್ ಈರುಳ್ಳಿ. ಯಾವ ವ್ಯಾಪಾರಿಗೂ ಬಾಕಿ ಇಲ್ಲ ಎಂದು ಬರೆದುಕೊಂಡಿದ್ದೇನೆ. ಸರಿ ಇದ್ದರೆ, ಹತ್ತಿರದ ಖರೀದಿದಾರರಿಂದ ಬೆಲೆ ಕೇಳಲೇ? ನಿಮ್ಮ ಹೆಸರು, ಊರು, ಫೋನ್ ನಂಬರ್ ಮತ್ತು ಬಾಕಿ ಅವರಿಗೆ ತಿಳಿಯುವುದಿಲ್ಲ."
+ },
+ "ask_consent/unknown_crop": {
+  "kn": "ನಾನು ಕೇಳಿದ್ದು: 20 ಕ್ವಿಂಟಾಲ್ cotton. ಯಾವ ವ್ಯಾಪಾರಿಗೂ ಬಾಕಿ ಇಲ್ಲ ಎಂದು ಬರೆದುಕೊಂಡಿದ್ದೇನೆ. ಸರಿ ಇದ್ದರೆ, ಹತ್ತಿರದ ಖರೀದಿದಾರರಿಂದ ಬೆಲೆ ಕೇಳಲೇ? ನಿಮ್ಮ ಹೆಸರು, ಊರು, ಫೋನ್ ನಂಬರ್ ಮತ್ತು ಬಾಕಿ ಅವರಿಗೆ ತಿಳಿಯುವುದಿಲ್ಲ.",
+  "en": "I heard: 20 quintal cotton. I have noted that you owe no trader anything. If this is right, shall I ask nearby buyers for prices? They will not get your name, village, phone number or what you owe.",
+  "kn_named": "ನಾನು ಕೇಳಿದ್ದು: 20 ಕ್ವಿಂಟಾಲ್ cotton. ಯಾವ ವ್ಯಾಪಾರಿಗೂ ಬಾಕಿ ಇಲ್ಲ ಎಂದು ಬರೆದುಕೊಂಡಿದ್ದೇನೆ. ಸರಿ ಇದ್ದರೆ, ಹತ್ತಿರದ ಖರೀದಿದಾರರಿಂದ ಬೆಲೆ ಕೇಳಲೇ? ನಿಮ್ಮ ಹೆಸರು, ಊರು, ಫೋನ್ ನಂಬರ್ ಮತ್ತು ಬಾಕಿ ಅವರಿಗೆ ತಿಳಿಯುವುದಿಲ್ಲ."
+ },
+ "ask_tell_trader": {
+  "kn": "ಇನ್ನೊಂದು ಪ್ರಶ್ನೆ. ನಿಮ್ಮ ಬಾಕಿ ಎಷ್ಟು ಎಂದು Manjunath ಅವರನ್ನೇ ಕೇಳಿ ಪಕ್ಕಾ ಮಾಡಲೇ? ಹಾಗೆ ಮಾಡಿದರೆ, ಬೇರೆಯವರ ದರ ಬಂದ ಮೇಲೆ ಅದಕ್ಕಿಂತ ಹೆಚ್ಚು ಕೊಡಲು Manjunath ಅವರಿಗೂ ಒಂದು ಅವಕಾಶ ಸಿಗುತ್ತದೆ; ಅವರು ಕೊಟ್ಟರೆ ನೀವು ಅವರಿಗೇ ಮಾರಬಹುದು. ಇದಕ್ಕಾಗಿ, ನೀವು ಬೇರೆ ದರ ಕೇಳುತ್ತಿದ್ದೀರಿ ಎಂದು ಅವರಿಗೆ ತಿಳಿಯುತ್ತದೆ. ಬೇಡ ಎಂದರೆ, ಅವರಿಗೆ ಈಗ ಏನೂ ಹೇಳುವುದಿಲ್ಲ; ಮಾರಾಟದ ಹಣದಿಂದ ಅವರ ಬಾಕಿ ತೀರಿದಾಗ ಮಾತ್ರ ಅವರಿಗೆ ಗೊತ್ತಾಗುತ್ತದೆ.",
+  "en": "One more question. Shall I ask Manjunath himself to confirm what you owe? If I do, then once the other prices are in he also gets one chance to pay more than the best of them, and you can sell to him if he does. For this, he will know you are taking other prices. If you say no, I tell him nothing now; he will know only when his dues reach him from the sale.",
+  "kn_named": "ಇನ್ನೊಂದು ಪ್ರಶ್ನೆ. ನಿಮ್ಮ ಬಾಕಿ ಎಷ್ಟು ಎಂದು ಮಂಜುನಾಥ ಅವರನ್ನೇ ಕೇಳಿ ಪಕ್ಕಾ ಮಾಡಲೇ? ಹಾಗೆ ಮಾಡಿದರೆ, ಬೇರೆಯವರ ದರ ಬಂದ ಮೇಲೆ ಅದಕ್ಕಿಂತ ಹೆಚ್ಚು ಕೊಡಲು ಮಂಜುನಾಥ ಅವರಿಗೂ ಒಂದು ಅವಕಾಶ ಸಿಗುತ್ತದೆ; ಅವರು ಕೊಟ್ಟರೆ ನೀವು ಅವರಿಗೇ ಮಾರಬಹುದು. ಇದಕ್ಕಾಗಿ, ನೀವು ಬೇರೆ ದರ ಕೇಳುತ್ತಿದ್ದೀರಿ ಎಂದು ಅವರಿಗೆ ತಿಳಿಯುತ್ತದೆ. ಬೇಡ ಎಂದರೆ, ಅವರಿಗೆ ಈಗ ಏನೂ ಹೇಳುವುದಿಲ್ಲ; ಮಾರಾಟದ ಹಣದಿಂದ ಅವರ ಬಾಕಿ ತೀರಿದಾಗ ಮಾತ್ರ ಅವರಿಗೆ ಗೊತ್ತಾಗುತ್ತದೆ."
+ },
+ "last_look_skipped": {
+  "kn": "ಸರಿ. Manjunath ಅವರಿಗೆ ಈಗ ಏನೂ ತಿಳಿಸುವುದಿಲ್ಲ. ಖರೀದಿದಾರರನ್ನು ಕೇಳುತ್ತಿದ್ದೇನೆ.",
+  "en": "All right. I will not tell Manjunath anything now. I am asking buyers.",
+  "kn_named": "ಸರಿ. ಮಂಜುನಾಥ ಅವರಿಗೆ ಈಗ ಏನೂ ತಿಳಿಸುವುದಿಲ್ಲ. ಖರೀದಿದಾರರನ್ನು ಕೇಳುತ್ತಿದ್ದೇನೆ."
+ },
+ "trader_agreed": {
+  "kn": "Manjunath ಅವರು ಬಾಕಿ ₹16,200 ಎಂದು ಒಪ್ಪಿದ್ದಾರೆ.",
+  "en": "Manjunath has confirmed the figure: ₹16,200.",
+  "kn_named": "ಮಂಜುನಾಥ ಅವರು ಬಾಕಿ ₹16,200 ಎಂದು ಒಪ್ಪಿದ್ದಾರೆ."
+ },
+ "dues_dispute": {
+  "kn": "Manjunath ಅವರ ಪುಸ್ತಕದಲ್ಲಿ ₹19,000 ಇದೆ. ನೀವು ಹೇಳಿದ್ದು ₹16,200. ಮಾರಾಟದಿಂದ ಯಾವ ಮೊತ್ತ ಕೊಡಬೇಕು? ಒಂದು: ನೀವು ಹೇಳಿದ ₹16,200. ಎರಡು: ಅವರು ಹೇಳಿದ ₹19,000. ಒಂದು ಎಂದರೆ, ಉಳಿದ ವ್ಯತ್ಯಾಸವನ್ನು ಚೀಟಿಯಲ್ಲಿ ಬರೆಯುತ್ತೇನೆ; ಅದನ್ನು ನಾನು ಕೊಡುವುದಿಲ್ಲ.",
+  "en": "Manjunath's book says ₹19,000. You said ₹16,200. Which amount should the sale pay him? One: your figure, ₹16,200. Two: his figure, ₹19,000. If you say one, the difference is written on the slip as disputed and I do not pay it.",
+  "kn_named": "ಮಂಜುನಾಥ ಅವರ ಪುಸ್ತಕದಲ್ಲಿ ₹19,000 ಇದೆ. ನೀವು ಹೇಳಿದ್ದು ₹16,200. ಮಾರಾಟದಿಂದ ಯಾವ ಮೊತ್ತ ಕೊಡಬೇಕು? ಒಂದು: ನೀವು ಹೇಳಿದ ₹16,200. ಎರಡು: ಅವರು ಹೇಳಿದ ₹19,000. ಒಂದು ಎಂದರೆ, ಉಳಿದ ವ್ಯತ್ಯಾಸವನ್ನು ಚೀಟಿಯಲ್ಲಿ ಬರೆಯುತ್ತೇನೆ; ಅದನ್ನು ನಾನು ಕೊಡುವುದಿಲ್ಲ."
+ },
+ "dues_dispute_settled/his": {
+  "kn": "ಸರಿ. ಮಾರಾಟದಿಂದ Manjunath ಅವರಿಗೆ ಅವರು ಹೇಳಿದ ₹19,000 ಕೊಡುತ್ತೇನೆ.",
+  "en": "All right. The sale pays Manjunath his figure, ₹19,000.",
+  "kn_named": "ಸರಿ. ಮಾರಾಟದಿಂದ ಮಂಜುನಾಥ ಅವರಿಗೆ ಅವರು ಹೇಳಿದ ₹19,000 ಕೊಡುತ್ತೇನೆ."
+ },
+ "dues_dispute_settled/mine": {
+  "kn": "ಸರಿ. ಮಾರಾಟದಿಂದ Manjunath ಅವರಿಗೆ ₹16,200 ಕೊಡುತ್ತೇನೆ. ಅವರು ಹೇಳುವ ಇನ್ನೂ ₹2,800 ನಿಮ್ಮಿಬ್ಬರ ನಡುವಿನ ವಿಷಯ; ಚೀಟಿಯಲ್ಲಿ ಬರೆದಿರುತ್ತೇನೆ.",
+  "en": "All right. The sale pays Manjunath ₹16,200. The further ₹2,800 he claims is between the two of you; it is written on the slip.",
+  "kn_named": "ಸರಿ. ಮಾರಾಟದಿಂದ ಮಂಜುನಾಥ ಅವರಿಗೆ ₹16,200 ಕೊಡುತ್ತೇನೆ. ಅವರು ಹೇಳುವ ಇನ್ನೂ ₹2,800 ನಿಮ್ಮಿಬ್ಬರ ನಡುವಿನ ವಿಷಯ; ಚೀಟಿಯಲ್ಲಿ ಬರೆದಿರುತ್ತೇನೆ."
+ },
+ "bids_open/1": {
+  "kn": "1 ವ್ಯಾಪಾರಸ್ಥರನ್ನು ಕೇಳಿದ್ದೇನೆ. ಅವರು ದರ ಹಾಕಿದ ಮೇಲೆ ತಿಳಿಸುತ್ತೇನೆ. ಒಬ್ಬರ ದರ ಇನ್ನೊಬ್ಬರಿಗೆ ಗೊತ್ತಾಗುವುದಿಲ್ಲ.",
+  "en": "Sent to 1 buyers. I will tell you when the sealed bids are in. No buyer sees another's price.",
+  "kn_named": "1 ವ್ಯಾಪಾರಸ್ಥರನ್ನು ಕೇಳಿದ್ದೇನೆ. ಅವರು ದರ ಹಾಕಿದ ಮೇಲೆ ತಿಳಿಸುತ್ತೇನೆ. ಒಬ್ಬರ ದರ ಇನ್ನೊಬ್ಬರಿಗೆ ಗೊತ್ತಾಗುವುದಿಲ್ಲ."
+ },
+ "bids_open/9": {
+  "kn": "9 ವ್ಯಾಪಾರಸ್ಥರನ್ನು ಕೇಳಿದ್ದೇನೆ. ಅವರು ದರ ಹಾಕಿದ ಮೇಲೆ ತಿಳಿಸುತ್ತೇನೆ. ಒಬ್ಬರ ದರ ಇನ್ನೊಬ್ಬರಿಗೆ ಗೊತ್ತಾಗುವುದಿಲ್ಲ.",
+  "en": "Sent to 9 buyers. I will tell you when the sealed bids are in. No buyer sees another's price.",
+  "kn_named": "9 ವ್ಯಾಪಾರಸ್ಥರನ್ನು ಕೇಳಿದ್ದೇನೆ. ಅವರು ದರ ಹಾಕಿದ ಮೇಲೆ ತಿಳಿಸುತ್ತೇನೆ. ಒಬ್ಬರ ದರ ಇನ್ನೊಬ್ಬರಿಗೆ ಗೊತ್ತಾಗುವುದಿಲ್ಲ."
+ },
+ "widened": {
+  "kn": "ಕಡಿಮೆ ಖರೀದಿದಾರರು ಮಾತ್ರ ಬೆಲೆ ಕೊಟ್ಟಿದ್ದಾರೆ. ಇನ್ನೂ ಸ್ವಲ್ಪ ದೂರದ ಖರೀದಿದಾರರನ್ನು ಕೇಳುತ್ತಿದ್ದೇನೆ.",
+  "en": "Too few bids. I am asking buyers a little further away.",
+  "kn_named": "ಕಡಿಮೆ ಖರೀದಿದಾರರು ಮಾತ್ರ ಬೆಲೆ ಕೊಟ್ಟಿದ್ದಾರೆ. ಇನ್ನೂ ಸ್ವಲ್ಪ ದೂರದ ಖರೀದಿದಾರರನ್ನು ಕೇಳುತ್ತಿದ್ದೇನೆ."
+ },
+ "options/none": {
+  "kn": "ಈಗ ಯಾವ ಬೆಲೆಯೂ ಇಲ್ಲ.",
+  "en": "There are no offers right now.",
+  "kn_named": "ಈಗ ಯಾವ ಬೆಲೆಯೂ ಇಲ್ಲ."
+ },
+ "options/one_full": {
+  "kn": "ಉತ್ತಮ ಬೆಲೆ: Davangere Maize Merchants, ಕ್ವಿಂಟಾಲ್‌ಗೆ ₹2,150. ಮೊದಲು ಬ್ಯಾಂಕ್ ಸಾಲಕ್ಕೆ ₹5,000. ಮೊದಲು Manjunath ಅವರಿಗೆ ₹16,200. ಲಾರಿ ₹1,100. ನಿಮ್ಮ ಕೈಗೆ ₹20,700, 1 ದಿನದಲ್ಲಿ (ನಿಮ್ಮ ಕನಿಷ್ಠ ಬೆಲೆಗಿಂತ ಕಡಿಮೆ). Manjunath ಅವರಿಗೆ ಇನ್ನೂ ₹300 ಬಾಕಿ ಉಳಿಯುತ್ತದೆ. ಯಾವ ಬೆಲೆಯೂ ನೀವು ಹೇಳಿದ ಕನಿಷ್ಠ ₹2,200 ತಲುಪಿಲ್ಲ. ಬೇಕಾದರೆ ಆರಿಸಬಹುದು, ಅಥವಾ 'ಬೇಡ' ಎಂದು ಹೇಳಿ. ಸಂಗ್ರಹಿಸಿದರೆ 60 ದಿನದಲ್ಲಿ ಕ್ವಿಂಟಾಲ್‌ಗೆ ಕನಿಷ್ಠ ₹2,310 ಸಿಗುವ ಸಾಧ್ಯತೆ ಇದೆ (ಹಿಂದಿನ ವರ್ಷಗಳಲ್ಲಿ ಹತ್ತು ಸಲಕ್ಕೆ ಎಂಟು ಸಲ ಇಷ್ಟಾದರೂ ಸಿಕ್ಕಿದೆ). ಗೋದಾಮಿನ ಸಾಲ ಸಿಗುತ್ತದೆ. ಇದು ಬೇಕಾದರೆ 'ಒಂದು' ಎಂದು ಹೇಳಿ.",
+  "en": "Best offer: Davangere Maize Merchants, ₹2,150 a quintal. The bank loan takes ₹5,000 first. Manjunath gets ₹16,200 first. Truck ₹1,100. ₹20,700 reaches you, in 1 day (below your minimum). ₹300 would still be owed to Manjunath. None of these reaches the minimum of ₹2,200 you set. You can still pick one, or say no. If you store, after 60 days you would likely get at least ₹2,310 a quintal (8 times in 10 within this range). A warehouse loan is available. Say one to take it.",
+  "kn_named": "ಉತ್ತಮ ಬೆಲೆ: ದಾವಣಗೆರೆ ಮೆಕ್ಕೆಜೋಳ ವ್ಯಾಪಾರಸ್ಥರು, ಕ್ವಿಂಟಾಲ್‌ಗೆ ₹2,150. ಮೊದಲು ಬ್ಯಾಂಕ್ ಸಾಲಕ್ಕೆ ₹5,000. ಮೊದಲು ಮಂಜುನಾಥ ಅವರಿಗೆ ₹16,200. ಲಾರಿ ₹1,100. ನಿಮ್ಮ ಕೈಗೆ ₹20,700, 1 ದಿನದಲ್ಲಿ (ನಿಮ್ಮ ಕನಿಷ್ಠ ಬೆಲೆಗಿಂತ ಕಡಿಮೆ). ಮಂಜುನಾಥ ಅವರಿಗೆ ಇನ್ನೂ ₹300 ಬಾಕಿ ಉಳಿಯುತ್ತದೆ. ಯಾವ ಬೆಲೆಯೂ ನೀವು ಹೇಳಿದ ಕನಿಷ್ಠ ₹2,200 ತಲುಪಿಲ್ಲ. ಬೇಕಾದರೆ ಆರಿಸಬಹುದು, ಅಥವಾ 'ಬೇಡ' ಎಂದು ಹೇಳಿ. ಸಂಗ್ರಹಿಸಿದರೆ 60 ದಿನದಲ್ಲಿ ಕ್ವಿಂಟಾಲ್‌ಗೆ ಕನಿಷ್ಠ ₹2,310 ಸಿಗುವ ಸಾಧ್ಯತೆ ಇದೆ (ಹಿಂದಿನ ವರ್ಷಗಳಲ್ಲಿ ಹತ್ತು ಸಲಕ್ಕೆ ಎಂಟು ಸಲ ಇಷ್ಟಾದರೂ ಸಿಕ್ಕಿದೆ). ಗೋದಾಮಿನ ಸಾಲ ಸಿಗುತ್ತದೆ. ಇದು ಬೇಕಾದರೆ 'ಒಂದು' ಎಂದು ಹೇಳಿ."
+ },
+ "options/two_mid": {
+  "kn": "ಉತ್ತಮ ಬೆಲೆ: Davangere Maize Merchants, ಕ್ವಿಂಟಾಲ್‌ಗೆ ₹2,150. ನಿಮ್ಮ ಕೈಗೆ ₹43,000, 3 ದಿನದಲ್ಲಿ. ಬೇರೆ ಆಯ್ಕೆಗಳು: 2. KMF Cattle Feed Plant (Shikaripura), ನಿಮ್ಮ ಕೈಗೆ ₹41,000, ಅದೇ ದಿನ. ಕಾಯುವುದರಿಂದ ಹೆಚ್ಚು ಸಿಗಬಹುದು, ಆದರೆ ಬೆಲೆ ಇಳಿಯುವ ಅಪಾಯವೂ ಇದೆ. ಈಗ ಮಾರುವುದು ಸುರಕ್ಷಿತ. ಯಾವುದು ಬೇಕು? ಒಂದು ಅಥವಾ ಎರಡು ಎಂದು ಹೇಳಿ.",
+  "en": "Best offer: Davangere Maize Merchants, ₹2,150 a quintal. ₹43,000 reaches you, in 3 days. Other offers: 2. KMF Cattle Feed Plant (Shikaripura), ₹41,000 reaches you, the same day. Waiting might get more, but the price could also fall. Selling now is the safe choice. Which one? Say one or two.",
+  "kn_named": "ಉತ್ತಮ ಬೆಲೆ: ದಾವಣಗೆರೆ ಮೆಕ್ಕೆಜೋಳ ವ್ಯಾಪಾರಸ್ಥರು, ಕ್ವಿಂಟಾಲ್‌ಗೆ ₹2,150. ನಿಮ್ಮ ಕೈಗೆ ₹43,000, 3 ದಿನದಲ್ಲಿ. ಬೇರೆ ಆಯ್ಕೆಗಳು: 2. ಕೆಎಂಎಫ್ ಪಶು ಆಹಾರ ಘಟಕ (ಶಿಕಾರಿಪುರ), ನಿಮ್ಮ ಕೈಗೆ ₹41,000, ಅದೇ ದಿನ. ಕಾಯುವುದರಿಂದ ಹೆಚ್ಚು ಸಿಗಬಹುದು, ಆದರೆ ಬೆಲೆ ಇಳಿಯುವ ಅಪಾಯವೂ ಇದೆ. ಈಗ ಮಾರುವುದು ಸುರಕ್ಷಿತ. ಯಾವುದು ಬೇಕು? ಒಂದು ಅಥವಾ ಎರಡು ಎಂದು ಹೇಳಿ."
+ },
+ "options/three_reserve_matched": {
+  "kn": "ಉತ್ತಮ ಬೆಲೆ: Manjunath (raised his price), ಕ್ವಿಂಟಾಲ್‌ಗೆ ₹2,050. ನಿಮ್ಮ ಕೈಗೆ ₹40,000, ಅದೇ ದಿನ (ನಿಮ್ಮ ಕನಿಷ್ಠ ಬೆಲೆಗಿಂತ ಕಡಿಮೆ). ಬೇರೆ ಆಯ್ಕೆಗಳು: 2. Sri Basaveshwara Traders, ನಿಮ್ಮ ಕೈಗೆ ₹39,000, 2 ದಿನದಲ್ಲಿ (ನಿಮ್ಮ ಕನಿಷ್ಠ ಬೆಲೆಗಿಂತ ಕಡಿಮೆ). 3. Harihara Feed Mills, ನಿಮ್ಮ ಕೈಗೆ ₹38,500, 7 ದಿನದಲ್ಲಿ (ನಿಮ್ಮ ಕನಿಷ್ಠ ಬೆಲೆಗಿಂತ ಕಡಿಮೆ). ಯಾವ ಬೆಲೆಯೂ ನೀವು ಹೇಳಿದ ಕನಿಷ್ಠ ₹2,200 ತಲುಪಿಲ್ಲ. ಬೇಕಾದರೆ ಆರಿಸಬಹುದು, ಅಥವಾ 'ಬೇಡ' ಎಂದು ಹೇಳಿ. ಬೇರೆಯವರ ದರ ನೋಡಿ, Manjunath ಅವರು ಎಲ್ಲರಿಗಿಂತ ಹೆಚ್ಚು ದರ ಕೊಟ್ಟಿದ್ದಾರೆ. ಕಾಯುವುದರಿಂದ ಲಾಭ ಕಾಣುತ್ತಿಲ್ಲ, ಈಗ ಮಾರುವುದು ಒಳ್ಳೆಯದು. ಯಾವುದು ಬೇಕು? ಒಂದು, ಎರಡು ಅಥವಾ ಮೂರು ಎಂದು ಹೇಳಿ.",
+  "en": "Best offer: Manjunath (raised his price), ₹2,050 a quintal. ₹40,000 reaches you, the same day (below your minimum). Other offers: 2. Sri Basaveshwara Traders, ₹39,000 reaches you, in 2 days (below your minimum). 3. Harihara Feed Mills, ₹38,500 reaches you, in 7 days (below your minimum). None of these reaches the minimum of ₹2,200 you set. You can still pick one, or say no. Seeing the other prices, Manjunath has offered more than the best of them. Waiting does not look worth it; selling now is better. Which one? Say one, two or three.",
+  "kn_named": "ಉತ್ತಮ ಬೆಲೆ: ಮಂಜುನಾಥ (ದರ ಹೆಚ್ಚಿಸಿದ್ದಾರೆ), ಕ್ವಿಂಟಾಲ್‌ಗೆ ₹2,050. ನಿಮ್ಮ ಕೈಗೆ ₹40,000, ಅದೇ ದಿನ (ನಿಮ್ಮ ಕನಿಷ್ಠ ಬೆಲೆಗಿಂತ ಕಡಿಮೆ). ಬೇರೆ ಆಯ್ಕೆಗಳು: 2. ಶ್ರೀ ಬಸವೇಶ್ವರ ಟ್ರೇಡರ್ಸ್, ನಿಮ್ಮ ಕೈಗೆ ₹39,000, 2 ದಿನದಲ್ಲಿ (ನಿಮ್ಮ ಕನಿಷ್ಠ ಬೆಲೆಗಿಂತ ಕಡಿಮೆ). 3. ಹರಿಹರ ಫೀಡ್ ಮಿಲ್ಸ್, ನಿಮ್ಮ ಕೈಗೆ ₹38,500, 7 ದಿನದಲ್ಲಿ (ನಿಮ್ಮ ಕನಿಷ್ಠ ಬೆಲೆಗಿಂತ ಕಡಿಮೆ). ಯಾವ ಬೆಲೆಯೂ ನೀವು ಹೇಳಿದ ಕನಿಷ್ಠ ₹2,200 ತಲುಪಿಲ್ಲ. ಬೇಕಾದರೆ ಆರಿಸಬಹುದು, ಅಥವಾ 'ಬೇಡ' ಎಂದು ಹೇಳಿ. ಬೇರೆಯವರ ದರ ನೋಡಿ, ಮಂಜುನಾಥ ಅವರು ಎಲ್ಲರಿಗಿಂತ ಹೆಚ್ಚು ದರ ಕೊಟ್ಟಿದ್ದಾರೆ. ಕಾಯುವುದರಿಂದ ಲಾಭ ಕಾಣುತ್ತಿಲ್ಲ, ಈಗ ಮಾರುವುದು ಒಳ್ಳೆಯದು. ಯಾವುದು ಬೇಕು? ಒಂದು, ಎರಡು ಅಥವಾ ಮೂರು ಎಂದು ಹೇಳಿ."
+ },
+ "options/three_no_rec": {
+  "kn": "ಉತ್ತಮ ಬೆಲೆ: Davangere Maize Merchants, ಕ್ವಿಂಟಾಲ್‌ಗೆ ₹2,150. ನಿಮ್ಮ ಕೈಗೆ ₹43,000, ಅದೇ ದಿನ. ಬೇರೆ ಆಯ್ಕೆಗಳು: 2. Vijayanagara Grains, ನಿಮ್ಮ ಕೈಗೆ ₹42,000, ಅದೇ ದಿನ. 3. Malnad Agro Bulk, ನಿಮ್ಮ ಕೈಗೆ ₹41,000, ಅದೇ ದಿನ. ಯಾವುದು ಬೇಕು? ಒಂದು, ಎರಡು ಅಥವಾ ಮೂರು ಎಂದು ಹೇಳಿ.",
+  "en": "Best offer: Davangere Maize Merchants, ₹2,150 a quintal. ₹43,000 reaches you, the same day. Other offers: 2. Vijayanagara Grains, ₹42,000 reaches you, the same day. 3. Malnad Agro Bulk, ₹41,000 reaches you, the same day. Which one? Say one, two or three.",
+  "kn_named": "ಉತ್ತಮ ಬೆಲೆ: ದಾವಣಗೆರೆ ಮೆಕ್ಕೆಜೋಳ ವ್ಯಾಪಾರಸ್ಥರು, ಕ್ವಿಂಟಾಲ್‌ಗೆ ₹2,150. ನಿಮ್ಮ ಕೈಗೆ ₹43,000, ಅದೇ ದಿನ. ಬೇರೆ ಆಯ್ಕೆಗಳು: 2. ವಿಜಯನಗರ ಗ್ರೇನ್ಸ್, ನಿಮ್ಮ ಕೈಗೆ ₹42,000, ಅದೇ ದಿನ. 3. ಮಲೆನಾಡು ಆಗ್ರೋ ಬಲ್ಕ್, ನಿಮ್ಮ ಕೈಗೆ ₹41,000, ಅದೇ ದಿನ. ಯಾವುದು ಬೇಕು? ಒಂದು, ಎರಡು ಅಥವಾ ಮೂರು ಎಂದು ಹೇಳಿ."
+ },
+ "village_load/1": {
+  "kn": "ನಿಮ್ಮ ಊರಿನ ಇನ್ನೂ 1 ರೈತರು ಇದೇ ಬೆಳೆ ಮಾರುತ್ತಿದ್ದಾರೆ. ಎಲ್ಲರ ಬೆಳೆ Davangere Maize Merchants ಅವರಿಗೆ ಒಂದೇ ಲಾರಿಯಲ್ಲಿ ಹೋದರೆ, ನಿಮಗೆ ಲಾರಿ ಖರ್ಚು ₹350 ಕಡಿಮೆ ಆಗುತ್ತದೆ; ಅಷ್ಟು ಹಣ ನಿಮ್ಮ ಕೈಗೆ ಹೆಚ್ಚು ಬರುತ್ತದೆ.",
+  "en": "1 more farmer from your village is selling the same crop. If the lots go to Davangere Maize Merchants on one truck, the truck costs you ₹350 less, and that much more reaches you.",
+  "kn_named": "ನಿಮ್ಮ ಊರಿನ ಇನ್ನೂ 1 ರೈತರು ಇದೇ ಬೆಳೆ ಮಾರುತ್ತಿದ್ದಾರೆ. ಎಲ್ಲರ ಬೆಳೆ ದಾವಣಗೆರೆ ಮೆಕ್ಕೆಜೋಳ ವ್ಯಾಪಾರಸ್ಥರು ಅವರಿಗೆ ಒಂದೇ ಲಾರಿಯಲ್ಲಿ ಹೋದರೆ, ನಿಮಗೆ ಲಾರಿ ಖರ್ಚು ₹350 ಕಡಿಮೆ ಆಗುತ್ತದೆ; ಅಷ್ಟು ಹಣ ನಿಮ್ಮ ಕೈಗೆ ಹೆಚ್ಚು ಬರುತ್ತದೆ."
+ },
+ "village_load/2": {
+  "kn": "ನಿಮ್ಮ ಊರಿನ ಇನ್ನೂ 2 ರೈತರು ಇದೇ ಬೆಳೆ ಮಾರುತ್ತಿದ್ದಾರೆ. ಎಲ್ಲರ ಬೆಳೆ Harappanahalli Starch Works ಅವರಿಗೆ ಒಂದೇ ಲಾರಿಯಲ್ಲಿ ಹೋದರೆ, ನಿಮಗೆ ಲಾರಿ ಖರ್ಚು ₹620 ಕಡಿಮೆ ಆಗುತ್ತದೆ; ಅಷ್ಟು ಹಣ ನಿಮ್ಮ ಕೈಗೆ ಹೆಚ್ಚು ಬರುತ್ತದೆ.",
+  "en": "2 more farmers from your village are selling the same crop. If the lots go to Harappanahalli Starch Works on one truck, the truck costs you ₹620 less, and that much more reaches you.",
+  "kn_named": "ನಿಮ್ಮ ಊರಿನ ಇನ್ನೂ 2 ರೈತರು ಇದೇ ಬೆಳೆ ಮಾರುತ್ತಿದ್ದಾರೆ. ಎಲ್ಲರ ಬೆಳೆ ಹರಪನಹಳ್ಳಿ ಸ್ಟಾರ್ಚ್ ವರ್ಕ್ಸ್ ಅವರಿಗೆ ಒಂದೇ ಲಾರಿಯಲ್ಲಿ ಹೋದರೆ, ನಿಮಗೆ ಲಾರಿ ಖರ್ಚು ₹620 ಕಡಿಮೆ ಆಗುತ್ತದೆ; ಅಷ್ಟು ಹಣ ನಿಮ್ಮ ಕೈಗೆ ಹೆಚ್ಚು ಬರುತ್ತದೆ."
+ },
+ "quote_is_better": {
+  "kn": "ಗಮನಿಸಿ: ನಿಮ್ಮ ವ್ಯಾಪಾರಿ ಹೇಳಿದ ಕ್ವಿಂಟಾಲ್‌ಗೆ ₹2,250 ಈ ಎಲ್ಲಾ ಬೆಲೆಗಳಿಗಿಂತ ಕೈಗೆ ಹೆಚ್ಚು ತರುತ್ತದೆ. ಇವುಗಳಲ್ಲಿ ಯಾವುದನ್ನೂ ತೆಗೆದುಕೊಳ್ಳಬೇಕಾಗಿಲ್ಲ.",
+  "en": "Note: the ₹2,250 a quintal your own trader quoted leaves you more in hand than any offer here. You do not have to take any of these.",
+  "kn_named": "ಗಮನಿಸಿ: ನಿಮ್ಮ ವ್ಯಾಪಾರಿ ಹೇಳಿದ ಕ್ವಿಂಟಾಲ್‌ಗೆ ₹2,250 ಈ ಎಲ್ಲಾ ಬೆಲೆಗಳಿಗಿಂತ ಕೈಗೆ ಹೆಚ್ಚು ತರುತ್ತದೆ. ಇವುಗಳಲ್ಲಿ ಯಾವುದನ್ನೂ ತೆಗೆದುಕೊಳ್ಳಬೇಕಾಗಿಲ್ಲ."
+ },
+ "confirm_sale/trader": {
+  "kn": "ನೀವು ಆರಿಸಿದ್ದು Davangere Maize Merchants. 20 ಕ್ವಿಂಟಾಲ್, ಕ್ವಿಂಟಾಲ್‌ಗೆ ₹2,150: ಒಟ್ಟು ₹43,000. ಮೊದಲು Manjunath ಅವರಿಗೆ ₹16,200. ಲಾರಿ ₹1,100. ನಿಮ್ಮ ಕೈಗೆ ₹25,700, 2 ದಿನದಲ್ಲಿ. ಖರೀದಿದಾರರ ಹಣ ಬಂದ ಮೇಲೆ ಮಾತ್ರ ಲಾರಿ ಬರುತ್ತದೆ. ಲೋಡ್ ಮಾಡುವ ಮೊದಲು ನಿಮ್ಮ ಹೊಲದಲ್ಲೇ ತೂಕ ಮತ್ತು ತೇವ ನೋಡುತ್ತೇವೆ; ನೀವು ಹೇಳಿದ್ದಕ್ಕಿಂತ ಬೇರೆ ಬಂದರೆ, ಹಣ ಕಳಿಸುವ ಮೊದಲು ಹೊಸ ಲೆಕ್ಕ ಓದಿ ಹೇಳುತ್ತೇನೆ. ಈ ಮಾರಾಟ ಪಕ್ಕಾ ಮಾಡಲೇ?",
+  "en": "You chose Davangere Maize Merchants. 20 quintal at ₹2,150: ₹43,000 in all. Manjunath gets ₹16,200 first. Truck ₹1,100. ₹25,700 reaches you, in 2 days. The truck comes only after the buyer's money is in. The crop is weighed and its moisture read at your farm before loading; if that differs from what you told me, I read you the new figure before any money moves. Shall I confirm this sale?",
+  "kn_named": "ನೀವು ಆರಿಸಿದ್ದು ದಾವಣಗೆರೆ ಮೆಕ್ಕೆಜೋಳ ವ್ಯಾಪಾರಸ್ಥರು. 20 ಕ್ವಿಂಟಾಲ್, ಕ್ವಿಂಟಾಲ್‌ಗೆ ₹2,150: ಒಟ್ಟು ₹43,000. ಮೊದಲು ಮಂಜುನಾಥ ಅವರಿಗೆ ₹16,200. ಲಾರಿ ₹1,100. ನಿಮ್ಮ ಕೈಗೆ ₹25,700, 2 ದಿನದಲ್ಲಿ. ಖರೀದಿದಾರರ ಹಣ ಬಂದ ಮೇಲೆ ಮಾತ್ರ ಲಾರಿ ಬರುತ್ತದೆ. ಲೋಡ್ ಮಾಡುವ ಮೊದಲು ನಿಮ್ಮ ಹೊಲದಲ್ಲೇ ತೂಕ ಮತ್ತು ತೇವ ನೋಡುತ್ತೇವೆ; ನೀವು ಹೇಳಿದ್ದಕ್ಕಿಂತ ಬೇರೆ ಬಂದರೆ, ಹಣ ಕಳಿಸುವ ಮೊದಲು ಹೊಸ ಲೆಕ್ಕ ಓದಿ ಹೇಳುತ್ತೇನೆ. ಈ ಮಾರಾಟ ಪಕ್ಕಾ ಮಾಡಲೇ?"
+ },
+ "confirm_sale/plain": {
+  "kn": "ನೀವು ಆರಿಸಿದ್ದು Shivamogga Poultry Feeds. 20 ಕ್ವಿಂಟಾಲ್, ಕ್ವಿಂಟಾಲ್‌ಗೆ ₹2,150: ಒಟ್ಟು ₹43,000. ನಿಮ್ಮ ಕೈಗೆ ₹43,000, ಅದೇ ದಿನ. ಖರೀದಿದಾರರ ಹಣ ಬಂದ ಮೇಲೆ ಮಾತ್ರ ಲಾರಿ ಬರುತ್ತದೆ. ಲೋಡ್ ಮಾಡುವ ಮೊದಲು ನಿಮ್ಮ ಹೊಲದಲ್ಲೇ ತೂಕ ಮತ್ತು ತೇವ ನೋಡುತ್ತೇವೆ; ನೀವು ಹೇಳಿದ್ದಕ್ಕಿಂತ ಬೇರೆ ಬಂದರೆ, ಹಣ ಕಳಿಸುವ ಮೊದಲು ಹೊಸ ಲೆಕ್ಕ ಓದಿ ಹೇಳುತ್ತೇನೆ. ಈ ಮಾರಾಟ ಪಕ್ಕಾ ಮಾಡಲೇ?",
+  "en": "You chose Shivamogga Poultry Feeds. 20 quintal at ₹2,150: ₹43,000 in all. ₹43,000 reaches you, the same day. The truck comes only after the buyer's money is in. The crop is weighed and its moisture read at your farm before loading; if that differs from what you told me, I read you the new figure before any money moves. Shall I confirm this sale?",
+  "kn_named": "ನೀವು ಆರಿಸಿದ್ದು ಶಿವಮೊಗ್ಗ ಪೌಲ್ಟ್ರಿ ಫೀಡ್ಸ್. 20 ಕ್ವಿಂಟಾಲ್, ಕ್ವಿಂಟಾಲ್‌ಗೆ ₹2,150: ಒಟ್ಟು ₹43,000. ನಿಮ್ಮ ಕೈಗೆ ₹43,000, ಅದೇ ದಿನ. ಖರೀದಿದಾರರ ಹಣ ಬಂದ ಮೇಲೆ ಮಾತ್ರ ಲಾರಿ ಬರುತ್ತದೆ. ಲೋಡ್ ಮಾಡುವ ಮೊದಲು ನಿಮ್ಮ ಹೊಲದಲ್ಲೇ ತೂಕ ಮತ್ತು ತೇವ ನೋಡುತ್ತೇವೆ; ನೀವು ಹೇಳಿದ್ದಕ್ಕಿಂತ ಬೇರೆ ಬಂದರೆ, ಹಣ ಕಳಿಸುವ ಮೊದಲು ಹೊಸ ಲೆಕ್ಕ ಓದಿ ಹೇಳುತ್ತೇನೆ. ಈ ಮಾರಾಟ ಪಕ್ಕಾ ಮಾಡಲೇ?"
+ },
+ "confirm_sale/bank": {
+  "kn": "ನೀವು ಆರಿಸಿದ್ದು Davangere Maize Merchants. 20 ಕ್ವಿಂಟಾಲ್, ಕ್ವಿಂಟಾಲ್‌ಗೆ ₹2,150: ಒಟ್ಟು ₹43,000. ಮೊದಲು ಬ್ಯಾಂಕ್ ಸಾಲಕ್ಕೆ ₹12,000. ನಿಮ್ಮ ಕೈಗೆ ₹31,000, 1 ದಿನದಲ್ಲಿ. ಖರೀದಿದಾರರ ಹಣ ಬಂದ ಮೇಲೆ ಮಾತ್ರ ಲಾರಿ ಬರುತ್ತದೆ. ಲೋಡ್ ಮಾಡುವ ಮೊದಲು ನಿಮ್ಮ ಹೊಲದಲ್ಲೇ ತೂಕ ಮತ್ತು ತೇವ ನೋಡುತ್ತೇವೆ; ನೀವು ಹೇಳಿದ್ದಕ್ಕಿಂತ ಬೇರೆ ಬಂದರೆ, ಹಣ ಕಳಿಸುವ ಮೊದಲು ಹೊಸ ಲೆಕ್ಕ ಓದಿ ಹೇಳುತ್ತೇನೆ. ಈ ಮಾರಾಟ ಪಕ್ಕಾ ಮಾಡಲೇ?",
+  "en": "You chose Davangere Maize Merchants. 20 quintal at ₹2,150: ₹43,000 in all. The bank loan takes ₹12,000 first. ₹31,000 reaches you, in 1 day. The truck comes only after the buyer's money is in. The crop is weighed and its moisture read at your farm before loading; if that differs from what you told me, I read you the new figure before any money moves. Shall I confirm this sale?",
+  "kn_named": "ನೀವು ಆರಿಸಿದ್ದು ದಾವಣಗೆರೆ ಮೆಕ್ಕೆಜೋಳ ವ್ಯಾಪಾರಸ್ಥರು. 20 ಕ್ವಿಂಟಾಲ್, ಕ್ವಿಂಟಾಲ್‌ಗೆ ₹2,150: ಒಟ್ಟು ₹43,000. ಮೊದಲು ಬ್ಯಾಂಕ್ ಸಾಲಕ್ಕೆ ₹12,000. ನಿಮ್ಮ ಕೈಗೆ ₹31,000, 1 ದಿನದಲ್ಲಿ. ಖರೀದಿದಾರರ ಹಣ ಬಂದ ಮೇಲೆ ಮಾತ್ರ ಲಾರಿ ಬರುತ್ತದೆ. ಲೋಡ್ ಮಾಡುವ ಮೊದಲು ನಿಮ್ಮ ಹೊಲದಲ್ಲೇ ತೂಕ ಮತ್ತು ತೇವ ನೋಡುತ್ತೇವೆ; ನೀವು ಹೇಳಿದ್ದಕ್ಕಿಂತ ಬೇರೆ ಬಂದರೆ, ಹಣ ಕಳಿಸುವ ಮೊದಲು ಹೊಸ ಲೆಕ್ಕ ಓದಿ ಹೇಳುತ್ತೇನೆ. ಈ ಮಾರಾಟ ಪಕ್ಕಾ ಮಾಡಲೇ?"
+ },
+ "confirm_store/trader": {
+  "kn": "ನೀವು ಗೋದಾಮು ಆರಿಸಿದ್ದೀರಿ. ಬೆಳೆ ಗೋದಾಮಿಗೆ ಹೋಗುತ್ತದೆ; ಅದರ ಮೇಲೆ ₹30,000 ಸಾಲ, ನೂರಕ್ಕೆ ತಿಂಗಳಿಗೆ ಸುಮಾರು 0.8 ರೂಪಾಯಿ ಬಡ್ಡಿ. ಅದರಲ್ಲಿ ಮೊದಲು Manjunath ಅವರಿಗೆ ₹16,200. ಈಗ ನಿಮ್ಮ ಕೈಗೆ ₹13,800. ಸಾಲ ಮತ್ತು ಬಡ್ಡಿ ಮುಂದೆ ಬೆಳೆ ಮಾರಿದಾಗ ಕಳೆಯುತ್ತದೆ. ಜನ್‌ಎಐ ಕೆಫೆ ಸಹಾಯಕರು ಇದನ್ನು ನಿಮಗೆ ಓದಿ ಹೇಳಿದ್ದಕ್ಕೆ ಸಾಕ್ಷಿ ಮಾತ್ರ; ಸಾಲಕ್ಕೆ ಅವರು ಜಾಮೀನು ಅಲ್ಲ. ಪಕ್ಕಾ ಮಾಡಲೇ?",
+  "en": "You chose to store. The crop goes to the warehouse and is pledged for a loan of ₹30,000 at about 0.8 rupees per hundred per month (9% a year). ₹16,200 of it goes to Manjunath first. ₹13,800 reaches you now. The loan and its interest come off the sale later. The JanAI Cafe operator signs only as a witness that this was read to you; he does not guarantee the loan. Shall I confirm?",
+  "kn_named": "ನೀವು ಗೋದಾಮು ಆರಿಸಿದ್ದೀರಿ. ಬೆಳೆ ಗೋದಾಮಿಗೆ ಹೋಗುತ್ತದೆ; ಅದರ ಮೇಲೆ ₹30,000 ಸಾಲ, ನೂರಕ್ಕೆ ತಿಂಗಳಿಗೆ ಸುಮಾರು 0.8 ರೂಪಾಯಿ ಬಡ್ಡಿ. ಅದರಲ್ಲಿ ಮೊದಲು ಮಂಜುನಾಥ ಅವರಿಗೆ ₹16,200. ಈಗ ನಿಮ್ಮ ಕೈಗೆ ₹13,800. ಸಾಲ ಮತ್ತು ಬಡ್ಡಿ ಮುಂದೆ ಬೆಳೆ ಮಾರಿದಾಗ ಕಳೆಯುತ್ತದೆ. ಜನ್‌ಎಐ ಕೆಫೆ ಸಹಾಯಕರು ಇದನ್ನು ನಿಮಗೆ ಓದಿ ಹೇಳಿದ್ದಕ್ಕೆ ಸಾಕ್ಷಿ ಮಾತ್ರ; ಸಾಲಕ್ಕೆ ಅವರು ಜಾಮೀನು ಅಲ್ಲ. ಪಕ್ಕಾ ಮಾಡಲೇ?"
+ },
+ "confirm_store/no_trader": {
+  "kn": "ನೀವು ಗೋದಾಮು ಆರಿಸಿದ್ದೀರಿ. ಬೆಳೆ ಗೋದಾಮಿಗೆ ಹೋಗುತ್ತದೆ; ಅದರ ಮೇಲೆ ₹30,000 ಸಾಲ, ನೂರಕ್ಕೆ ತಿಂಗಳಿಗೆ ಸುಮಾರು 1 ರೂಪಾಯಿ ಬಡ್ಡಿ. ಈಗ ನಿಮ್ಮ ಕೈಗೆ ₹30,000. ಸಾಲ ಮತ್ತು ಬಡ್ಡಿ ಮುಂದೆ ಬೆಳೆ ಮಾರಿದಾಗ ಕಳೆಯುತ್ತದೆ. ಜನ್‌ಎಐ ಕೆಫೆ ಸಹಾಯಕರು ಇದನ್ನು ನಿಮಗೆ ಓದಿ ಹೇಳಿದ್ದಕ್ಕೆ ಸಾಕ್ಷಿ ಮಾತ್ರ; ಸಾಲಕ್ಕೆ ಅವರು ಜಾಮೀನು ಅಲ್ಲ. ಪಕ್ಕಾ ಮಾಡಲೇ?",
+  "en": "You chose to store. The crop goes to the warehouse and is pledged for a loan of ₹30,000 at about 1 rupee per hundred per month (12% a year). ₹30,000 reaches you now. The loan and its interest come off the sale later. The JanAI Cafe operator signs only as a witness that this was read to you; he does not guarantee the loan. Shall I confirm?",
+  "kn_named": "ನೀವು ಗೋದಾಮು ಆರಿಸಿದ್ದೀರಿ. ಬೆಳೆ ಗೋದಾಮಿಗೆ ಹೋಗುತ್ತದೆ; ಅದರ ಮೇಲೆ ₹30,000 ಸಾಲ, ನೂರಕ್ಕೆ ತಿಂಗಳಿಗೆ ಸುಮಾರು 1 ರೂಪಾಯಿ ಬಡ್ಡಿ. ಈಗ ನಿಮ್ಮ ಕೈಗೆ ₹30,000. ಸಾಲ ಮತ್ತು ಬಡ್ಡಿ ಮುಂದೆ ಬೆಳೆ ಮಾರಿದಾಗ ಕಳೆಯುತ್ತದೆ. ಜನ್‌ಎಐ ಕೆಫೆ ಸಹಾಯಕರು ಇದನ್ನು ನಿಮಗೆ ಓದಿ ಹೇಳಿದ್ದಕ್ಕೆ ಸಾಕ್ಷಿ ಮಾತ್ರ; ಸಾಲಕ್ಕೆ ಅವರು ಜಾಮೀನು ಅಲ್ಲ. ಪಕ್ಕಾ ಮಾಡಲೇ?"
+ },
+ "sale_agreed/today": {
+  "kn": "Davangere Maize Merchants ಜೊತೆ ಮಾರಾಟ ಒಪ್ಪಿಗೆಯಾಗಿದೆ. ಅವರು ಇಂದೇ ಹಣ ಜಮೆ ಮಾಡಬೇಕು. ಹಣ ಬರುವವರೆಗೆ ಲಾರಿ ಬರುವುದಿಲ್ಲ. ಲಾರಿ ಲೋಡ್ ಆಗುವವರೆಗೆ ನೀವು ರದ್ದು ಮಾಡಬಹುದು.",
+  "en": "Sale agreed with Davangere Maize Merchants. He has to pay into settlement today. No truck comes until his money is in. Until the truck is loaded you can still cancel.",
+  "kn_named": "ದಾವಣಗೆರೆ ಮೆಕ್ಕೆಜೋಳ ವ್ಯಾಪಾರಸ್ಥರು ಜೊತೆ ಮಾರಾಟ ಒಪ್ಪಿಗೆಯಾಗಿದೆ. ಅವರು ಇಂದೇ ಹಣ ಜಮೆ ಮಾಡಬೇಕು. ಹಣ ಬರುವವರೆಗೆ ಲಾರಿ ಬರುವುದಿಲ್ಲ. ಲಾರಿ ಲೋಡ್ ಆಗುವವರೆಗೆ ನೀವು ರದ್ದು ಮಾಡಬಹುದು."
+ },
+ "sale_agreed/1": {
+  "kn": "Davangere Maize Merchants ಜೊತೆ ಮಾರಾಟ ಒಪ್ಪಿಗೆಯಾಗಿದೆ. ಅವರು 1 ದಿನದೊಳಗೆ ಹಣ ಜಮೆ ಮಾಡಬೇಕು. ಹಣ ಬರುವವರೆಗೆ ಲಾರಿ ಬರುವುದಿಲ್ಲ. ಲಾರಿ ಲೋಡ್ ಆಗುವವರೆಗೆ ನೀವು ರದ್ದು ಮಾಡಬಹುದು.",
+  "en": "Sale agreed with Davangere Maize Merchants. He has to pay into settlement within 1 day. No truck comes until his money is in. Until the truck is loaded you can still cancel.",
+  "kn_named": "ದಾವಣಗೆರೆ ಮೆಕ್ಕೆಜೋಳ ವ್ಯಾಪಾರಸ್ಥರು ಜೊತೆ ಮಾರಾಟ ಒಪ್ಪಿಗೆಯಾಗಿದೆ. ಅವರು 1 ದಿನದೊಳಗೆ ಹಣ ಜಮೆ ಮಾಡಬೇಕು. ಹಣ ಬರುವವರೆಗೆ ಲಾರಿ ಬರುವುದಿಲ್ಲ. ಲಾರಿ ಲೋಡ್ ಆಗುವವರೆಗೆ ನೀವು ರದ್ದು ಮಾಡಬಹುದು."
+ },
+ "sale_agreed/3": {
+  "kn": "Honnali Commission Mandi ಜೊತೆ ಮಾರಾಟ ಒಪ್ಪಿಗೆಯಾಗಿದೆ. ಅವರು 3 ದಿನದೊಳಗೆ ಹಣ ಜಮೆ ಮಾಡಬೇಕು. ಹಣ ಬರುವವರೆಗೆ ಲಾರಿ ಬರುವುದಿಲ್ಲ. ಲಾರಿ ಲೋಡ್ ಆಗುವವರೆಗೆ ನೀವು ರದ್ದು ಮಾಡಬಹುದು.",
+  "en": "Sale agreed with Honnali Commission Mandi. He has to pay into settlement within 3 days. No truck comes until his money is in. Until the truck is loaded you can still cancel.",
+  "kn_named": "ಹೊನ್ನಾಳಿ ಕಮಿಷನ್ ಮಂಡಿ ಜೊತೆ ಮಾರಾಟ ಒಪ್ಪಿಗೆಯಾಗಿದೆ. ಅವರು 3 ದಿನದೊಳಗೆ ಹಣ ಜಮೆ ಮಾಡಬೇಕು. ಹಣ ಬರುವವರೆಗೆ ಲಾರಿ ಬರುವುದಿಲ್ಲ. ಲಾರಿ ಲೋಡ್ ಆಗುವವರೆಗೆ ನೀವು ರದ್ದು ಮಾಡಬಹುದು."
+ },
+ "funds_in": {
+  "kn": "Davangere Maize Merchants ಅವರ ಹಣ ಜಮೆಯಾಗಿದೆ. ಈಗ ಲಾರಿ ಬುಕ್ ಮಾಡುತ್ತಿದ್ದೇನೆ.",
+  "en": "Davangere Maize Merchants's money is in settlement. Booking the truck now.",
+  "kn_named": "ದಾವಣಗೆರೆ ಮೆಕ್ಕೆಜೋಳ ವ್ಯಾಪಾರಸ್ಥರು ಅವರ ಹಣ ಜಮೆಯಾಗಿದೆ. ಈಗ ಲಾರಿ ಬುಕ್ ಮಾಡುತ್ತಿದ್ದೇನೆ."
+ },
+ "buyer_did_not_pay": {
+  "kn": "Davangere Maize Merchants ಹಣ ಜಮೆ ಮಾಡಲಿಲ್ಲ, ಹಾಗಾಗಿ ಅವರ ಬೆಲೆಯನ್ನು ತೆಗೆದುಹಾಕಿದ್ದೇನೆ. ನಿಮ್ಮ ಬೆಳೆ ನಿಮ್ಮ ಬಳಿಯೇ ಇದೆ.",
+  "en": "Davangere Maize Merchants did not pay in, so his offer is dropped. Your crop is still with you.",
+  "kn_named": "ದಾವಣಗೆರೆ ಮೆಕ್ಕೆಜೋಳ ವ್ಯಾಪಾರಸ್ಥರು ಹಣ ಜಮೆ ಮಾಡಲಿಲ್ಲ, ಹಾಗಾಗಿ ಅವರ ಬೆಲೆಯನ್ನು ತೆಗೆದುಹಾಕಿದ್ದೇನೆ. ನಿಮ್ಮ ಬೆಳೆ ನಿಮ್ಮ ಬಳಿಯೇ ಇದೆ."
+ },
+ "sale_cancelled": {
+  "kn": "Tungabhadra Raitha FPO ಜೊತೆಗಿನ ಮಾರಾಟ ರದ್ದಾಗಿದೆ. ನಿಮ್ಮ ಬೆಳೆ ನಿಮ್ಮ ಬಳಿಯೇ ಇದೆ.",
+  "en": "The sale to Tungabhadra Raitha FPO is cancelled. Your crop is with you.",
+  "kn_named": "ತುಂಗಭದ್ರಾ ರೈತ ಎಫ್‌ಪಿಒ ಜೊತೆಗಿನ ಮಾರಾಟ ರದ್ದಾಗಿದೆ. ನಿಮ್ಮ ಬೆಳೆ ನಿಮ್ಮ ಬಳಿಯೇ ಇದೆ."
+ },
+ "payout_held": {
+  "kn": "ಸರಿ, ಹಣ ಯಾರಿಗೂ ಕಳಿಸಿಲ್ಲ. ಅದು ಸುರಕ್ಷಿತವಾಗಿ ಇದೆ. ಜನ್‌ಎಐ ಕೆಫೆ ಸಹಾಯಕರು ನಿಮಗೆ ಕರೆ ಮಾಡುತ್ತಾರೆ. ಒಪ್ಪಿಗೆ ಇದ್ದಾಗ 'ಹೌದು' ಎಂದು ಹೇಳಿ.",
+  "en": "All right, nothing has been paid to anyone. The money is held safely. The JanAI Cafe operator will call you. Say yes when you agree.",
+  "kn_named": "ಸರಿ, ಹಣ ಯಾರಿಗೂ ಕಳಿಸಿಲ್ಲ. ಅದು ಸುರಕ್ಷಿತವಾಗಿ ಇದೆ. ಜನ್‌ಎಐ ಕೆಫೆ ಸಹಾಯಕರು ನಿಮಗೆ ಕರೆ ಮಾಡುತ್ತಾರೆ. ಒಪ್ಪಿಗೆ ಇದ್ದಾಗ 'ಹೌದು' ಎಂದು ಹೇಳಿ."
+ },
+ "buyer_backed_out": {
+  "kn": "Harihara Onion and Potato Traders ಹಿಂದೆ ಸರಿದರು. ಉಳಿದ ಆಯ್ಕೆಗಳನ್ನು ಮತ್ತೆ ಹೇಳುತ್ತೇನೆ, ನೀವೇ ಆರಿಸಿ.",
+  "en": "Harihara Onion and Potato Traders backed out. Here are the remaining options again; you choose.",
+  "kn_named": "ಹರಿಹರ ಈರುಳ್ಳಿ ಆಲೂಗಡ್ಡೆ ವ್ಯಾಪಾರಸ್ಥರು ಹಿಂದೆ ಸರಿದರು. ಉಳಿದ ಆಯ್ಕೆಗಳನ್ನು ಮತ್ತೆ ಹೇಳುತ್ತೇನೆ, ನೀವೇ ಆರಿಸಿ."
+ },
+ "offers_expired": {
+  "kn": "ಈ ಬೆಲೆಗಳು ಎರಡು ದಿನಕ್ಕಿಂತ ಹಳೆಯವು. ಖರೀದಿದಾರರನ್ನು ಮತ್ತೆ ಕೇಳುತ್ತಿದ್ದೇನೆ.",
+  "en": "These offers are more than two days old. I am asking buyers again.",
+  "kn_named": "ಈ ಬೆಲೆಗಳು ಎರಡು ದಿನಕ್ಕಿಂತ ಹಳೆಯವು. ಖರೀದಿದಾರರನ್ನು ಮತ್ತೆ ಕೇಳುತ್ತಿದ್ದೇನೆ."
+ },
+ "truck_booked/plain": {
+  "kn": "ಲಾರಿ ಬುಕ್ ಆಗಿದೆ.",
+  "en": "Truck booked (7 t LCV).",
+  "kn_named": "ಲಾರಿ ಬುಕ್ ಆಗಿದೆ."
+ },
+ "truck_booked/morning_1": {
+  "kn": "ಲಾರಿ ಬುಕ್ ಆಗಿದೆ. ಬೆಳಿಗ್ಗೆ 9:05 ಕ್ಕೆ ಬರುತ್ತದೆ. ನಿಮ್ಮ ಊರಿನ ಇನ್ನೂ 1 ಜನರ ಜೊತೆ ಹಂಚಿಕೊಂಡು ಖರ್ಚು ಕಡಿಮೆ.",
+  "en": "Truck booked (7 t LCV). Pickup at 09:05. Shared with 1 neighbour to cut the cost.",
+  "kn_named": "ಲಾರಿ ಬುಕ್ ಆಗಿದೆ. ಬೆಳಿಗ್ಗೆ 9:05 ಕ್ಕೆ ಬರುತ್ತದೆ. ನಿಮ್ಮ ಊರಿನ ಇನ್ನೂ 1 ಜನರ ಜೊತೆ ಹಂಚಿಕೊಂಡು ಖರ್ಚು ಕಡಿಮೆ."
+ },
+ "truck_booked/afternoon_2": {
+  "kn": "ಲಾರಿ ಬುಕ್ ಆಗಿದೆ. ಮಧ್ಯಾಹ್ನ 1:30 ಕ್ಕೆ ಬರುತ್ತದೆ. ನಿಮ್ಮ ಊರಿನ ಇನ್ನೂ 2 ಜನರ ಜೊತೆ ಹಂಚಿಕೊಂಡು ಖರ್ಚು ಕಡಿಮೆ.",
+  "en": "Truck booked (10 t truck). Pickup at 13:30. Shared with 2 neighbours to cut the cost.",
+  "kn_named": "ಲಾರಿ ಬುಕ್ ಆಗಿದೆ. ಮಧ್ಯಾಹ್ನ 1:30 ಕ್ಕೆ ಬರುತ್ತದೆ. ನಿಮ್ಮ ಊರಿನ ಇನ್ನೂ 2 ಜನರ ಜೊತೆ ಹಂಚಿಕೊಂಡು ಖರ್ಚು ಕಡಿಮೆ."
+ },
+ "truck_booked/evening": {
+  "kn": "ಲಾರಿ ಬುಕ್ ಆಗಿದೆ. ಸಂಜೆ 6:00 ಕ್ಕೆ ಬರುತ್ತದೆ.",
+  "en": "Truck booked (buyer's own truck). Pickup at 18:00.",
+  "kn_named": "ಲಾರಿ ಬುಕ್ ಆಗಿದೆ. ಸಂಜೆ 6:00 ಕ್ಕೆ ಬರುತ್ತದೆ."
+ },
+ "truck_booked/night": {
+  "kn": "ಲಾರಿ ಬುಕ್ ಆಗಿದೆ. ರಾತ್ರಿ 12:15 ಕ್ಕೆ ಬರುತ್ತದೆ.",
+  "en": "Truck booked (7 t LCV). Pickup at 00:15.",
+  "kn_named": "ಲಾರಿ ಬುಕ್ ಆಗಿದೆ. ರಾತ್ರಿ 12:15 ಕ್ಕೆ ಬರುತ್ತದೆ."
+ },
+ "truck_booked/late_night": {
+  "kn": "ಲಾರಿ ಬುಕ್ ಆಗಿದೆ. ರಾತ್ರಿ 10:40 ಕ್ಕೆ ಬರುತ್ತದೆ. ನಿಮ್ಮ ಊರಿನ ಇನ್ನೂ 3 ಜನರ ಜೊತೆ ಹಂಚಿಕೊಂಡು ಖರ್ಚು ಕಡಿಮೆ.",
+  "en": "Truck booked (7 t LCV). Pickup at 22:40. Shared with 3 neighbours to cut the cost.",
+  "kn_named": "ಲಾರಿ ಬುಕ್ ಆಗಿದೆ. ರಾತ್ರಿ 10:40 ಕ್ಕೆ ಬರುತ್ತದೆ. ನಿಮ್ಮ ಊರಿನ ಇನ್ನೂ 3 ಜನರ ಜೊತೆ ಹಂಚಿಕೊಂಡು ಖರ್ಚು ಕಡಿಮೆ."
+ },
+ "truck_rebooked": {
+  "kn": "ಲಾರಿ ರದ್ದಾಯಿತು. ಬೇರೆ ಲಾರಿ ಬುಕ್ ಮಾಡಿದ್ದೇನೆ, ನೀವು ಏನೂ ಮಾಡಬೇಕಿಲ್ಲ.",
+  "en": "The truck cancelled. I booked another one; nothing for you to do.",
+  "kn_named": "ಲಾರಿ ರದ್ದಾಯಿತು. ಬೇರೆ ಲಾರಿ ಬುಕ್ ಮಾಡಿದ್ದೇನೆ, ನೀವು ಏನೂ ಮಾಡಬೇಕಿಲ್ಲ."
+ },
+ "payment_chased/1": {
+  "kn": "ಖರೀದಿದಾರರ ಹಣ ಇನ್ನೂ ಬಂದಿಲ್ಲ, ಹಾಗಾಗಿ ಲಾರಿ ಕಳಿಸಿಲ್ಲ. ನಿಮ್ಮ ಬೆಳೆ ನಿಮ್ಮ ಬಳಿಯೇ ಇದೆ. ನೆನಪಿಸಿದ್ದೇನೆ (1).",
+  "en": "The buyer's money has not arrived, so no truck has been sent. Your crop is with you. Reminder 1 sent.",
+  "kn_named": "ಖರೀದಿದಾರರ ಹಣ ಇನ್ನೂ ಬಂದಿಲ್ಲ, ಹಾಗಾಗಿ ಲಾರಿ ಕಳಿಸಿಲ್ಲ. ನಿಮ್ಮ ಬೆಳೆ ನಿಮ್ಮ ಬಳಿಯೇ ಇದೆ. ನೆನಪಿಸಿದ್ದೇನೆ (1)."
+ },
+ "payment_chased/2": {
+  "kn": "ಖರೀದಿದಾರರ ಹಣ ಇನ್ನೂ ಬಂದಿಲ್ಲ, ಹಾಗಾಗಿ ಲಾರಿ ಕಳಿಸಿಲ್ಲ. ನಿಮ್ಮ ಬೆಳೆ ನಿಮ್ಮ ಬಳಿಯೇ ಇದೆ. ನೆನಪಿಸಿದ್ದೇನೆ (2).",
+  "en": "The buyer's money has not arrived, so no truck has been sent. Your crop is with you. Reminder 2 sent.",
+  "kn_named": "ಖರೀದಿದಾರರ ಹಣ ಇನ್ನೂ ಬಂದಿಲ್ಲ, ಹಾಗಾಗಿ ಲಾರಿ ಕಳಿಸಿಲ್ಲ. ನಿಮ್ಮ ಬೆಳೆ ನಿಮ್ಮ ಬಳಿಯೇ ಇದೆ. ನೆನಪಿಸಿದ್ದೇನೆ (2)."
+ },
+ "settlement_slip/plain": {
+  "kn": "ಒಟ್ಟು ಮಾರಾಟ ₹43,000. ನಿಮ್ಮ ಖಾತೆಗೆ ₹43,000. ಹಣ ಕಳಿಸಲೇ?",
+  "en": "Total sale ₹43,000. To your account ₹43,000. Shall I release the money?",
+  "kn_named": "ಒಟ್ಟು ಮಾರಾಟ ₹43,000. ನಿಮ್ಮ ಖಾತೆಗೆ ₹43,000. ಹಣ ಕಳಿಸಲೇ?"
+ },
+ "settlement_slip/everything": {
+  "kn": "ತೂಕ 19.4 ಕ್ವಿಂಟಾಲ್ ಬಂದಿದೆ (ನೀವು ಹೇಳಿದ್ದು 20). ತೇವ 15.5% ಬಂದಿದೆ; ಖರೀದಿದಾರರಿಗೆ ಮೊದಲೇ ತೋರಿಸಿದ ಪಟ್ಟಿಯಂತೆ ಬೆಲೆಯಲ್ಲಿ ಶೇಕಡ 1.5 ಕಡಿತ. ಖರೀದಿದಾರರು ತಮ್ಮ ಗೇಟಿನಲ್ಲಿ ಹೆಚ್ಚು ಕಡಿತ ಕೇಳಿದ್ದಾರೆ; ಅದನ್ನು ಹಾಕಿಲ್ಲ, ಕೆಫೆಗೆ ತಿಳಿಸಿದ್ದೇನೆ. ಒಟ್ಟು ಮಾರಾಟ ₹41,000. Manjunath ಅವರ ಬಾಕಿ ಬಡ್ಡಿ ಸೇರಿ ₹16,500. ಈ ಮಾರಾಟದಿಂದ ₹16,200 ಅವರಿಗೆ ಕೊಡಲಾಗುವುದು; ಇನ್ನೂ ₹300 ಬಾಕಿ ಉಳಿಯುತ್ತದೆ. Manjunath ಅವರು ಹೇಳುವ ಇನ್ನೂ ₹2,800 ಇನ್ನೂ ಇತ್ಯರ್ಥ ಆಗಿಲ್ಲ; ಅದನ್ನು ಕೊಟ್ಟಿಲ್ಲ. ಲಾರಿ ₹1,100. ನಿಮ್ಮ ಖಾತೆಗೆ ₹23,700 (Basavaraj ಅವರ ಹೆಸರಿನ ಖಾತೆ). (ನೀವು ಆರಿಸಿದಾಗ ಹೇಳಿದ್ದು ₹25,700.) ಹಣ ಕಳಿಸಲೇ?",
+  "en": "Weighed 19.4 quintal (you said 20). Moisture read 15.5%: the price is cut 1.5% by the table buyers were shown before bidding. The buyer asked for a bigger cut at his gate. It is not applied; the Cafe has it as a dispute. Total sale ₹41,000. Manjunath's dues with interest are ₹16,500. ₹16,200 goes to him from this sale; ₹300 is still owed. The further ₹2,800 that Manjunath claims is disputed and is not paid. Truck ₹1,100. To your account ₹23,700 (the account in the name of Basavaraj). (When you chose, I said ₹25,700.) Shall I release the money?",
+  "kn_named": "ತೂಕ 19.4 ಕ್ವಿಂಟಾಲ್ ಬಂದಿದೆ (ನೀವು ಹೇಳಿದ್ದು 20). ತೇವ 15.5% ಬಂದಿದೆ; ಖರೀದಿದಾರರಿಗೆ ಮೊದಲೇ ತೋರಿಸಿದ ಪಟ್ಟಿಯಂತೆ ಬೆಲೆಯಲ್ಲಿ ಶೇಕಡ 1.5 ಕಡಿತ. ಖರೀದಿದಾರರು ತಮ್ಮ ಗೇಟಿನಲ್ಲಿ ಹೆಚ್ಚು ಕಡಿತ ಕೇಳಿದ್ದಾರೆ; ಅದನ್ನು ಹಾಕಿಲ್ಲ, ಕೆಫೆಗೆ ತಿಳಿಸಿದ್ದೇನೆ. ಒಟ್ಟು ಮಾರಾಟ ₹41,000. ಮಂಜುನಾಥ ಅವರ ಬಾಕಿ ಬಡ್ಡಿ ಸೇರಿ ₹16,500. ಈ ಮಾರಾಟದಿಂದ ₹16,200 ಅವರಿಗೆ ಕೊಡಲಾಗುವುದು; ಇನ್ನೂ ₹300 ಬಾಕಿ ಉಳಿಯುತ್ತದೆ. ಮಂಜುನಾಥ ಅವರು ಹೇಳುವ ಇನ್ನೂ ₹2,800 ಇನ್ನೂ ಇತ್ಯರ್ಥ ಆಗಿಲ್ಲ; ಅದನ್ನು ಕೊಟ್ಟಿಲ್ಲ. ಲಾರಿ ₹1,100. ನಿಮ್ಮ ಖಾತೆಗೆ ₹23,700 (ಬಸವರಾಜ ಅವರ ಹೆಸರಿನ ಖಾತೆ). (ನೀವು ಆರಿಸಿದಾಗ ಹೇಳಿದ್ದು ₹25,700.) ಹಣ ಕಳಿಸಲೇ?"
+ },
+ "settlement_slip/trader_full": {
+  "kn": "ಒಟ್ಟು ಮಾರಾಟ ₹43,000. Manjunath ಅವರ ಬಾಕಿ ಬಡ್ಡಿ ಸೇರಿ ₹16,200 ಮೊದಲು ಪೂರ್ತಿ ತೀರಿಸಲಾಗುವುದು. ಲಾರಿ ₹1,100. ನಿಮ್ಮ ಖಾತೆಗೆ ₹25,700. ಹಣ ಕಳಿಸಲೇ?",
+  "en": "Total sale ₹43,000. Manjunath's dues with interest, ₹16,200, are paid first, in full. Truck ₹1,100. To your account ₹25,700. Shall I release the money?",
+  "kn_named": "ಒಟ್ಟು ಮಾರಾಟ ₹43,000. ಮಂಜುನಾಥ ಅವರ ಬಾಕಿ ಬಡ್ಡಿ ಸೇರಿ ₹16,200 ಮೊದಲು ಪೂರ್ತಿ ತೀರಿಸಲಾಗುವುದು. ಲಾರಿ ₹1,100. ನಿಮ್ಮ ಖಾತೆಗೆ ₹25,700. ಹಣ ಕಳಿಸಲೇ?"
+ },
+ "settlement_slip/loan": {
+  "kn": "ಒಟ್ಟು ಮಾರಾಟ ₹46,000. ಗೋದಾಮಿನ ಸಾಲ ಬಡ್ಡಿ ಸೇರಿ ₹30,500 ಬ್ಯಾಂಕಿಗೆ ಮೊದಲು ತೀರಿಸಲಾಗುವುದು. ಸಾಲದ ನಂತರ ಉಳಿದ Manjunath ಅವರ ಬಾಕಿ ₹2,300 ಕೂಡ ತೀರಿಸಲಾಗುವುದು. Manjunath ಅವರಿಗೆ ಇನ್ನೂ ₹500 ಬಾಕಿ ಉಳಿಯುತ್ತದೆ. ಲಾರಿ ₹1,200. ನಿಮ್ಮ ಖಾತೆಗೆ ₹12,000. ಹಣ ಕಳಿಸಲೇ?",
+  "en": "Total sale ₹46,000. The warehouse loan with interest, ₹30,500, is repaid to the bank first. The rest of Manjunath's dues left after the loan, ₹2,300, is paid too. ₹500 is still owed to Manjunath. Truck ₹1,200. To your account ₹12,000. Shall I release the money?",
+  "kn_named": "ಒಟ್ಟು ಮಾರಾಟ ₹46,000. ಗೋದಾಮಿನ ಸಾಲ ಬಡ್ಡಿ ಸೇರಿ ₹30,500 ಬ್ಯಾಂಕಿಗೆ ಮೊದಲು ತೀರಿಸಲಾಗುವುದು. ಸಾಲದ ನಂತರ ಉಳಿದ ಮಂಜುನಾಥ ಅವರ ಬಾಕಿ ₹2,300 ಕೂಡ ತೀರಿಸಲಾಗುವುದು. ಮಂಜುನಾಥ ಅವರಿಗೆ ಇನ್ನೂ ₹500 ಬಾಕಿ ಉಳಿಯುತ್ತದೆ. ಲಾರಿ ₹1,200. ನಿಮ್ಮ ಖಾತೆಗೆ ₹12,000. ಹಣ ಕಳಿಸಲೇ?"
+ },
+ "settlement_slip/loan_owed_only": {
+  "kn": "ಒಟ್ಟು ಮಾರಾಟ ₹46,000. ಗೋದಾಮಿನ ಸಾಲ ಬಡ್ಡಿ ಸೇರಿ ₹30,500 ಬ್ಯಾಂಕಿಗೆ ಮೊದಲು ತೀರಿಸಲಾಗುವುದು. Manjunath ಅವರಿಗೆ ಇನ್ನೂ ₹800 ಬಾಕಿ ಉಳಿಯುತ್ತದೆ. ನಿಮ್ಮ ಖಾತೆಗೆ ₹15,500. ಹಣ ಕಳಿಸಲೇ?",
+  "en": "Total sale ₹46,000. The warehouse loan with interest, ₹30,500, is repaid to the bank first. ₹800 is still owed to Manjunath. To your account ₹15,500. Shall I release the money?",
+  "kn_named": "ಒಟ್ಟು ಮಾರಾಟ ₹46,000. ಗೋದಾಮಿನ ಸಾಲ ಬಡ್ಡಿ ಸೇರಿ ₹30,500 ಬ್ಯಾಂಕಿಗೆ ಮೊದಲು ತೀರಿಸಲಾಗುವುದು. ಮಂಜುನಾಥ ಅವರಿಗೆ ಇನ್ನೂ ₹800 ಬಾಕಿ ಉಳಿಯುತ್ತದೆ. ನಿಮ್ಮ ಖಾತೆಗೆ ₹15,500. ಹಣ ಕಳಿಸಲೇ?"
+ },
+ "paid/plain": {
+  "kn": "₹43,000 ನಿಮ್ಮ ಖಾತೆಗೆ ಜಮೆಯಾಗಿದೆ. ಧನ್ಯವಾದಗಳು.",
+  "en": "₹43,000 credited to your account. Thank you.",
+  "kn_named": "₹43,000 ನಿಮ್ಮ ಖಾತೆಗೆ ಜಮೆಯಾಗಿದೆ. ಧನ್ಯವಾದಗಳು."
+ },
+ "paid/full": {
+  "kn": "₹25,700 ನಿಮ್ಮ ಖಾತೆಗೆ ಜಮೆಯಾಗಿದೆ. Manjunath ಅವರಿಗೆ ₹16,200 ತಲುಪಿದೆ; ನಿಮ್ಮ ಲೆಕ್ಕ ಪೂರ್ತಿ ತೀರಿದೆ ಎಂದು ಅವರು ರಸೀದಿ ಕೊಟ್ಟಿದ್ದಾರೆ. ಧನ್ಯವಾದಗಳು.",
+  "en": "₹25,700 credited to your account. Manjunath has received ₹16,200 and given a receipt that your account is settled in full. Thank you.",
+  "kn_named": "₹25,700 ನಿಮ್ಮ ಖಾತೆಗೆ ಜಮೆಯಾಗಿದೆ. ಮಂಜುನಾಥ ಅವರಿಗೆ ₹16,200 ತಲುಪಿದೆ; ನಿಮ್ಮ ಲೆಕ್ಕ ಪೂರ್ತಿ ತೀರಿದೆ ಎಂದು ಅವರು ರಸೀದಿ ಕೊಟ್ಟಿದ್ದಾರೆ. ಧನ್ಯವಾದಗಳು."
+ },
+ "paid/part": {
+  "kn": "₹25,700 ನಿಮ್ಮ ಖಾತೆಗೆ ಜಮೆಯಾಗಿದೆ. Manjunath ಅವರಿಗೆ ₹16,200 ತಲುಪಿದೆ; ಇದು ಭಾಗಶಃ ಪಾವತಿ ಎಂದು ಅವರು ರಸೀದಿ ಕೊಟ್ಟಿದ್ದಾರೆ. ಧನ್ಯವಾದಗಳು.",
+  "en": "₹25,700 credited to your account. Manjunath has received ₹16,200 and given a receipt for it as part payment. Thank you.",
+  "kn_named": "₹25,700 ನಿಮ್ಮ ಖಾತೆಗೆ ಜಮೆಯಾಗಿದೆ. ಮಂಜುನಾಥ ಅವರಿಗೆ ₹16,200 ತಲುಪಿದೆ; ಇದು ಭಾಗಶಃ ಪಾವತಿ ಎಂದು ಅವರು ರಸೀದಿ ಕೊಟ್ಟಿದ್ದಾರೆ. ಧನ್ಯವಾದಗಳು."
+ },
+ "paid/none": {
+  "kn": "₹25,700 ನಿಮ್ಮ ಖಾತೆಗೆ ಜಮೆಯಾಗಿದೆ. Manjunath ಅವರಿಗೆ ₹16,200 ಕಳಿಸಿದ್ದೇನೆ. ಅವರು ಇನ್ನೂ ರಸೀದಿ ಕೊಟ್ಟಿಲ್ಲ; ಬ್ಯಾಂಕ್ ಉಲ್ಲೇಖ ಸಂಖ್ಯೆ UTR8812345 ನಿಮ್ಮ ಪುರಾವೆ. ಕೆಫೆಯವರು ಅವರನ್ನು ಕೇಳುತ್ತಾರೆ. ಧನ್ಯವಾದಗಳು.",
+  "en": "₹25,700 credited to your account. ₹16,200 has been sent to Manjunath. He has not acknowledged it yet; bank reference UTR8812345 is your proof, and the Cafe will follow up. Thank you.",
+  "kn_named": "₹25,700 ನಿಮ್ಮ ಖಾತೆಗೆ ಜಮೆಯಾಗಿದೆ. ಮಂಜುನಾಥ ಅವರಿಗೆ ₹16,200 ಕಳಿಸಿದ್ದೇನೆ. ಅವರು ಇನ್ನೂ ರಸೀದಿ ಕೊಟ್ಟಿಲ್ಲ; ಬ್ಯಾಂಕ್ ಉಲ್ಲೇಖ ಸಂಖ್ಯೆ UTR8812345 ನಿಮ್ಮ ಪುರಾವೆ. ಕೆಫೆಯವರು ಅವರನ್ನು ಕೇಳುತ್ತಾರೆ. ಧನ್ಯವಾದಗಳು."
+ },
+ "loan_slip/owed": {
+  "kn": "ಗೋದಾಮಿನ ರಸೀದಿ ಬಂದಿದೆ; ಅದರ ನಂಬರ್ SMS ನಲ್ಲಿ ಇದೆ. ಸಾಲ ₹30,000 ಮಂಜೂರಾಗಿದೆ. ಮೊದಲು Manjunath ಅವರಿಗೆ ₹30,000. ಇನ್ನೂ ₹2,000 ಬಾಕಿ ಉಳಿಯುತ್ತದೆ; ಬೆಳೆ ಮಾರಿದಾಗ ಬ್ಯಾಂಕಿನ ನಂತರ ಅದನ್ನು ತೀರಿಸಲಾಗುವುದು. ನಿಮಗೆ ₹0. ಹಣ ಕಳಿಸಲೇ?",
+  "en": "Warehouse receipt EWR-77. Loan of ₹30,000 approved. First ₹30,000 goes to Manjunath. ₹2,000 is still owed to him; it is paid from the sale of the stored crop, after the bank. You get ₹0. Shall I release it?",
+  "kn_named": "ಗೋದಾಮಿನ ರಸೀದಿ ಬಂದಿದೆ; ಅದರ ನಂಬರ್ SMS ನಲ್ಲಿ ಇದೆ. ಸಾಲ ₹30,000 ಮಂಜೂರಾಗಿದೆ. ಮೊದಲು ಮಂಜುನಾಥ ಅವರಿಗೆ ₹30,000. ಇನ್ನೂ ₹2,000 ಬಾಕಿ ಉಳಿಯುತ್ತದೆ; ಬೆಳೆ ಮಾರಿದಾಗ ಬ್ಯಾಂಕಿನ ನಂತರ ಅದನ್ನು ತೀರಿಸಲಾಗುವುದು. ನಿಮಗೆ ₹0. ಹಣ ಕಳಿಸಲೇ?"
+ },
+ "loan_slip/trader": {
+  "kn": "ಗೋದಾಮಿನ ರಸೀದಿ ಬಂದಿದೆ; ಅದರ ನಂಬರ್ SMS ನಲ್ಲಿ ಇದೆ. ಸಾಲ ₹30,000 ಮಂಜೂರಾಗಿದೆ. ಮೊದಲು Manjunath ಅವರ ಬಾಕಿ ₹16,200 ಪೂರ್ತಿ ತೀರಿಸಲಾಗುವುದು. ನಿಮಗೆ ₹13,800. ಹಣ ಕಳಿಸಲೇ?",
+  "en": "Warehouse receipt EWR-77. Loan of ₹30,000 approved. First Manjunath's dues of ₹16,200 are cleared in full. You get ₹13,800. Shall I release it?",
+  "kn_named": "ಗೋದಾಮಿನ ರಸೀದಿ ಬಂದಿದೆ; ಅದರ ನಂಬರ್ SMS ನಲ್ಲಿ ಇದೆ. ಸಾಲ ₹30,000 ಮಂಜೂರಾಗಿದೆ. ಮೊದಲು ಮಂಜುನಾಥ ಅವರ ಬಾಕಿ ₹16,200 ಪೂರ್ತಿ ತೀರಿಸಲಾಗುವುದು. ನಿಮಗೆ ₹13,800. ಹಣ ಕಳಿಸಲೇ?"
+ },
+ "loan_slip/plain": {
+  "kn": "ಗೋದಾಮಿನ ರಸೀದಿ ಬಂದಿದೆ; ಅದರ ನಂಬರ್ SMS ನಲ್ಲಿ ಇದೆ. ಸಾಲ ₹30,000 ಮಂಜೂರಾಗಿದೆ. ನಿಮಗೆ ₹30,000. ಹಣ ಕಳಿಸಲೇ?",
+  "en": "Warehouse receipt EWR-77. Loan of ₹30,000 approved. You get ₹30,000. Shall I release it?",
+  "kn_named": "ಗೋದಾಮಿನ ರಸೀದಿ ಬಂದಿದೆ; ಅದರ ನಂಬರ್ SMS ನಲ್ಲಿ ಇದೆ. ಸಾಲ ₹30,000 ಮಂಜೂರಾಗಿದೆ. ನಿಮಗೆ ₹30,000. ಹಣ ಕಳಿಸಲೇ?"
+ },
+ "stored/owed": {
+  "kn": "ಬೆಳೆ ಗೋದಾಮಿನಲ್ಲಿ ಸುರಕ್ಷಿತ. ವ್ಯಾಪಾರಿಗೆ ಇನ್ನೂ ₹2,000 ಬಾಕಿ ಇದೆ, ಮಾರಾಟದಿಂದ ತೀರಿಸುತ್ತೇವೆ. ಬೆಲೆ ಏರಿದಾಗ ನಾನೇ ತಿಳಿಸುತ್ತೇನೆ.",
+  "en": "The crop is safe in the warehouse. ₹2,000 is still owed to the trader and comes off the sale. I will tell you when the price is right.",
+  "kn_named": "ಬೆಳೆ ಗೋದಾಮಿನಲ್ಲಿ ಸುರಕ್ಷಿತ. ವ್ಯಾಪಾರಿಗೆ ಇನ್ನೂ ₹2,000 ಬಾಕಿ ಇದೆ, ಮಾರಾಟದಿಂದ ತೀರಿಸುತ್ತೇವೆ. ಬೆಲೆ ಏರಿದಾಗ ನಾನೇ ತಿಳಿಸುತ್ತೇನೆ."
+ },
+ "stored/clear": {
+  "kn": "ಬೆಳೆ ಗೋದಾಮಿನಲ್ಲಿ ಸುರಕ್ಷಿತ. ವ್ಯಾಪಾರಿಯ ಬಾಕಿ ತೀರಿದೆ. ಬೆಲೆ ಏರಿದಾಗ ನಾನೇ ತಿಳಿಸುತ್ತೇನೆ.",
+  "en": "The crop is safe in the warehouse and the trader is cleared. I will tell you when the price is right.",
+  "kn_named": "ಬೆಳೆ ಗೋದಾಮಿನಲ್ಲಿ ಸುರಕ್ಷಿತ. ವ್ಯಾಪಾರಿಯ ಬಾಕಿ ತೀರಿದೆ. ಬೆಲೆ ಏರಿದಾಗ ನಾನೇ ತಿಳಿಸುತ್ತೇನೆ."
+ },
+ "loan_rejected": {
+  "kn": "ಗೋದಾಮಿನ ಸಾಲ ಸಿಗಲಿಲ್ಲ. ಈಗ ಮಾರುವ ಆಯ್ಕೆಗಳನ್ನು ಹೇಳುತ್ತೇನೆ.",
+  "en": "The warehouse loan was declined. Here are the options to sell now.",
+  "kn_named": "ಗೋದಾಮಿನ ಸಾಲ ಸಿಗಲಿಲ್ಲ. ಈಗ ಮಾರುವ ಆಯ್ಕೆಗಳನ್ನು ಹೇಳುತ್ತೇನೆ."
+ },
+ "stopped": {
+  "kn": "ನಾನು ಇಲ್ಲಿ ನಿಲ್ಲಿಸುತ್ತಿದ್ದೇನೆ. ಜನ್‌ಎಐ ಕೆಫೆ ಸಹಾಯಕರು ನಿಮಗೆ ಕರೆ ಮಾಡುತ್ತಾರೆ.",
+  "en": "I am stopping here and handing over to the JanAI Cafe operator: every bidder backed out.",
+  "kn_named": "ನಾನು ಇಲ್ಲಿ ನಿಲ್ಲಿಸುತ್ತಿದ್ದೇನೆ. ಜನ್‌ಎಐ ಕೆಫೆ ಸಹಾಯಕರು ನಿಮಗೆ ಕರೆ ಮಾಡುತ್ತಾರೆ."
+ },
+ "need_approval": {
+  "kn": "ಇದಕ್ಕೆ ನಿಮ್ಮ ಒಪ್ಪಿಗೆ ಬೇಕು. 'ಹೌದು' ಎಂದು ಹೇಳಿ.",
+  "en": "I need your yes for this (release payout).",
+  "kn_named": "ಇದಕ್ಕೆ ನಿಮ್ಮ ಒಪ್ಪಿಗೆ ಬೇಕು. 'ಹೌದು' ಎಂದು ಹೇಳಿ."
+ },
+ "dues_not_covered": {
+  "kn": "ಗಮನಿಸಿ: Manjunath ಅವರಿಗೆ ಬಾಕಿ ₹52,000. ಈ ಮಾರಾಟದಿಂದ ಪೂರ್ತಿ ತೀರುವುದಿಲ್ಲ, ಸುಮಾರು ₹9,000 ಉಳಿಯುತ್ತದೆ.",
+  "en": "Note: you owe Manjunath ₹52,000. This sale will not clear all of it; about ₹9,000 stays owed.",
+  "kn_named": "ಗಮನಿಸಿ: ಮಂಜುನಾಥ ಅವರಿಗೆ ಬಾಕಿ ₹52,000. ಈ ಮಾರಾಟದಿಂದ ಪೂರ್ತಿ ತೀರುವುದಿಲ್ಲ, ಸುಮಾರು ₹9,000 ಉಳಿಯುತ್ತದೆ."
+ },
+ "dues_not_covered/bank": {
+  "kn": "ಗಮನಿಸಿ: the bank ಅವರಿಗೆ ಬಾಕಿ ₹52,000. ಈ ಮಾರಾಟದಿಂದ ಪೂರ್ತಿ ತೀರುವುದಿಲ್ಲ, ಸುಮಾರು ₹9,000 ಉಳಿಯುತ್ತದೆ.",
+  "en": "Note: you owe the bank ₹52,000. This sale will not clear all of it; about ₹9,000 stays owed.",
+  "kn_named": "ಗಮನಿಸಿ: the bank ಅವರಿಗೆ ಬಾಕಿ ₹52,000. ಈ ಮಾರಾಟದಿಂದ ಪೂರ್ತಿ ತೀರುವುದಿಲ್ಲ, ಸುಮಾರು ₹9,000 ಉಳಿಯುತ್ತದೆ."
+ }
+}

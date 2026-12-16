@@ -1,7 +1,7 @@
 """HTTP API for the three surfaces (farmer phone, buyer portal, JanAI Cafe console) and the case file.
 
 The farmer never picks a "gate" or types an amount: the server knows what it is waiting for (`pending`), so
-a voice "ಹೌದು" or a tap on "Yes" is bound to exactly that action and amount.
+a voice "yes" in his own language or a tap on "Yes" is bound to exactly that action and amount.
 
 Who may do what (every key is signed by the server; nothing is taken on the client's word):
   person    a farmer's mobile number, proved by a one-time code (SMS gateway simulated). Needed to list a lot.
@@ -10,6 +10,13 @@ Who may do what (every key is signed by the server; nothing is taken on the clie
   operator  the JanAI Cafe. Sees a need-to-know view of each case (no debts, no bids, no farmer id), witnesses
             loans after the farmer's yes, re-lists stored crop, onboards buyers, records a lender's claim.
   buyer     onboarded by the Cafe. Sees open lots (crop, quantity, area only) and places one sealed bid per lot.
+            Sees every shared, unsold lot near him by distance and where he could sell one (api/market.py). Sees the
+            lots he won (his own bid, pay-in, delivery, and the village once the farmer has chosen him).
+  transporter  onboarded by the Cafe. Sees truck jobs near his base (village cluster, mandis, crop, quintals, slot,
+            distance, his hire; never who, the price, a bid or a debt), accepts, declines or cancels (api/transport.py).
+  machine   a harvest machine owner onboarded by the Cafe. Sees requests and bookings for his machine (village
+            cluster, mandi, crop, acres, date, distance, his hire; never who, a price, a bid or a debt), accepts,
+            declines, marks done; the lot's farmer or his chosen buyer books (api/machines.py).
   demo      stage controls (skip the clock, inject a failure). Exist only when BELE_DEMO=1.
 """
 
@@ -34,19 +41,21 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from bele import constants as C
 from bele.adapters.simulated import TRADERS, FailurePlan, PriceBook
 from bele.agent.case import TERMINAL, CaseView, DuesIn, Lot, State
-from bele.agent.messages import CROP_KN
 from bele.agent.orchestrator import Agent, ApprovalNeeded, Clock
 from bele.agent import messages as MSG
 from bele.domain import records
+from bele.domain.demand import parse_week, week_start
 from bele.domain.approvals import Gate
 from bele.geo import MANDIS
+from bele.lang import DEFAULT as DEFAULT_LANG, LANGUAGES, REGISTRY, get as get_lang, offered as offered_langs
+from bele.lang.en import CROPS as CROPS_EN
 from bele.repos.store import ServerStore
-from bele.wiring import build_agent, demo_price_book, illustrative_price_book
+from bele.wiring import build_agent, illustrative_price_book, stage_price_book
 
 log = logging.getLogger("bele")
 ROOT = Path(__file__).resolve().parents[3]
@@ -146,7 +155,7 @@ def _price_book_and_ranges():
             log.warning("forecast disabled: %s", e)
             ranges = _NoRanges()
         return pb, ranges
-    return demo_price_book("illustrative demo prices (data not downloaded)"), _NoRanges()
+    return stage_price_book(), _NoRanges()
 
 
 class _NoRanges:
@@ -154,7 +163,16 @@ class _NoRanges:
         return None
 
 
-_NAME = re.compile(r"^[\w .,'()&\-ಀ-೿]+$")
+# letters of every registered script (written as code point ranges: no farmer-language text outside bele/lang/)
+_NAME = re.compile(r"^[\w .,'()&\-" + "".join(f"{a}-{b}" for a, b in (L.script_range for L in LANGUAGES.values()))
+                   + "]+$")
+
+
+def _lang(v: str | None) -> str | None:
+    """A language code a client sent: it must be registered and offered here (BELE_LANGS), else 422."""
+    if v is not None and v not in offered_langs():
+        raise ValueError(f"language must be one of {', '.join(offered_langs())}")
+    return v
 
 
 class LotIn(BaseModel):
@@ -167,6 +185,7 @@ class LotIn(BaseModel):
     reserve_price_per_qtl: float | None = Field(default=None, gt=0, le=100000)
     moisture_pct: float | None = Field(default=None, ge=5, le=40)
     trader_quote_per_qtl: float | None = Field(default=None, gt=0, le=100000)
+    acres: float | None = Field(default=None, gt=0, le=C.LOT_ACRES_MAX)  # typed, never heard (D12)
 
     @field_validator("crop")
     @classmethod
@@ -211,6 +230,9 @@ class ListingIn(BaseModel):
     lot: LotIn
     dues: DuesInApi | None = None
     utterance: str = Field(default="", max_length=500)
+    lang: str | None = None  # the language this lot is run in; default the farmer's own
+
+    _l = field_validator("lang")(classmethod(lambda cls, v: _lang(v)))
 
 
 class ReplyIn(BaseModel):
@@ -229,6 +251,9 @@ class VerifyIn(BaseModel):
     phone: str = Field(pattern=r"^[6-9]\d{9}$")
     code: str = Field(pattern=r"^\d{6}$")
     name: str | None = Field(default=None, min_length=2, max_length=60)  # name on the bank account; first time only
+    lang: str | None = None  # his language; stored on his record
+
+    _l = field_validator("lang")(classmethod(lambda cls, v: _lang(v)))
 
     @field_validator("name")
     @classmethod
@@ -271,10 +296,27 @@ class ClaimIn(BaseModel):
         return v
 
 
+def buyer_crops(kind: str, crops: list[str] | None) -> list[str]:
+    """What a registered buyer buys: what the Cafe wrote down, else his kind's default (a store: vegetables)."""
+    if crops:
+        return list(crops)
+    return list(C.RETAILER_CROPS) if kind == "retailer" else list(C.CROPS)
+
+
 class BuyerIn(BaseModel):
     name: str = Field(min_length=2, max_length=80)
     kind: str = "trader"
     mandi: str
+    crops: list[str] | None = Field(default=None, max_length=len(C.CROPS))
+
+    @field_validator("crops")
+    @classmethod
+    def _crops(cls, v: list[str] | None) -> list[str] | None:
+        if v is None:
+            return None
+        if not v or any(c not in C.CROPS for c in v):
+            raise ValueError(f"crops must be some of {', '.join(C.CROPS)}")
+        return sorted(set(v), key=list(C.CROPS).index)
 
     @field_validator("name")
     @classmethod
@@ -298,6 +340,28 @@ class BuyerIn(BaseModel):
         return v
 
 
+class NeedIn(BaseModel):
+    """A buyer's standing need: crop, quintals, week. Nothing else is accepted, a price least of all: an extra field
+    is refused (422), so a price can never be posted here by mistake or on purpose."""
+    model_config = ConfigDict(extra="forbid")
+
+    crop: str
+    quantity_qtl: float = Field(gt=0, le=10000)
+    week: str = Field(min_length=7, max_length=10)
+
+    @field_validator("crop")
+    @classmethod
+    def _crop(cls, v: str) -> str:
+        if v not in C.CROPS:
+            raise ValueError(f"crop must be one of {', '.join(C.CROPS)}")
+        return v
+
+    @field_validator("week")
+    @classmethod
+    def _week(cls, v: str) -> str:
+        return parse_week(v).isoformat()
+
+
 class BidIn(BaseModel):
     mandi: str
     price_per_qtl: float = Field(gt=0, lt=100000)
@@ -317,10 +381,20 @@ class FailIn(BaseModel):
 
 class SpeakIn(BaseModel):
     text: str = Field(min_length=1, max_length=1200)
+    lang: str | None = None  # default Kannada; a case's own language wins when a case is named
+    case_id: str | None = None
+
+    _l = field_validator("lang")(classmethod(lambda cls, v: _lang(v)))
 
 
-TAP_WORDS = {"yes": "ಹೌದು", "no": "ಬೇಡ", "store": "ಗೋದಾಮಿನಲ್ಲಿ ಇಡಿ", "payout": "ಹೌದು, ಕಳಿಸಿ", "cancel": "ರದ್ದು ಮಾಡಿ",
-             "confirm": "ಹೌದು, ಖಚಿತ", "mine": "ನಾನು ಹೇಳಿದ ಮೊತ್ತ", "his": "ಅವರು ಹೇಳಿದ ಮೊತ್ತ"}
+class LangIn(BaseModel):
+    lang: str
+
+    _l = field_validator("lang")(classmethod(lambda cls, v: _lang(v)))
+
+
+# the words a tap stands for, per language, are in each language table (bele/lang/*.py); Kannada's, under the old name
+TAP_WORDS = get_lang("kn").tap_words
 
 
 class SimulatedSms:
@@ -336,13 +410,22 @@ class SimulatedSms:
         self.outbox.append({"to": farmer_id, "last4": last4, "text": text, "simulated": True})
         del self.outbox[:-200]
 DEMO_BUYER = ("Shiva Agro Traders", "trader", "Davangere")
+DEMO_TRANSPORTER = ("Durga Goods Carriers", "Davangere")
 
 
 def create_app(db_url: str | None = None, *, price_book: PriceBook | None = None, ranges: Any = None,
-               voice_enabled: bool | None = None, demo: bool | None = None) -> FastAPI:
-    """Build the app. Tests inject a price book and fixed ranges (no model load) and switch voice off."""
+               voice_enabled: bool | None = None, demo: bool | None = None,
+               machines: bool | None = None, deal_lock: bool | None = None) -> FastAPI:
+    """Build the app. Tests inject a price book and fixed ranges (no model load) and switch voice off.
+    `machines` (or BELE_HARVEST_MACHINES=1) turns the harvest machine owner role on; it is OFF by default since the
+    final spec of 16 Dec 2026. Off means api/machines.py is not mounted at all: no machine key is honoured, no
+    /api/machine or /api/harvest route exists, /api/meta lists four roles and the demo session hands out no machine
+    key. The code, its tests and its attack list are kept and run with the flag on."""
     load_dotenv(ROOT / ".env")
     demo_on = demo if demo is not None else os.environ.get("BELE_DEMO", "0") == "1"
+    machines_on = machines if machines is not None else os.environ.get("BELE_HARVEST_MACHINES", "0") == "1"
+    # BELE_DEAL_LOCK=1 (or deal_lock=True): the binding bid, the earnest deposit and pay-before-load (levels/deal)
+    deal_on = deal_lock if deal_lock is not None else os.environ.get("BELE_DEAL_LOCK", "0") == "1"
     app = FastAPI(title="Bele", version="0.5.0")
     origins = os.environ.get("BELE_CORS", "http://localhost:5173").split(",")
     app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["*"], allow_headers=["*"])
@@ -378,20 +461,25 @@ def create_app(db_url: str | None = None, *, price_book: PriceBook | None = None
         epoch = "" if agent.store.list_cases() else secrets.token_hex(16)
         server.put("key_epoch", epoch)
     keys = Keys((secret + epoch).encode(), operators)
+    # needs posted through the buyer portal count in the farmer's demand line beside the simulated buyers' own
+    agent.posted_needs = lambda wk: [{**n, "simulated": False} for n in server.open_needs(wk.isoformat())]
     lock = threading.RLock()
     speaker = None
     if (voice_enabled if voice_enabled is not None else True) and os.environ.get("AZURE_SPEECH_KEY"):
         from bele.voice.azure import AzureSpeech
 
+        # each language's voice comes from its table; AZURE_SPEECH_VOICE (Kannada), AZURE_SPEECH_VOICE_TE,
+        # AZURE_SPEECH_VOICE_HI and AZURE_SPEECH_VOICE_EN override them
         speaker = AzureSpeech(os.environ["AZURE_SPEECH_KEY"], os.environ.get("AZURE_SPEECH_REGION", "centralindia"),
-                              os.environ.get("AZURE_SPEECH_VOICE", "kn-IN-GaganNeural"), cache_dir=DATA / "voice_cache")
+                              cache_dir=DATA / "voice_cache",
+                              voices={c: L.voice_for() for c, L in REGISTRY.items()})
     voice = None
     if (voice_enabled if voice_enabled is not None else True) and os.environ.get("GEMINI_API_KEY"):
         from bele.voice.gemini import Gemini
 
         voice = Gemini(os.environ["GEMINI_API_KEY"], cache_dir=DATA / "voice_cache", try_timeout=12.0, cooldown=900.0)
     app.state.agent, app.state.clock, app.state.failures, app.state.voice = agent, clock, failures, voice
-    app.state.keys, app.state.demo = keys, demo_on
+    app.state.keys, app.state.demo, app.state.speaker = keys, demo_on, speaker
     sms = SimulatedSms()
     app.state.sms = sms
 
@@ -492,11 +580,19 @@ def create_app(db_url: str | None = None, *, price_book: PriceBook | None = None
 
     @app.get("/api/meta")
     def meta():
-        return {"crops": {k: {"kannada": CROP_KN.get(k, k), "storable": v.storable, "price_source": pb.source(k),
-                              "forecast": k == "maize" and not isinstance(ranges, _NoRanges)}
+        langs = offered_langs()
+        return {"crops": {k: {"kannada": v.kannada, "storable": v.storable, "price_source": pb.source(k),
+                              "forecast": k == "maize" and not isinstance(ranges, _NoRanges),
+                              "names": {**{c: v.local_name(c) for c in langs}, "en": CROPS_EN.get(k, k)}}
                           for k, v in C.CROPS.items()},
+                "languages": [{"code": c, "name": get_lang(c).name, "name_en": get_lang(c).name_en,
+                               "native_checked": get_lang(c).native_checked, "speech_lang": get_lang(c).speech_locale}
+                              for c in langs],
+                "default_language": DEFAULT_LANG,
                 "mandis": list(MANDIS), "traders": {k: {"name": t["name"], "mandi": t["mandi"]} for k, t in TRADERS.items()},
                 "buyer_kinds": list(C.BUYER_KINDS), "price_reference": pb.source("maize"),
+                "roles": ["farmer", "buyer", "transporter", *(["machine"] if machines_on else []), "operator"],
+                "features": {"harvest_machines": machines_on, **({"deal_lock": True} if deal_on else {})},
                 "simulated_systems": ["buyer network (invites and their bids)", "lender (confirming dues, last look, receipt)",
                                       "transport, weighbridge and moisture meter", "warehouse + eNWR", "pledge loan",
                                       "settlement / escrow", "SMS (one-time code, written slips)"]}
@@ -526,10 +622,30 @@ def create_app(db_url: str | None = None, *, price_book: PriceBook | None = None
         known = server.farmer(fid)
         if known is None and not body.name:
             raise HTTPException(422, {"code": "INVALID_INPUT", "message": "name: the name on your bank account is needed the first time"})
-        if known is None or body.name:
-            server.save_farmer(fid, body.name or known["name"], body.phone[-4:], clock.now())
+        if known is None or body.name or body.lang:
+            server.save_farmer(fid, body.name or known["name"], body.phone[-4:], clock.now(), body.lang)
         f = server.farmer(fid)
-        return {"person_key": keys.issue("person", fid), "name": f["name"], "phone_last4": f["phone_last4"]}
+        return {"person_key": keys.issue("person", fid), "name": f["name"], "phone_last4": f["phone_last4"],
+                "lang": f["lang"]}
+
+    @app.get("/api/demand")
+    def demand(request: Request, crop: str, home_mandi: str = "Davangere"):
+        """Who needs this crop this week within the invite radius of his mandi: how many buyers, by kind, and the
+        quintals they want in all. The same figures the agent reads him before he lists. Never a buyer's name (bids
+        are sealed, and so is who is bidding), never a price, never one buyer's quantity."""
+        person(request)
+        if crop not in C.CROPS:
+            raise ValueError(f"crop must be one of {', '.join(C.CROPS)}")
+        if home_mandi not in MANDIS:
+            raise ValueError(f"home mandi must be one of {', '.join(MANDIS)}")
+        return agent.demand(crop, home_mandi)
+
+    @app.post("/api/farmers/lang")
+    def set_lang(body: LangIn, request: Request):
+        """He changes his language. Lots already listed keep the language they were listed in."""
+        fid, _f = person(request)
+        server.set_farmer_lang(fid, body.lang)
+        return {"lang": body.lang}
 
     @app.post("/api/cases")
     def create_case(body: ListingIn, request: Request):
@@ -540,6 +656,15 @@ def create_app(db_url: str | None = None, *, price_book: PriceBook | None = None
         assisted_by = op[1] if op and op[0] == "operator" else None
         lot = Lot(**body.lot.model_dump())
         dues = DuesIn(**body.dues.model_dump()) if body.dues else None
+        cid = list_lot(fid, f, lot, dues, body.utterance, body.lang, assisted_by)
+        out = case_out(run(cid))
+        out["farmer_key"] = keys.issue("farmer", cid)  # shown once, kept on his phone
+        return out
+
+    def list_lot(fid: str, f: dict, lot: Lot, dues: DuesIn | None, utterance: str, lang: str | None,
+                 assisted_by: str | None = None) -> str:
+        """One way onto Bele for every channel (the app, the Cafe's device, a phone call): an advance written down
+        at the Cafe and a lender's open claim are put to him in the read-back the same way, whatever he listed by."""
         adv = open_advance(fid)
         if adv and dues is None:
             # an advance written down on Bele when it was given: principal, rate and date are on record, so the
@@ -555,12 +680,11 @@ def create_app(db_url: str | None = None, *, price_book: PriceBook | None = None
             dues = DuesIn(trader_id=claim["trader_id"], trader_name=claim["trader_name"], principal_rupees=claim["total_rupees"],
                           rate_pa=0.0, days_outstanding=0, agreed_total_rupees=claim["total_rupees"], source="trader_claim")
         with lock:
-            cid = agent.new_case(fid, lot, dues, body.utterance, assisted_by=assisted_by, payee_name=f["name"])
+            cid = agent.new_case(fid, lot, dues, utterance, assisted_by=assisted_by, payee_name=f["name"],
+                                 lang=lang or f.get("lang") or DEFAULT_LANG)
         if adv and dues is not None and dues.source == "bele_advance":
             mark_advance(fid, adv["id"], cid)
-        out = case_out(run(cid))
-        out["farmer_key"] = keys.issue("farmer", cid)  # shown once, kept on his phone
-        return out
+        return cid
 
     # ------------------------------------------------------------------ advances written down on Bele
 
@@ -663,8 +787,14 @@ def create_app(db_url: str | None = None, *, price_book: PriceBook | None = None
 
     @app.post("/api/voice/listing")
     async def voice_listing(request: Request, audio: UploadFile = File(...), home_mandi: str = Form("Davangere"),
-                            village_cluster: str = Form("Mayakonda")):
-        person(request)  # a verified number, so the speech service cannot be spent by anyone with the URL
+                            village_cluster: str = Form("Mayakonda"), lang: str | None = Form(None)):
+        _fid, f = person(request)  # a verified number, so the speech service cannot be spent by anyone with the URL
+        if lang is not None:
+            try:
+                _lang(lang)
+            except ValueError as e:
+                return err(422, "INVALID_INPUT", f"lang: {e}", fields=[{"field": "lang", "message": str(e)}])
+        lang = lang or f.get("lang") or DEFAULT_LANG
         if voice is None:
             raise HTTPException(503, {"code": "VOICE_OFF", "message": "set GEMINI_API_KEY in .env to enable voice"})
         if home_mandi not in MANDIS:
@@ -672,7 +802,7 @@ def create_app(db_url: str | None = None, *, price_book: PriceBook | None = None
         data = await audio.read()
         if len(data) > 8_000_000:
             raise ValueError("voice note too long")
-        h = voice.hear_listing(data, audio.content_type or "audio/webm")
+        h = voice.hear_listing(data, audio.content_type or "audio/webm", lang)
         raw = h.raw
         from bele.voice.gemini import qty_quintal  # same unit rules as the evaluation
 
@@ -696,7 +826,8 @@ def create_app(db_url: str | None = None, *, price_book: PriceBook | None = None
             if not rate:
                 unconfirmed.append("interest_rate")
         return {"transcript": h.transcript, "english": h.english, "draft_lot": draft, "draft_dues": dues,
-                "checks": [c.__dict__ for c in h.checks], "unconfirmed": unconfirmed, "model": voice.last_model}
+                "checks": [c.__dict__ for c in h.checks], "unconfirmed": unconfirmed, "model": voice.last_model,
+                "lang": lang}
 
     def pending(v: CaseView) -> dict | None:
         """What the agent is waiting on from the farmer (or operator), with the exact gate and amount."""
@@ -711,8 +842,11 @@ def create_app(db_url: str | None = None, *, price_book: PriceBook | None = None
                     "mine_paise": agent._trader_dues(v.dues).total_paise, "his_paise": v.trader_dues["total_paise"]}
         if v.state is State.AWAITING_FARMER:
             def opt(i: int, r: dict) -> dict:
+                # the name as he reads it, in his script; under "buyer_name_kn" too when his language is Kannada
+                local = MSG.names(r["buyer_name"], v.lang)
                 return {"n": i + 1, "bid_id": r["bid_id"], "buyer_name": r["buyer_name"],
-                        "buyer_name_kn": MSG.kn_names(r["buyer_name"]), "net_per_qtl": r["net_per_qtl"],
+                        **({"buyer_name_kn": local} if v.lang == "kn" else {}), "buyer_name_local": local,
+                        "net_per_qtl": r["net_per_qtl"],
                         "price_per_qtl": r["price_per_qtl"], "cash_paise": r.get("cash_paise"),
                         "in_hand_paise": r.get("in_hand_paise", r.get("cash_paise")),
                         "to_trader_paise": r.get("to_trader_paise", 0), "to_bank_paise": r.get("to_bank_paise", 0),
@@ -769,17 +903,23 @@ def create_app(db_url: str | None = None, *, price_book: PriceBook | None = None
         if p is None:
             raise ValueError("nothing is waiting for your answer right now")
 
+        taps = get_lang(v.lang).tap_words  # a tap is logged as the button's own words, in the case's language
+
         def words(key: str) -> str:
-            return heard if heard is not None else TAP_WORDS.get(key, key)
+            return heard if heard is not None else taps.get(key, key)
 
         def heard_line(key: str, en: str) -> None:
-            agent._emit(agent.view(cid), ("said", "farmer", {"kn": words(key), "en": en, "channel": channel}))
+            now = agent.view(cid)
+            agent._emit(now, agent.farmer_said(now, words(key), en, channel, key))
 
         with lock:
             kind = p["kind"]
             if r.intent == "cancel":
                 if kind != "waiting":
                     raise ValueError("there is no agreed sale to cancel right now")
+                deal_cancel = getattr(app.state, "deal_cancel", None)  # set only with BELE_DEAL_LOCK=1 (levels/deal)
+                if deal_cancel is not None:
+                    deal_cancel(cid)  # a lot going truck by truck: no undo once a load is loaded; paid loads refunded
                 heard_line("cancel", "farmer cancelled the sale")
                 agent.cancel_sale(cid)
                 return run(cid)
@@ -852,7 +992,7 @@ def create_app(db_url: str | None = None, *, price_book: PriceBook | None = None
             raise HTTPException(503, {"code": "VOICE_OFF", "message": "voice disabled"})
         v = get(cid)
         q = v.last_message_en or "Shall I go ahead?"
-        heard = voice.hear_intent(await audio.read(), q, audio.content_type or "audio/webm")
+        heard = voice.hear_intent(await audio.read(), q, audio.content_type or "audio/webm", v.lang)
         if heard["intent"] in ("unclear", "question"):
             return {"heard": heard, "case": case_out(v)}
         r = ReplyIn(intent=heard["intent"], option=heard.get("option_number"))
@@ -871,7 +1011,8 @@ def create_app(db_url: str | None = None, *, price_book: PriceBook | None = None
             out.append({"case_id": cid, "created_at": at, "state": v.state.value,
                         "crop": v.lot.crop if v.lot else None, "quantity_qtl": v.lot.quantity_qtl if v.lot else None,
                         "home_mandi": v.lot.home_mandi if v.lot else None, "assisted": v.assisted_by is not None,
-                        "needs_cafe": needs_cafe(v), "waiting_on": (pending(v) or {}).get("kind")})
+                        "needs_cafe": needs_cafe(v), "waiting_on": (pending(v) or {}).get("kind"),
+                        "lang": v.lang})
         return out
 
     @app.get("/api/cases/{cid}")
@@ -907,6 +1048,8 @@ def create_app(db_url: str | None = None, *, price_book: PriceBook | None = None
             for e in d["events"]:
                 if e["type"] == "bid_received" and e["seq"] > since:
                     e["data"] = {"bid_id": e["data"].get("bid_id"), "sealed": True}
+        if d.get("lot") is not None:
+            d["lot"]["acres"] = v.lot.acres  # always in his view, null when not given (the case file leaves it out)
         d["pending"] = pending(v)
         d["terminal"] = v.state in TERMINAL
         return d
@@ -925,11 +1068,16 @@ def create_app(db_url: str | None = None, *, price_book: PriceBook | None = None
             store = {"amount_paise": s["amount_paise"], "farmer_said_yes": s["farmer_said_yes"],
                      "operator_signed": s["operator_signed"]}
         return {"case_id": v.case_id, "view": "operator", "state": v.state.value, "terminal": v.state in TERMINAL,
+                "lang": v.lang,  # the language the lot runs in: the operator needs it to help him, it is not a secret
                 "lot": {"crop": v.lot.crop, "quantity_qtl": v.lot.quantity_qtl, "home_mandi": v.lot.home_mandi} if v.lot else None,
                 "assisted": v.assisted_by is not None, "needs_cafe": needs_cafe(v), "stop_reason": v.stop_reason,
                 "plan": v.plan, "waiting_on": p.get("kind"), "store": store,
-                "truck": {k: v.truck.get(k) for k in ("vehicle", "pickup_at", "shared_with")} if v.truck else None,
+                "truck": ({**{k: v.truck.get(k) for k in ("vehicle", "pickup_at", "shared_with")},
+                           # that a transporter the Cafe registered holds this truck; nothing more about him
+                           "registered_transporter": bool(v.truck.get("transporter_id"))} if v.truck else None),
                 "warehouse": v.warehouse,
+                # that a harvest machine is booked and for which day; nothing about who, the machine or the hire
+                "harvest": {"status": v.harvest["status"], "date": v.harvest["date"]} if v.harvest else None,
                 "events": [{"seq": e.seq, "type": e.type, "at": e.at.isoformat(), "actor": e.actor.split(":")[0],
                             "simulated": e.simulated} for e in v.events if e.type in OPERATOR_EVENTS]}
 
@@ -963,9 +1111,12 @@ def create_app(db_url: str | None = None, *, price_book: PriceBook | None = None
         _, operator_id = need(request, "operator")
         if server.buyer_by_name(body.name):
             raise ValueError("a buyer with this name is already registered")
+        if body.kind == "retailer" and body.crops and not set(body.crops) <= set(C.RETAILER_CROPS):
+            raise ValueError(f"a store buys {', '.join(C.RETAILER_CROPS)} only")
         bid = "W" + uuid.uuid4().hex[:7].upper()
-        server.add_buyer(bid, body.name, body.kind, body.mandi, operator_id, clock.now())
-        return {"buyer_id": bid, "name": body.name, "kind": body.kind, "buyer_key": keys.issue("buyer", bid)}
+        server.add_buyer(bid, body.name, body.kind, body.mandi, operator_id, clock.now(), body.crops)
+        return {"buyer_id": bid, "name": body.name, "kind": body.kind, "crops": buyer_crops(body.kind, body.crops),
+                "buyer_key": keys.issue("buyer", bid)}
 
     # ------------------------------------------------------------------ buyers (privacy-filtered)
 
@@ -1010,7 +1161,50 @@ def create_app(db_url: str | None = None, *, price_book: PriceBook | None = None
         b = server.buyer(bid)
         if b is None:
             raise HTTPException(403, {"code": "FORBIDDEN", "message": "buyer not registered"})
-        return {"buyer_id": bid, "name": b["name"], "kind": b["kind"], "mandi": b["mandi"]}
+        return {"buyer_id": bid, "name": b["name"], "kind": b["kind"], "mandi": b["mandi"],
+                "crops": buyer_crops(b["kind"], b["crops"])}
+
+    # ------------------------------------------------------------------ what a buyer needs this week (no price)
+
+    def need_out(n: dict) -> dict:
+        wk = date.fromisoformat(n["week_start"])
+        y, w, _ = wk.isocalendar()
+        return {"need_id": n["id"], "crop": n["crop"], "quantity_qtl": n["quantity_qtl"], "week_start": n["week_start"],
+                "iso_week": f"{y}-W{w:02d}", "open": n["open"]}
+
+    def registered_buyer(request: Request) -> tuple[str, dict]:
+        _, bid = need(request, "buyer")
+        b = server.buyer(bid)
+        if b is None:
+            raise HTTPException(403, {"code": "FORBIDDEN", "message": "buyer not registered"})
+        return bid, b
+
+    @app.post("/api/buyer/needs")
+    def post_need(body: NeedIn, request: Request):
+        """He says what he needs in a week: crop and quintals. Farmers hear it only as a count of buyers by kind;
+        his name and his quantity are never shown to them, and his price stays sealed in his bid."""
+        bid, b = registered_buyer(request)
+        if body.crop not in buyer_crops(b["kind"], b["crops"]):
+            raise HTTPException(403, {"code": "FORBIDDEN", "message": f"you are registered to buy "
+                                      f"{', '.join(buyer_crops(b['kind'], b['crops']))}, not {body.crop}"})
+        this = week_start(clock.now().date())
+        wk = date.fromisoformat(body.week)
+        if wk < this or wk > this + timedelta(weeks=C.DEMAND_WEEKS_AHEAD):
+            raise ValueError(f"week: this week or up to {C.DEMAND_WEEKS_AHEAD} weeks ahead")
+        nid = server.add_need(bid, body.crop, body.quantity_qtl, body.week, clock.now())
+        return next(need_out(n) for n in server.needs_of(bid) if n["id"] == nid)
+
+    @app.get("/api/buyer/needs")
+    def my_needs(request: Request):
+        bid, _b = registered_buyer(request)
+        return [need_out(n) for n in server.needs_of(bid)]
+
+    @app.delete("/api/buyer/needs/{need_id}")
+    def close_need(need_id: int, request: Request):
+        bid, _b = registered_buyer(request)
+        if not server.close_need(bid, need_id):
+            raise HTTPException(404, {"code": "NOT_FOUND", "message": "no open need of yours with this id"})
+        return {"closed": need_id}
 
     @app.get("/api/buyer/lots")
     def buyer_lots(request: Request):
@@ -1058,6 +1252,9 @@ def create_app(db_url: str | None = None, *, price_book: PriceBook | None = None
                "price_per_qtl": body.price_per_qtl, "quantity_qtl": body.quantity_qtl,
                "distance_km": round(farm_to_mandi_km(v.lot.home_mandi, body.mandi), 1),
                "payment_delay_days": body.payment_delay_days, "pickup_by_buyer": body.pickup_by_buyer, "firm": True}
+        deal = getattr(app.state, "deal_bid", None)  # set only with the deal lock on (levels/deal): deposit first
+        if deal is not None:
+            return deal(v, buyer_id, bid, replaced)
         with lock:
             agent._emit(agent.view(v.case_id), ("bid_received", f"buyer:{buyer_id}", bid, False))
         return {"ok": True, "bid_id": bid["bid_id"].split("-w-")[1], "sealed": True, "replaced_your_earlier_bid": replaced}
@@ -1066,8 +1263,8 @@ def create_app(db_url: str | None = None, *, price_book: PriceBook | None = None
 
     @app.post("/api/demo/session")
     def demo_session():
-        """The single-screen stage demo plays the farmer, the Cafe and a buyer at once, so it is handed the Cafe's
-        and one buyer's keys. Farmer keys are never handed out here: only the phone that listed a lot holds its key."""
+        """The single-screen stage demo plays the farmer, the Cafe, a buyer and a transporter at once, so it is handed
+        the Cafe's, one buyer's and one transporter's keys. Farmer keys are never handed out here: only the phone that listed a lot holds its key."""
         if not demo_on:
             raise HTTPException(404, {"code": "NOT_FOUND", "message": "demo controls are off (BELE_DEMO=1 turns them on)"})
         op = sorted(operators)[0]
@@ -1075,8 +1272,16 @@ def create_app(db_url: str | None = None, *, price_book: PriceBook | None = None
         if b is None:
             server.add_buyer("WDEMO001", *DEMO_BUYER, op, clock.now())
             b = server.buyer("WDEMO001")
+        t = server.transporter_by_name(DEMO_TRANSPORTER[0])
+        if t is None:
+            server.add_transporter("VDEMO001", *DEMO_TRANSPORTER, "7 t LCV", C.TRUCK_CAPACITY_QTL, op, clock.now())
+            t = server.transporter("VDEMO001")
         return {"operator_key": keys.issue("operator", op), "operator_id": op, "demo_key": keys.issue("demo", "stage"),
                 "buyer_key": keys.issue("buyer", b["buyer_id"]), "buyer": {"name": b["name"], "mandi": b["mandi"]},
+                "transporter_key": keys.issue("transporter", t["transporter_id"]),
+                "transporter": {"name": t["name"], "mandi": t["mandi"]},
+                # a demo combine harvester at Davangere (api/machines.py), only when that role is switched on
+                **(machines_demo(op) if machines_demo else {}),
                 # the stage phone registers this sample number through the real one-time-code route
                 "sample_farmer": {"phone": "9900011122", "name": "Basavaraj"}}
 
@@ -1102,9 +1307,43 @@ def create_app(db_url: str | None = None, *, price_book: PriceBook | None = None
                 fid = f"demo-neighbour-{i + 1}"
                 cid = agent.new_case(fid, Lot(crop="maize", quantity_qtl=20, home_mandi="Davangere",
                                               village_cluster="Mayakonda"), None, payee_name=name)
-                agent.approve(cid, Gate.SHARE_LOT, None, "farmer", "voice", "ಹೌದು")
+                agent.approve(cid, Gate.SHARE_LOT, None, "farmer", "voice", get_lang("kn").tap_words["yes"])
                 agent.run(cid)
                 made.append(cid)
+        return {"cases": made}
+
+    # invented demo farmers at three other villages: (farmer id, name, crop, quintals, home mandi, village cluster,
+    # harvest in N days by the server's clock, acres). Only the stage control below lists them.
+    NEARBY_DEMO = (("demo-nearby-1", "Manjappa", "onion", 35, "Harihara", "Kondajji", 3, 4.0),
+                   ("demo-nearby-2", "Gangamma", "maize", 60, "Honnali", "Kunkuva", 6, 5.0),
+                   ("demo-nearby-3", "Ravikumar", "tomato", 12, "Davangere", "Hadadi", 0, 1.0))
+
+    @app.post("/api/demo/nearby-lots")
+    def nearby_lots(request: Request):
+        """Stage control: three lots at other villages, so a buyer's nearby list shows its ordering (every other demo
+        lot is at one place). Ordinary shared lots through the ordinary flow, like the neighbours: each farmer has said
+        yes to sharing and has no dues, and the simulated buyers bid on them as on any lot. A farmer who already has a
+        lot still open is skipped, so a second press adds nothing. Their ids come from a sequence of their own: with
+        BELE_DEMO_IDS the sample lot keeps its id, and so its seeded bids and ranking, whatever order the stage uses."""
+        import random
+
+        need_demo(request)
+        made = []
+        with lock:
+            saved = agent._ids
+            agent._ids = random.Random("bele-demo-nearby-lots")
+            try:
+                for fid, name, crop, qty, mandi, cluster, days, acres in NEARBY_DEMO:
+                    if any(v.state not in TERMINAL for v in agent.views_of(fid)):
+                        continue
+                    ready = (clock.now().date() + timedelta(days=days)).isoformat()
+                    cid = agent.new_case(fid, Lot(crop=crop, quantity_qtl=qty, home_mandi=mandi, village_cluster=cluster,
+                                                  ready_date=ready, acres=acres), None, payee_name=name)
+                    agent.approve(cid, Gate.SHARE_LOT, None, "farmer", "voice", get_lang("kn").tap_words["yes"])
+                    agent.run(cid)
+                    made.append(cid)
+            finally:
+                agent._ids = saved
         return {"cases": made}
 
     @app.post("/api/demo/fail-next")
@@ -1118,31 +1357,105 @@ def create_app(db_url: str | None = None, *, price_book: PriceBook | None = None
         return {"armed": sorted(failures.forced)}
 
     # ------------------------------------------------------------------ speech out
+    import concurrent.futures as _cf
+
+    TTS_WAIT_SECONDS = 3.0   # how long a tap waits for server speech before the phone's own voice takes over
+    TTS_REST_SECONDS = 600.0  # a provider that refused (quota, overload) is not asked again for ten minutes
+    tts_rest: dict[str, float] = {}
+    tts_pool = _cf.ThreadPoolExecutor(max_workers=4, thread_name_prefix="tts")
 
     @app.post("/api/tts")
     def tts(body: SpeakIn, request: Request):
-        need(request, "farmer", "operator", "buyer", "demo", "person")
+        role, subject = need(request, "farmer", "operator", "buyer", "demo", "person")
+        lang = body.lang or DEFAULT_LANG
+        cid = body.case_id or (subject if role == "farmer" else None)
+        if cid is not None:
+            if role == "farmer" and cid != subject:
+                raise HTTPException(403, {"code": "FORBIDDEN", "message": "a farmer key cannot do this"})
+            lang = get(cid).lang  # the case's language wins: he hears his lot in the language he listed it in
         if voice is None and speaker is None:
             raise HTTPException(503, {"code": "VOICE_OFF", "message": "voice disabled"})
-        # Azure speaks first when it is set up (about 1 s, monthly quota); Gemini is the second voice
+        # Azure speaks first when it is set up (about 1 s, monthly quota); Gemini is the second voice.
+        # Nobody waits on a voice that is not answering: a provider that failed rests for TTS_REST_SECONDS (the call
+        # returns 503 at once and the phone reads the text with its own voice), and one that is slow is left to finish
+        # in the background (its audio is cached for the next tap) while this call returns after TTS_WAIT_SECONDS.
+        import concurrent.futures as cf
+
+        now_m = time.monotonic()
         for name, speak in (("azure", speaker.speak if speaker else None), ("gemini", voice.speak if voice else None)):
-            if speak is None:
+            if speak is None or tts_rest.get(name, 0.0) > now_m:
                 continue
+
+            def work(name=name, speak=speak):
+                try:
+                    return speak(body.text, lang)
+                except RuntimeError as e:  # overloaded or over quota: rest it; the text is still on screen
+                    tts_rest[name] = time.monotonic() + TTS_REST_SECONDS
+                    log.warning("tts failed (%s): %s", name, str(e)[:120])
+                    return None
+
+            fut = tts_pool.submit(work)
             try:
-                return Response(speak(body.text), media_type="audio/wav", headers={"x-bele-voice": name})
-            except RuntimeError as e:  # overloaded or over quota: try the other voice; the text is still on screen
-                log.warning("tts failed (%s): %s", name, str(e)[:120])
+                audio = fut.result(timeout=TTS_WAIT_SECONDS)
+            except cf.TimeoutError:
+                continue
+            if audio:
+                return Response(audio, media_type="audio/wav", headers={"x-bele-voice": name, "x-bele-lang": lang})
         raise HTTPException(503, {"code": "VOICE_BUSY", "message": "the speech service is busy; read the message on screen"})
 
     @app.get("/api/evidence")
     def evidence():
         return evidence_summary(EVIDENCE)
 
+    # the third channel, Call Bele (telephone line simulated): same engine, same gates, its own key role "call"
+    from types import SimpleNamespace
+
+    from bele.api.call import mount_call
+
+    mount_call(app, SimpleNamespace(agent=agent, server=server, keys=keys, clock=clock, lock=lock, demo_on=demo_on,
+                                    pending=pending, apply_reply=apply_reply, get=get, run=run, list_lot=list_lot,
+                                    person=person, farmer_id_of=farmer_id_of, ReplyIn=ReplyIn, LotIn=LotIn,
+                                    DuesInApi=DuesInApi))
+
+    # the fourth role, the transporter, and the buyer's won lots: same lots, same sale (api/transport.py)
+    from bele.api.transport import mount_transport
+
+    mount_transport(app, SimpleNamespace(agent=agent, server=server, keys=keys, clock=clock, lock=lock, need=need,
+                                         registered_buyer=registered_buyer))
+
+    # the buyer's market screens: lots near him and where he could sell one (api/market.py), read-only
+    from bele.api.market import mount_market
+
+    mount_market(app, SimpleNamespace(agent=agent, keys=keys, clock=clock, registered_buyer=registered_buyer,
+                                      buyer_crops=buyer_crops))
+    # the fifth role, the harvest machine owner, and booking a machine for a lot (api/machines.py)
+    # OFF unless BELE_HARVEST_MACHINES=1 (final spec, 16 Dec 2026): not mounted, so none of its routes exist
+    machines_demo = None
+    if machines_on:
+        from bele.api.machines import mount_machines
+
+        machines_demo = mount_machines(app, SimpleNamespace(agent=agent, keys=keys, clock=clock, lock=lock, need=need,
+                                                            registered_buyer=registered_buyer))
+
+    # the levels of the final spec (docs/FINAL_SPEC_CONTRACT.md): each lives in its own module under bele/levels/ and
+    # mounts its own routes on the same app, store and keys. A level that is not built yet mounts nothing.
+    from bele.levels import mount_levels
+
+    mount_levels(app, SimpleNamespace(agent=agent, server=server, keys=keys, clock=clock, lock=lock, need=need,
+                                      registered_buyer=registered_buyer, buyer_crops=buyer_crops, demo_on=demo_on,
+                                      operators=operators, price_book=pb, ranges=ranges, person=person,
+                                      farmer_id_of=farmer_id_of, get=get, run=run, need_demo=need_demo,
+                                      voice=voice, speaker=speaker, failures=failures, machines_on=machines_on,
+                                      root=ROOT, data=DATA, evidence=EVIDENCE, deal_lock=deal_on))
+
     if WEB_DIST.exists():
         app.mount("/assets", StaticFiles(directory=WEB_DIST / "assets"), name="assets")
 
         @app.get("/{path:path}")
         def spa(path: str):
+            # an unknown /api path is a 404 in JSON, never the page: a guessed id must not read as "200"
+            if path == "api" or path.startswith("api/"):
+                raise HTTPException(404, {"code": "NOT_FOUND", "message": "no such endpoint"})
             f = WEB_DIST / path
             if path and f.is_file() and WEB_DIST in f.resolve().parents:
                 return FileResponse(f)

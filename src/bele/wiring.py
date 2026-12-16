@@ -49,3 +49,20 @@ def demo_price_book(maize_source: str) -> PriceBook:
 
 def illustrative_price_book() -> PriceBook:
     return PriceBook(ILLUSTRATIVE_PRICES, {c: ILLUSTRATIVE_SOURCE for c in ILLUSTRATIVE_PRICES})
+
+
+def stage_price_book() -> PriceBook:
+    """The price book of the product when the raw price files are not on disk: the real Agmarknet week from the
+    committed snapshot. Only if that file is missing too does it fall back to the illustrative table, labelled.
+
+    Why this exists (16 Dec 2026): the running app anchored bids on the real week (sample lot best bid 1,620) while a
+    clone without the download, and every eval script that passed DEMO_PRICES, anchored on the illustrative table
+    (same lot, best bid 1,610). Two price books for one "sample lot". Scripts that report a figure of the sample lot
+    now use this book or the app's own; tests keep DEMO_PRICES because their pinned digests were made on it."""
+    from bele.market import load_snapshot
+
+    snap = load_snapshot("maize")
+    real = PriceBook.from_snapshot(snap) if snap else None
+    if real is None:
+        return demo_price_book("illustrative demo prices (data not downloaded)")
+    return real.merged(illustrative_price_book())

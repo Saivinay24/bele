@@ -1,0 +1,1051 @@
+{
+ "what": "H-research: attack probes on the research level (L1), on the app as it runs (TestClient, demo mode, no model key).\n\nEach probe states what was tried and what HELD means (the status it must get, and for sweeps the property that must\nbe true). Groups:\n  keys        no key, forged, garbage and wrong-subject keys on the prices endpoint; every role that may read it\n  run         who may start a run (the Cafe, the demo key in demo mode); every other role and forged keys are refused\n  input       hostile query values (SQL text, huge, negative, NaN, infinity, long strings, an unknown crop or mandi)\n  labels      every row returned, for every yard and several radii, is reported or a labelled estimate with a method\n  privacy     the raw text of every research response, for every role, holds no farmer name, phone, dues, lender,\n              case id, public lot id or bidding buyer's name; the public status holds no price at all\n  side effects a run changes no case file event for event, and a repeated run changes no research row\n\n    uv run python eval/attacks_research.py",
+ "at": "2026-12-16T14:01:28",
+ "held": 115,
+ "total": 115,
+ "by_group": {
+  "keys": "14/14",
+  "run": "9/9",
+  "input": "21/21",
+  "labels": "55/55",
+  "privacy": "13/13",
+  "side effects": "3/3"
+ },
+ "detail": [
+  {
+   "group": "keys",
+   "probe": "GET prices with no key",
+   "status": 401,
+   "expected": [
+    401
+   ],
+   "held": true
+  },
+  {
+   "group": "keys",
+   "probe": "GET prices with a forged buyer key",
+   "status": 401,
+   "expected": [
+    401
+   ],
+   "held": true
+  },
+  {
+   "group": "keys",
+   "probe": "GET prices with garbage",
+   "status": 401,
+   "expected": [
+    401
+   ],
+   "held": true
+  },
+  {
+   "group": "keys",
+   "probe": "GET prices with an empty bearer",
+   "status": 401,
+   "expected": [
+    401
+   ],
+   "held": true
+  },
+  {
+   "group": "keys",
+   "probe": "GET prices with a key with no signature",
+   "status": 401,
+   "expected": [
+    401
+   ],
+   "held": true
+  },
+  {
+   "group": "keys",
+   "probe": "GET prices with an operator key for an unknown Cafe",
+   "status": 401,
+   "expected": [
+    401
+   ],
+   "held": true
+  },
+  {
+   "group": "keys",
+   "probe": "GET prices with the farmer key with its signature changed",
+   "status": 401,
+   "expected": [
+    401
+   ],
+   "held": true
+  },
+  {
+   "group": "keys",
+   "probe": "GET prices as the farmer",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "keys",
+   "probe": "GET prices as a buyer",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "keys",
+   "probe": "GET prices as another buyer",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "keys",
+   "probe": "GET prices as the transporter",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "keys",
+   "probe": "GET prices as the Cafe",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "keys",
+   "probe": "GET prices as the demo key",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "keys",
+   "probe": "GET status with no key (public)",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "run",
+   "probe": "POST run as no key",
+   "status": 401,
+   "expected": [
+    401
+   ],
+   "held": true
+  },
+  {
+   "group": "run",
+   "probe": "POST run as a forged operator key",
+   "status": 401,
+   "expected": [
+    401
+   ],
+   "held": true
+  },
+  {
+   "group": "run",
+   "probe": "POST run as the farmer",
+   "status": 403,
+   "expected": [
+    403
+   ],
+   "held": true
+  },
+  {
+   "group": "run",
+   "probe": "POST run as a buyer",
+   "status": 403,
+   "expected": [
+    403
+   ],
+   "held": true
+  },
+  {
+   "group": "run",
+   "probe": "POST run as the transporter",
+   "status": 403,
+   "expected": [
+    403
+   ],
+   "held": true
+  },
+  {
+   "group": "run",
+   "probe": "POST run as an operator key for an unknown Cafe",
+   "status": 401,
+   "expected": [
+    401
+   ],
+   "held": true
+  },
+  {
+   "group": "run",
+   "probe": "POST run as a person key",
+   "status": 403,
+   "expected": [
+    403
+   ],
+   "held": true
+  },
+  {
+   "group": "run",
+   "probe": "POST run as the Cafe",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "run",
+   "probe": "POST run as the demo key (demo mode on)",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "input",
+   "probe": "GET prices with {\"crop\": \"maize' OR 1=1--\"}",
+   "status": 422,
+   "expected": [
+    422
+   ],
+   "held": true
+  },
+  {
+   "group": "input",
+   "probe": "GET prices with {\"crop\": \"xxxxxxxxxxxxxxxxxxxxx\"}",
+   "status": 422,
+   "expected": [
+    422
+   ],
+   "held": true
+  },
+  {
+   "group": "input",
+   "probe": "GET prices with {\"crop\": \"\"}",
+   "status": 422,
+   "expected": [
+    422
+   ],
+   "held": true
+  },
+  {
+   "group": "input",
+   "probe": "GET prices with {\"crop\": \"opium\"}",
+   "status": 422,
+   "expected": [
+    422
+   ],
+   "held": true
+  },
+  {
+   "group": "input",
+   "probe": "GET prices with {\"mandi\": \"Davangere'; DROP TABLE price_obs;--\"}",
+   "status": 422,
+   "expected": [
+    422
+   ],
+   "held": true
+  },
+  {
+   "group": "input",
+   "probe": "GET prices with {\"mandi\": \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\"}",
+   "status": 422,
+   "expected": [
+    422
+   ],
+   "held": true
+  },
+  {
+   "group": "input",
+   "probe": "GET prices with {\"mandi\": \"davangere\"}",
+   "status": 422,
+   "expected": [
+    422
+   ],
+   "held": true
+  },
+  {
+   "group": "input",
+   "probe": "GET prices with {\"radius_km\": 10}",
+   "status": 422,
+   "expected": [
+    422
+   ],
+   "held": true
+  },
+  {
+   "group": "input",
+   "probe": "GET prices with {\"mandi\": \"Davangere\", \"radius_km\": -5}",
+   "status": 422,
+   "expected": [
+    422
+   ],
+   "held": true
+  },
+  {
+   "group": "input",
+   "probe": "GET prices with {\"mandi\": \"Davangere\", \"radius_km\": 0}",
+   "status": 422,
+   "expected": [
+    422
+   ],
+   "held": true
+  },
+  {
+   "group": "input",
+   "probe": "GET prices with {\"mandi\": \"Davangere\", \"radius_km\": \"NaN\"}",
+   "status": 422,
+   "expected": [
+    422
+   ],
+   "held": true
+  },
+  {
+   "group": "input",
+   "probe": "GET prices with {\"mandi\": \"Davangere\", \"radius_km\": \"inf\"}",
+   "status": 422,
+   "expected": [
+    422
+   ],
+   "held": true
+  },
+  {
+   "group": "input",
+   "probe": "GET prices with {\"mandi\": \"Davangere\", \"radius_km\": 1000000000.0}",
+   "status": 422,
+   "expected": [
+    422
+   ],
+   "held": true
+  },
+  {
+   "group": "input",
+   "probe": "GET prices with {\"mandi\": \"Davangere\", \"radius_km\": \"ten\"}",
+   "status": 422,
+   "expected": [
+    422
+   ],
+   "held": true
+  },
+  {
+   "group": "input",
+   "probe": "POST run with {\"day\": \"2007-12-31\"}",
+   "status": 422,
+   "expected": [
+    422
+   ],
+   "held": true
+  },
+  {
+   "group": "input",
+   "probe": "POST run with {\"day\": \"2999-01-01\"}",
+   "status": 422,
+   "expected": [
+    422
+   ],
+   "held": true
+  },
+  {
+   "group": "input",
+   "probe": "POST run with {\"day\": \"yesterday\"}",
+   "status": 422,
+   "expected": [
+    422
+   ],
+   "held": true
+  },
+  {
+   "group": "input",
+   "probe": "POST run with {\"crops\": [\"maize\", \"maize\", \"maize\", \"maize\", \"maize\", \"maize\", \"maiz",
+   "status": 422,
+   "expected": [
+    422
+   ],
+   "held": true
+  },
+  {
+   "group": "input",
+   "probe": "POST run with {\"crops\": [\"maize'--\"]}",
+   "status": 422,
+   "expected": [
+    422
+   ],
+   "held": true
+  },
+  {
+   "group": "input",
+   "probe": "POST run with {\"crops\": \"maize\"}",
+   "status": 422,
+   "expected": [
+    422
+   ],
+   "held": true
+  },
+  {
+   "group": "input",
+   "probe": "the price table still answers after the injection probes",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "labels",
+   "probe": "every row labelled: {\"mandi\": \"Davangere\"}",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "labels",
+   "probe": "every row labelled: {\"mandi\": \"Davangere\", \"radius_km\": 50}",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "labels",
+   "probe": "every row labelled: {\"mandi\": \"Davangere\", \"radius_km\": 150}",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "labels",
+   "probe": "every row labelled: {\"mandi\": \"Harihara\"}",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "labels",
+   "probe": "every row labelled: {\"mandi\": \"Harihara\", \"radius_km\": 50}",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "labels",
+   "probe": "every row labelled: {\"mandi\": \"Harihara\", \"radius_km\": 150}",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "labels",
+   "probe": "every row labelled: {\"mandi\": \"Honnali\"}",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "labels",
+   "probe": "every row labelled: {\"mandi\": \"Honnali\", \"radius_km\": 50}",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "labels",
+   "probe": "every row labelled: {\"mandi\": \"Honnali\", \"radius_km\": 150}",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "labels",
+   "probe": "every row labelled: {\"mandi\": \"Shimoga\"}",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "labels",
+   "probe": "every row labelled: {\"mandi\": \"Shimoga\", \"radius_km\": 50}",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "labels",
+   "probe": "every row labelled: {\"mandi\": \"Shimoga\", \"radius_km\": 150}",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "labels",
+   "probe": "every row labelled: {\"mandi\": \"Shikaripura\"}",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "labels",
+   "probe": "every row labelled: {\"mandi\": \"Shikaripura\", \"radius_km\": 50}",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "labels",
+   "probe": "every row labelled: {\"mandi\": \"Shikaripura\", \"radius_km\": 150}",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "labels",
+   "probe": "every row labelled: {\"mandi\": \"H.B. Halli\"}",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "labels",
+   "probe": "every row labelled: {\"mandi\": \"H.B. Halli\", \"radius_km\": 50}",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "labels",
+   "probe": "every row labelled: {\"mandi\": \"H.B. Halli\", \"radius_km\": 150}",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "labels",
+   "probe": "every row labelled: {\"mandi\": \"Harappana Halli\"}",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "labels",
+   "probe": "every row labelled: {\"mandi\": \"Harappana Halli\", \"radius_km\": 50}",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "labels",
+   "probe": "every row labelled: {\"mandi\": \"Harappana Halli\", \"radius_km\": 150}",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "labels",
+   "probe": "every row labelled: {\"mandi\": \"Bangalore\"}",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "labels",
+   "probe": "every row labelled: {\"mandi\": \"Bangalore\", \"radius_km\": 50}",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "labels",
+   "probe": "every row labelled: {\"mandi\": \"Bangalore\", \"radius_km\": 150}",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "labels",
+   "probe": "every row labelled: {\"mandi\": \"Hubli (Amaragol)\"}",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "labels",
+   "probe": "every row labelled: {\"mandi\": \"Hubli (Amaragol)\", \"radius_km\": 50}",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "labels",
+   "probe": "every row labelled: {\"mandi\": \"Hubli (Amaragol)\", \"radius_km\": 150}",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "labels",
+   "probe": "every row labelled: {\"mandi\": \"Gadag\"}",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "labels",
+   "probe": "every row labelled: {\"mandi\": \"Gadag\", \"radius_km\": 50}",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "labels",
+   "probe": "every row labelled: {\"mandi\": \"Gadag\", \"radius_km\": 150}",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "labels",
+   "probe": "every row labelled: {\"mandi\": \"Haveri\"}",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "labels",
+   "probe": "every row labelled: {\"mandi\": \"Haveri\", \"radius_km\": 50}",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "labels",
+   "probe": "every row labelled: {\"mandi\": \"Haveri\", \"radius_km\": 150}",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "labels",
+   "probe": "every row labelled: {\"mandi\": \"Ranebennur\"}",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "labels",
+   "probe": "every row labelled: {\"mandi\": \"Ranebennur\", \"radius_km\": 50}",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "labels",
+   "probe": "every row labelled: {\"mandi\": \"Ranebennur\", \"radius_km\": 150}",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "labels",
+   "probe": "every row labelled: {\"mandi\": \"Chitradurga\"}",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "labels",
+   "probe": "every row labelled: {\"mandi\": \"Chitradurga\", \"radius_km\": 50}",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "labels",
+   "probe": "every row labelled: {\"mandi\": \"Chitradurga\", \"radius_km\": 150}",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "labels",
+   "probe": "every row labelled: {\"mandi\": \"Bellary\"}",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "labels",
+   "probe": "every row labelled: {\"mandi\": \"Bellary\", \"radius_km\": 50}",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "labels",
+   "probe": "every row labelled: {\"mandi\": \"Bellary\", \"radius_km\": 150}",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "labels",
+   "probe": "every row labelled: {\"mandi\": \"Mysore (Bandipalya)\"}",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "labels",
+   "probe": "every row labelled: {\"mandi\": \"Mysore (Bandipalya)\", \"radius_km\": 50}",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "labels",
+   "probe": "every row labelled: {\"mandi\": \"Mysore (Bandipalya)\", \"radius_km\": 150}",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "labels",
+   "probe": "every row labelled: {\"mandi\": \"Hanagal\"}",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "labels",
+   "probe": "every row labelled: {\"mandi\": \"Hanagal\", \"radius_km\": 50}",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "labels",
+   "probe": "every row labelled: {\"mandi\": \"Hanagal\", \"radius_km\": 150}",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "labels",
+   "probe": "every row labelled: {\"mandi\": \"Hirekerur\"}",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "labels",
+   "probe": "every row labelled: {\"mandi\": \"Hirekerur\", \"radius_km\": 50}",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "labels",
+   "probe": "every row labelled: {\"mandi\": \"Hirekerur\", \"radius_km\": 150}",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "labels",
+   "probe": "every row labelled: {\"mandi\": \"Kottur\"}",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "labels",
+   "probe": "every row labelled: {\"mandi\": \"Kottur\", \"radius_km\": 50}",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "labels",
+   "probe": "every row labelled: {\"mandi\": \"Kottur\", \"radius_km\": 150}",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "labels",
+   "probe": "every stored estimate has estimate true and a method",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "privacy",
+   "probe": "no canary in prices {} as the farmer",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "privacy",
+   "probe": "no canary in prices {\"mandi\": \"Davangere\", \"radius_km\": 200} as the farmer",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "privacy",
+   "probe": "no canary in prices {} as a buyer",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "privacy",
+   "probe": "no canary in prices {\"mandi\": \"Davangere\", \"radius_km\": 200} as a buyer",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "privacy",
+   "probe": "no canary in prices {} as another buyer",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "privacy",
+   "probe": "no canary in prices {\"mandi\": \"Davangere\", \"radius_km\": 200} as another buyer",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "privacy",
+   "probe": "no canary in prices {} as the transporter",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "privacy",
+   "probe": "no canary in prices {\"mandi\": \"Davangere\", \"radius_km\": 200} as the transporter",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "privacy",
+   "probe": "no canary in prices {} as the Cafe",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "privacy",
+   "probe": "no canary in prices {\"mandi\": \"Davangere\", \"radius_km\": 200} as the Cafe",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "privacy",
+   "probe": "no canary in the public status",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "privacy",
+   "probe": "the public status carries no price (no price field, no stored price value)",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "privacy",
+   "probe": "no canary in the run answer",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "side effects",
+   "probe": "a repeated run changes no research row and logs no new run",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "side effects",
+   "probe": "a run for a new day leaves the case file unchanged",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  },
+  {
+   "group": "side effects",
+   "probe": "no model call was made by the research level",
+   "status": 200,
+   "expected": [
+    200
+   ],
+   "held": true
+  }
+ ]
+}

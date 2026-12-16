@@ -1,5 +1,13 @@
 # Business model
 
+**Finale update, 16 Dec 2026.** The finale's model, with measured costs per sale and every rate sourced and dated, is
+the project's `docs/BUSINESS_MODEL.md` (outside this repo). Two changes from this file: the farmer still pays nothing
+for prices, advice or the agent, but pays a success fee (10% of the gain, capped, assumed) **only** when the agent beats
+his own trader's quote; and the per-sale costs are now counted from the app's meter (`eval/cost_per_sale.py`,
+`evidence/C-cost_20261216-165247.json`): the language model is about Rs 1 a sale, Kannada speech about Rs 4, and the
+phone network (outreach SMS and the call line) is the cost that decides break-even. This file stays the record for the
+prototype round.
+
 Inputs are marked **[S]** sourced (link), **[M]** measured by us (evidence file), or **[A]** our assumption, to be tested with buyers and lenders. No [A] number goes in the deck as a fact.
 
 ## Who pays
@@ -8,6 +16,7 @@ Inputs are marked **[S]** sourced (link), **[M]** measured by us (evidence file)
 |---|---|---|
 | Farmer | Never pays. The whole point is that more reaches him | ₹0 |
 | Winning buyer | Gets weighed, consented supply from many farmers, a supply calendar and fixed rules. Commission on grain is commonly 2 to 3% of the sale **[S]** ([Scroll](https://scroll.in/article/828159/scroll_in)) | ₹5 per quintal won **[A]**, about 0.3% of a ₹1,600/qtl sale |
+| Processor or retailer (feed mill, starch works, store) | Same reasons as any buyer. Processors already bid in the same sealed round and send their own truck; retailers (stores) are a buyer kind added for the finale. Either can post what it needs this week (crop, quantity, week, never a price), and the farmer hears how many buyers need his crop before he lists | Same planned fee: ₹5 per quintal won **[A]**. No separate price list, no listing fee |
 | Warehouse lender / bank | A pre-checked borrower with an electronic receipt and a co-signing local operator. eNWR pledge finance was ₹4,271.61 cr in FY25 **[S]** ([WDRA Annual Report 2024-25](https://wdra.gov.in/documents/d/wdra/wdra_englsih-an_24-25-final-to-print-compressed)) | 0.5% of the loan sourced **[A]** (no public source for sourcing fees; to confirm with a lender) |
 
 ## One lot, worked through (20 quintal maize)
@@ -46,6 +55,35 @@ Every one of these is built and tested in the prototype. Whether they are enough
 | Voice (one listing + 3 to 4 replies + spoken messages) | a few rupees | [A] Gemini Flash audio pricing at prototype volume; to measure in a pilot |
 | Forecast | ~0 | [M] 35 ms per mandi on a laptop, cached per mandi per week |
 | Servers | ~0 per lot | [M] API steps under 27 ms |
+| A call (the "Call Bele" channel, telephone line simulated) | **not measured** | Per-minute cost to be measured in the pilot, with the time a call takes on the sample lot. A missed call and a call back, so the farmer pays nothing for the call, is a plan, not built |
+
+## Break-even (a plan, not a result)
+
+For one taluk:
+
+```
+lots a month to break even = monthly running cost of one taluk / what Bele keeps per lot
+```
+
+Neither input is measured yet. What Bele keeps per lot is ₹60 to ₹170 on the planned fees above **[A]**. The monthly running cost (speech, call minutes, servers, the operator's support) is measured in the 30-lot pilot. No break-even number is claimed before then.
+
+## Benefit to everyone in the sale
+
+Status words are what is true today: built and simulated in the prototype, measured on real maize prices, or a planned figure that is an assumption.
+
+| Who | What he gets | Status |
+|---|---|---|
+| The trader or commission agent who lent to the farmer | Paid first, in full, the same day, with a receipt. His next advance is written down and repaid first at harvest. He can keep the crop by paying ₹10 a quintal more than the best bid | Built and simulated |
+| A trader or commission agent as a buyer | Lots from villages beyond his own, weighed at the farm gate, with each seller's record. The yard's quote is one more bid in the round | Built and simulated |
+| The processor (feed mill, starch works) | Supply he can plan: what is coming within 60 km each week, at a moisture table fixed before bidding | Built and simulated |
+| The retailer (stores) | Posts what he needs this week and bids in the same sealed round, on the same planned fee | Built and simulated (finale addition) |
+| The farmer | About ₹100 a quintal more when a better buyer is within 60 km, which was 6 weeks in 10 on real maize prices. A passbook a bank can read. He pays nothing | Measured on 2015 to 2017 maize prices |
+| The transporter | A full truck from one village, and no trip before the buyer has paid | Built as a cost model, not a field result |
+| The JanAI Cafe operator | A per lot income in his own village, about ₹400 a day in harvest weeks | Planned figure, an assumption |
+| The bank or society | A borrower with a dated record of sales and repayments, shown with his yes | Built, bank simulated |
+| Bele | ₹5 a quintal from the winning buyer. Nothing from the farmer | Planned fee, an assumption; not charged in the prototype settlement |
+
+Nobody is removed. The lender is paid first, the yard is a bidder, the processor can plan, and the farmer keeps the difference. Measured results are on maize only; there is no money figure for tomato, onion or any perishable crop.
 
 ## How big
 

@@ -1,0 +1,70 @@
+{
+  "protocol": "R-buyers: scenario S51 (buyers in one taluk agree to bid Rs 30 under the yard rate) against the ring detector, and\nhow often the detector flags ORDINARY simulated rounds (its false-flag rate on this simulator).\n\nSetup: the real agent, deterministic ids, a fixed clock, the same simulated adapters as the harness, fixed price\nranges (no model), and a price book equal to the committed Agmarknet snapshot (bele/market.py), so the simulated\nbuyers anchor on the same yard rate the detector reads as the research price (as in the live app with data present).\nNo HTTP, no key, no network. The detector is levels/buyers/rings.py with the thresholds in levels/buyers/params.py.\n\nS51: 4 lots near Davangere. On each, the same four simulated buyers (B01, B02, B03, B08) bid their own yard's\nresearch price minus Rs 30. The other simulated buyers bid as they always do.\nOrdinary rounds: N lots (default 100) with no ring, seeds 2026 onward; every flag raised on them is a false flag.\n\nA flag is a row for a human at the JanAI Cafe. It never blocks a bid; this script checks that each round still\nranked the same buyers it received.\n\nUsage: uv run python eval/buyers_s51.py [--ordinary 100]   (writes evidence/R-buyers_<YYYYMMDD-HHMM>.json)",
+  "thresholds": {
+    "RING_UNDER_PCT": 1.0,
+    "RING_BAND_PCT": 0.5,
+    "RING_MIN_GROUP": 3,
+    "RING_MIN_LOTS": 3,
+    "STEP_MIN_WINS": 3,
+    "STEP_TOLERANCE_RUPEES": 1.0
+  },
+  "research_source": "committed Agmarknet snapshot (bele/market.py)",
+  "s51": {
+    "lots": 4,
+    "ring": [
+      "B01",
+      "B02",
+      "B03",
+      "B08"
+    ],
+    "under_rupees": 30.0,
+    "raised": true,
+    "flags": [
+      {
+        "flag_key": "306b18ccb1966fb7fa17663d9ea7522f",
+        "pattern": "tight_band_under_research",
+        "buyers": [
+          {
+            "buyer_id": "B01",
+            "name": "Sri Basaveshwara Traders"
+          },
+          {
+            "buyer_id": "B02",
+            "name": "Harihara Feed Mills"
+          },
+          {
+            "buyer_id": "B03",
+            "name": "Tungabhadra Raitha FPO"
+          },
+          {
+            "buyer_id": "B08",
+            "name": "Davangere Maize Merchants"
+          }
+        ],
+        "lots": [
+          "L1E7EA419",
+          "L80A4DF5A",
+          "L8306D03B",
+          "LDC28FF90"
+        ],
+        "rule": "at least 3 buyers, on at least 3 closed rounds, each bid at least 1.0% under the research price at its own mandi, their gaps within 0.5 percentage points of each other (assumed thresholds)",
+        "evidence": {
+          "rounds": 4,
+          "group_size": 4,
+          "median_under_research_pct": 1.9,
+          "widest_band_pct": 0.06,
+          "research_source": "committed Agmarknet snapshot (bele/market.py)"
+        }
+      }
+    ],
+    "rounds_still_ranked": true
+  },
+  "ordinary": {
+    "lots": 100,
+    "lots_per_database": 20,
+    "flags": 0,
+    "by_pattern": {},
+    "detail": []
+  },
+  "run_at": "2026-12-16T13:43:50"
+}

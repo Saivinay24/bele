@@ -1,0 +1,925 @@
+{
+  "protocol": "H-buyers: attack probes against the buyer level (L4) over HTTP, on the real app factory (FastAPI TestClient).\n\nEach probe states the attack, what must happen, and what did. HELD when the status is the expected one and, where\nthe probe says so, the response text holds none of the listed canaries (whole value match). Two apps: one in demo\nmode (accounts active at once, codes on screen) and one without (accounts pending until the Cafe approves, codes\nnever on screen). Fixed ranges, voice off: no key, no network, no model.\n\nUsage: uv run python eval/attacks_buyers.py      (writes evidence/H-buyers_<YYYYMMDD-HHMM>.json, prints held/total)",
+  "probes": 82,
+  "held": 82,
+  "failed": 0,
+  "detail": [
+    {
+      "group": "accounts (no demo)",
+      "attack": "read the one-time code off the OTP response outside demo mode",
+      "expect": "no code in the response",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "accounts (no demo)",
+      "attack": "verify with a wrong code",
+      "expect": "403",
+      "status": 403,
+      "expected": [
+        403
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "accounts (no demo)",
+      "attack": "a pending buyer is handed a signed key",
+      "expect": "no key until the Cafe approves",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "accounts (no demo)",
+      "attack": "a signed key for a PENDING buyer reads /api/buyer/me",
+      "expect": "403 until approved",
+      "status": 403,
+      "expected": [
+        403
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "accounts (no demo)",
+      "attack": "a signed key for a PENDING buyer reads /api/buyer/nearby",
+      "expect": "403 until approved",
+      "status": 403,
+      "expected": [
+        403
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "accounts (no demo)",
+      "attack": "a signed key for a PENDING buyer reads /api/buyer/won",
+      "expect": "403 until approved",
+      "status": 403,
+      "expected": [
+        403
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "accounts (no demo)",
+      "attack": "a signed key for a PENDING buyer reads /api/buyer/supply",
+      "expect": "403 until approved",
+      "status": 403,
+      "expected": [
+        403
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "accounts (no demo)",
+      "attack": "a signed key for a PENDING buyer reads /api/buyer/needs",
+      "expect": "403 until approved",
+      "status": 403,
+      "expected": [
+        403
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "accounts (no demo)",
+      "attack": "a signed key for a PENDING buyer reads /api/buyer/agent",
+      "expect": "403 until approved",
+      "status": 403,
+      "expected": [
+        403
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "accounts (no demo)",
+      "attack": "a pending buyer posts a need",
+      "expect": "403",
+      "status": 403,
+      "expected": [
+        403
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "accounts (no demo)",
+      "attack": "a pending buyer bids",
+      "expect": "403",
+      "status": 403,
+      "expected": [
+        403
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "accounts (no demo)",
+      "attack": "a pending buyer sets a ceiling",
+      "expect": "403",
+      "status": 403,
+      "expected": [
+        403
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "accounts (no demo)",
+      "attack": "a signed key for a PENDING transporter reads /api/transporter/me",
+      "expect": "403 until approved",
+      "status": 403,
+      "expected": [
+        403
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "accounts (no demo)",
+      "attack": "a signed key for a PENDING transporter reads /api/transporter/jobs",
+      "expect": "403 until approved",
+      "status": 403,
+      "expected": [
+        403
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "accounts (no demo)",
+      "attack": "a signed key for a PENDING transporter reads /api/transporter/schedule",
+      "expect": "403 until approved",
+      "status": 403,
+      "expected": [
+        403
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "accounts (no demo)",
+      "attack": "the pending buyer approves himself",
+      "expect": "403",
+      "status": 403,
+      "expected": [
+        403
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "accounts (no demo)",
+      "attack": "the pending transporter approves the buyer",
+      "expect": "403",
+      "status": 403,
+      "expected": [
+        403
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "accounts (no demo)",
+      "attack": "approve with no key",
+      "expect": "401",
+      "status": 401,
+      "expected": [
+        401
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "accounts (no demo)",
+      "attack": "the Cafe approves",
+      "expect": "200",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "accounts (no demo)",
+      "attack": "the Cafe approves the same account twice",
+      "expect": "409",
+      "status": 409,
+      "expected": [
+        409
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "accounts (no demo)",
+      "attack": "reject an account that is already active",
+      "expect": "409",
+      "status": 409,
+      "expected": [
+        409
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "accounts (no demo)",
+      "attack": "approve an account that does not exist",
+      "expect": "404",
+      "status": 404,
+      "expected": [
+        404
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "accounts (no demo)",
+      "attack": "the Cafe's account list holds a raw phone, bank account or licence",
+      "expect": "none",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "identity",
+      "attack": "self-register as role farmer",
+      "expect": "422",
+      "status": 422,
+      "expected": [
+        422
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "identity",
+      "attack": "self-register as role operator",
+      "expect": "422",
+      "status": 422,
+      "expected": [
+        422
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "identity",
+      "attack": "self-register as role machine",
+      "expect": "422",
+      "status": 422,
+      "expected": [
+        422
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "identity",
+      "attack": "self-register as role demo",
+      "expect": "422",
+      "status": 422,
+      "expected": [
+        422
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "identity",
+      "attack": "verify with an extra field (is_operator)",
+      "expect": "422",
+      "status": 422,
+      "expected": [
+        422
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "identity",
+      "attack": "register a second buyer with the same bank account",
+      "expect": "409 naming the field, never whose",
+      "status": 409,
+      "expected": [
+        409
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "identity",
+      "attack": "register a second buyer with the same licence, typed in lower case with spaces",
+      "expect": "409",
+      "status": 409,
+      "expected": [
+        409
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "identity",
+      "attack": "register the same bank account with spaces and hyphens",
+      "expect": "409",
+      "status": 409,
+      "expected": [
+        409
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "identity",
+      "attack": "a bank account of letters",
+      "expect": "422 without echoing it",
+      "status": 422,
+      "expected": [
+        422
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "identity",
+      "attack": "a licence with no digit",
+      "expect": "422",
+      "status": 422,
+      "expected": [
+        422
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "identity",
+      "attack": "the demo buyer links a phone with someone else's code",
+      "expect": "403",
+      "status": 403,
+      "expected": [
+        403
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "identity",
+      "attack": "the demo buyer links the first buyer's phone (with its code)",
+      "expect": "409 naming phone",
+      "status": 409,
+      "expected": [
+        409
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "identity",
+      "attack": "a transporter key links a buyer identity",
+      "expect": "403",
+      "status": 403,
+      "expected": [
+        403
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "identity",
+      "attack": "the account screen holds the raw values",
+      "expect": "last four only",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "identity",
+      "attack": "a farmer-shaped or operator key reads /api/accounts/me",
+      "expect": "403",
+      "status": 403,
+      "expected": [
+        403
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "identity",
+      "attack": "a raw phone, bank account or licence stored in any table",
+      "expect": "none",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "needs by voice",
+      "attack": "a price said in the need reaches the draft",
+      "expect": "no price in the draft",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "needs by voice",
+      "attack": "another buyer confirms this buyer's draft",
+      "expect": "404",
+      "status": 404,
+      "expected": [
+        404
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "needs by voice",
+      "attack": "confirm with a price field",
+      "expect": "422",
+      "status": 422,
+      "expected": [
+        422
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "needs by voice",
+      "attack": "a transporter posts a voice need",
+      "expect": "403",
+      "status": 403,
+      "expected": [
+        403
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "needs by voice",
+      "attack": "the buyer confirms his own draft",
+      "expect": "200",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "needs by voice",
+      "attack": "the same draft confirmed twice",
+      "expect": "404",
+      "status": 404,
+      "expected": [
+        404
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "needs by voice",
+      "attack": "a recording of 3 MB",
+      "expect": "413",
+      "status": 413,
+      "expected": [
+        413
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "buyer agent",
+      "attack": "set a ceiling on another buyer's need",
+      "expect": "404",
+      "status": 404,
+      "expected": [
+        404
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "buyer agent",
+      "attack": "place a proposal with no ceiling set",
+      "expect": "409",
+      "status": 409,
+      "expected": [
+        409
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "buyer agent",
+      "attack": "the agent screen leaks the farmer or the village",
+      "expect": "none",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "buyer agent",
+      "attack": "looking at the agent places a bid",
+      "expect": "no new case event",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "buyer agent",
+      "attack": "the tap sends its own price",
+      "expect": "422",
+      "status": 422,
+      "expected": [
+        422
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "buyer agent",
+      "attack": "a transporter taps place",
+      "expect": "403",
+      "status": 403,
+      "expected": [
+        403
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "buyer agent",
+      "attack": "place on a lot id he cannot see (the case id)",
+      "expect": "404",
+      "status": 404,
+      "expected": [
+        404
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "buyer agent",
+      "attack": "his tap places the code's bid",
+      "expect": "200",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "buyer agent",
+      "attack": "the round ranked the bid his tap placed",
+      "expect": "his bid is on the farmer's ranking",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "buyer agent",
+      "attack": "the farmer reads the buyer's private ceiling at /api/cases/LE394857C",
+      "expect": "never",
+      "status": 200,
+      "expected": [
+        200,
+        404
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "buyer agent",
+      "attack": "the farmer reads the buyer's private ceiling at /api/passbook",
+      "expect": "never",
+      "status": 200,
+      "expected": [
+        200,
+        404
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "buyer agent",
+      "attack": "another buyer reads the buyer's private ceiling at /api/buyer/lots",
+      "expect": "never",
+      "status": 200,
+      "expected": [
+        200,
+        404
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "buyer agent",
+      "attack": "another buyer reads the buyer's private ceiling at /api/buyer/nearby",
+      "expect": "never",
+      "status": 200,
+      "expected": [
+        200,
+        404
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "buyer agent",
+      "attack": "another buyer reads the buyer's private ceiling at /api/buyer/agent",
+      "expect": "never",
+      "status": 200,
+      "expected": [
+        200,
+        404
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "buyer agent",
+      "attack": "another buyer reads the buyer's private ceiling at /api/buyer/won",
+      "expect": "never",
+      "status": 200,
+      "expected": [
+        200,
+        404
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "buyer agent",
+      "attack": "another buyer reads the buyer's private ceiling at /api/accounts/me",
+      "expect": "never",
+      "status": 200,
+      "expected": [
+        200,
+        404
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "buyer agent",
+      "attack": "the transporter reads the buyer's private ceiling at /api/transporter/jobs",
+      "expect": "never",
+      "status": 200,
+      "expected": [
+        200,
+        404
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "buyer agent",
+      "attack": "the transporter reads the buyer's private ceiling at /api/transporter/me",
+      "expect": "never",
+      "status": 200,
+      "expected": [
+        200,
+        404
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "buyer agent",
+      "attack": "the Cafe reads the buyer's private ceiling at /api/cases",
+      "expect": "never",
+      "status": 200,
+      "expected": [
+        200,
+        404
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "buyer agent",
+      "attack": "the Cafe reads the buyer's private ceiling at /api/cases/LE394857C",
+      "expect": "never",
+      "status": 200,
+      "expected": [
+        200,
+        404
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "buyer agent",
+      "attack": "the Cafe reads the buyer's private ceiling at /api/operator/accounts",
+      "expect": "never",
+      "status": 200,
+      "expected": [
+        200,
+        404
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "buyer agent",
+      "attack": "the Cafe reads the buyer's private ceiling at /api/operator/ring-flags",
+      "expect": "never",
+      "status": 200,
+      "expected": [
+        200,
+        404
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "buyer agent",
+      "attack": "the Cafe reads the buyer's private ceiling at /api/ai/usage",
+      "expect": "never",
+      "status": 200,
+      "expected": [
+        200,
+        404
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "buyer agent",
+      "attack": "the ceiling written on a case event",
+      "expect": "never",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "ring flags",
+      "attack": "a buyer reads the ring flags",
+      "expect": "403",
+      "status": 403,
+      "expected": [
+        403
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "ring flags",
+      "attack": "a buyer runs the ring scan",
+      "expect": "403",
+      "status": 403,
+      "expected": [
+        403
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "ring flags",
+      "attack": "a transporter reads the ring flags",
+      "expect": "403",
+      "status": 403,
+      "expected": [
+        403
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "ring flags",
+      "attack": "a transporter runs the ring scan",
+      "expect": "403",
+      "status": 403,
+      "expected": [
+        403
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "ring flags",
+      "attack": "the farmer reads the ring flags",
+      "expect": "403",
+      "status": 403,
+      "expected": [
+        403
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "ring flags",
+      "attack": "the farmer runs the ring scan",
+      "expect": "403",
+      "status": 403,
+      "expected": [
+        403
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "ring flags",
+      "attack": "no key reads the ring flags",
+      "expect": "401",
+      "status": 401,
+      "expected": [
+        401
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "ring flags",
+      "attack": "the Cafe runs the scan",
+      "expect": "200",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "ring flags",
+      "attack": "the demo key runs the scan (stage control)",
+      "expect": "200",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "ring flags",
+      "attack": "a scan writes to a case file",
+      "expect": "no new case event",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "ring flags",
+      "attack": "a review with an outcome that punishes (ban)",
+      "expect": "422",
+      "status": 422,
+      "expected": [
+        422
+      ],
+      "leaks": [],
+      "held": true
+    },
+    {
+      "group": "ring flags",
+      "attack": "the flags hold a bid price, a farmer or a case id",
+      "expect": "none",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "leaks": [],
+      "held": true
+    }
+  ],
+  "run_at": "2026-12-16T17:11:29"
+}

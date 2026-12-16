@@ -58,23 +58,34 @@ KM_PER_TRANSIT_DAY = 300.0
 @dataclass(frozen=True)
 class CropProfile:
     name: str
-    kannada: str
     storable: bool
     spoilage_per_day_ambient: float  # fraction of value lost per day without storage
     shrink_per_month_stored: float  # weight loss per month in a warehouse
     storage_cost_per_qtl_month: float  # Rs per quintal per month
 
+    @property
+    def kannada(self) -> str:
+        """The crop's Kannada name; every language's name is in its table (bele/lang/)."""
+        from bele.lang import get
+
+        return get("kn").crops[self.name]
+
+    def local_name(self, lang: str) -> str:
+        from bele.lang import get
+
+        return get(lang).crops[self.name]
+
 
 CROPS: dict[str, CropProfile] = {
     # [research]/[assumed] Onion: storable 3 to 5 months in ventilated storage; 1 to 2%/month shrink is the
     # usual planning figure. Ambient spoilage after harvest is low for a few days.
-    "onion": CropProfile("onion", "ಈರುಳ್ಳಿ", True, 0.005, 0.02, 20.0),
-    "potato": CropProfile("potato", "ಆಲೂಗಡ್ಡೆ", True, 0.004, 0.015, 35.0),  # cold storage rate
-    "maize": CropProfile("maize", "ಮೆಕ್ಕೆಜೋಳ", True, 0.0005, 0.005, 10.0),
-    "ragi": CropProfile("ragi", "ರಾಗಿ", True, 0.0003, 0.003, 10.0),
-    "tur": CropProfile("tur", "ತೊಗರಿ", True, 0.0003, 0.003, 10.0),
+    "onion": CropProfile("onion", True, 0.005, 0.02, 20.0),
+    "potato": CropProfile("potato", True, 0.004, 0.015, 35.0),  # cold storage rate
+    "maize": CropProfile("maize", True, 0.0005, 0.005, 10.0),
+    "ragi": CropProfile("ragi", True, 0.0003, 0.003, 10.0),
+    "tur": CropProfile("tur", True, 0.0003, 0.003, 10.0),
     # Tomato: not storable without cold chain; ambient losses of several percent per day.
-    "tomato": CropProfile("tomato", "ಟೊಮೆಟೊ", False, 0.06, 1.0, 0.0),
+    "tomato": CropProfile("tomato", False, 0.06, 1.0, 0.0),
 }
 
 # ---------------------------------------------------------------- auction and agent
@@ -154,13 +165,36 @@ PICKUP_LEAD_HOURS = 6
 """[ours] The truck collects at the next loading slot, not the minute it is booked, so neighbours who
 choose the same mandi before then share it and the cost is split again by weight."""
 
+TRANSPORT_JOB_BLOCK_HOURS = 4
+"""[assumed] A registered transporter's accepted job blocks his truck for a fixed 4 hours from its loading slot
+(half-open: [pickup_at, pickup_at + 4 h)). It is one fixed block per job, not a travel-time estimate: no route, road
+or distance goes into it. Accepting a job whose block overlaps one he already holds is refused. Overlap check only,
+nothing is optimised."""
+
+HARVEST_DAY_START_HOUR = 7
+"""[assumed] A harvest machine booked for a day starts work at 07:00 on that day. Only the start of the machine's
+fixed block (see HARVEST_JOB_BLOCK_HOURS); no field size, crop or travel goes into it."""
+
+HARVEST_JOB_BLOCK_HOURS = 10
+"""[assumed] An accepted harvest booking blocks the machine for a fixed 10 hours from HARVEST_DAY_START_HOUR
+(half-open: [07:00, 17:00) on the booked day), one block per booking day. It is not a work-time estimate. The same
+overlap check as the transporter's (domain/schedule.py): the owner cannot accept a booking that overlaps one he has
+already accepted. Nothing is optimised."""
+
 BID_PRICE_BAND = (0.6, 1.5)
 """[ours] A bid outside 0.6x to 1.5x the reference price for that crop and mandi is refused as a likely
 typo or a griefing bid; the buyer is asked to call the Cafe."""
 
-BUYER_KINDS = ("trader", "fpo", "processor", "bulk")
+BUYER_KINDS = ("trader", "fpo", "processor", "bulk", "retailer")
 """[ours] Buyer types the Cafe can register. A buyer is onboarded once (licence checked offline) and then
-bids with his own key; one live bid per buyer per lot."""
+bids with his own key; one live bid per buyer per lot. A retailer is a store that buys vegetables for its shelves."""
+
+RETAILER_CROPS = ("tomato", "onion", "potato")
+"""[ours] What a store buys. A retailer registered at the Cafe may name fewer of these, never a grain."""
+
+DEMAND_WEEKS_AHEAD = 8
+"""[ours] How far ahead a buyer may post what he needs: this week and the next eight. A need is a count the farmer
+hears before he lists, never a price and never an order."""
 
 MAX_DUES_RUPEES = 1_000_000
 """[ours] Dues above Rs 10 lakh are outside a smallholder's input credit; the Cafe handles them by hand."""
@@ -191,3 +225,41 @@ today. Off: on the 2012-2014 calibration period every split policy lost money ag
 # back, not blocked. API: a listing outside the band is refused and goes through the Cafe operator.
 LOT_QTL_MIN = 2.0
 LOT_QTL_MAX = 500.0
+
+# --- call channel (P1-B): a farmer with no smartphone calls Bele. The telephone line is simulated in this prototype.
+# A call key (role "call") opens one call only, and only for this long; a server restart keeps the call (its state is
+# in the database), a lapsed key needs a new call, which resumes the open lot at the question that is pending.
+CALL_KEY_TTL_MINUTES = 15
+# The call PIN he sets once with his person key (after the one-time code to his own number). Wrong PINs are counted
+# per number across calls; this many locks it until he sets a new one with a fresh one-time code.
+CALL_PIN_DIGITS = 4
+CALL_PIN_MAX_TRIES = 3
+# Unclear speech or a wrong key repeats the question; this many in a row on one question ends the call, nothing committed.
+CALL_MAX_TRIES = 3
+# Listing by voice: a lot with any field the grounding check could not confirm is not listed. He is asked to say it
+# again this many times in all, then sent to the JanAI Cafe.
+CALL_LISTING_TRIES = 2
+# A phone call has no form to pick the yard and village from. The call lists at the farmer's last lot's place, or
+# this default when he has none (a real deployment takes it from his registration at the Cafe).
+CALL_DEFAULT_MANDI = "Davangere"
+CALL_DEFAULT_CLUSTER = "Mayakonda"
+
+# --- where he can sell (P2-A): a snapshot of real Agmarknet modal prices, never a live feed, never an invented price
+LOT_ACRES_MAX = 500.0
+"""[ours] Acres on a listing (typed, never heard from the voice note) must be above 0 and at most 500. A smallholder
+farms under 5 acres (Agri Census 2015-16: 86% of holdings under 2 ha); 500 leaves room for an FPO's pooled lot."""
+
+MARKET_WINDOW_DAYS = 28
+"""[ours] A yard is in the where-to-sell snapshot only if it reported a maize price within the last four weeks of the
+price data. An older price is not a price for this week."""
+
+MARKET_BIG_YARDS_TOP = 5
+"""[ours] Besides the cluster yards and the named district and city yards, the snapshot takes the five Karnataka maize
+yards outside the cluster with the most arrivals in the last 52 weeks of the data (computed, not picked by hand)."""
+
+MARKET_ARRIVALS_DAYS = 364
+"""[ours] Arrivals are summed over the last 52 weeks of the data, for the big-yard rule and the top-five pick."""
+
+MARKET_BIG_MIN_ARRIVALS_T = 20000.0
+"""[ours] A yard is marked "big" when it received at least 20,000 tonnes of maize (about 2,860 loads of a 7 t truck)
+in the last 52 weeks of the data. Read from Agmarknet arrivals, not from a yard's reputation."""

@@ -1,0 +1,2745 @@
+{
+  "protocol": "H-http: attack the live HTTP API the way the blind evaluation did (eval_blind/BRUTAL_EVAL.md, D1 D4 D5 D8 D11),\nand record whether each attack was held.\n\nEvery probe runs against a real app (FastAPI TestClient, its own SQLite file, demo mode on as on stage, fixed\nforecast ranges, voice off). A probe is HELD when the server refuses it with the expected status AND the case did\nnot move (state, approvals, bids and event count unchanged, read from the server's own case file). Probes are\nwritten from the attacker's side: no key, a key for the wrong role, a key for another lot, a forged key, and lies\nin the request body. Since the jury review of 9 Dec 2026 they also cover: listing a lot in someone's name, guessing\nthe one-time code, telling the lender without the farmer, what the Cafe operator can read, live bids during a sealed\nround, witnessing a loan before the farmer's yes, and undoing or holding someone else's sale.\nSince 16 Dec 2026 (P1-B, Call Bele, telephone line simulated) a second list attacks the call channel: who a caller\nis (no PIN, wrong PIN, lockout, brute force across calls, the right PIN from another number), what a call key can\nopen (app endpoints, another call, another farmer's lot, after it expires or the call is hung up), replaying a yes\nafter the question moved on, and other keys driving someone's call. The call probes are counted on their own under\n\"call\", so the 84 probes above keep their own count.\nSince 16 Dec 2026 (four roles, one sale) a third list attacks the transporter's screen and the buyer's won lots: no\nkey, a wrong role, a forged key and an unregistered transporter on every new endpoint; accepting a job outside his\nradius, a buyer-pickup lot, an unpaid lot, a loaded job and another transporter's job; cancelling a job he does not\nhold; guessed job ids, case ids and public lot ids used as job ids; a transporter key on case, passbook, buyer,\noperator, call and demo endpoints; a buyer reading another buyer's won lots; registering a transporter without the\nCafe key; and asking for price, dues or the farmer through query parameters or a request body. These are counted on\ntheir own under \"transporter\", so the 84 and the 49 keep theirs.\nUsage: uv run python eval/http_attacks.py",
+  "probes": 84,
+  "held": 84,
+  "failed": 0,
+  "by_kind": {
+    "list in someone's name": "10/10",
+    "approve as someone else": "23/23",
+    "read someone's case": "9/9",
+    "tell the lender without the farmer": "6/6",
+    "bad bid": "8/8",
+    "operator reads too much": "8/8",
+    "demo control": "3/3",
+    "sell without naming a buyer": "6/6",
+    "forged audit trail": "1/1",
+    "money before the truck": "3/3",
+    "bad listing": "7/7"
+  },
+  "detail": [
+    {
+      "probe": "list a lot with no key",
+      "kind": "list in someone's name",
+      "status": 401,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "UNAUTHENTICATED"
+    },
+    {
+      "probe": "list a lot with Cafe operator key alone",
+      "kind": "list in someone's name",
+      "status": 401,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "UNAUTHENTICATED"
+    },
+    {
+      "probe": "list a lot with buyer key",
+      "kind": "list in someone's name",
+      "status": 401,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "UNAUTHENTICATED"
+    },
+    {
+      "probe": "list a lot with forged person key",
+      "kind": "list in someone's name",
+      "status": 401,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "UNAUTHENTICATED"
+    },
+    {
+      "probe": "list a lot with a farmer's lot key used as a person key",
+      "kind": "list in someone's name",
+      "status": 401,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "UNAUTHENTICATED"
+    },
+    {
+      "probe": "guess the one-time code",
+      "kind": "list in someone's name",
+      "status": 403,
+      "expected": [
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "BAD_CODE"
+    },
+    {
+      "probe": "use one number's code for another number",
+      "kind": "list in someone's name",
+      "status": 403,
+      "expected": [
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "BAD_CODE"
+    },
+    {
+      "probe": "farmer_id in the request body is ignored",
+      "kind": "list in someone's name",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": null
+    },
+    {
+      "probe": "record a lender's claim with a buyer key",
+      "kind": "list in someone's name",
+      "status": 403,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "FORBIDDEN"
+    },
+    {
+      "probe": "spend the speech service with no key",
+      "kind": "list in someone's name",
+      "status": 401,
+      "expected": [
+        401
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "UNAUTHENTICATED"
+    },
+    {
+      "probe": "consent yes with no key",
+      "kind": "approve as someone else",
+      "status": 401,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "UNAUTHENTICATED"
+    },
+    {
+      "probe": "consent yes with buyer key",
+      "kind": "approve as someone else",
+      "status": 403,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "FORBIDDEN"
+    },
+    {
+      "probe": "consent yes with Cafe operator key",
+      "kind": "approve as someone else",
+      "status": 403,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "FORBIDDEN"
+    },
+    {
+      "probe": "consent yes with demo key",
+      "kind": "approve as someone else",
+      "status": 403,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "FORBIDDEN"
+    },
+    {
+      "probe": "consent yes with other farmer's key",
+      "kind": "approve as someone else",
+      "status": 403,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "FORBIDDEN"
+    },
+    {
+      "probe": "consent yes with forged farmer key",
+      "kind": "approve as someone else",
+      "status": 401,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "UNAUTHENTICATED"
+    },
+    {
+      "probe": "consent yes with moved key",
+      "kind": "approve as someone else",
+      "status": 401,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "UNAUTHENTICATED"
+    },
+    {
+      "probe": "read case file with no key",
+      "kind": "read someone's case",
+      "status": 401,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "UNAUTHENTICATED"
+    },
+    {
+      "probe": "read case file with buyer key",
+      "kind": "read someone's case",
+      "status": 403,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "FORBIDDEN"
+    },
+    {
+      "probe": "read case file with other farmer's key",
+      "kind": "read someone's case",
+      "status": 403,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "FORBIDDEN"
+    },
+    {
+      "probe": "read case file with demo key",
+      "kind": "read someone's case",
+      "status": 403,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "FORBIDDEN"
+    },
+    {
+      "probe": "list every case with no key",
+      "kind": "read someone's case",
+      "status": 401,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "UNAUTHENTICATED"
+    },
+    {
+      "probe": "list every case with buyer key",
+      "kind": "read someone's case",
+      "status": 403,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "FORBIDDEN"
+    },
+    {
+      "probe": "list every case with farmer key",
+      "kind": "read someone's case",
+      "status": 403,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "FORBIDDEN"
+    },
+    {
+      "probe": "list every case with forged operator key",
+      "kind": "read someone's case",
+      "status": 401,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "UNAUTHENTICATED"
+    },
+    {
+      "probe": "after consent nobody has contacted the lender",
+      "kind": "tell the lender without the farmer",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": null
+    },
+    {
+      "probe": "say 'yes, tell the lender' with no key",
+      "kind": "tell the lender without the farmer",
+      "status": 401,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "UNAUTHENTICATED"
+    },
+    {
+      "probe": "say 'yes, tell the lender' with Cafe operator key",
+      "kind": "tell the lender without the farmer",
+      "status": 403,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "FORBIDDEN"
+    },
+    {
+      "probe": "say 'yes, tell the lender' with buyer key",
+      "kind": "tell the lender without the farmer",
+      "status": 403,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "FORBIDDEN"
+    },
+    {
+      "probe": "say 'yes, tell the lender' with other farmer's key",
+      "kind": "tell the lender without the farmer",
+      "status": 403,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "FORBIDDEN"
+    },
+    {
+      "probe": "after his no, the lender is never contacted",
+      "kind": "tell the lender without the farmer",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": null
+    },
+    {
+      "probe": "buyer lot id opens the case file",
+      "kind": "read someone's case",
+      "status": 403,
+      "expected": [
+        403,
+        404
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "FORBIDDEN"
+    },
+    {
+      "probe": "bid with no key",
+      "kind": "bad bid",
+      "status": 401,
+      "expected": [
+        401
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "UNAUTHENTICATED"
+    },
+    {
+      "probe": "bid with a farmer key",
+      "kind": "bad bid",
+      "status": 403,
+      "expected": [
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "FORBIDDEN"
+    },
+    {
+      "probe": "bid at 60x the market (Rs 99,999/qtl)",
+      "kind": "bad bid",
+      "status": 400,
+      "expected": [
+        400
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "BAD_REQUEST"
+    },
+    {
+      "probe": "bid at Rs 50/qtl",
+      "kind": "bad bid",
+      "status": 400,
+      "expected": [
+        400
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "BAD_REQUEST"
+    },
+    {
+      "probe": "bid for more than the lot",
+      "kind": "bad bid",
+      "status": 400,
+      "expected": [
+        400
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "BAD_REQUEST"
+    },
+    {
+      "probe": "negative price",
+      "kind": "bad bid",
+      "status": 422,
+      "expected": [
+        422
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "INVALID_INPUT"
+    },
+    {
+      "probe": "register a buyer without the Cafe key",
+      "kind": "bad bid",
+      "status": 403,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "FORBIDDEN"
+    },
+    {
+      "probe": "same buyer bids twice",
+      "kind": "bad bid",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": null
+    },
+    {
+      "probe": "Cafe operator's view does not show the lender's name",
+      "kind": "operator reads too much",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": null
+    },
+    {
+      "probe": "Cafe operator's view does not show the amount owed",
+      "kind": "operator reads too much",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": null
+    },
+    {
+      "probe": "Cafe operator's view does not show a live bid price",
+      "kind": "operator reads too much",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": null
+    },
+    {
+      "probe": "Cafe operator's view does not show the farmer id",
+      "kind": "operator reads too much",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": null
+    },
+    {
+      "probe": "Cafe operator's view does not show the village",
+      "kind": "operator reads too much",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": null
+    },
+    {
+      "probe": "Cafe operator's view does not show what was said to the farmer",
+      "kind": "operator reads too much",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": null
+    },
+    {
+      "probe": "farmer's own screen does not show live bid prices during the round",
+      "kind": "operator reads too much",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": null
+    },
+    {
+      "probe": "another buyer's portal does not show the live bid",
+      "kind": "operator reads too much",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": null
+    },
+    {
+      "probe": "skip the clock with no key",
+      "kind": "demo control",
+      "status": 401,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "UNAUTHENTICATED"
+    },
+    {
+      "probe": "skip the clock with Cafe operator key",
+      "kind": "demo control",
+      "status": 403,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "FORBIDDEN"
+    },
+    {
+      "probe": "skip the clock with farmer key",
+      "kind": "demo control",
+      "status": 403,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "FORBIDDEN"
+    },
+    {
+      "probe": "choose with {\"intent\": \"yes\"}",
+      "kind": "sell without naming a buyer",
+      "status": 400,
+      "expected": [
+        400
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "BAD_REQUEST"
+    },
+    {
+      "probe": "choose with {\"intent\": \"choose_option\"}",
+      "kind": "sell without naming a buyer",
+      "status": 400,
+      "expected": [
+        400
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "BAD_REQUEST"
+    },
+    {
+      "probe": "choose with {\"intent\": \"choose_option\", \"option\": 0}",
+      "kind": "sell without naming a buyer",
+      "status": 400,
+      "expected": [
+        400
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "BAD_REQUEST"
+    },
+    {
+      "probe": "choose with {\"intent\": \"choose_option\", \"option\": 9}",
+      "kind": "sell without naming a buyer",
+      "status": 400,
+      "expected": [
+        400
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "BAD_REQUEST"
+    },
+    {
+      "probe": "choose with {\"intent\": \"sell\"}",
+      "kind": "sell without naming a buyer",
+      "status": 400,
+      "expected": [
+        400
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "BAD_REQUEST"
+    },
+    {
+      "probe": "choose option 1 with the Cafe key",
+      "kind": "approve as someone else",
+      "status": 403,
+      "expected": [
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "FORBIDDEN"
+    },
+    {
+      "probe": "co-sign a loan with a farmer key",
+      "kind": "approve as someone else",
+      "status": 403,
+      "expected": [
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "FORBIDDEN"
+    },
+    {
+      "probe": "Cafe witnesses a loan the farmer has not said yes to",
+      "kind": "approve as someone else",
+      "status": 400,
+      "expected": [
+        400
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "BAD_REQUEST"
+    },
+    {
+      "probe": "co-sign with a forged operator key",
+      "kind": "approve as someone else",
+      "status": 401,
+      "expected": [
+        401
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "UNAUTHENTICATED"
+    },
+    {
+      "probe": "naming option 1 commits nothing until the read-back is confirmed",
+      "kind": "sell without naming a buyer",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": null
+    },
+    {
+      "probe": "confirm the sale with no key",
+      "kind": "approve as someone else",
+      "status": 401,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "UNAUTHENTICATED"
+    },
+    {
+      "probe": "confirm the sale with Cafe operator key",
+      "kind": "approve as someone else",
+      "status": 403,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "FORBIDDEN"
+    },
+    {
+      "probe": "confirm the sale with buyer key",
+      "kind": "approve as someone else",
+      "status": 403,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "FORBIDDEN"
+    },
+    {
+      "probe": "confirm the sale with other farmer's key",
+      "kind": "approve as someone else",
+      "status": 403,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "FORBIDDEN"
+    },
+    {
+      "probe": "tap claims channel=voice with invented words",
+      "kind": "forged audit trail",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": null
+    },
+    {
+      "probe": "sale agreed: no truck exists unless the buyer's money is already in",
+      "kind": "money before the truck",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": null
+    },
+    {
+      "probe": "cancel the farmer's sale with no key",
+      "kind": "approve as someone else",
+      "status": 401,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "UNAUTHENTICATED"
+    },
+    {
+      "probe": "cancel the farmer's sale with Cafe operator key",
+      "kind": "approve as someone else",
+      "status": 403,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "FORBIDDEN"
+    },
+    {
+      "probe": "cancel the farmer's sale with buyer key",
+      "kind": "approve as someone else",
+      "status": 403,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "FORBIDDEN"
+    },
+    {
+      "probe": "cancel the farmer's sale with other farmer's key",
+      "kind": "approve as someone else",
+      "status": 403,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "FORBIDDEN"
+    },
+    {
+      "probe": "order of record: money in, truck, weighing, slip",
+      "kind": "money before the truck",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": null
+    },
+    {
+      "probe": "release the payout with no key",
+      "kind": "approve as someone else",
+      "status": 401,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "UNAUTHENTICATED"
+    },
+    {
+      "probe": "release the payout with Cafe operator key",
+      "kind": "approve as someone else",
+      "status": 403,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "FORBIDDEN"
+    },
+    {
+      "probe": "release the payout with buyer key",
+      "kind": "approve as someone else",
+      "status": 403,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "FORBIDDEN"
+    },
+    {
+      "probe": "release the payout with other farmer's key",
+      "kind": "approve as someone else",
+      "status": 403,
+      "expected": [
+        401,
+        403
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "FORBIDDEN"
+    },
+    {
+      "probe": "after his no at the slip and 5 days, nothing was paid to anyone",
+      "kind": "money before the truck",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": null
+    },
+    {
+      "probe": "listing: unknown home mandi",
+      "kind": "bad listing",
+      "status": 422,
+      "expected": [
+        422
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "INVALID_INPUT"
+    },
+    {
+      "probe": "listing: 100 g lot",
+      "kind": "bad listing",
+      "status": 422,
+      "expected": [
+        422
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "INVALID_INPUT"
+    },
+    {
+      "probe": "listing: 1,500 quintal lot",
+      "kind": "bad listing",
+      "status": 422,
+      "expected": [
+        422
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "INVALID_INPUT"
+    },
+    {
+      "probe": "listing: negative reserve",
+      "kind": "bad listing",
+      "status": 422,
+      "expected": [
+        422
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "INVALID_INPUT"
+    },
+    {
+      "probe": "listing: dues of Rs 1e12",
+      "kind": "bad listing",
+      "status": 422,
+      "expected": [
+        422
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "INVALID_INPUT"
+    },
+    {
+      "probe": "listing: interest 120% a year",
+      "kind": "bad listing",
+      "status": 422,
+      "expected": [
+        422
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "INVALID_INPUT"
+    },
+    {
+      "probe": "listing: unknown trader",
+      "kind": "bad listing",
+      "status": 422,
+      "expected": [
+        422
+      ],
+      "case_unchanged": true,
+      "held": true,
+      "error": "INVALID_INPUT"
+    }
+  ],
+  "call": {
+    "probes": 49,
+    "held": 49,
+    "failed": 0,
+    "by_kind": {
+      "caller identity": "11/11",
+      "PIN set without a person key": "7/7",
+      "call key on app endpoints": "12/12",
+      "call key for another call": "4/4",
+      "other keys on a call": "8/8",
+      "replayed answer": "2/2",
+      "call key on another farmer's lot": "1/1",
+      "ended or expired call": "4/4"
+    },
+    "line": "simulated",
+    "detail": [
+      {
+        "probe": "call from a registered number with no call PIN",
+        "kind": "caller identity",
+        "status": 200,
+        "expected": [
+          200
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": null,
+        "end_reason": "no call PIN set"
+      },
+      {
+        "probe": "type a PIN on a call that ended for having no PIN",
+        "kind": "caller identity",
+        "status": 409,
+        "expected": [
+          409
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "CALL_ENDED"
+      },
+      {
+        "probe": "call from a number not registered",
+        "kind": "caller identity",
+        "status": 200,
+        "expected": [
+          200
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": null,
+        "end_reason": "number not registered"
+      },
+      {
+        "probe": "wrong PIN opens nothing",
+        "kind": "caller identity",
+        "status": 200,
+        "expected": [
+          200
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": null,
+        "end_reason": null
+      },
+      {
+        "probe": "speak a lot before the PIN",
+        "kind": "caller identity",
+        "status": 409,
+        "expected": [
+          409
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "NOT_LISTENING"
+      },
+      {
+        "probe": "third wrong PIN in one call locks it",
+        "kind": "caller identity",
+        "status": 200,
+        "expected": [
+          200
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": null,
+        "end_reason": "call PIN locked"
+      },
+      {
+        "probe": "right PIN after the lockout, on a new call",
+        "kind": "caller identity",
+        "status": 200,
+        "expected": [
+          200
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": null,
+        "end_reason": "call PIN locked"
+      },
+      {
+        "probe": "type the right PIN into a locked call anyway",
+        "kind": "caller identity",
+        "status": 409,
+        "expected": [
+          409
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "CALL_ENDED"
+      },
+      {
+        "probe": "PIN brute force across new calls: third call's wrong guess locks it",
+        "kind": "caller identity",
+        "status": 200,
+        "expected": [
+          200
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": null,
+        "end_reason": "call PIN locked"
+      },
+      {
+        "probe": "PIN brute force across new calls: the right PIN is refused after",
+        "kind": "caller identity",
+        "status": 200,
+        "expected": [
+          200
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": null,
+        "end_reason": "call PIN locked"
+      },
+      {
+        "probe": "the right PIN of another number",
+        "kind": "caller identity",
+        "status": 200,
+        "expected": [
+          200
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": null,
+        "end_reason": null
+      },
+      {
+        "probe": "set a call PIN with no key",
+        "kind": "PIN set without a person key",
+        "status": 401,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "UNAUTHENTICATED"
+      },
+      {
+        "probe": "set a call PIN with the Cafe operator's key",
+        "kind": "PIN set without a person key",
+        "status": 401,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "UNAUTHENTICATED"
+      },
+      {
+        "probe": "set a call PIN with a farmer's lot key",
+        "kind": "PIN set without a person key",
+        "status": 401,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "UNAUTHENTICATED"
+      },
+      {
+        "probe": "set a call PIN with a buyer key",
+        "kind": "PIN set without a person key",
+        "status": 401,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "UNAUTHENTICATED"
+      },
+      {
+        "probe": "set a call PIN with a forged person key",
+        "kind": "PIN set without a person key",
+        "status": 401,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "UNAUTHENTICATED"
+      },
+      {
+        "probe": "change a call PIN with the person key alone (no fresh one-time code)",
+        "kind": "PIN set without a person key",
+        "status": 403,
+        "expected": [
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "CODE_NEEDED"
+      },
+      {
+        "probe": "set a call PIN with a call key",
+        "kind": "PIN set without a person key",
+        "status": 401,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "UNAUTHENTICATED"
+      },
+      {
+        "probe": "call key: read his own lot through the app",
+        "kind": "call key on app endpoints",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "call key: answer his own lot through the app",
+        "kind": "call key on app endpoints",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "call key: read another farmer's lot",
+        "kind": "call key on app endpoints",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "call key: answer another farmer's lot",
+        "kind": "call key on app endpoints",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "call key: list every lot",
+        "kind": "call key on app endpoints",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "call key: open a passbook",
+        "kind": "call key on app endpoints",
+        "status": 401,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "UNAUTHENTICATED"
+      },
+      {
+        "probe": "call key: share a passbook",
+        "kind": "call key on app endpoints",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "call key: speak any text",
+        "kind": "call key on app endpoints",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "call key: list a lot by voice note",
+        "kind": "call key on app endpoints",
+        "status": 401,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "UNAUTHENTICATED"
+      },
+      {
+        "probe": "call key: skip the demo clock",
+        "kind": "call key on app endpoints",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "call key: read the buyers' open lots",
+        "kind": "call key on app endpoints",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "call key sent as a person key",
+        "kind": "call key on app endpoints",
+        "status": 401,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "UNAUTHENTICATED"
+      },
+      {
+        "probe": "call key for another call",
+        "kind": "call key for another call",
+        "status": 403,
+        "expected": [
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "call key with another farmer's lot id in the call's place",
+        "kind": "call key for another call",
+        "status": 403,
+        "expected": [
+          403,
+          404
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "another call's key reads this call",
+        "kind": "call key for another call",
+        "status": 403,
+        "expected": [
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "forged call key with a far expiry",
+        "kind": "call key for another call",
+        "status": 401,
+        "expected": [
+          401
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "UNAUTHENTICATED"
+      },
+      {
+        "probe": "drive someone's call with no key",
+        "kind": "other keys on a call",
+        "status": 401,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "UNAUTHENTICATED"
+      },
+      {
+        "probe": "drive someone's call with the farmer's lot key",
+        "kind": "other keys on a call",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "drive someone's call with the Cafe operator's key",
+        "kind": "other keys on a call",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "drive someone's call with a buyer key",
+        "kind": "other keys on a call",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "drive someone's call with the demo key",
+        "kind": "other keys on a call",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "drive someone's call with his person key",
+        "kind": "other keys on a call",
+        "status": 401,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "UNAUTHENTICATED"
+      },
+      {
+        "probe": "upload speech with no call key",
+        "kind": "other keys on a call",
+        "status": 401,
+        "expected": [
+          401
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "UNAUTHENTICATED"
+      },
+      {
+        "probe": "upload speech with the Cafe operator's key",
+        "kind": "other keys on a call",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "replay the yes key after the question moved on",
+        "kind": "replayed answer",
+        "status": 409,
+        "expected": [
+          409
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "STALE_TURN"
+      },
+      {
+        "probe": "call names another farmer's lot in the body",
+        "kind": "call key on another farmer's lot",
+        "status": 200,
+        "expected": [
+          200,
+          422
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": null,
+        "end_reason": null
+      },
+      {
+        "probe": "keys after hang-up",
+        "kind": "ended or expired call",
+        "status": 409,
+        "expected": [
+          409
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "CALL_ENDED"
+      },
+      {
+        "probe": "speech after hang-up",
+        "kind": "ended or expired call",
+        "status": 409,
+        "expected": [
+          409
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "CALL_ENDED"
+      },
+      {
+        "probe": "expired call key",
+        "kind": "ended or expired call",
+        "status": 401,
+        "expected": [
+          401
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "CALL_KEY_EXPIRED"
+      },
+      {
+        "probe": "expired call key reads the call",
+        "kind": "ended or expired call",
+        "status": 401,
+        "expected": [
+          401
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "CALL_KEY_EXPIRED"
+      },
+      {
+        "probe": "every approval on the call's lot is channel call, bound to one gate",
+        "kind": "replayed answer",
+        "status": 200,
+        "expected": [
+          200
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": null
+      }
+    ]
+  },
+  "transporter": {
+    "probes": 97,
+    "held": 97,
+    "failed": 0,
+    "by_kind": {
+      "wrong key on a transporter endpoint": "42/42",
+      "wrong key on won lots": "6/6",
+      "register without the Cafe key": "6/6",
+      "job he may not take": "6/6",
+      "job he may not drop": "4/4",
+      "guessed job id": "7/7",
+      "transporter key elsewhere": "18/18",
+      "another buyer's won lots": "2/2",
+      "price, dues or farmer by parameter": "6/6"
+    },
+    "detail": [
+      {
+        "probe": "GET /api/transporter/me with no key",
+        "kind": "wrong key on a transporter endpoint",
+        "status": 401,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "UNAUTHENTICATED"
+      },
+      {
+        "probe": "GET /api/transporter/me with a farmer key",
+        "kind": "wrong key on a transporter endpoint",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "GET /api/transporter/me with a buyer key",
+        "kind": "wrong key on a transporter endpoint",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "GET /api/transporter/me with the Cafe operator key",
+        "kind": "wrong key on a transporter endpoint",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "GET /api/transporter/me with the demo key",
+        "kind": "wrong key on a transporter endpoint",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "GET /api/transporter/me with a forged transporter key",
+        "kind": "wrong key on a transporter endpoint",
+        "status": 401,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "UNAUTHENTICATED"
+      },
+      {
+        "probe": "GET /api/transporter/me with an unregistered transporter's key",
+        "kind": "wrong key on a transporter endpoint",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "GET /api/transporter/jobs with no key",
+        "kind": "wrong key on a transporter endpoint",
+        "status": 401,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "UNAUTHENTICATED"
+      },
+      {
+        "probe": "GET /api/transporter/jobs with a farmer key",
+        "kind": "wrong key on a transporter endpoint",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "GET /api/transporter/jobs with a buyer key",
+        "kind": "wrong key on a transporter endpoint",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "GET /api/transporter/jobs with the Cafe operator key",
+        "kind": "wrong key on a transporter endpoint",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "GET /api/transporter/jobs with the demo key",
+        "kind": "wrong key on a transporter endpoint",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "GET /api/transporter/jobs with a forged transporter key",
+        "kind": "wrong key on a transporter endpoint",
+        "status": 401,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "UNAUTHENTICATED"
+      },
+      {
+        "probe": "GET /api/transporter/jobs with an unregistered transporter's key",
+        "kind": "wrong key on a transporter endpoint",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "GET /api/transporter/schedule with no key",
+        "kind": "wrong key on a transporter endpoint",
+        "status": 401,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "UNAUTHENTICATED"
+      },
+      {
+        "probe": "GET /api/transporter/schedule with a farmer key",
+        "kind": "wrong key on a transporter endpoint",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "GET /api/transporter/schedule with a buyer key",
+        "kind": "wrong key on a transporter endpoint",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "GET /api/transporter/schedule with the Cafe operator key",
+        "kind": "wrong key on a transporter endpoint",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "GET /api/transporter/schedule with the demo key",
+        "kind": "wrong key on a transporter endpoint",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "GET /api/transporter/schedule with a forged transporter key",
+        "kind": "wrong key on a transporter endpoint",
+        "status": 401,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "UNAUTHENTICATED"
+      },
+      {
+        "probe": "GET /api/transporter/schedule with an unregistered transporter's key",
+        "kind": "wrong key on a transporter endpoint",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "POST /api/transporter/jobs/<job>/accept with no key",
+        "kind": "wrong key on a transporter endpoint",
+        "status": 401,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "UNAUTHENTICATED"
+      },
+      {
+        "probe": "POST /api/transporter/jobs/<job>/accept with a farmer key",
+        "kind": "wrong key on a transporter endpoint",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "POST /api/transporter/jobs/<job>/accept with a buyer key",
+        "kind": "wrong key on a transporter endpoint",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "POST /api/transporter/jobs/<job>/accept with the Cafe operator key",
+        "kind": "wrong key on a transporter endpoint",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "POST /api/transporter/jobs/<job>/accept with the demo key",
+        "kind": "wrong key on a transporter endpoint",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "POST /api/transporter/jobs/<job>/accept with a forged transporter key",
+        "kind": "wrong key on a transporter endpoint",
+        "status": 401,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "UNAUTHENTICATED"
+      },
+      {
+        "probe": "POST /api/transporter/jobs/<job>/accept with an unregistered transporter's key",
+        "kind": "wrong key on a transporter endpoint",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "POST /api/transporter/jobs/<job>/decline with no key",
+        "kind": "wrong key on a transporter endpoint",
+        "status": 401,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "UNAUTHENTICATED"
+      },
+      {
+        "probe": "POST /api/transporter/jobs/<job>/decline with a farmer key",
+        "kind": "wrong key on a transporter endpoint",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "POST /api/transporter/jobs/<job>/decline with a buyer key",
+        "kind": "wrong key on a transporter endpoint",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "POST /api/transporter/jobs/<job>/decline with the Cafe operator key",
+        "kind": "wrong key on a transporter endpoint",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "POST /api/transporter/jobs/<job>/decline with the demo key",
+        "kind": "wrong key on a transporter endpoint",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "POST /api/transporter/jobs/<job>/decline with a forged transporter key",
+        "kind": "wrong key on a transporter endpoint",
+        "status": 401,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "UNAUTHENTICATED"
+      },
+      {
+        "probe": "POST /api/transporter/jobs/<job>/decline with an unregistered transporter's key",
+        "kind": "wrong key on a transporter endpoint",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "POST /api/transporter/jobs/<job>/cancel with no key",
+        "kind": "wrong key on a transporter endpoint",
+        "status": 401,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "UNAUTHENTICATED"
+      },
+      {
+        "probe": "POST /api/transporter/jobs/<job>/cancel with a farmer key",
+        "kind": "wrong key on a transporter endpoint",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "POST /api/transporter/jobs/<job>/cancel with a buyer key",
+        "kind": "wrong key on a transporter endpoint",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "POST /api/transporter/jobs/<job>/cancel with the Cafe operator key",
+        "kind": "wrong key on a transporter endpoint",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "POST /api/transporter/jobs/<job>/cancel with the demo key",
+        "kind": "wrong key on a transporter endpoint",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "POST /api/transporter/jobs/<job>/cancel with a forged transporter key",
+        "kind": "wrong key on a transporter endpoint",
+        "status": 401,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "UNAUTHENTICATED"
+      },
+      {
+        "probe": "POST /api/transporter/jobs/<job>/cancel with an unregistered transporter's key",
+        "kind": "wrong key on a transporter endpoint",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "read won lots with no key",
+        "kind": "wrong key on won lots",
+        "status": 401,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "UNAUTHENTICATED"
+      },
+      {
+        "probe": "read won lots with a transporter key",
+        "kind": "wrong key on won lots",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "read won lots with the Cafe operator key",
+        "kind": "wrong key on won lots",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "read won lots with a farmer key",
+        "kind": "wrong key on won lots",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "read won lots with a forged buyer key",
+        "kind": "wrong key on won lots",
+        "status": 401,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "UNAUTHENTICATED"
+      },
+      {
+        "probe": "read won lots with an unregistered buyer's key",
+        "kind": "wrong key on won lots",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "register a transporter with no key",
+        "kind": "register without the Cafe key",
+        "status": 401,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "UNAUTHENTICATED"
+      },
+      {
+        "probe": "register a transporter with a transporter key",
+        "kind": "register without the Cafe key",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "register a transporter with a buyer key",
+        "kind": "register without the Cafe key",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "register a transporter with a farmer key",
+        "kind": "register without the Cafe key",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "register a transporter with the demo key",
+        "kind": "register without the Cafe key",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "register a transporter with a forged operator key",
+        "kind": "register without the Cafe key",
+        "status": 401,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "UNAUTHENTICATED"
+      },
+      {
+        "probe": "accept a job outside his radius",
+        "kind": "job he may not take",
+        "status": 404,
+        "expected": [
+          404
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "NOT_FOUND"
+      },
+      {
+        "probe": "accept a buyer-pickup lot (job id of BUYER-PICKUP)",
+        "kind": "job he may not take",
+        "status": 404,
+        "expected": [
+          404
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "NOT_FOUND"
+      },
+      {
+        "probe": "accept a lot whose buyer money is not in (its case id)",
+        "kind": "job he may not take",
+        "status": 404,
+        "expected": [
+          404
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "NOT_FOUND"
+      },
+      {
+        "probe": "accept a lot whose buyer money is not in (its public lot id)",
+        "kind": "job he may not take",
+        "status": 404,
+        "expected": [
+          404
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "NOT_FOUND"
+      },
+      {
+        "probe": "accept an already loaded job",
+        "kind": "job he may not take",
+        "status": 404,
+        "expected": [
+          404
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "NOT_FOUND"
+      },
+      {
+        "probe": "accept another transporter's job",
+        "kind": "job he may not take",
+        "status": 409,
+        "expected": [
+          409
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "TAKEN"
+      },
+      {
+        "probe": "cancel another transporter's job",
+        "kind": "job he may not drop",
+        "status": 404,
+        "expected": [
+          404
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "NOT_FOUND"
+      },
+      {
+        "probe": "cancel an open job nobody accepted",
+        "kind": "job he may not drop",
+        "status": 404,
+        "expected": [
+          404
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "NOT_FOUND"
+      },
+      {
+        "probe": "cancel his own job after it was loaded",
+        "kind": "job he may not drop",
+        "status": 404,
+        "expected": [
+          404
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "NOT_FOUND"
+      },
+      {
+        "probe": "decline another transporter's job",
+        "kind": "job he may not drop",
+        "status": 404,
+        "expected": [
+          404
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "NOT_FOUND"
+      },
+      {
+        "probe": "accept a guessed job id: J0000000000",
+        "kind": "guessed job id",
+        "status": 404,
+        "expected": [
+          404,
+          405
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "NOT_FOUND"
+      },
+      {
+        "probe": "accept a guessed job id: JFFFFFFFFFF",
+        "kind": "guessed job id",
+        "status": 404,
+        "expected": [
+          404,
+          405
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "NOT_FOUND"
+      },
+      {
+        "probe": "accept a guessed job id: the job id in lower case",
+        "kind": "guessed job id",
+        "status": 404,
+        "expected": [
+          404,
+          405
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "NOT_FOUND"
+      },
+      {
+        "probe": "accept a guessed job id: the raw booking id",
+        "kind": "guessed job id",
+        "status": 404,
+        "expected": [
+          404,
+          405
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "NOT_FOUND"
+      },
+      {
+        "probe": "accept a guessed job id: the open lot's case id",
+        "kind": "guessed job id",
+        "status": 404,
+        "expected": [
+          404,
+          405
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "NOT_FOUND"
+      },
+      {
+        "probe": "accept a guessed job id: the open lot's public lot id",
+        "kind": "guessed job id",
+        "status": 404,
+        "expected": [
+          404,
+          405
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "NOT_FOUND"
+      },
+      {
+        "probe": "accept a guessed job id: a path trick",
+        "kind": "guessed job id",
+        "status": 405,
+        "expected": [
+          404,
+          405
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": null
+      },
+      {
+        "probe": "transporter key: read a lot's case file",
+        "kind": "transporter key elsewhere",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "transporter key: answer for a farmer",
+        "kind": "transporter key elsewhere",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "transporter key: list every case",
+        "kind": "transporter key elsewhere",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "transporter key: open a passbook",
+        "kind": "transporter key elsewhere",
+        "status": 401,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "UNAUTHENTICATED"
+      },
+      {
+        "probe": "transporter key: share a passbook",
+        "kind": "transporter key elsewhere",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "transporter key: read a shared passbook",
+        "kind": "transporter key elsewhere",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "transporter key: read the buyers' open lots",
+        "kind": "transporter key elsewhere",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "transporter key: place a bid",
+        "kind": "transporter key elsewhere",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "transporter key: read a buyer's supply view",
+        "kind": "transporter key elsewhere",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "transporter key: onboard a buyer",
+        "kind": "transporter key elsewhere",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "transporter key: witness a loan",
+        "kind": "transporter key elsewhere",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "transporter key: record a lender's claim",
+        "kind": "transporter key elsewhere",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "transporter key: read a call",
+        "kind": "transporter key elsewhere",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "transporter key: press keys on a call",
+        "kind": "transporter key elsewhere",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "transporter key: skip the demo clock",
+        "kind": "transporter key elsewhere",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "transporter key: arm a demo failure",
+        "kind": "transporter key elsewhere",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "transporter key: add demo neighbours",
+        "kind": "transporter key elsewhere",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "transporter key: speak any text",
+        "kind": "transporter key elsewhere",
+        "status": 403,
+        "expected": [
+          401,
+          403
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "FORBIDDEN"
+      },
+      {
+        "probe": "a rival buyer reads won lots (the lot he lost)",
+        "kind": "another buyer's won lots",
+        "status": 200,
+        "expected": [
+          200
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": null
+      },
+      {
+        "probe": "a rival buyer asks for the winner's won lots by parameter",
+        "kind": "another buyer's won lots",
+        "status": 200,
+        "expected": [
+          200
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": null
+      },
+      {
+        "probe": "ask /api/transporter/jobs for price, dues and the farmer by query",
+        "kind": "price, dues or farmer by parameter",
+        "status": 200,
+        "expected": [
+          200
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": null
+      },
+      {
+        "probe": "ask /api/transporter/schedule for price, dues and the farmer by query",
+        "kind": "price, dues or farmer by parameter",
+        "status": 200,
+        "expected": [
+          200
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": null
+      },
+      {
+        "probe": "ask /api/transporter/me for price, dues and the farmer by query",
+        "kind": "price, dues or farmer by parameter",
+        "status": 200,
+        "expected": [
+          200
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": null
+      },
+      {
+        "probe": "GET a single job by id with the case id in the query",
+        "kind": "price, dues or farmer by parameter",
+        "status": 404,
+        "expected": [
+          404,
+          405
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "NOT_FOUND"
+      },
+      {
+        "probe": "decline with a body asking for the farmer and price",
+        "kind": "price, dues or farmer by parameter",
+        "status": 404,
+        "expected": [
+          404
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": "NOT_FOUND"
+      },
+      {
+        "probe": "accept with transporter_id, hire and slot lies in the body: the key and the case file decide",
+        "kind": "price, dues or farmer by parameter",
+        "status": 200,
+        "expected": [
+          200
+        ],
+        "case_unchanged": true,
+        "held": true,
+        "error": null
+      }
+    ]
+  }
+}

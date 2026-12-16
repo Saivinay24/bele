@@ -1,0 +1,81 @@
+// The farmer's home on his phone: his sale first (the big card at the top), then every screen of his as a tile, and a
+// tab bar at the thumb (home, sale, ask, me). Every word comes from his language table.
+import { useEffect, useState } from 'react'
+import { api, type Case } from './api'
+import { cropName, type Key } from './i18n'
+import { VisitRequests } from './FarmerDeal'
+import { AskIcon, BookIcon, Chev, HomeIcon, L, MeIcon, ReceiptIcon, SaleIcon, useFT } from './FarmerKit'
+
+export type View = 'home' | 'sale' | 'steps' | 'receipt' | 'quality' | 'agenda' | 'plans' | 'advisor' | 'ask' | 'honesty' | 'gains' | 'statement' | 'profile' | 'prices' | 'outlook' | 'deal'
+
+const ic = (size = 22) => ({ width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true })
+const RupeeIcon = ({ size }: { size?: number }) => <svg {...ic(size)}><path d="M7 5h10M7 9.5h10M9 5c4.5 0 6 1.6 6 3.5S13.5 12 9 12h-1l7 7" /></svg>
+const PinIcon = ({ size }: { size?: number }) => <svg {...ic(size)}><path d="M12 21s-6-5.6-6-10.5a6 6 0 0 1 12 0C18 15.4 12 21 12 21z" /><circle cx="12" cy="10.5" r="2.2" /></svg>
+
+// The photo quality check is hidden (section 19: quality is the buyer's field visit, then the weighbridge slip and the
+// moisture reading at pickup); one roadmap line says so. Prices and the outlook are screens he opens when he wants.
+const TILES: { v: View; k: Key; Icon: (p: { size?: number }) => React.ReactElement; needsCase?: boolean; dealOnly?: boolean }[] = [
+  { v: 'deal', k: 'home_deal', Icon: RupeeIcon, needsCase: true, dealOnly: true },
+  { v: 'receipt', k: 'home_receipt', Icon: ReceiptIcon, needsCase: true },
+  { v: 'prices', k: 'home_prices', Icon: PinIcon },
+  { v: 'statement', k: 'home_statement', Icon: BookIcon },
+]
+// at most four tiles: asking a question is on the tab bar; the steps, the outlook and the crop advisor open from the
+// sale and the prices screens and by asking
+
+export function FarmerHome({ c, name, go }: { c: Case | null; name: string; go: (v: View) => void }) {
+  const { lang } = useFT()
+  const mine = !!c
+  // the deal tile only on a server with the deal lock (/api/meta features.deal_lock)
+  const [deal, setDeal] = useState(false)
+  useEffect(() => { api.meta().then((m) => setDeal(!!m?.features?.deal_lock)).catch(() => {}) }, [])
+  const sale: Key = !c ? 'home_sale_none' : c.terminal || c.state === 'stored' ? 'home_sale_done' : c.pending && c.pending.kind !== 'waiting' ? 'home_sale_wait' : 'home_sale_live'
+  return (
+    <div className="screen pane-screen">
+      <div className="pane home">
+        <h2 className="hello"><L k="home_hello" v={{ name }} /></h2>
+        <button className={'sale-card' + (c?.pending && c.pending.kind !== 'waiting' ? ' wait' : '')} onClick={() => go('sale')}>
+          <span className="tile-icon" aria-hidden="true"><SaleIcon size={26} /></span>
+          <span className="sale-what">
+            <b><L k="nav_sale" /></b>
+            {c?.lot && <span lang={lang}>{cropName(c.lot.crop, lang)} · {c.lot.quantity_qtl} q</span>}
+            <L k={sale} />
+          </span>
+          <Chev size={20} />
+        </button>
+        <VisitRequests c={c} openDeal={() => go('deal')} />
+        <div className="tiles">
+          {TILES.filter((x) => (!x.dealOnly || deal) && (!x.needsCase || mine)).map(({ v, k, Icon, needsCase }) => {
+            const off = needsCase && !mine
+            return (
+              <button key={v} className="tile" disabled={off} onClick={() => go(v)}>
+                <span className="tile-icon" aria-hidden="true"><Icon size={22} /></span>
+                <L k={k} />
+                {off && <small className="tile-off"><L k="home_need_sale" /></small>}
+              </button>
+            )
+          })}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/** The bar at his thumb. Hidden while the keyboard is up. */
+export function TabBar({ view, go }: { view: View; go: (v: View) => void }) {
+  const tabs: { v: View; k: Key; Icon: (p: { size?: number }) => React.ReactElement }[] = [
+    { v: 'home', k: 'nav_home', Icon: HomeIcon }, { v: 'sale', k: 'nav_sale', Icon: SaleIcon },
+    { v: 'ask', k: 'nav_ask', Icon: AskIcon }, { v: 'profile', k: 'nav_me', Icon: MeIcon },
+  ]
+  const { lang, tr } = useFT()
+  return (
+    <nav className="tabbar" aria-label={tr('nav_home')}>
+      {tabs.map(({ v, k, Icon }) => (
+        <button key={v} aria-current={view === v ? 'page' : undefined} className={view === v ? 'on' : ''} onClick={() => go(v)}>
+          <Icon size={22} /><span lang={lang}>{tr(k)}</span>
+        </button>
+      ))}
+    </nav>
+  )
+}
+

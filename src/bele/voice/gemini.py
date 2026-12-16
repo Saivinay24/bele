@@ -1,16 +1,18 @@
 """Voice in and out, through the Gemini API (REST, no SDK).
 
-Listening: one call turns a Kannada or mixed-language voice note into a transcript, an English gloss, and a
+Listening: one call turns a voice note in the farmer's language (or mixed with English) into a transcript, an English gloss, and a
 draft lot. Every extracted field must come with the exact transcript span it was read from; code then
 checks the span really is in the transcript and that its number agrees with the field. Fields that fail
 the check are not trusted: the agent asks the farmer to confirm them (generator + checker).
 
-Speaking: Kannada text (from templates, see agent/messages.py) to speech, cached on disk by text hash.
+Speaking: text in the farmer's language (from the language tables, see bele/lang/) to speech, cached on disk by
+text hash. Prompts, number words, yes and no words all come from the case's language table.
 """
 
 from __future__ import annotations
 
 import base64
+import copy
 import hashlib
 import io
 import json
@@ -21,50 +23,20 @@ from pathlib import Path
 
 import httpx
 
+from bele.lang import get
+
 API = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 
-KN_DIGITS = str.maketrans("೦೧೨೩೪೫೬೭೮೯", "0123456789")
+# the Kannada tables under their old names, for callers that predate the language layer (bele/lang/kn.py holds them)
+KN_DIGITS = get("kn").digit_table
+KN_NUMBER_WORDS = get("kn").number_words
+MULTIPLIERS = get("kn").multipliers
+DEBT_WORDS = get("kn").debt_words
 
-def _kn_number_words() -> dict[str, float]:
-    """Kannada number words for grounding checks: every number from 1 to 99, the hundreds, the multipliers, and
-    the halves and quarters farmers use for interest and bags ("ಎರಡೂವರೆ" = two and a half).
-
-    11 to 99 are built from the tens stem plus the unit ending, with the common spoken contraction for 3 and 4
-    (ಇಪ್ಪತ್ತಮೂರು / ಇಪ್ಪತ್ಮೂರು). Before the review of 9 Dec 2026 the table had only 25 hand-picked words, so
-    "eighteen bags" said in words could never be grounded. A native reader should still check the list once."""
-    units = {"ಒಂದು": 1, "ಎರಡು": 2, "ಮೂರು": 3, "ನಾಲ್ಕು": 4, "ಐದು": 5, "ಆರು": 6, "ಏಳು": 7, "ಎಂಟು": 8, "ಒಂಬತ್ತು": 9}
-    w: dict[str, float] = dict(units)
-    w.update({"ಹತ್ತು": 10, "ಹನ್ನೊಂದು": 11, "ಹನ್ನೆರಡು": 12, "ಹದಿಮೂರು": 13, "ಹದಿನಾಲ್ಕು": 14, "ಹದಿನೈದು": 15,
-              "ಹದಿನಾರು": 16, "ಹದಿನೇಳು": 17, "ಹದಿನೆಂಟು": 18, "ಹತ್ತೊಂಬತ್ತು": 19})
-    stems = {"ಇಪ್ಪತ್ತ": 20, "ಮೂವತ್ತ": 30, "ನಲವತ್ತ": 40, "ಐವತ್ತ": 50, "ಅರವತ್ತ": 60, "ಎಪ್ಪತ್ತ": 70, "ಎಂಬತ್ತ": 80,
-             "ತೊಂಬತ್ತ": 90}
-    endings = {1: ["ೊಂದು"], 2: ["ೆರಡು"], 3: ["ಮೂರು"], 4: ["ನಾಲ್ಕು"], 5: ["ೈದು"], 6: ["ಾರು"], 7: ["ೇಳು"], 8: ["ೆಂಟು"],
-               9: ["ೊಂಬತ್ತು"]}
-    for stem, tens in stems.items():
-        w[stem + "ು"] = tens
-        for u, ends in endings.items():
-            for e in ends:
-                w[stem + e] = tens + u
-                if u in (3, 4):  # spoken contraction drops the stem's last vowel: ಇಪ್ಪತ್ + ಮೂರು
-                    w[stem[:-1] + e] = tens + u
-    w.update({"ನೂರು": 100, "ನೂರ": 100, "ಇನ್ನೂರು": 200, "ಮುನ್ನೂರು": 300, "ನಾನೂರು": 400, "ಐನೂರು": 500, "ಆರುನೂರು": 600,
-              "ಏಳುನೂರು": 700, "ಎಂಟುನೂರು": 800, "ಒಂಬೈನೂರು": 900, "ಸಾವಿರ": 1000, "ಸಾವಿರದ": 1000, "ಲಕ್ಷ": 100000,
-              "ಲಕ್ಷದ": 100000, "ಅರ್ಧ": 0.5, "ಕಾಲು": 0.25, "ಮುಕ್ಕಾಲು": 0.75})
-    for word, n in list(units.items()) + [("ಹತ್ತು", 10)]:
-        # "-ೂವರೆ" = and a half: ಒಂದೂವರೆ 1.5, ಎರಡೂವರೆ 2.5 ... (the final ು of the unit becomes ೂ)
-        if word.endswith("ು"):
-            w[word[:-1] + "ೂವರೆ"] = n + 0.5
-    return w
-
-
-KN_NUMBER_WORDS = _kn_number_words()
-MULTIPLIERS = {"ನೂರು": 100, "ನೂರ": 100, "ಸಾವಿರ": 1000, "ಸಾವಿರದ": 1000, "ಲಕ್ಷ": 100000, "ಲಕ್ಷದ": 100000}
-DEBT_WORDS = ("ಬಾಕಿ", "ಸಾಲ", "ಕೊಡಬೇಕು", "ಕೊಡಬೇಕಿದೆ", "ಉದ್ರಿ", "owe", "loan", "udhar", "udhaar")
-
-LISTING_SCHEMA = {
+_LISTING_SCHEMA_T = {
     "type": "OBJECT",
     "properties": {
-        "transcript": {"type": "STRING", "description": "verbatim, in the script spoken (Kannada script for Kannada)"},
+        "transcript": {"type": "STRING", "description": "verbatim, in the script spoken ({script} script for {language})"},
         "english": {"type": "STRING"},
         "crop": {"type": "STRING", "enum": ["maize", "onion", "tomato", "potato", "ragi", "tur", "other", "unknown"]},
         "crop_span": {"type": "STRING"},
@@ -93,13 +65,13 @@ LISTING_SCHEMA = {
                  "has_dues"],
 }
 
-LISTING_PROMPT = """You are listening to a small farmer in Karnataka who wants to sell a harvest. He may speak
-Kannada, a Kannada dialect, or mix Kannada with English or Hindi words. Transcribe exactly what he said, then
+LISTING_TEMPLATE = """You are listening to a small farmer in {region} who wants to sell a harvest. He may speak
+{language}, a {language} dialect, or mix {language} with {mix} words. Transcribe exactly what he said, then
 fill the fields. For every field you fill, copy into its *_span field the exact words from your transcript that
 it came from (character for character). If he did not say something, leave the field null and the span empty.
-Never guess a number he did not say. Interest: 'ಎರಡು ರೂಪಾಯಿ ಬಡ್ಡಿ' style rates mean rupees per 100 per month
-(2 per month = 24 per year; 'ಎರಡೂವರೆ' is two and a half = 30 per year). Units: quintal = 100 kg; a tonne = 10
-quintal. If he counts in bags (ಚೀಲ) and does not say the weight of a bag, leave bag_kg null: do not assume one.
+Never guess a number he did not say. Interest: {interest} style rates mean rupees per 100 per month
+(2 per month = 24 per year; {half} is two and a half = 30 per year). Units: quintal = 100 kg; a tonne = 10
+quintal. If he counts in bags ({bag}) and does not say the weight of a bag, leave bag_kg null: do not assume one.
 If he says what his own trader offered per quintal, put it in trader_quote_per_qtl. The minimum he wants is a
 different thing and goes in reserve_price_per_qtl."""
 
@@ -114,11 +86,38 @@ INTENT_SCHEMA = {
     "required": ["transcript", "intent", "span"],
 }
 
-INTENT_PROMPT = """A farmer is answering a question from his selling assistant: "{question}". He may speak Kannada
-or mixed Kannada/English. Transcribe him and classify: yes (ಹೌದು, ಸರಿ, ಆಯ್ತು, ok, haan), no (ಬೇಡ, ಇಲ್ಲ),
-choose_option (he names option 1/2/3, ಒಂದು, ಒಂದನೇದು, ಎರಡು etc.), store (he wants to store / wait), cancel (he wants
-to undo a sale already agreed: ರದ್ದು, ಬೇಡ ಅಂತ ಮಾಡಿ), question, or unclear.
+INTENT_TEMPLATE = """A farmer is answering a question from his selling assistant: "{question}". He may speak {language}
+or mixed {language}/English. Transcribe him and classify: yes ({yes}), no ({no}),
+choose_option (he names option 1/2/3, {choose} etc.), store (he wants to store / wait), cancel (he wants
+to undo a sale already agreed: {cancel}), question, or unclear.
 Copy the exact words that decided it into span. If in any doubt, answer unclear: a wrong yes moves his money."""
+
+
+def listing_schema(lang: str = "kn") -> dict:
+    L = get(lang)
+    sch = copy.deepcopy(_LISTING_SCHEMA_T)
+    t = sch["properties"]["transcript"]
+    t["description"] = t["description"].format(script=L.script, language=L.name_en)
+    return sch
+
+
+def listing_prompt(lang: str = "kn") -> str:
+    """The listening instruction in the farmer's language: where he is, what he may mix in, and his language's own
+    words for interest, a half and a bag, all from the language table."""
+    L = get(lang)
+    return LISTING_TEMPLATE.format(region=L.region, language=L.name_en, mix=L.mix, interest=L.listen["interest"],
+                                   half=L.listen["half"], bag=L.listen["bag"])
+
+
+def intent_prompt(question: str, lang: str = "kn") -> str:
+    L = get(lang)
+    return INTENT_TEMPLATE.format(question=question, language=L.name_en, yes=L.listen["yes"], no=L.listen["no"],
+                                  choose=L.listen["choose"], cancel=L.listen["cancel"])
+
+
+LISTING_SCHEMA = listing_schema("kn")
+LISTING_PROMPT = listing_prompt("kn")
+INTENT_PROMPT = intent_prompt("{question}", "kn")
 
 
 def qty_quintal(raw: dict) -> float | None:
@@ -135,9 +134,9 @@ def qty_quintal(raw: dict) -> float | None:
     return q
 
 
-def plausibility(raw: dict) -> list["FieldCheck"]:
+def plausibility(raw: dict, lang: str = "kn") -> list["FieldCheck"]:
     """Checks that do not trust the transcript. Grounding only proves a value is in what the model *heard*; on
-    8 kHz audio 'ನೂರು' (100) can be heard as 'ಮೂರು' (3) and the wrong span grounds perfectly. So a lot size outside
+    8 kHz audio 'nooru' (100) can be heard as 'mooru' (3) and the wrong span grounds perfectly. So a lot size outside
     what one farmer brings, or dues with no one to owe them to, is asked back instead of acted on.
     Added 2026-12-08 after voice eval case 7 (see HONEST_LOG)."""
     from bele.constants import LOT_QTL_MAX, LOT_QTL_MIN
@@ -154,14 +153,15 @@ def plausibility(raw: dict) -> list["FieldCheck"]:
         out.append(FieldCheck("quantity", q, raw.get("quantity_span", ""), False,
                               "counted in bags with no weight per bag said; ask how many kilos a bag holds"))
     tr = (raw.get("transcript") or "").lower()
-    if not (raw.get("has_dues") and raw.get("dues_rupees")) and any(w in tr for w in DEBT_WORDS):
+    debt_words = [get(lang).norm(w).lower() for w in get(lang).debt_words]
+    if not (raw.get("has_dues") and raw.get("dues_rupees")) and any(w in get(lang).norm(tr) for w in debt_words):
         # the checks above only test fields the model filled; a debt it left out is silent (HONEST_LOG 22).
         # If the words speak of a debt and no debt was filled in, ask.
         out.append(FieldCheck("dues", None, "", False, "the words mention a debt but none was filled in; ask about it"))
     return out
 
 
-def rate_check(raw: dict, transcript: str) -> list["FieldCheck"]:
+def rate_check(raw: dict, transcript: str, lang: str = "kn") -> list["FieldCheck"]:
     """The interest rate said as rupees per hundred per month must be in the words: 'two and a half rupees'
     reported as 24% a year (2 a month) is flagged. Months outstanding are checked the same way."""
     out = []
@@ -170,7 +170,7 @@ def rate_check(raw: dict, transcript: str) -> list["FieldCheck"]:
         if not span or span.strip() not in transcript:
             out.append(FieldCheck("interest_rate", pct, span, False, "span not found in transcript"))
         else:
-            nums = numbers_in(span)
+            nums = numbers_in(span, lang)
             if not any(abs(n - pct / 12) < 1e-6 or abs(n - pct) < 1e-6 for n in nums):
                 out.append(FieldCheck("interest_rate", pct, span, False,
                                       f"{pct:g}% a year is {pct / 12:g} a month; the words say {sorted(nums)}"))
@@ -198,16 +198,24 @@ class Heard:
         return [c.name for c in self.checks if not c.grounded]
 
 
-def numbers_in(text: str) -> set[float]:
-    """Numbers said in a span: digits (Latin or Kannada) and simple Kannada number words, incl. products like
-    'ಇಪ್ಪತ್ತು ಸಾವಿರ' (20 x 1000)."""
-    t = text.translate(KN_DIGITS).replace(",", "")
+def numbers_in(text: str, lang: str = "kn") -> set[float]:
+    """Numbers said in a span: digits (Latin or the language's own) and that language's number words, incl.
+    products like twenty thousand said as two words (20 x 1000), and sums of words said one after another
+    (Telugu "twenty five" said as two words is 25)."""
+    L = get(lang)
+    t = L.norm(text).translate(L.digit_table).replace(",", "")
     out = {float(x) for x in re.findall(r"\d+(?:\.\d+)?", t)}
-    found = [w for w in re.findall(r"[ಀ-೿]+", t) if w in KN_NUMBER_WORDS]
-    words = [(KN_NUMBER_WORDS[w], w in MULTIPLIERS) for w in found]
+    found = [w for w in re.findall(L.word_pattern, t) if w in L.number_words or w in L.modifiers]
     acc = 0.0
     cur = 0.0
-    for w, mult in words:
+    lift = 0.0  # a "saadhe / sawa / paune" word waiting for the number after it
+    for word in found:
+        if word in L.modifiers and word not in L.number_words:
+            lift += L.modifiers[word]
+            continue
+        w, mult = L.number_words[word], word in L.multipliers
+        if lift and not mult:
+            w, lift = w + lift, 0.0
         out.add(float(w))
         if mult:
             cur = (cur or 1) * w
@@ -218,26 +226,35 @@ def numbers_in(text: str) -> set[float]:
             cur += w
     if acc or cur:
         out.add(acc + cur)
-    # "20 ಸಾವಿರ" style: digit times a multiplier word
-    for m in re.finditer(r"(\d+(?:\.\d+)?)\s*(ಸಾವಿರ|ಲಕ್ಷ|thousand|lakh)", t):
-        mult = {"ಸಾವಿರ": 1000, "thousand": 1000, "ಲಕ್ಷ": 100000, "lakh": 100000}[m.group(2)]
-        out.add(float(m.group(1)) * mult)
+    # "20 thousand" style: digit times a multiplier word
+    mults = {**L.digit_multipliers, "thousand": 1000, "lakh": 100000}
+    alt = "|".join(re.escape(k) for k in mults)
+    for m in re.finditer(rf"(\d+(?:\.\d+)?)\s*({alt})", t):
+        out.add(float(m.group(1)) * mults[m.group(2)])
     return out
 
 
-def ground(transcript: str, name: str, value, span: str, numeric: bool) -> FieldCheck:
+def ground(transcript: str, name: str, value, span: str, numeric: bool, lang: str = "kn") -> FieldCheck:
     if value in (None, "", "unknown"):
         return FieldCheck(name, value, span, True, "not said")
     if not span or span.strip() not in transcript:
         return FieldCheck(name, value, span, False, "span not found in transcript")
     if numeric:
-        nums = numbers_in(span)
+        nums = numbers_in(span, lang)
         if not any(abs(n - float(value)) < 1e-6 for n in nums):
             return FieldCheck(name, value, span, False, f"number {value} not in span {sorted(nums)}")
     return FieldCheck(name, value, span, True, "grounded")
 
 
-STYLE = "Read this Kannada text aloud, warmly and clearly, at an unhurried pace, like a trusted village helper: "
+STYLE_TEMPLATE = ("Read this {language} text aloud, warmly and clearly, at an unhurried pace, like a trusted village "
+                  "helper: ")
+
+
+def style(lang: str = "kn") -> str:
+    return STYLE_TEMPLATE.format(language=get(lang).name_en)
+
+
+STYLE = style("kn")
 STYLED = ("gemini-2.5-flash-preview-tts",)
 
 
@@ -256,6 +273,9 @@ class Gemini:
         self.try_timeout, self.cooldown = try_timeout, cooldown
         self.tts_timeout = 40.0  # speaking a long message takes longer than hearing a short one
         self.down_until: dict[str, float] = {}
+        # set by levels/_ai.py: called once per answered request with (provider, model, usage, seconds), so the
+        # tokens of every call are counted where the cost is measured. Never raises into the call.
+        self.on_usage = None
 
     def _call(self, models: tuple[str, ...], body: dict, try_timeout: float | None = None) -> dict:
         """Try each model in order, retrying overload (429/500/503) with backoff before falling back.
@@ -272,6 +292,7 @@ class Gemini:
         errors = []
         for model in rested or models:
             for attempt in range(2 if quick else 3):
+                t0 = time.monotonic()
                 try:
                     r = self.http.post(API.format(model=model), params={"key": self.key}, json=body,
                                        **({"timeout": wait} if quick else {}))
@@ -283,7 +304,13 @@ class Gemini:
                     continue
                 if r.status_code == 200:
                     self.last_model = model
-                    return r.json()
+                    d = r.json()
+                    if self.on_usage:
+                        try:
+                            self.on_usage("gemini", model, d.get("usageMetadata") or {}, time.monotonic() - t0)
+                        except Exception:  # noqa: BLE001  counting must never break a reply
+                            pass
+                    return d
                 errors.append(f"{model} {r.status_code}: {r.text[:160]}")
                 if r.status_code not in (429, 500, 503):
                     break
@@ -300,47 +327,50 @@ class Gemini:
         d = self._call(self.models, body)
         return json.loads(d["candidates"][0]["content"]["parts"][0]["text"])
 
-    def hear_listing(self, audio: bytes, mime: str = "audio/wav") -> Heard:
-        raw = self._json(audio, mime, LISTING_PROMPT, LISTING_SCHEMA)
+    def hear_listing(self, audio: bytes, mime: str = "audio/wav", lang: str = "kn") -> Heard:
+        raw = self._json(audio, mime, listing_prompt(lang), listing_schema(lang))
         tr = raw.get("transcript", "")
         checks = [
-            ground(tr, "crop", raw.get("crop"), raw.get("crop_span", ""), False),
-            ground(tr, "quantity", raw.get("quantity"), raw.get("quantity_span", ""), True),
-            ground(tr, "ready_when", raw.get("ready_when"), raw.get("ready_span", ""), False),
+            ground(tr, "crop", raw.get("crop"), raw.get("crop_span", ""), False, lang),
+            ground(tr, "quantity", raw.get("quantity"), raw.get("quantity_span", ""), True, lang),
+            ground(tr, "ready_when", raw.get("ready_when"), raw.get("ready_span", ""), False, lang),
         ]
         if raw.get("has_dues"):
-            checks += [ground(tr, "trader_name", raw.get("trader_name"), raw.get("trader_span", ""), False),
-                       ground(tr, "dues_rupees", raw.get("dues_rupees"), raw.get("dues_span", ""), True)]
-            checks += rate_check(raw, tr)
+            checks += [ground(tr, "trader_name", raw.get("trader_name"), raw.get("trader_span", ""), False, lang),
+                       ground(tr, "dues_rupees", raw.get("dues_rupees"), raw.get("dues_span", ""), True, lang)]
+            checks += rate_check(raw, tr, lang)
         if raw.get("trader_quote_per_qtl"):
             checks.append(ground(tr, "trader_quote_per_qtl", raw.get("trader_quote_per_qtl"),
-                                 raw.get("trader_quote_span", ""), True))
+                                 raw.get("trader_quote_span", ""), True, lang))
         if raw.get("reserve_price_per_qtl"):
             checks.append(ground(tr, "reserve_price_per_qtl", raw.get("reserve_price_per_qtl"),
-                                 raw.get("reserve_span", ""), True))
-        checks += plausibility(raw)
+                                 raw.get("reserve_span", ""), True, lang))
+        checks += plausibility(raw, lang)
         return Heard(tr, raw.get("english", ""), raw, checks)
 
-    def hear_intent(self, audio: bytes, question: str, mime: str = "audio/wav") -> dict:
-        raw = self._json(audio, mime, INTENT_PROMPT.format(question=question), INTENT_SCHEMA)
+    def hear_intent(self, audio: bytes, question: str, mime: str = "audio/wav", lang: str = "kn") -> dict:
+        raw = self._json(audio, mime, intent_prompt(question, lang), INTENT_SCHEMA)
         if raw["intent"] in ("yes", "no", "choose_option", "store", "cancel") and (not raw.get("span") or raw["span"] not in raw["transcript"]):
             raw["intent"] = "unclear"  # ungrounded yes is not a yes
         return raw
 
-    def speak(self, text_kn: str) -> bytes:
-        """WAV bytes for Kannada text. Cached by hash so the demo and repeated prompts cost nothing."""
-        # "v2": audio cached before 12 Dec may have the style instruction read aloud (see STYLED below)
-        h = hashlib.sha256(f"v2|{self.tts_models[0]}|{self.voice}|{text_kn}".encode()).hexdigest()[:24]
+    def speak(self, text: str, lang: str = "kn") -> bytes:
+        """WAV bytes for text in the farmer's language. Cached by hash so the demo and repeated prompts cost nothing."""
+        get(lang)
+        # "v2": audio cached before 12 Dec may have the style instruction read aloud (see STYLED below). Kannada keeps
+        # its old key so the cache made before the language layer is still used; other languages add their code
+        tag = "v2" if lang == "kn" else f"v2|{lang}"
+        h = hashlib.sha256(f"{tag}|{self.tts_models[0]}|{self.voice}|{text}".encode()).hexdigest()[:24]
         if self.cache:
             f = self.cache / f"{h}.wav"
             if f.exists():
                 return f.read_bytes()
         def body_for(model: str) -> dict:
             # Only the model the style line was tested on gets it. Another model read the instruction itself aloud
-            # ("...at an unhurried pace, like a trusted village helper: ನಾನು ಕೇಳಿದ್ದು..."), so it is given the
+            # ("...at an unhurried pace, like a trusted village helper: <the farmer's line>"), so it is given the
             # farmer's text and nothing else.
-            text = (STYLE + text_kn) if model in STYLED else text_kn
-            return {"contents": [{"parts": [{"text": text}]}],
+            said = (style(lang) + text) if model in STYLED else text
+            return {"contents": [{"parts": [{"text": said}]}],
                     "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {
                         "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": self.voice}}}}}
 

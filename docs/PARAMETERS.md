@@ -2,6 +2,26 @@
 
 First written against commit `4b3ee80` (8 Dec 2026). The table "Changed on 9 Dec 2026" below brings it to the current code. Code is referenced by file and function; line numbers were dropped because they move. Constants are in capitals as they appear in `src/bele/constants.py` unless another file is named.
 
+## The final spec levels (16 Dec 2026): where their numbers live
+
+Every number a level added lives in that level's own `params.py`, next to its source, its date, and the word
+"assumed" when it is assumed (contract invariant 6). This file does not repeat them; the level documents list them in
+a table with the source of each.
+
+| Level | Numbers | Constants (count) | Lines marked assumed | Table with sources |
+|---|---|---|---|---|
+| L1 research | `src/bele/levels/research/params.py` | 16 | 5 | `docs/levels/RESEARCH.md`, "Parameters" |
+| L2 seller agent | `src/bele/levels/seller/params.py` | 10 | 6 | `docs/levels/SELLER.md`, "Parameters" |
+| L3 quality | `src/bele/levels/quality/params.py` | 19 | 7 | `docs/levels/QUALITY.md`, "Parameters and sources" |
+| L4 buyers | `src/bele/levels/buyers/params.py` | 25 | 14 | `docs/levels/BUYERS.md`, "Parameters" |
+| L4b escrow | `src/bele/levels/escrow/params.py` | 18 | 15 | `docs/levels/ESCROW.md`, "Parameters" (none could be cited to a published source) |
+| L5 retention | `src/bele/levels/retention/params.py` | 22 | 6 | `docs/levels/RETENTION.md`, "Parameters and sources" |
+| L6 business model | `docs/BUSINESS.md` (the repo's summary) and the project's `docs/BUSINESS_MODEL.md` | | | every rate with source and date; measured costs in `evidence/C-cost_*.json` |
+
+Counts are of upper-case names assigned at the top level of each file, and of lines containing "assumed", read on
+16 Dec 2026; they are a pointer, not a measure of quality. Engine numbers the levels read (loan to value, buyer fee,
+storable crops, moisture base) stay in `src/bele/constants.py` and the step sections below.
+
 ## Changed on 9 Dec 2026 (after the jury review)
 
 The step sections below were written on 8 Dec for the old flow. These values were added or changed on 9 Dec; where a step section disagrees with this table, this table is right. The 8 Dec text is also kept in `superseded/PARAMETERS_2026-12-08.md`.
@@ -46,6 +66,7 @@ The step sections below were written on 8 Dec for the old flow. These values wer
 | Inline numbers in the agent | 2 (radius doubling, step cap) | `agent/orchestrator.py` |
 | Simulated world (buyers, trader, lender) | 13 buyers × 6 fields + 8 behaviour numbers; illustrative prices for 5 crops | `adapters/simulated.py`, `wiring.py` |
 | Voice client | 6 | `voice/gemini.py` |
+| Buyer market screens and acres (added 16 Dec 2026, not in the total above) | 5 named + 11 yard coordinates | `constants.py`, `market.py` |
 
 Honest summary: **29 named product constants plus a 6-row crop table** decide every rupee. None is dead (the two unused ones, `FORECAST_HORIZON_DAYS` and `INTERVAL_ALPHA`, were removed). The trader's simulated quote and the lender's rate, which sat inline, now read from `constants.py`; two loop-shaping numbers stay inline and are listed below.
 
@@ -106,7 +127,7 @@ Honest summary: **29 named product constants plus a 6-row crop table** decide ev
 | BID_PRICE_BAND | a bid outside `0.6 × to 1.5 ×` the reference price is refused (API) | 0.6 to 1.5 | **ours**: wide enough for grade differences, narrow enough to stop a ₹99,999 bid |
 | BUYER_KINDS | trader, fpo, processor, bulk | 4 | **ours** |
 | One live bid per buyer per lot | a newer bid replaces the older one (case fold) | 1 | **ours** |
-| FARM_TO_LOCAL_MANDI_KM | `farm_to_mandi = 15 + road_km(home, target)` (`geo.py`) | 15 km | **assumed**: farmer lives 10 to 20 km from his mandi |
+| FARM_TO_LOCAL_MANDI_KM | `farm_to_mandi = 15 + road_km(home, target)` (`geo.py`); the same leg is the harvest machine's distance to the farm, `farm_to_mandi_km(home mandi, machine base mandi)`, so a machine at the lot's own mandi is 15 km, not 0 (`api/machines.py`, the farmer's list, the owner's bookings and the ordering) | 15 km | **assumed**: farmer lives 10 to 20 km from his mandi |
 
 **How it helps:** enough buyers to make a market, fast enough for a cash-hungry farmer.
 
@@ -202,7 +223,30 @@ Dues above the loan are carried: said aloud at the loan, and paid from the later
 | PAYMENT_CHASE_HOURS | payment checked at pickup, then at 2, 24 and 48 h after pickup; a reminder each time it is missing; then the Cafe (`_on_settling`) | (2, 24, 48) | **ours** (S16) |
 | PICKUP_LEAD_HOURS | the truck collects at the next loading slot, so later lots to the same mandi can join; joined lots are re-split by weight (`_book_truck`) | 6 h | **ours**: one loading slot per morning or afternoon |
 | Pooling | first-fit-decreasing per (village cluster, destination), cost split by weight (`domain/pooling.py`) | uses TRUCK_CAPACITY_QTL | **ours** |
+| TRANSPORT_JOB_BLOCK_HOURS | a registered transporter's accepted job blocks his truck for `[pickup_at, pickup_at + 4 h)`; accepting a job whose block overlaps one he holds is refused (`domain/schedule.py`). One fixed block per job, not a travel-time estimate; overlap check only (added 16 Dec 2026) | 4 h | **assumed** |
+| HARVEST_DAY_START_HOUR | a harvest machine booked for a day starts its fixed block at this hour (`api/machines.py`, `day_block`) | 07:00 | **assumed** (added 16 Dec 2026) |
+| HARVEST_JOB_BLOCK_HOURS | an accepted harvest booking blocks the machine for `[date 07:00, + 10 h)`, one block per booking day; the owner cannot accept a booking that overlaps one he has accepted, and a request for a day he has accepted is refused (`domain/schedule.py`, the transporter's check). Not a work-time estimate; overlap check only. The hire shown is the owner's posted rate x acres, an estimate, paid to him outside the settlement slip (added 16 Dec 2026) | 10 h | **assumed** |
+| Transporter radius | a job is on a registered transporter's board when every lot's home mandi is within this road distance of his base mandi, and the load fits his capacity (`api/transport.py`) | INVITE_RADIUS_KM, 60 km | **ours**: the same ring buyers are invited from |
 | run() step cap | at most 50 moves per call (`agent/orchestrator.py`) | 50 | **ours**, a loop guard |
+
+### Step 8b. Where he can sell, and lots near a buyer (added 16 Dec 2026)
+
+Read-only buyer screens (`api/market.py`, `market.py`). Every figure below is an estimate and is labelled `estimate: true` in the JSON.
+
+| Value | Formula | Number | Provenance |
+|---|---|---|---|
+| LOT_ACRES_MAX | acres on a listing, typed only (never heard from the voice note): above 0, at most this | 500 | **ours** |
+| Distance to a buyer or a yard | `FARM_TO_LOCAL_MANDI_KM + great-circle(home mandi, yard town centre) x ROAD_FACTOR`, rounded to 0.1 km; for a cluster yard this is `geo.farm_to_mandi_km`, the distance a bid is ranked on | 15 km + 1.3 x | **assumed** (both already in `geo.py`) |
+| Freight per quintal | `domain/ranking.transport_per_qtl(distance, lot quantity)` for the distance as shown, rounded to the paisa | TRUCK_* above | **assumed**, the same truck model the ranking uses |
+| Where-to-sell basis | `pickup_by_buyer=true` or no truck parameter: `farm_gate_own_vehicle`, the distance and freight above (farm to yard). `pickup_by_buyer=false`: `delivered_at_<mandi>`, his price is at his delivery mandi (default his registered mandi), freight 0 there, and to any other yard `transport_per_qtl(great-circle(delivery mandi, yard) x ROAD_FACTOR, lot quantity)`, no farm leg (the farm leg of a delivered bid is paid out of the sale) | | arithmetic on the values above |
+| Net at market | `modal_price_per_qtl - freight_per_qtl`, rounded to the paisa | | arithmetic |
+| Estimated margin | per quintal `net_at_market - his price` (paisa); for the lot `round(margin per quintal x lot quintals)` (whole rupees). Before Bele's buyer fee, loading and any yard charges (a Karnataka yard's commission is paid by the yard's buyer) | | arithmetic |
+| Market price | the yard's arrivals-weighted weekly modal price, its last week in the Agmarknet data (`forecast/data.market_series`, the same figure the simulated buyers anchor on), committed in `data/market_snapshot_maize.json` by `scripts/build_market_snapshot.py`. Snapshot week: week of 25 Jun 2017. No snapshot for a crop means no markets: an illustrative price is never shown here | real | **real data** |
+| MARKET_WINDOW_DAYS | a yard is kept only if it reported a price within this many days of the data's last date (22 Jun 2017) | 28 | **ours** |
+| MARKET_BIG_YARDS_TOP | besides the 7 cluster yards and 8 named yards (Bangalore, Hubli, Gadag, Haveri, Ranebennur, Chitradurga, Bellary, Mysore), the snapshot takes this many non-cluster Karnataka yards with the most arrivals in the last 52 weeks (computed: Ranebennur, Hanagal, Haveri, Hirekerur, Kottur) | 5 | **ours** |
+| MARKET_ARRIVALS_DAYS | window for the arrivals sum | 364 | **ours** |
+| MARKET_BIG_MIN_ARRIVALS_T | a yard is `big` when its maize arrivals in the last 52 weeks of the data reach this. Bangalore (10,630 t) is not big by this rule | 20,000 t | **ours** |
+| Yard coordinates | town centres from each town's English Wikipedia page-top coordinates (read 16 Dec 2026), rounded to 3 decimals; never a yard address (`market.YARD_COORDS`) | 11 towns | **public** |
 
 ### Step 9. Forecast (Chronos-2 and calibration)
 

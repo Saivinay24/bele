@@ -1,0 +1,169 @@
+{
+ "source": "https://github.com/Gramhal-Foundation/bolbhav-data",
+ "licence": "CC0-1.0",
+ "read": "2026-12-16",
+ "files": {
+  "Agmark Mandis and locations.csv": "0474bad655f81cd1ef6f56fb8e456ec4d81c011943cface2f10bee482ead2075",
+  "District Neighbour Map India.csv": "7a104f48fa797c84b0e43a74854c940446adcc2625607d3595eca28816314082"
+ },
+ "note": "extract only: the rows for the 18 research yards and the district neighbour rows for their districts, as published",
+ "mandis": {
+  "Davangere": {
+   "district": "Davangere",
+   "district_id": "824",
+   "state": "Karnataka"
+  },
+  "Harihara": {
+   "district": "Davangere",
+   "district_id": "824",
+   "state": "Karnataka"
+  },
+  "Honnali": {
+   "district": "Davangere",
+   "district_id": "824",
+   "state": "Karnataka"
+  },
+  "Shimoga": {
+   "district": "Shimoga",
+   "district_id": "817",
+   "state": "Karnataka"
+  },
+  "Shikaripura": {
+   "district": "Shimoga",
+   "district_id": "817",
+   "state": "Karnataka"
+  },
+  "H.B. Halli": {
+   "district": "Bellary",
+   "district_id": "803",
+   "state": "Karnataka"
+  },
+  "Harappana Halli": {
+   "district": "Davangere",
+   "district_id": "824",
+   "state": "Karnataka"
+  },
+  "Bangalore": {
+   "district": "Bangalore",
+   "district_id": "801",
+   "state": "Karnataka"
+  },
+  "Hubli (Amaragol)": {
+   "district": "Dharwad",
+   "district_id": "0809",
+   "state": "Karnataka"
+  },
+  "Gadag": {
+   "district": "Gadag",
+   "district_id": "0825",
+   "state": "Karnataka"
+  },
+  "Haveri": {
+   "district": "Haveri",
+   "district_id": "0826",
+   "state": "Karnataka"
+  },
+  "Ranebennur": {
+   "district": "Haveri",
+   "district_id": "0826",
+   "state": "Karnataka"
+  },
+  "Chitradurga": {
+   "district": "Chitradurga",
+   "district_id": "0807",
+   "state": "Karnataka"
+  },
+  "Bellary": {
+   "district": "Bellary",
+   "district_id": "803",
+   "state": "Karnataka"
+  },
+  "Mysore (Bandipalya)": {
+   "district": "Mysore",
+   "district_id": "815",
+   "state": "Karnataka"
+  },
+  "Hanagal": {
+   "district": "Haveri",
+   "district_id": "0826",
+   "state": "Karnataka"
+  },
+  "Hirekerur": {
+   "district": "Haveri",
+   "district_id": "0826",
+   "state": "Karnataka"
+  },
+  "Kottur": {
+   "district": "Bellary",
+   "district_id": "803",
+   "state": "Karnataka"
+  }
+ },
+ "district_neighbours": {
+  "Ballari": [
+   "Raichur",
+   "Koppal",
+   "Vijayanagara"
+  ],
+  "Bengaluru": [
+   "Bangalore Rural",
+   "Ramanagara"
+  ],
+  "Chitradurga": [
+   "Chikkamagaluru",
+   "Davanagere",
+   "Vijayanagara",
+   "Tumakuru"
+  ],
+  "Davanagere": [
+   "Chikkamagaluru",
+   "Haveri",
+   "Chitradurga",
+   "Shivamogga",
+   "Vijayanagara"
+  ],
+  "Dharwad": [
+   "Belagavi",
+   "Haveri",
+   "Gadag",
+   "Uttara Kannada"
+  ],
+  "Gadag": [
+   "Bagalkot",
+   "Belagavi",
+   "Dharwad",
+   "Haveri",
+   "Koppal",
+   "Vijayanagara"
+  ],
+  "Haveri": [
+   "Davanagere",
+   "Gadag",
+   "Dharwad",
+   "Shivamogga",
+   "Uttara Kannada",
+   "Vijayanagara"
+  ],
+  "Mysuru": [
+   "Chamarajanagar",
+   "Kodagu",
+   "Mandya",
+   "Hassan"
+  ],
+  "Shivamogga": [
+   "Chikkamagaluru",
+   "Davanagere",
+   "Haveri",
+   "Uttara Kannada",
+   "Udupi"
+  ],
+  "Vijayanagara": [
+   "Ballari",
+   "Davanagere",
+   "Gadag",
+   "Haveri",
+   "Koppal",
+   "Chitradurga"
+  ]
+ }
+}

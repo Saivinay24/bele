@@ -8,8 +8,8 @@ from __future__ import annotations
 import json
 from datetime import datetime
 
-from sqlalchemy import (Boolean, Column, DateTime, Integer, MetaData, String, Table, Text, UniqueConstraint,
-                        create_engine, select)
+from sqlalchemy import (Boolean, Column, DateTime, Float, Integer, MetaData, String, Table, Text, UniqueConstraint,
+                        create_engine, inspect, select, text)
 from sqlalchemy.engine import Engine
 
 from bele.agent.case import Event
@@ -96,6 +96,21 @@ buyers = Table(
     Column("mandi", String, nullable=False),
     Column("registered_by", String, nullable=False),
     Column("created_at", DateTime, nullable=False),
+    # what he buys, as a JSON list; NULL on buyers registered before the demand view (the kind's default applies)
+    Column("crops", Text, nullable=True),
+)
+
+needs = Table(
+    # a buyer's standing need for one crop in one week. There is no price column, on purpose: a need is a count the
+    # farmer hears before he lists, not a bid. Prices only ever arrive sealed, in a bid round
+    "needs", meta,
+    Column("id", Integer, primary_key=True, autoincrement=True),
+    Column("buyer_id", String, nullable=False, index=True),
+    Column("crop", String, nullable=False),
+    Column("quantity_qtl", Float, nullable=False),
+    Column("week_start", String, nullable=False, index=True),  # the Monday of the week, ISO date
+    Column("created_at", DateTime, nullable=False),
+    Column("open", Boolean, nullable=False, default=True),
 )
 
 
@@ -105,6 +120,8 @@ farmers = Table(
     Column("name", String, nullable=False),  # the name on the bank account money is paid to; read back on the slip
     Column("phone_last4", String, nullable=False),
     Column("created_at", DateTime, nullable=False),
+    # the language he chose: every case he lists is read, written and heard in it unless he picks another
+    Column("lang", String, nullable=False, server_default="kn"),
 )
 
 otps = Table(
@@ -128,6 +145,27 @@ claims = Table(
 )
 
 
+transporters = Table(
+    # a transporter the Cafe has onboarded: base mandi and vehicle. Like a buyer, he acts with his own signed key
+    "transporters", meta,
+    Column("transporter_id", String, primary_key=True),
+    Column("name", String, nullable=False),
+    Column("mandi", String, nullable=False),
+    Column("vehicle", String, nullable=False),
+    Column("capacity_qtl", Float, nullable=False),
+    Column("registered_by", String, nullable=False),
+    Column("created_at", DateTime, nullable=False),
+)
+
+transporter_declines = Table(
+    # an open job a transporter said no to: hidden from his board only. It never touches a case file
+    "transporter_declines", meta,
+    Column("transporter_id", String, primary_key=True),
+    Column("job_id", String, primary_key=True),
+    Column("at", DateTime, nullable=False),
+)
+
+
 class ServerStore:
     """Small server-side records next to the case events: settings (the signing secret, the demo clock offset)
     and the buyers the Cafe has onboarded. Same database as the cases, so a restart keeps all of it."""
@@ -135,6 +173,7 @@ class ServerStore:
     def __init__(self, engine: Engine) -> None:
         self.engine = engine
         meta.create_all(engine)
+        migrate(engine)
 
     def get(self, key: str) -> str | None:
         with self.engine.connect() as c:
@@ -147,15 +186,44 @@ class ServerStore:
             else:
                 c.execute(settings.insert().values(key=key, value=value))
 
-    def add_buyer(self, buyer_id: str, name: str, kind: str, mandi: str, by: str, at: datetime) -> None:
+    def add_buyer(self, buyer_id: str, name: str, kind: str, mandi: str, by: str, at: datetime,
+                  crops: list[str] | None = None) -> None:
         with self.engine.begin() as c:
             c.execute(buyers.insert().values(buyer_id=buyer_id, name=name, kind=kind, mandi=mandi, registered_by=by,
-                                             created_at=at))
+                                             created_at=at, crops=json.dumps(crops) if crops is not None else None))
 
     def buyer(self, buyer_id: str) -> dict | None:
         with self.engine.connect() as c:
             r = c.execute(select(buyers).where(buyers.c.buyer_id == buyer_id)).first()
-        return dict(r._mapping) if r else None
+        return _buyer_row(r)
+
+    # ---- a buyer's standing needs: crop, quintals, week. Never a price
+    def add_need(self, buyer_id: str, crop: str, quantity_qtl: float, week_start: str, at: datetime) -> int:
+        with self.engine.begin() as c:
+            return int(c.execute(needs.insert().values(buyer_id=buyer_id, crop=crop, quantity_qtl=quantity_qtl,
+                                                       week_start=week_start, created_at=at, open=True))
+                       .inserted_primary_key[0])
+
+    def needs_of(self, buyer_id: str) -> list[dict]:
+        with self.engine.connect() as c:
+            rows = c.execute(select(needs).where(needs.c.buyer_id == buyer_id, needs.c.open.is_(True))
+                             .order_by(needs.c.week_start, needs.c.id)).all()
+        return [dict(r._mapping) for r in rows]
+
+    def close_need(self, buyer_id: str, need_id: int) -> bool:
+        """Close one of HIS needs. False if there is no open need with that id that is his."""
+        with self.engine.begin() as c:
+            return c.execute(needs.update().where(needs.c.id == need_id, needs.c.buyer_id == buyer_id,
+                                                  needs.c.open.is_(True)).values(open=False)).rowcount == 1
+
+    def open_needs(self, week_start: str) -> list[dict]:
+        """Every open need for one week, with the posting buyer's kind and mandi (for the radius)."""
+        with self.engine.connect() as c:
+            rows = c.execute(select(needs.c.buyer_id, needs.c.crop, needs.c.quantity_qtl, needs.c.week_start,
+                                    buyers.c.kind, buyers.c.mandi)
+                             .join(buyers, buyers.c.buyer_id == needs.c.buyer_id)
+                             .where(needs.c.week_start == week_start, needs.c.open.is_(True))).all()
+        return [dict(r._mapping) for r in rows]
 
     # ---- farmers: a number proved by a one-time code, and the name money is paid to
     def farmer(self, farmer_id: str) -> dict | None:
@@ -163,12 +231,18 @@ class ServerStore:
             r = c.execute(select(farmers).where(farmers.c.farmer_id == farmer_id)).first()
         return dict(r._mapping) if r else None
 
-    def save_farmer(self, farmer_id: str, name: str, last4: str, at: datetime) -> None:
+    def save_farmer(self, farmer_id: str, name: str, last4: str, at: datetime, lang: str | None = None) -> None:
         with self.engine.begin() as c:
             if c.execute(select(farmers.c.farmer_id).where(farmers.c.farmer_id == farmer_id)).first():
-                c.execute(farmers.update().where(farmers.c.farmer_id == farmer_id).values(name=name))
+                c.execute(farmers.update().where(farmers.c.farmer_id == farmer_id)
+                          .values(name=name, **({"lang": lang} if lang else {})))
             else:
-                c.execute(farmers.insert().values(farmer_id=farmer_id, name=name, phone_last4=last4, created_at=at))
+                c.execute(farmers.insert().values(farmer_id=farmer_id, name=name, phone_last4=last4, created_at=at,
+                                                  lang=lang or "kn"))
+
+    def set_farmer_lang(self, farmer_id: str, lang: str) -> None:
+        with self.engine.begin() as c:
+            c.execute(farmers.update().where(farmers.c.farmer_id == farmer_id).values(lang=lang))
 
     def put_otp(self, farmer_id: str, code_hash: str, expires_at: datetime) -> None:
         with self.engine.begin() as c:
@@ -201,7 +275,58 @@ class ServerStore:
                           .order_by(claims.c.id.desc())).first()
         return dict(r._mapping) if r else None
 
+    # ---- transporters onboarded by the Cafe, and the open jobs each has declined
+    def add_transporter(self, transporter_id: str, name: str, mandi: str, vehicle: str, capacity_qtl: float, by: str,
+                        at: datetime) -> None:
+        with self.engine.begin() as c:
+            c.execute(transporters.insert().values(transporter_id=transporter_id, name=name, mandi=mandi, vehicle=vehicle,
+                                                   capacity_qtl=capacity_qtl, registered_by=by, created_at=at))
+
+    def transporter(self, transporter_id: str) -> dict | None:
+        with self.engine.connect() as c:
+            r = c.execute(select(transporters).where(transporters.c.transporter_id == transporter_id)).first()
+        return dict(r._mapping) if r else None
+
+    def transporter_by_name(self, name: str) -> dict | None:
+        with self.engine.connect() as c:
+            r = c.execute(select(transporters).where(transporters.c.name == name)).first()
+        return dict(r._mapping) if r else None
+
+    def decline(self, transporter_id: str, job_id: str, at: datetime) -> None:
+        with self.engine.begin() as c:
+            if not c.execute(select(transporter_declines.c.job_id).where(
+                    transporter_declines.c.transporter_id == transporter_id,
+                    transporter_declines.c.job_id == job_id)).first():
+                c.execute(transporter_declines.insert().values(transporter_id=transporter_id, job_id=job_id, at=at))
+
+    def declined(self, transporter_id: str) -> set[str]:
+        with self.engine.connect() as c:
+            return {r[0] for r in c.execute(select(transporter_declines.c.job_id)
+                                            .where(transporter_declines.c.transporter_id == transporter_id))}
+
     def buyer_by_name(self, name: str) -> dict | None:
         with self.engine.connect() as c:
             r = c.execute(select(buyers).where(buyers.c.name == name)).first()
-        return dict(r._mapping) if r else None
+        return _buyer_row(r)
+
+
+def _buyer_row(r) -> dict | None:
+    if r is None:
+        return None
+    d = dict(r._mapping)
+    d["crops"] = json.loads(d["crops"]) if d.get("crops") else None
+    return d
+
+
+def migrate(engine: Engine) -> None:
+    """Columns added after a database was made. `create_all` makes missing tables but never changes one that
+    exists, and the local bele.sqlite3 and the live VM database both predate the farmer's language. Adding a
+    column with a default keeps every existing row (they are Kannada, the only language there was)."""
+    cols = {c["name"] for c in inspect(engine).get_columns("farmers")}
+    if "lang" not in cols:
+        with engine.begin() as c:
+            c.execute(text("ALTER TABLE farmers ADD COLUMN lang VARCHAR NOT NULL DEFAULT 'kn'"))
+    # what a buyer buys (the demand view): NULL on older rows, where the kind's default applies
+    if "crops" not in {c["name"] for c in inspect(engine).get_columns("buyers")}:
+        with engine.begin() as c:
+            c.execute(text("ALTER TABLE buyers ADD COLUMN crops TEXT"))

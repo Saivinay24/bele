@@ -1,0 +1,341 @@
+{
+  "protocol": "H-quality: attack the L3 quality inspection over HTTP and record whether each attack was held.\n\nEach probe runs against a real app (FastAPI TestClient, its own SQLite file and photo folder in a temporary\ndirectory, demo mode, fixed forecast ranges, voice off, no key). The live model path is driven by a fake model behind\nthe one AI door, so no key and no network are needed. A probe is HELD when the server answers as the rule says\n(status, and where it matters the decision) AND, for the privacy probes, no canary appears in the response.\n\n    uv run python eval/attacks_quality.py [--tmp DIR]\n\nWrites evidence/H-quality_<stamp>.json and prints held/total.",
+  "probes": 57,
+  "held": 57,
+  "failed": 0,
+  "detail": [
+    {
+      "name": "start by no key",
+      "attack": "someone else starts the farmer's inspection",
+      "held": true,
+      "status": 401
+    },
+    {
+      "name": "start by buyer",
+      "attack": "someone else starts the farmer's inspection",
+      "held": true,
+      "status": 403
+    },
+    {
+      "name": "start by transporter",
+      "attack": "someone else starts the farmer's inspection",
+      "held": true,
+      "status": 403
+    },
+    {
+      "name": "start by operator",
+      "attack": "someone else starts the farmer's inspection",
+      "held": true,
+      "status": 403
+    },
+    {
+      "name": "start by demo",
+      "attack": "someone else starts the farmer's inspection",
+      "held": true,
+      "status": 403
+    },
+    {
+      "name": "start by another farmer",
+      "attack": "someone else starts the farmer's inspection",
+      "held": true,
+      "status": 403
+    },
+    {
+      "name": "farmer names his own bags",
+      "attack": "send bags=[1,2,3] with start",
+      "held": true
+    },
+    {
+      "name": "restart to redraw the bags",
+      "attack": "start again hoping for other bags",
+      "held": true
+    },
+    {
+      "name": "change the bag count after the draw",
+      "attack": "start again with bags_total 5",
+      "held": true,
+      "status": 409
+    },
+    {
+      "name": "photo of a bag the server did not pick",
+      "attack": "kind bag_9999",
+      "held": true,
+      "status": 422
+    },
+    {
+      "name": "wrong nonce",
+      "attack": "photo upload breaking a capture rule",
+      "held": true,
+      "status": 403
+    },
+    {
+      "name": "old nonce after a restart",
+      "attack": "photo upload breaking a capture rule",
+      "held": true,
+      "status": 403
+    },
+    {
+      "name": "another lot's nonce",
+      "attack": "photo upload breaking a capture rule",
+      "held": true,
+      "status": 403
+    },
+    {
+      "name": "no location",
+      "attack": "photo upload breaking a capture rule",
+      "held": true,
+      "status": 422
+    },
+    {
+      "name": "latitude 123",
+      "attack": "photo upload breaking a capture rule",
+      "held": true,
+      "status": 422
+    },
+    {
+      "name": "location accuracy 5 km",
+      "attack": "photo upload breaking a capture rule",
+      "held": true,
+      "status": 422
+    },
+    {
+      "name": "unknown kind",
+      "attack": "photo upload breaking a capture rule",
+      "held": true,
+      "status": 422
+    },
+    {
+      "name": "a PDF as the photo",
+      "attack": "photo upload breaking a capture rule",
+      "held": true,
+      "status": 422
+    },
+    {
+      "name": "a 7 MB upload",
+      "attack": "photo upload breaking a capture rule",
+      "held": true,
+      "status": 413
+    },
+    {
+      "name": "a decompression bomb",
+      "attack": "photo upload breaking a capture rule",
+      "held": true,
+      "status": 422
+    },
+    {
+      "name": "stored photo is downscaled and hashed",
+      "attack": "upload a 1600 px photo",
+      "held": true,
+      "bytes": 4895
+    },
+    {
+      "name": "photo flood fills the disk",
+      "attack": "13 uploads on one lot",
+      "held": true
+    },
+    {
+      "name": "expired nonce (gallery photo later)",
+      "attack": "upload after the nonce window",
+      "held": true,
+      "status": 403
+    },
+    {
+      "name": "no key and no typed reading",
+      "attack": "assess with nothing to read",
+      "held": true,
+      "status": 422
+    },
+    {
+      "name": "model slips in a price, a winner and its own grade",
+      "attack": "fake model reply with extra fields",
+      "held": true
+    },
+    {
+      "name": "grade carries the label",
+      "attack": "read the grade",
+      "held": true
+    },
+    {
+      "name": "model and meter 4.9 points apart",
+      "attack": "a meter photo that disagrees with the typed reading",
+      "held": true
+    },
+    {
+      "name": "seal while the readings are in review",
+      "attack": "seal anyway",
+      "held": true,
+      "status": 409
+    },
+    {
+      "name": "model gives a negative percentage",
+      "attack": "invalid model numbers",
+      "held": true
+    },
+    {
+      "name": "no quality call writes the case file",
+      "attack": "compare the case events",
+      "held": true
+    },
+    {
+      "name": "rescan by a transporter not on the lot",
+      "attack": "the standby holds the truck",
+      "held": true,
+      "status": 404
+    },
+    {
+      "name": "rescan by a buyer the farmer did not choose",
+      "attack": "scan a seal that is not yours",
+      "held": true,
+      "status": 404
+    },
+    {
+      "name": "rescan by another transporter",
+      "attack": "scan a seal that is not yours",
+      "held": true,
+      "status": 404
+    },
+    {
+      "name": "rescan by an unregistered buyer key",
+      "attack": "scan a seal that is not yours",
+      "held": true,
+      "status": 404
+    },
+    {
+      "name": "rescan by the farmer",
+      "attack": "scan a seal that is not yours",
+      "held": true,
+      "status": 403
+    },
+    {
+      "name": "rescan by the Cafe",
+      "attack": "scan a seal that is not yours",
+      "held": true,
+      "status": 403
+    },
+    {
+      "name": "rescan by no key",
+      "attack": "scan a seal that is not yours",
+      "held": true,
+      "status": 401
+    },
+    {
+      "name": "tampered moisture on the seal",
+      "attack": "edit the QR text",
+      "held": true
+    },
+    {
+      "name": "forged signature",
+      "attack": "replace the HMAC",
+      "held": true
+    },
+    {
+      "name": "garbage QR",
+      "attack": "not JSON",
+      "held": true,
+      "status": 400
+    },
+    {
+      "name": "the band decides match, within band, dispute",
+      "attack": "rescans at 0.1, 0.9, 2.5 points",
+      "held": true,
+      "results": [
+        "match",
+        "within_band",
+        "dispute"
+      ]
+    },
+    {
+      "name": "a dispute changes no slip, price or bid",
+      "attack": "read the case after a dispute",
+      "held": true
+    },
+    {
+      "name": "seal twice",
+      "attack": "a second seal to swap the sample",
+      "held": true,
+      "status": 409
+    },
+    {
+      "name": "buyer summary: no photo, location, name, village",
+      "attack": "read the summary as a buyer",
+      "held": true
+    },
+    {
+      "name": "summary of a lot never shared with buyers",
+      "attack": "guess the public id",
+      "held": true,
+      "status": 404
+    },
+    {
+      "name": "buyer summary read by transporter",
+      "attack": "wrong role",
+      "held": true,
+      "status": 403
+    },
+    {
+      "name": "buyer summary read by farmer",
+      "attack": "wrong role",
+      "held": true,
+      "status": 403
+    },
+    {
+      "name": "buyer summary read by Cafe",
+      "attack": "wrong role",
+      "held": true,
+      "status": 403
+    },
+    {
+      "name": "buyer summary read by no key",
+      "attack": "wrong role",
+      "held": true,
+      "status": 401
+    },
+    {
+      "name": "Cafe review rows: no price, no debt",
+      "attack": "read the queue",
+      "held": true
+    },
+    {
+      "name": "review queue read by buyer",
+      "attack": "wrong role",
+      "held": true,
+      "status": 403
+    },
+    {
+      "name": "review resolved by buyer",
+      "attack": "wrong role",
+      "held": true,
+      "status": 403
+    },
+    {
+      "name": "review queue read by transporter",
+      "attack": "wrong role",
+      "held": true,
+      "status": 403
+    },
+    {
+      "name": "review resolved by transporter",
+      "attack": "wrong role",
+      "held": true,
+      "status": 403
+    },
+    {
+      "name": "review queue read by farmer",
+      "attack": "wrong role",
+      "held": true,
+      "status": 403
+    },
+    {
+      "name": "review resolved by farmer",
+      "attack": "wrong role",
+      "held": true,
+      "status": 403
+    },
+    {
+      "name": "a farmer reads another lot's inspection",
+      "attack": "his key on another case",
+      "held": true,
+      "status": 403
+    }
+  ]
+}

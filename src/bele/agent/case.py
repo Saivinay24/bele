@@ -10,6 +10,8 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
+from bele.constants import LOT_ACRES_MAX
+
 
 class State(StrEnum):
     DRAFT = "draft"  # lot heard, waiting for the farmer to confirm and consent
@@ -31,6 +33,12 @@ class State(StrEnum):
 
 TERMINAL = {State.PAID, State.STOPPED}
 
+# harvest machine bookings on the case file: folded into `harvest` and nothing else
+HARVEST_FIELDS = ("booking_id", "date", "starts_at", "ends_at", "machine", "acres", "rate_rupees_per_acre",
+                  "est_hire_rupees", "booked_by", "paid_by")
+HARVEST_STATUS = {"harvest_accepted": "accepted", "harvest_declined": "declined", "harvest_cancelled": "cancelled",
+                  "harvest_done": "done"}
+
 
 class Lot(BaseModel):
     crop: str
@@ -44,6 +52,9 @@ class Lot(BaseModel):
     trader_quote_per_qtl: float | None = Field(default=None, gt=0, le=100000)
     """What his lender quoted him for this crop, if he said. Never shown to buyers. Logged beside the best bid:
     this is the only place the size of the tied-sale gap gets measured, one lot at a time."""
+    acres: float | None = Field(default=None, gt=0, le=LOT_ACRES_MAX, exclude_if=lambda x: x is None)
+    """Acres the crop stands on, typed on the listing form or at the Cafe. Never heard from the voice note. Left out
+    of the dump when not given, so a lot listed without acres writes the same case file it did before acres existed."""
 
 
 class DuesIn(BaseModel):
@@ -57,6 +68,14 @@ class DuesIn(BaseModel):
     interest is computed by Bele."""
     disputed_rupees: float = 0.0  # what the lender says is owed beyond the figure being paid; told, never paid
     source: str = "farmer"  # "farmer" said it, or "trader_claim" lodged at the Cafe and put to the farmer
+
+
+def line_payload(lang: str, text: str, en: str, **extra: Any) -> dict[str, Any]:
+    """A spoken or written line on the case file. `text` is in the farmer's language and `lang` names it. The
+    Kannada line is also kept under "kn", the key case files used before other languages existed; no other
+    language is ever written under "kn"."""
+    head = {"kn": text} if lang == "kn" else {}
+    return {**head, "en": en, "text": text, "lang": lang, **extra}
 
 
 class Event(BaseModel):
@@ -105,9 +124,12 @@ class CaseView(BaseModel):
     payment_chases: int = 0
     picked_up_at: datetime | None = None
     plan: list[str] = Field(default_factory=list)
-    last_message_kn: str | None = None
+    lang: str = "kn"  # the farmer's language for this case; case files from before the language layer are Kannada
+    last_message: str | None = None  # the last line said, in the case's language
+    last_message_kn: str | None = None  # the same, kept only when that language is Kannada
     last_message_en: str | None = None
     stop_reason: str | None = None
+    harvest: dict[str, Any] | None = None  # the latest harvest machine booking on this lot; never moves the state
     events: list[Event] = Field(default_factory=list)
 
 
@@ -123,6 +145,7 @@ def fold(case_id: str, farmer_id: str, events: list[Event]) -> CaseView:
                 v.dues = DuesIn(**d["dues"])
             v.assisted_by = d.get("assisted_by")
             v.payee_name = d.get("payee_name")
+            v.lang = d.get("lang") or "kn"
         elif t == "lot_corrected":
             v.lot = Lot(**d["lot"])
         elif t == "approval":
@@ -193,6 +216,11 @@ def fold(case_id: str, farmer_id: str, events: list[Event]) -> CaseView:
         elif t == "truck_shared":
             # a neighbour's lot joined the same truck before pickup: the trip cost is split again by weight
             v.truck = {**(v.truck or {}), "transport_paise": d["transport_paise"], "shared_with": d["shared_with"]}
+        elif t == "truck_accepted":
+            # a registered transporter took this booking: the truck is now his (the standby keeps every other one)
+            if v.truck and v.truck.get("booking_id") == d["booking_id"]:
+                v.truck = {**v.truck, "transporter_id": d["transporter_id"], "transporter_name": d["transporter_name"],
+                           "vehicle": d["vehicle"]}
         elif t == "truck_cancelled":
             v.truck = None
         elif t == "picked_up":
@@ -232,10 +260,18 @@ def fold(case_id: str, farmer_id: str, events: list[Event]) -> CaseView:
         elif t == "plan":
             v.plan = d["steps"]
         elif t == "said":
+            v.last_message = d.get("text", d.get("kn"))
             v.last_message_kn = d.get("kn")
             v.last_message_en = d.get("en")
         elif t == "stopped":
             v.state = State.STOPPED
             v.stop_reason = d["reason"]
+        elif t == "harvest_requested":
+            # a harvest machine asked for this lot (api/machines.py). Only `harvest` changes: never the state, the
+            # plan, the pending question or any money; the hire is paid to the owner outside the slip
+            v.harvest = {k: d.get(k) for k in HARVEST_FIELDS} | {"status": "requested"}
+        elif t in HARVEST_STATUS:
+            if v.harvest and v.harvest.get("booking_id") == d.get("booking_id"):
+                v.harvest = {**v.harvest, "status": HARVEST_STATUS[t]}
     v.events = events
     return v

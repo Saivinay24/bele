@@ -1,0 +1,15 @@
+{
+ "what": "PARTIAL, NOT A RESULT: eval/load_bid_round.py --lots 200 --buyers 20 --readers 4 was stopped by hand at 17:02 on 16 Dec 2026 because free disk on the machine fell to 4.2 GB (the run's own folder was 3.3 MB; the space was used elsewhere on the machine). The script wrote no evidence file of its own and its correctness checks C1 to C4 never ran.",
+ "source": "counts read from the server's own log (uvicorn access lines) after the stop; times from three manual reads of that log",
+ "lots_listed": 201,
+ "requests_logged": 3001,
+ "status_codes": {"200": 3001},
+ "errors": 0,
+ "bids_answered_200": 1628,
+ "reads_nearby_and_where_to_sell": 545,
+ "bids_planned": "20 buyers x 200 lots, plus a replacing bid on a fifth: about 4,800",
+ "bid_rate_observed": {"from": "16:58:32", "to": "17:02:07", "bids": 658, "seconds": 215, "bids_per_second": 3.1,
+                       "note": "coarse: from manual reads of the log, while other servers of the team ran on the same laptop"},
+ "machine": "MacBook Air M4 16GB, one uvicorn process, one worker, SQLite, clients on the same machine; other processes running",
+ "not_measured": ["latency percentiles", "the close and rank of all lots", "correctness checks C1 to C4"]
+}

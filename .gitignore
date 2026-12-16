@@ -7,3 +7,5 @@ dist/
 data/raw/
 .DS_Store
 data/voice_cache/
+data/quality/
+data/proof/

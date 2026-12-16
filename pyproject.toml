@@ -16,6 +16,7 @@ dependencies = [
     "pandas>=2.2",
     "numpy>=1.26",
     "python-multipart>=0.0.9",
+    "pillow>=11",
 ]
 
 [project.optional-dependencies]
