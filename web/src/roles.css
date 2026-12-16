@@ -240,3 +240,119 @@
 .phone-bar > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .phone-bar .lang-chip { flex: none; }
 .role-head > * { min-width: 0; }
+
+/* farmer home: the sale is the one big card; every other screen is a small option under it */
+.home .sale-card { min-height: 112px; padding: 20px 16px; grid-template-columns: 56px minmax(0, 1fr) 20px; box-shadow: 0 6px 18px rgba(30, 70, 40, .18); }
+.home .sale-card .tile-icon { width: 56px; height: 56px; }
+.home .sale-card b { font-size: 21px; }
+.opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.opt { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 10px; text-align: left; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r); font: inherit; font-size: 14.5px; font-weight: 600; line-height: 1.25; color: var(--ink); overflow-wrap: anywhere; }
+.opt:active { border-color: var(--leaf); }
+.opt-icon { width: 36px; height: 36px; border-radius: 50%; background: var(--leaf-soft); color: var(--leaf); display: grid; place-items: center; flex: none; }
+
+/* lots near you: crop chips and the order, so a lot is found without scrolling the whole list */
+.near-find { display: flex; flex-direction: column; gap: 10px; position: sticky; top: 0; z-index: 3; background: var(--paper); padding: 6px 0 8px; }
+.near-find .chips { margin-top: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.near-find .chips::-webkit-scrollbar { display: none; }
+.near-find .chip { flex: none; white-space: nowrap; font-weight: 600; }
+.near-sort { align-self: flex-start; }
+@media (min-width: 900px) { .near-find { flex-direction: row; align-items: center; justify-content: space-between; } .near-find .chips { flex-wrap: wrap; } }
+
+
+/* ================= Bele look: harvest paper =================
+   Warm husk-coloured paper, deep paddy green, turmeric for what needs him, terracotta for the buyer. Headings and
+   every number in Fraunces (a soft serif, like a mandi ledger); running text stays in the Anek family so Kannada,
+   Telugu and Hindi sit in one voice. Loaded last, so it re-tunes the tokens every screen already uses. */
+:root {
+  --field: #F3EBDD; --paper: #FFFBF3; --ink: #23261C; --ink-2: #5E5B4B; --line: #E2D6C0;
+  --leaf: #1F4D36; --leaf-2: #2F6B4B; --leaf-soft: #E4ECDD;
+  --maize: #D98A0B; --maize-soft: #FBEBC8; --clay: #B4532A; --clay-soft: #F6E2D6;
+  --sky: #E3E8E6; --sky-ink: #2C4B52; --rose: #A3263A; --rose-soft: #F7E1E0;
+  --r-lg: 24px; --r: 16px; --r-sm: 11px;
+  --display: 'Fraunces', 'Anek Kannada', 'Anek Telugu', 'Anek Devanagari', Georgia, serif;
+  --lift: 0 1px 0 rgba(255, 255, 255, .7) inset, 0 10px 24px -18px rgba(60, 40, 10, .55);
+}
+body { font-family: 'Anek Kannada', 'Anek Telugu', 'Anek Devanagari', system-ui, sans-serif; background: var(--field);
+  background-image: radial-gradient(1200px 520px at 50% -160px, #FBF4E6 0%, rgba(251, 244, 230, 0) 70%), repeating-linear-gradient(115deg, rgba(120, 90, 40, .035) 0 2px, transparent 2px 22px); background-attachment: fixed; }
+h1, h2, h3, .brand-name, .hello, .r-big, .near-km b, .near-title b, .role-card-names b, .sale-card b, .pay-amt, .lot-h b { font-family: var(--display); font-optical-sizing: auto; letter-spacing: -0.012em; }
+h1, h2 { font-weight: 640; }
+.brand-name { font-weight: 720; font-stretch: normal; font-size: 26px; }
+.brand-name span { color: var(--maize); }
+.pill { background: var(--paper); border-color: var(--line); }
+.change-role { box-shadow: var(--lift); }
+
+/* surfaces */
+.role-screen, .role-card, .r-card, .near-lot, .opt, .tile, .card, .lot { background: var(--paper); border-color: var(--line); }
+.role-screen { box-shadow: var(--lift); }
+.screen { background: #F8F1E4; }
+.bubble.agent { background: var(--paper); border-color: var(--line); box-shadow: 0 6px 14px -14px rgba(60, 40, 10, .6); }
+.bubble.farmer { background: var(--leaf); }
+.phone { border-color: #2A2A20; }
+.phone-bar { background: var(--leaf); background-image: linear-gradient(90deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, 0)); border-bottom: 3px solid var(--maize); padding-bottom: 9px; }
+.note.quiet { background: var(--maize-soft); border-radius: var(--r-sm); color: var(--ink); }
+
+/* buttons */
+.big { border-radius: 16px; }
+.big.yes, .btn { background: var(--leaf); box-shadow: 0 2px 0 #143524, 0 12px 20px -14px rgba(20, 53, 36, .9); }
+.big.yes:active, .btn:active { transform: translateY(1px); box-shadow: 0 1px 0 #143524; }
+.btn { border-radius: 13px; }
+.btn.ghosty, .btn:disabled { box-shadow: inset 0 0 0 1.5px var(--line); }
+.btn.ghosty { box-shadow: inset 0 0 0 1.5px var(--leaf); }
+.btn.danger-btn { background: var(--rose); box-shadow: 0 2px 0 #6f1626; }
+.seg { background: #EFE5D2; border-color: transparent; }
+.seg button.on { background: var(--paper); color: var(--leaf); box-shadow: 0 1px 2px rgba(60, 40, 10, .25); }
+.chip { background: var(--paper); border-color: var(--line); }
+.chip.on { background: var(--leaf); border-color: var(--leaf); color: #fff; }
+:focus-visible { outline-color: var(--maize); }
+
+/* first screen */
+.login-head h1 { font-size: 32px; font-weight: 660; }
+.role-card { border-radius: 20px; box-shadow: var(--lift); padding: 16px; align-items: center; transition: transform .12s ease, border-color .12s ease; }
+.role-card:active { transform: scale(.985); }
+.role-card .role-icon { width: 54px; height: 54px; border-radius: 17px; grid-row: 1 / span 2; }
+.role-card { grid-template-columns: 54px minmax(0, 1fr); }
+.role-card-names b, .role-card-names b[lang="kn"] { color: var(--ink); font-size: 21px; }
+.role-card.r-farmer .role-icon { background: var(--leaf); color: #F7E7B8; }
+.role-card.r-buyer .role-icon { background: var(--clay-soft); color: var(--clay); }
+.role-card.r-transporter .role-icon { background: var(--maize-soft); color: #8A5600; }
+.role-card.r-operator .role-icon, .role-card.r-machine .role-icon { background: var(--sky); color: var(--sky-ink); }
+
+/* farmer home: the sale is the field itself, furrows and all */
+.home .hello { font-size: 25px; font-weight: 640; line-height: 1.15; }
+.home .sale-card { position: relative; overflow: hidden; min-height: 132px; border-radius: 26px; padding: 22px 18px; background: var(--leaf);
+  background-image: radial-gradient(260px 160px at 100% 0, rgba(240, 190, 70, .34), rgba(240, 190, 70, 0) 70%), repeating-linear-gradient(168deg, rgba(255, 255, 255, .055) 0 3px, transparent 3px 17px);
+  box-shadow: 0 3px 0 #143524, 0 22px 30px -20px rgba(20, 53, 36, .95); }
+.home .sale-card.wait { background-color: var(--maize); color: #2A1B00; box-shadow: 0 3px 0 #9A6103, 0 22px 30px -20px rgba(154, 97, 3, .9); }
+.home .sale-card b { font-size: 26px; font-weight: 660; line-height: 1.1; }
+.home .sale-card .tile-icon { border-radius: 18px; background: rgba(255, 255, 255, .16); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); }
+.home .sale-card .sale-what { display: flex; flex-direction: column; gap: 3px; }
+.home .sale-card .sale-what > span:last-child { align-self: flex-start; margin-top: 5px; padding: 2px 10px; border-radius: 999px; background: rgba(255, 255, 255, .17); font-size: 13.5px; font-weight: 600; }
+.opts-h { margin: 6px 2px -4px; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+.opt { min-height: 60px; border-radius: 16px; box-shadow: var(--lift); }
+.opt-icon { border-radius: 12px; }
+.opt:nth-child(3n+1) .opt-icon { background: var(--maize-soft); color: #8A5600; }
+.opt:nth-child(3n+2) .opt-icon { background: var(--leaf-soft); color: var(--leaf); }
+.opt:nth-child(3n) .opt-icon { background: var(--clay-soft); color: var(--clay); }
+.tabbar, .rtabs { background: var(--paper); border-top-color: var(--line); }
+.tabbar button.on { color: var(--leaf); box-shadow: inset 0 3px 0 var(--maize); }
+.rtabs button.on { background: var(--leaf-soft); color: var(--leaf); }
+.rtabs button { border-radius: 14px; }
+
+/* buyer and transporter */
+.near-find { background: var(--paper); }
+.near-lot { border-radius: 18px; box-shadow: var(--lift); }
+.near-lot.on { border-color: var(--leaf); box-shadow: inset 0 0 0 1px var(--leaf), var(--lift); }
+.near-main { border-radius: 18px; }
+.near-main:hover { background: transparent; }
+.near-km { border-right: 0; background: var(--leaf-soft); color: var(--leaf); border-radius: 14px; padding: 9px 4px 8px; align-items: center; }
+.near-lot:not(.is-open) .near-km { background: var(--maize-soft); color: #8A5600; }
+.near-km b { font-size: 26px; font-weight: 700; }
+.near-km small { color: inherit; opacity: .8; margin-top: 3px; }
+.near-title b { font-size: 18px; font-weight: 640; }
+.tag { border-radius: 999px; }
+.r-ok { border-radius: var(--r); }
+.r-card { border-radius: 18px; box-shadow: var(--lift); }
+.r-big { font-weight: 680; }
+input, select, textarea { border-radius: var(--r-sm); }
+.pane .field input, .pane .field select, .r-card textarea, .r-ceiling input { background: #FFFEFB; border-color: var(--line); }
+@media (prefers-reduced-motion: reduce) { .role-card, .big.yes, .btn { transition: none; transform: none !important; } }

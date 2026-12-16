@@ -267,6 +267,13 @@ export const api = {
     return r
   },
   aiStatus: () => fetch('/api/ai/status').then(jn<{ mode: 'live' | 'fallback'; provider: string | null; note?: string }>),
+  /** his own lots, newest first; the lot keys are kept so a phone he signs in on again opens his sales */
+  myCases: async () => {
+    const r = await asPerson(() => fetch('/api/farmer/cases', { headers: auth(undefined, false, true) }).then(jn<{ case_id: string; state: string; terminal: boolean; farmer_key: string }[]>))
+    for (const x of r) K.farmer[x.case_id] = x.farmer_key
+    save()
+    return r
+  },
   steps: (id: string) => fetch(`/api/cases/${id}/steps`, { headers: auth(K.farmer[id]) }).then(jn<any>),
   receipt: (id: string) => fetch(`/api/cases/${id}/receipt`, { headers: auth(K.farmer[id]) }).then(jn<any>),
   honesty: () => fetch('/api/honesty').then(jn<any>),

@@ -227,6 +227,7 @@ const en = {
   home_statement: 'My sales',
   home_profile: 'My profile',
   home_need_sale: 'This opens once you have listed a crop.',
+  home_more: 'More you can open',
   fallback_label: 'Prototype fallback: no AI key on this server.',
   back: 'Back',
   loading: 'Loading',

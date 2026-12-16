@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { api, type Case } from './api'
 import { cropName, type Key } from './i18n'
 import { VisitRequests } from './FarmerDeal'
-import { AskIcon, BookIcon, Chev, HomeIcon, L, MeIcon, ReceiptIcon, SaleIcon, useFT } from './FarmerKit'
+import { AdvisorIcon, AskIcon, BookIcon, CalendarIcon, Chev, HomeIcon, L, MeIcon, PlanIcon, ReceiptIcon, SaleIcon, StepsIcon, useFT } from './FarmerKit'
 
 export type View = 'home' | 'sale' | 'steps' | 'receipt' | 'quality' | 'agenda' | 'plans' | 'advisor' | 'ask' | 'honesty' | 'gains' | 'statement' | 'profile' | 'prices' | 'outlook' | 'deal'
 
@@ -14,14 +14,20 @@ const PinIcon = ({ size }: { size?: number }) => <svg {...ic(size)}><path d="M12
 
 // The photo quality check is hidden (section 19: quality is the buyer's field visit, then the weighbridge slip and the
 // moisture reading at pickup); one roadmap line says so. Prices and the outlook are screens he opens when he wants.
+const TrendIcon = ({ size }: { size?: number }) => <svg {...ic(size)}><path d="M3 17l5-5 4 3 8-8" /><path d="M15 7h5v5" /></svg>
+// His sale is the one big card. Everything else is a small option under it: first what belongs to the sale he has
+// (money, steps, receipt), then the things he can open any day (prices, outlook, store or sell, advice, crops, sales).
 const TILES: { v: View; k: Key; Icon: (p: { size?: number }) => React.ReactElement; needsCase?: boolean; dealOnly?: boolean }[] = [
   { v: 'deal', k: 'home_deal', Icon: RupeeIcon, needsCase: true, dealOnly: true },
+  { v: 'steps', k: 'home_steps', Icon: StepsIcon, needsCase: true },
   { v: 'receipt', k: 'home_receipt', Icon: ReceiptIcon, needsCase: true },
   { v: 'prices', k: 'home_prices', Icon: PinIcon },
+  { v: 'outlook', k: 'home_outlook', Icon: TrendIcon },
+  { v: 'plans', k: 'home_plans', Icon: PlanIcon },
+  { v: 'advisor', k: 'home_advisor', Icon: AdvisorIcon },
+  { v: 'agenda', k: 'home_agenda', Icon: CalendarIcon },
   { v: 'statement', k: 'home_statement', Icon: BookIcon },
 ]
-// at most four tiles: asking a question is on the tab bar; the steps, the outlook and the crop advisor open from the
-// sale and the prices screens and by asking
 
 export function FarmerHome({ c, name, go }: { c: Case | null; name: string; go: (v: View) => void }) {
   const { lang } = useFT()
@@ -35,7 +41,7 @@ export function FarmerHome({ c, name, go }: { c: Case | null; name: string; go: 
       <div className="pane home">
         <h2 className="hello"><L k="home_hello" v={{ name }} /></h2>
         <button className={'sale-card' + (c?.pending && c.pending.kind !== 'waiting' ? ' wait' : '')} onClick={() => go('sale')}>
-          <span className="tile-icon" aria-hidden="true"><SaleIcon size={26} /></span>
+          <span className="tile-icon" aria-hidden="true"><SaleIcon size={30} /></span>
           <span className="sale-what">
             <b><L k="nav_sale" /></b>
             {c?.lot && <span lang={lang}>{cropName(c.lot.crop, lang)} · {c.lot.quantity_qtl} q</span>}
@@ -44,17 +50,14 @@ export function FarmerHome({ c, name, go }: { c: Case | null; name: string; go: 
           <Chev size={20} />
         </button>
         <VisitRequests c={c} openDeal={() => go('deal')} />
-        <div className="tiles">
-          {TILES.filter((x) => (!x.dealOnly || deal) && (!x.needsCase || mine)).map(({ v, k, Icon, needsCase }) => {
-            const off = needsCase && !mine
-            return (
-              <button key={v} className="tile" disabled={off} onClick={() => go(v)}>
-                <span className="tile-icon" aria-hidden="true"><Icon size={22} /></span>
-                <L k={k} />
-                {off && <small className="tile-off"><L k="home_need_sale" /></small>}
-              </button>
-            )
-          })}
+        <p className="opts-h"><L k="home_more" /></p>
+        <div className="opts">
+          {TILES.filter((x) => (!x.dealOnly || deal) && (!x.needsCase || mine)).map(({ v, k, Icon }) => (
+            <button key={v} className="opt" onClick={() => go(v)}>
+              <span className="opt-icon" aria-hidden="true"><Icon size={20} /></span>
+              <L k={k} />
+            </button>
+          ))}
         </div>
       </div>
     </div>

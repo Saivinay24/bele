@@ -8,7 +8,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { api, CROP_EN, keys, rsPaise, type HarvestMachines, type NearbyLot, type Won } from './api'
 import { cropName } from './i18n'
 import { count, day, tr, useRoleLang, type RKey, type RLang } from './i18n/roles'
-import { KeyGate, NotHere, RoleHead, useOnce } from './RoleKit'
+import { NotHere, RoleHead, useOnce } from './RoleKit'
+import { RoleSignIn } from './Login'
 import { Bolt, Harvester, Leaf, Person, Rupee, Truck } from './icons'
 import { KIND } from './MachineScreen'
 import { BuyerAgentView, BuyerIdentity, BuyerNeedVoice, BuyerPrices, HeldPayment } from './BuyerAgent'
@@ -57,14 +58,14 @@ export default function BuyerScreen({ stage, active, act }: Props) {
   const [refused, setRefused] = useState<string | null>(null)
   useEffect(() => {
     if (!has) return
-    api.buyerMe().then((m) => { setMe(m); setRefused(null) }).catch((e) => { if (e?.status === 401 || e?.status === 403) setRefused(e.message) })
+    api.buyerMe().then((m) => { setMe(m); setRefused(null) }).catch((e) => { if (e?.status === 401 && !stage) { keys.set('buyer', ''); bump((x) => x + 1) } else if (e?.status === 401 || e?.status === 403) setRefused(e.message) })
   }, [has, stage])
   const forget = () => { keys.set('buyer', ''); setMe(null); setRefused(null); bump((x) => x + 1) }
 
   if (!has) return (
     <section className="role-screen" lang={lang} aria-label="Buyer">
       <RoleHead role="buyer" title={tr(lang, 'role_buyer')} />
-      {stage ? <NotHere lang={lang} /> : <KeyGate role="buyer" lang={lang} done={() => bump((x) => x + 1)} />}
+      {stage ? <NotHere lang={lang} /> : <RoleSignIn role="buyer" lang={lang} done={() => bump((x) => x + 1)} />}
     </section>
   )
   const name = me?.name || keys.buyerName()
@@ -291,6 +292,9 @@ function Near({ lang, active, act, home, deals }: { lang: RLang; active: boolean
   const [near, setNear] = useState<{ of: string; today?: string; snapshot_note: string; lots: NearbyLot[] } | null>(null)
   const [plain, setPlain] = useState(false)
   const [open, setOpen] = useState<string | null>(null)
+  // finding a lot fast: one crop (or the crops he buys), and the order he wants them in
+  const [cropF, setCropF] = useState<string>('all')
+  const [sortBy, setSortBy] = useState<'near' | 'ready' | 'big'>('near')
   const f = useCallback(() => {
     api.buyerLots().then(setLots).catch(() => {})
     api.buyerNearby().then((x) => { setNear(x); setPlain(false) }).catch((e) => { if (e?.missing) setPlain(true) })
@@ -299,9 +303,15 @@ function Near({ lang, active, act, home, deals }: { lang: RLang; active: boolean
   if (plain) return <Lots lang={lang} lots={lots} b={b} />
 
   const byId = new Map(lots.map((l) => [l.lot_id, l]))
-  const listed = near?.lots ?? []
+  const all = near?.lots ?? []
+  const cropsHere = [...new Set(all.map((x) => x.crop))]
+  const anyMine = all.some((x) => x.you_buy_this_crop)
+  const listed = all.filter((x) => cropF === 'all' || (cropF === 'mine' ? x.you_buy_this_crop : x.crop === cropF))
+    .sort((p, q) => sortBy === 'big' ? q.quantity_qtl - p.quantity_qtl
+      : sortBy === 'ready' ? (p.harvest_date ?? '9999').localeCompare(q.harvest_date ?? '9999') || p.distance_km - q.distance_km
+      : p.distance_km - q.distance_km)
   // an open lot the nearby view did not carry still shows, after the ones with a distance
-  const extra = lots.filter((l) => !listed.some((x) => x.lot_id === l.lot_id))
+  const extra = lots.filter((l) => !all.some((x) => x.lot_id === l.lot_id))
   return (
     <div className="role-block near">
       <div className="near-head">
@@ -309,7 +319,17 @@ function Near({ lang, active, act, home, deals }: { lang: RLang; active: boolean
         {near && <span className="muted">{tr(lang, 'nb_sub', { mandi: near.of })}</span>}
       </div>
       {deals && <p className="note quiet">{tr(lang, 'dl_rule')}</p>}
-      {!near ? <p className="muted">{tr(lang, 'loading')}</p> : listed.length === 0 && extra.length === 0 ? <p className="muted">{tr(lang, 'nb_none')}</p> : null}
+      {near && all.length > 3 && <div className="near-find">
+        <div className="chips" role="group" aria-label={tr(lang, 'nb_f_all')}>
+          <button type="button" className={'chip' + (cropF === 'all' ? ' on' : '')} aria-pressed={cropF === 'all'} onClick={() => setCropF('all')}>{tr(lang, 'nb_f_all')} · {all.length}</button>
+          {anyMine && <button type="button" className={'chip' + (cropF === 'mine' ? ' on' : '')} aria-pressed={cropF === 'mine'} onClick={() => setCropF('mine')}>{tr(lang, 'nb_f_mine')}</button>}
+          {cropsHere.map((c) => <button type="button" key={c} className={'chip' + (cropF === c ? ' on' : '')} aria-pressed={cropF === c} onClick={() => setCropF(c)}>{crop(lang, c)} · {all.filter((x) => x.crop === c).length}</button>)}
+        </div>
+        <div className="seg small near-sort" role="group">
+          {(['near', 'ready', 'big'] as const).map((s) => <button type="button" key={s} className={sortBy === s ? 'on' : ''} aria-pressed={sortBy === s} onClick={() => setSortBy(s)}>{tr(lang, ('nb_s_' + s) as RKey)}</button>)}
+        </div>
+      </div>}
+      {!near ? <p className="muted">{tr(lang, 'loading')}</p> : all.length === 0 && extra.length === 0 ? <p className="muted">{tr(lang, 'nb_none')}</p> : null}
       {near && <ol className="near-list">
         {listed.map((x) => {
           const l = byId.get(x.lot_id)

@@ -209,6 +209,7 @@ const hi: Table = {
   home_statement: 'बैंक के लिए बिक्री का रिकॉर्ड',
   home_profile: 'मेरी प्रोफ़ाइल',
   home_need_sale: 'फ़सल डालने के बाद यह खुलेगा।',
+  home_more: 'और भी',
   fallback_label: 'नमूना विकल्प: इस सर्वर पर AI चाबी नहीं है।',
   back: 'वापस',
   loading: 'खुल रहा है',

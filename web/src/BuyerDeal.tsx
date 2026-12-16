@@ -195,7 +195,7 @@ export function PaySheet({ lang, p, close }: { lang: RLang; p: Payable; close: (
             <li><span>{tr(lang, 'pay_acno')}</span><b className="mono">{a.account_no}</b></li>
             <li><span>{tr(lang, 'pay_ifsc')}</span><b className="mono">{a.ifsc}</b></li>
             <li><span>{tr(lang, 'pay_benef')}</span><b>{a.beneficiary}</b></li>
-            <li><span>{tr(lang, 'pay_bankname')}</span><b>{a.bank}</b></li>
+            <li><span>{tr(lang, 'pay_bankname')}</span><b>{String(a.bank).replace(/\s*\((simulated|test)\)/i, '')}</b></li>
           </ul>
         </div>
         {done ? (

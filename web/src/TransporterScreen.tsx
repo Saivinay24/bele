@@ -6,7 +6,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { api, CROP_EN, keys, rsPaise, type Job, type TransporterMe } from './api'
 import { cropName } from './i18n'
 import { day, tr, useRoleLang, type RKey, type RLang } from './i18n/roles'
-import { KeyGate, NotHere, RoleHead, useOnce } from './RoleKit'
+import { NotHere, RoleHead, useOnce } from './RoleKit'
+import { RoleSignIn } from './Login'
 import { Clock, Rupee, Store, Truck } from './icons'
 import { RoleTabs, usePoll, useTab } from './RoleBits'
 import { JobMoney, ProofPanel, TransporterMoney, TransporterVehicles } from './TransporterFleet'
@@ -31,7 +32,7 @@ export default function TransporterScreen({ stage, active, act }: Props) {
   useEffect(() => {
     if (!has) return
     api.transporterMe().then((m) => { setMe(m); setProblem(null) })
-      .catch((e) => setProblem(e?.missing ? { missing: true } : e?.status === 401 || e?.status === 403 ? { message: e.message } : null))
+      .catch((e) => { if (e?.status === 401 && !stage) { keys.set('transporter', ''); bump((x) => x + 1) } else setProblem(e?.missing ? { missing: true } : e?.status === 401 || e?.status === 403 ? { message: e.message } : null) })
   }, [has, stage])
   const forget = () => { keys.set('transporter', ''); setMe(null); setProblem(null); bump((x) => x + 1) }
 
@@ -40,7 +41,7 @@ export default function TransporterScreen({ stage, active, act }: Props) {
     <section className="role-screen" lang={lang} aria-label="Transporter">
       {head}
       {/* the stage is handed a demo transporter only by a server of the four-roles phase */}
-      {stage ? <NotHere lang={lang} /> : <KeyGate role="transporter" lang={lang} done={() => bump((x) => x + 1)} />}
+      {stage ? <NotHere lang={lang} /> : <RoleSignIn role="transporter" lang={lang} done={() => bump((x) => x + 1)} />}
     </section>
   )
   return (

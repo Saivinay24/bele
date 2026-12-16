@@ -100,7 +100,15 @@ export default function Login({ current, machines, stage, done }: { current: Rol
   )
 }
 
-function AccountSignIn({ role, tl, dl, back, done }: { role: 'buyer' | 'transporter'; tl: (k: Key, v?: Vars) => string; dl: DL; back: () => void; done: () => void }) {
+/** The same phone-and-code sign-in, on the buyer's or the transporter's own screen: shown when this phone holds no
+ * key for the role, or held one the server no longer knows (the database was replaced). It used to ask him to paste
+ * a key there, which nobody outside a Cafe has, so sign-in looked dead. */
+export function RoleSignIn({ role, lang, done }: { role: 'buyer' | 'transporter'; lang: 'en' | 'kn'; done: () => void }) {
+  const tl = (k: Key, v?: Vars) => (lang === 'en' ? fill(en[k], v) : t(lang, k, v))
+  return <AccountSignIn role={role} tl={tl} dl={lang} done={done} />
+}
+
+function AccountSignIn({ role, tl, dl, back, done }: { role: 'buyer' | 'transporter'; tl: (k: Key, v?: Vars) => string; dl: DL; back?: () => void; done: () => void }) {
   const Tl = ({ k, v }: { k: Key; v?: Vars }) => <span lang={dl}>{tl(k, v)}</span>
   const [phone, setPhone] = useState(''), [code, setCode] = useState('')
   const [sent, setSent] = useState<any>(null)
@@ -157,7 +165,7 @@ function AccountSignIn({ role, tl, dl, back, done }: { role: 'buyer' | 'transpor
         ? <button className="big yes" disabled={busy || !phoneOk} onClick={send}><Tl k="login_send" /></button>
         : <button className="big yes" disabled={busy || !codeOk || !newOk} onClick={verify}><Check /><Tl k="login_verify" /></button>}
       {sent && <button className="ghost" disabled={busy} onClick={() => { setSent(null); setCode(''); setOut(null) }}><Tl k="login_change_number" /></button>}
-      <button className="ghost" onClick={back}><Tl k="login_back" /></button>
+      {back && <button className="ghost" onClick={back}><Tl k="login_back" /></button>}
     </div>
   )
 }

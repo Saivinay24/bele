@@ -72,8 +72,13 @@ const en = {
 
   // ---- buyer: lots near you (nearest first) and where you can sell
   nb_head: 'Lots near you',
-  nb_sub: 'Nearest first, from {mandi}. Every crop whose farmer agreed to share it.',
+  nb_sub: 'From {mandi}. Every crop whose farmer agreed to share it.',
   nb_none: 'No lots near you right now.',
+  nb_f_all: 'All crops',
+  nb_f_mine: 'Crops I buy',
+  nb_s_near: 'Nearest',
+  nb_s_ready: 'Ready first',
+  nb_s_big: 'Biggest',
   nb_away: 'away',
   nb_harvest: 'Harvest {date}',
   nb_in_days: 'in {n} days',
@@ -527,7 +532,7 @@ const en = {
   dl_confirm: 'Confirm the binding bid',
   dl_edit: 'Change',
   dl_server_deposit: 'Deposit set by Bele for this bid: {amt}.',
-  dl_tap_only: 'Type or tap the figures. Speaking a bid is not on this server yet.',
+  dl_tap_only: 'Type or tap the figures.',
   pay_head_deposit: 'Pay the earnest deposit',
   pay_head_load: 'Pay load {n} of {of}',
   pay_amount: 'Amount, in full',

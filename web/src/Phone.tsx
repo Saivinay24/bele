@@ -260,6 +260,15 @@ export default function Phone({ c, voice, stage, act, onCreated, onNew, refresh,
   useEffect(() => { if (!me && stage && !ownNumber && !pickFirst && i18n.ready) api.registerSample().then(() => setMe(keys.person())).catch(() => {}) }, [me, stage, ownNumber, pickFirst, i18n.ready])
   // the sample farmer of the stage demo lives at Mayakonda near Davangere: no onboarding for him
   useEffect(() => { if (me && stage && !profile.get()) { profile.set({ mandi: 'Davangere', village: 'Mayakonda' }); setHasProfile(true) } }, [me, stage])
+  // a farmer who signs in on a phone that does not hold his lot (signed out, a new phone): his newest sale that is
+  // still under way opens, straight from the server. Once per sign-in, so "new sale" still gives him an empty form.
+  const fetched = useRef<string | null>(null)
+  useEffect(() => {
+    const who = me ? me.name + me.last4 : null
+    if (!who || c || fetched.current === who) return
+    fetched.current = who
+    api.myCases().then((xs) => { const live = xs.find((x) => !x.terminal) ?? xs[0]; if (live) return api.get(live.case_id).then((x) => { had.current = true; onCreated(x) }) }).catch(() => {})
+  }, [me, c]) // eslint-disable-line react-hooks/exhaustive-deps
   const go = (v: View) => { setView(v); box.current?.querySelector('.pane, .thread')?.scrollTo?.({ top: 0 }) }
   const home = () => go('home')
   const out = () => { hush(); keys.signOut(); setOwnNumber(true); setMe(null); setHasProfile(false); setView('home'); signOut?.() }

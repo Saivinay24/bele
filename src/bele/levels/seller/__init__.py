@@ -86,6 +86,21 @@ def mount(app: Any, ctx: Any) -> None:
             raise HTTPException(409, {"code": "NOT_YET", "message": "the receipt starts once the lot has gone to buyers"})
         return receipt.build(ctx, v)
 
+    @app.get("/api/farmer/cases")
+    def farmer_cases(request: Request):
+        """A registered farmer (his number proved by a one-time code): his own lots, newest first, each with its lot
+        key. A phone he signs in on again, or a new phone, gets his sales back instead of an empty home."""
+        fid, _f = ctx.person(request)
+        out = []
+        for cid, farmer, at in ctx.agent.store.list_cases():
+            if farmer != fid:
+                continue
+            v = ctx.agent.view(cid)
+            out.append({"case_id": cid, "created_at": at, "state": v.state.value, "terminal": v.state.value in ("paid", "stopped"),
+                        "crop": v.lot.crop if v.lot else None, "quantity_qtl": v.lot.quantity_qtl if v.lot else None,
+                        "farmer_key": ctx.keys.issue("farmer", cid)})
+        return out
+
     @app.get("/api/honesty")
     def agent_honesty():
         """Public: how often the forecast range held and how often the recommendation was beaten, every figure with

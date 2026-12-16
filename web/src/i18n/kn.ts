@@ -212,6 +212,7 @@ const kn: Table = {
   home_statement: 'ಬ್ಯಾಂಕಿಗಾಗಿ ಮಾರಾಟದ ದಾಖಲೆ',
   home_profile: 'ನನ್ನ ಪ್ರೊಫೈಲ್',
   home_need_sale: 'ಬೆಳೆ ಹಾಕಿದ ನಂತರ ಇದು ತೆರೆಯುತ್ತದೆ.',
+  home_more: 'ಇನ್ನಷ್ಟು',
   fallback_label: 'ಮಾದರಿ ಬದಲಿ ವ್ಯವಸ್ಥೆ: ಈ ಸರ್ವರ್‌ನಲ್ಲಿ AI ಕೀಲಿ ಇಲ್ಲ.',
   back: 'ಹಿಂದೆ',
   loading: 'ತೆರೆಯುತ್ತಿದೆ',

@@ -209,6 +209,7 @@ const te: Table = {
   home_statement: 'బ్యాంకు కోసం అమ్మకాల రికార్డు',
   home_profile: 'నా ప్రొఫైల్',
   home_need_sale: 'పంట పెట్టాక ఇది తెరుచుకుంటుంది.',
+  home_more: 'ఇంకా',
   fallback_label: 'నమూనా ప్రత్యామ్నాయం: ఈ సర్వర్‌లో AI కీ లేదు.',
   back: 'వెనక్కి',
   loading: 'తెరుస్తోంది',
