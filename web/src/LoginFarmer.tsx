@@ -2,9 +2,11 @@
 // /verify). In this prototype the code is shown on screen, clearly labelled; on a real phone it arrives by SMS. The
 // first time, he also gives his name (as on his bank account), his base mandi and his village cluster.
 import { useState } from 'react'
+import { asciiDigits } from './i18n/words'
 import { api, keys, profile } from './api'
 import { Check } from './icons'
 import { wire } from './i18n'
+import { place } from './i18n/places'
 import { L, useFT } from './FarmerKit'
 
 const MANDIS = ['Davangere', 'Harihara', 'Honnali', 'Shimoga', 'Shikaripura', 'H.B. Halli', 'Harappana Halli']
@@ -24,7 +26,7 @@ export function FarmerSignIn({ act, done, sample }: { act: (p: Promise<any>) => 
   const [mandi, setMandi] = useState('Davangere'), [village, setVillage] = useState('')
   const [sent, setSent] = useState<any>(null)
   const [busy, setBusy] = useState(false)
-  const digits = (v: string, n: number) => v.replace(/\D/g, '').slice(0, n)
+  const digits = (v: string, n: number) => asciiDigits(v).replace(/\D/g, '').slice(0, n)
   const known = !!sent?.registered
   const phoneOk = /^[6-9]\d{9}$/.test(phone), codeOk = /^\d{6}$/.test(code)
   const newOk = known || (name.trim().length >= 2 && village.trim().length >= 1)
@@ -50,7 +52,7 @@ export function FarmerSignIn({ act, done, sample }: { act: (p: Promise<any>) => 
           {sent && !known && <>
             <div className="draft-title"><L k="login_new_account" /></div>
             <label className="field"><L k="bank_name" /><input autoComplete="name" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} /></label>
-            <label className="field"><L k="login_mandi" /><select value={mandi} onChange={(e) => setMandi(e.target.value)}>{MANDIS.map((m) => <option key={m}>{m}</option>)}</select></label>
+            <label className="field"><L k="login_mandi" /><select value={mandi} onChange={(e) => setMandi(e.target.value)}>{MANDIS.map((m) => <option key={m} value={m}>{place(lang, m)}</option>)}</select></label>
             <label className="field"><L k="login_village" /><input maxLength={40} value={village} onChange={(e) => setVillage(e.target.value)} /></label>
           </>}
         </div>
@@ -63,6 +65,8 @@ export function FarmerSignIn({ act, done, sample }: { act: (p: Promise<any>) => 
           </>
           : <>
             <button className="big yes" disabled={busy || !codeOk || !newOk} onClick={verify}><Check /><L k="login_verify" /></button>
+            {/* a grey Sign in says why: the code is in but a first-time box (name, village) is still empty */}
+            {codeOk && !newOk && <p className="hint" role="status" lang={lang}>{tr('login_fill_hint')}</p>}
             <button className="ghost" disabled={busy} onClick={() => { setSent(null); setCode('') }}><L k="login_change_number" /></button>
           </>}
       </div>
@@ -80,7 +84,7 @@ export function OnboardFarmer({ done }: { done: () => void }) {
         <h2><L k="onboard_title" /></h2>
         <p className="pane-sub"><L k="onboard_sub" /></p>
         <div className="card">
-          <label className="field"><L k="login_mandi" /><select value={mandi} onChange={(e) => setMandi(e.target.value)}>{MANDIS.map((m) => <option key={m}>{m}</option>)}</select></label>
+          <label className="field"><L k="login_mandi" /><select value={mandi} onChange={(e) => setMandi(e.target.value)}>{MANDIS.map((m) => <option key={m} value={m}>{place(lang, m)}</option>)}</select></label>
           <label className="field"><L k="login_village" /><input lang={lang} maxLength={40} value={village} onChange={(e) => setVillage(e.target.value)} /></label>
         </div>
       </div>

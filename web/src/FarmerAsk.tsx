@@ -5,7 +5,7 @@ import { api, keys, offline } from './api'
 import { useRecorder } from './recorder'
 import { Mic, Stop } from './icons'
 import { wire } from './i18n'
-import { FallbackTag, L, Pane, useFT } from './FarmerKit'
+import { errText, FallbackTag, L, Pane, useFT } from './FarmerKit'
 
 type QA = { q: string; a?: string; en?: string; mode?: string; err?: string }
 
@@ -30,7 +30,7 @@ export default function FarmerAsk({ back }: { back: () => void }) {
       const r = await api.ask({ ...body, ...(wire(lang) ? { lang } : {}) })
       setLog((l) => l.map((x, j) => (j === i ? { ...x, a: r.answer, en: r.answer_en, mode: r.understood_by?.mode } : x)))
     } catch (e: any) {
-      setLog((l) => l.map((x, j) => (j === i ? { ...x, err: offline(e) ? tr('offline') : e?.missing ? tr('not_here') : String(e?.message || e) } : x)))
+      setLog((l) => l.map((x, j) => (j === i ? { ...x, err: offline(e) ? tr('offline') : e?.missing ? tr('not_here') : errText(e, lang, tr) } : x)))
     } finally { setBusy(false) }
   }
   const typed = () => { const q = text.trim(); if (!q) return; setText(''); send({ text: q }, q) }

@@ -45,9 +45,11 @@ export function FarmerGains({ back }: { back: () => void }) {
 }
 
 export function FarmerStatement({ back }: { back: () => void }) {
-  const { lang } = useFT()
+  const { lang, tr } = useFT()
   const { data: s, err } = useLoad(() => api.statement())
   const seasons: any[] = s?.seasons ?? []
+  // the server names a season "2026-27 kharif half"; in his language the two words are from the table
+  const seasonName = (x: string) => { const m = /^(\S+) (kharif|rabi) half$/.exec(x || ''); return m ? tr(m[2] === 'kharif' ? 'st_kharif' : 'st_rabi', { y: m[1] }) : x }
   return (
     <Pane title="home_statement" back={back}>
       <p className="pane-sub"><L k="st_sub" /></p>
@@ -56,14 +58,14 @@ export function FarmerStatement({ back }: { back: () => void }) {
       {s && seasons.length === 0 && <p className="muted"><L k="st_none" /></p>}
       {seasons.map((x) => (
         <section key={x.season} className="card st">
-          <h3 lang="en">{x.season}</h3>
+          <h3 lang={lang}>{seasonName(x.season)}</h3>
           <p className="muted"><L k="st_sales" v={{ n: x.sales, qty: x.quantity_qtl }} /> · <span lang={lang}>{(x.crops ?? []).map((c: string) => cropName(c, lang)).join(', ')}</span></p>
           <dl className="st-grid">
             <dt><L k="st_sold" /></dt><dd>{rsPaise(x.sold_paise)}</dd>
             <dt><L k="st_in_hand" /></dt><dd>{rsPaise(x.in_hand_paise)}</dd>
             <dt><L k="st_repaid" /></dt><dd>{rsPaise(x.repaid_to_lenders_paise)}</dd>
           </dl>
-          <small className="muted">{dayOf(x.first, lang)} · {dayOf(x.last, lang)}</small>
+          <small className="muted">{x.first === x.last ? dayOf(x.first, lang) : `${dayOf(x.first, lang)} · ${dayOf(x.last, lang)}`}</small>
         </section>
       ))}
     </Pane>

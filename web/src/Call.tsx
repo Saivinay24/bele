@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { asciiDigits } from './i18n/words'
 import { api, ApiError, keys } from './api'
 import { useRecorder } from './recorder'
 import { Check, Mic } from './icons'
@@ -22,7 +23,7 @@ const KEYPAD = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '*', '0', '#']
 
 async function j<T>(r: Response): Promise<T> {
   const body = await r.json().catch(() => ({}))
-  if (!r.ok) throw new ApiError(body?.error?.message || `request failed (${r.status})`, r.status)
+  if (!r.ok) throw new ApiError(body?.error?.message || `request failed (${r.status})`, r.status, false, body?.error)
   return body as T
 }
 const bearer = (k: string) => ({ authorization: `Bearer ${k}` })
@@ -57,12 +58,12 @@ export function SetPin({ close }: { close: () => void }) {
   const [pin, setPinV] = useState(''), [code, setCode] = useState(''), [phone, setPhone] = useState('')
   const [needCode, setNeedCode] = useState(false), [sent, setSent] = useState(false), [done, setDone] = useState(false)
   const [busy, setBusy] = useState(false), [err, setErr] = useState<string | null>(null)
-  const digits = (v: string, n: number) => v.replace(/\D/g, '').slice(0, n)
+  const digits = (v: string, n: number) => asciiDigits(v).replace(/\D/g, '').slice(0, n)
   const save = async () => {
     setBusy(true); setErr(null)
     try { await setPin(pin, needCode ? code : undefined); setDone(true) } catch (e: any) {
-      if (/already set|locked/i.test(String(e?.message))) setNeedCode(true)
-      setErr(e?.message || 'failed')
+      if (/already set|locked/i.test(String(e?.message)) || e?.code === 'CODE_NEEDED') setNeedCode(true)
+      setErr(pinErr(e))
     } finally { setBusy(false) }
   }
   const send = async () => {
@@ -71,7 +72,17 @@ export function SetPin({ close }: { close: () => void }) {
       const r = await api.otp(phone); setSent(true)
       const c = String(r.simulated_sms || '').split('code is ')[1]?.slice(0, 6)
       if (c) setCode(c) // stage demo: the simulated SMS is shown, so the code is filled in
-    } catch (e: any) { setErr(e?.message || 'failed') } finally { setBusy(false) }
+    } catch (e: any) { setErr(pinErr(e)) } finally { setBusy(false) }
+  }
+  // the server's refusals are English lines; a farmer reading Kannada, Telugu or Hindi was shown "choose a PIN that
+  // is not one digit repeated, a run like 1234, ..." as it came. Each known refusal is said in his language
+  const pinErr = (e: any): string => {
+    const reason = e?.data?.reason
+    if (e?.code === 'WEAK_PIN') return t(lang, 'call_pin_weak')
+    if (e?.code === 'CODE_NEEDED') return t(lang, 'call_pin_code')
+    if (e?.code === 'BAD_CODE' && ['wrong', 'expired', 'locked'].includes(reason)) return t(lang, ('otp_' + reason) as Key)
+    if (e?.status === 400 || e?.status === 422) return t(lang, 'err_check_input')
+    return lang === 'en' ? String(e?.message || 'failed') : t(lang, 'err_check_input')
   }
   return (
     <div className="pin-sheet" role="dialog" aria-label="Call PIN">
@@ -86,7 +97,7 @@ export function SetPin({ close }: { close: () => void }) {
             {sent ? <label className="field"><L k="code_6" stage={stage} /><input inputMode="numeric" maxLength={6} value={code} onChange={(e) => setCode(digits(e.target.value, 6))} /></label>
               : <button className="ghost" disabled={busy || !/^[6-9]\d{9}$/.test(phone)} onClick={send}><L k="send_code" stage={stage} /></button>}
           </>}
-          {err && <p className="pin-err" role="alert" lang="en">{err}</p>}
+          {err && <p className="pin-err" role="alert" lang={lang}>{err}</p>}
           <button className="big yes" disabled={busy || pin.length !== 4 || (needCode && code.length !== 6)} onClick={save}><L k="call_pin_save" stage={stage} /></button>
         </>}
         <button className="ghost" onClick={close}><L k="call_pin_close" stage={stage} /></button>
@@ -98,6 +109,9 @@ export function SetPin({ close }: { close: () => void }) {
 /** The simulated handset. */
 export default function Call({ stage, voice }: { stage: boolean; voice: boolean }) {
   const { lang } = useLang()
+  // leaving the handset (back to the app, another role, sign out) ends its sound
+  useEffect(() => () => { try { ear?.pause() } catch { /* nothing playing */ } }, [])
+  useEffect(() => { const h = () => { if (document.hidden) { try { ear?.pause() } catch { /* */ } } }; document.addEventListener('visibilitychange', h); return () => document.removeEventListener('visibilitychange', h) }, [])
   const [from, setFrom] = useState('')
   const [samplePin, setSamplePin] = useState<string | null>(null)
   const [call, setCall] = useState<CallState | null>(null)
@@ -214,7 +228,7 @@ export default function Call({ stage, voice }: { stage: boolean; voice: boolean 
         {!call || call.ended ? (
           <div className="lcd-idle">
             <label className="lcd-from"><L k="call_from" stage={stage} />
-              <input type="tel" inputMode="numeric" maxLength={10} value={from} onChange={(e) => setFrom(e.target.value.replace(/\D/g, '').slice(0, 10))} />
+              <input type="tel" inputMode="numeric" maxLength={10} value={from} onChange={(e) => setFrom(asciiDigits(e.target.value).replace(/\D/g, '').slice(0, 10))} />
             </label>
             {samplePin && <div className="lcd-note" lang="en">Stage demo: the sample farmer's call PIN is <b>{samplePin}</b></div>}
             {call?.ended && <div className="lcd-note" lang="en">Ended: {call.end_reason}</div>}

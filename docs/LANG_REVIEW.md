@@ -312,6 +312,14 @@ These words are also written to the case file as what he said.
 | `ret_preharvest` | {crop}: {days} days to harvest, on {date}. | {crop}: కోతకు ఇంకా {days} రోజులు, {date} న. |
 | `ret_harvest_due` | {crop}: the harvest day has come. To sell, list your lot; nothing is listed without your yes. | {crop}: కోత రోజు వచ్చింది. అమ్మడానికి మీ పంటను అమ్మకానికి పెట్టండి; మీ అంగీకారం లేకుండా ఏదీ పెట్టము. |
 | `ret_price` | ` Price at {mandi}: Rs {price} a quintal ({src}).` | ` {mandi} లో ధర: క్వింటాలుకు {price} రూపాయలు ({src}).` |
+| `ret_src_illustrative` | illustrative price, not market data | నమూనా ధర, మార్కెట్ లెక్క కాదు |
+| `ret_mandi_davangere` | Davangere | దావణగెరె |
+| `ret_mandi_harihara` | Harihara | హరిహర |
+| `ret_mandi_honnali` | Honnali | హొన్నాళి |
+| `ret_mandi_shimoga` | Shimoga | శివమొగ్గ |
+| `ret_mandi_shikaripura` | Shikaripura | శికారిపుర |
+| `ret_mandi_hb_halli` | H.B. Halli | హగరిబొమ్మనహళ్లి |
+| `ret_mandi_harappana_halli` | Harappana Halli | హరపనహళ్లి |
 | `ret_range` | ` Forecast for harvest week: Rs {low} to Rs {high} a quintal; 8 times in 10 the price stays inside such a range.` | ` కోత వారం అంచనా: క్వింటాలుకు {low} నుండి {high} రూపాయలు; పదిలో ఎనిమిది సార్లు ధర ఇలాంటి పరిధిలోనే ఉంటుంది.` |
 | `ret_demand` | ` {n} buyers within 60 km need {crop} this week.` | ` 60 కిలోమీటర్ల లోపు {n} మంది కొనుగోలుదారులకు ఈ వారం {crop} కావాలి.` |
 | `ret_stored_sell` | Stored {crop}: by Bele's rule, selling now is better than waiting. To sell, ask Bele to call buyers. | గోదాములో ఉన్న {crop}: బెలె నియమం ప్రకారం ఆగడం కంటే ఇప్పుడు అమ్మడం మంచిది. అమ్మడానికి, కొనుగోలుదారులను పిలవమని బెలెకు చెప్పండి. |
@@ -336,6 +344,7 @@ These words are also written to the case file as what he said.
 | `seller_why_best` | {buyer} leaves the most in your hand after the truck, the wait for payment and the fees: {in_hand}. | లారీ, డబ్బు కోసం ఎదురుచూపు, రుసుముల తర్వాత {buyer} నుండి మీ చేతికి ఎక్కువ వస్తుంది: {in_hand}. |
 | `seller_why_match` | {buyer} is your own trader. He beat the best open offer, so you keep at least as much: {in_hand}. | {buyer} మీ సొంత వ్యాపారి. ఉత్తమ తెరిచిన ధర కంటే ఎక్కువ ఇచ్చారు, కాబట్టి మీకు కనీసం అంతే మిగులుతుంది: {in_hand}. |
 | `seller_why_none` | You have not chosen a buyer yet. The offers are ranked by what reaches your hand. | మీరు ఇంకా కొనుగోలుదారుని ఎంచుకోలేదు. ధరలు మీ చేతికి వచ్చే డబ్బు ప్రకారం వరుసగా ఉన్నాయి. |
+| `seller_truck_over_sale` | Every offer is less than the truck costs to carry {qty} quintal, so nothing would reach your hand. I have not sold it; the crop stays with you. | {qty} క్వింటాళ్ళు తీసుకెళ్ళే లారీ ఖర్చు కంటే అన్ని ధరలూ తక్కువగా ఉన్నాయి, మీ చేతికి ఏమీ రాదు. నేను అమ్మలేదు; పంట మీ దగ్గరే ఉంది. |
 | `seller_step_listed` | Your lot was written down: {crop}, {qty} quintal. | మీ పంట నమోదు అయింది: {crop}, {qty} క్వింటాల్. |
 | `seller_step_yes` | You said yes. | మీరు అవును అన్నారు. |
 | `seller_step_yes_checked` | Your yes was checked against this lot and this amount. | మీ అవునును ఈ పంటకు, ఈ మొత్తానికి సరిపోల్చి చూశాం. |
@@ -374,7 +383,7 @@ These words are also written to the case file as what he said.
 | `seller_ans_best` | Best offer: {buyer}, {price} a quintal. {in_hand} reaches you. | ఉత్తమ ధర: {buyer}, క్వింటాల్‌కు {price}. మీ చేతికి {in_hand} వస్తుంది. |
 | `seller_ans_sealed` | The bids are sealed until the round closes at {closes}. | రౌండ్ {closes}కి ముగిసే వరకు ధరలు మూసి ఉన్నాయి. |
 | `seller_ans_no_offer` | There is no offer on your lot yet. | మీ పంటకు ఇంకా ఏ ధరా రాలేదు. |
-| `seller_ans_price` | Market price at {mandi}: {price} a quintal, week of {week}. This is a dated snapshot, not today's price. | {mandi} మార్కెట్ ధర: క్వింటాల్‌కు {price}, {week} వారం. ఇది తేదీ ఉన్న పాత ప్రతి, ఈరోజు ధర కాదు. |
+| `seller_ans_price` | Market price of {crop} at {mandi}: {price} a quintal, week of {week}. This is a dated snapshot, not today's price. | {mandi} మార్కెట్‌లో {crop} ధర: క్వింటాల్‌కు {price}, {week} వారం. ఇది తేదీ ఉన్న పాత ప్రతి, ఈరోజు ధర కాదు. |
 | `seller_ans_no_price` | Bele has no market price for this crop. | ఈ పంటకు బెలెలో మార్కెట్ ధర లేదు. |
 | `seller_ans_forecast` | In {weeks} weeks the price may be between {low} and {high} a quintal. Ranges like this held {held} times in 100 in the past. | {weeks} వారాల్లో ధర క్వింటాల్‌కు {low} నుండి {high} మధ్య ఉండవచ్చు. గతంలో ఇలాంటి పరిధి 100లో {held} సార్లు నిజమైంది. |
 | `seller_ans_no_forecast` | There is no price range for your lot yet. | మీ పంటకు ఇంకా ముందున్న ధరల పరిధి లేదు. |
@@ -391,6 +400,7 @@ These words are also written to the case file as what he said.
 | `seller_kw_dues` | dues debt loan owe lender interest | బాకీ అప్పు వడ్డీ |
 | `seller_kw_paid` | paid payment money account payout | డబ్బు చెల్లింపు ఖాతా |
 | `seller_kw_demand` | need needs demand who wants | ఎవరికి కావాలి డిమాండ్ |
+| `seller_draft_no` | Nothing has gone to any buyer. Fix what is wrong below, and I will read it back to you again. | ఏ కొనుగోలుదారుకూ ఏమీ వెళ్ళలేదు. కింద తప్పుగా ఉన్నదాన్ని సరిచేయండి, నేను మళ్ళీ చదివి చెబుతాను. |
 
 ### Crop names
 
@@ -843,6 +853,14 @@ These words are also written to the case file as what he said.
 | `ret_preharvest` | {crop}: {days} days to harvest, on {date}. | {crop}: कटाई में अभी {days} दिन, {date} को. |
 | `ret_harvest_due` | {crop}: the harvest day has come. To sell, list your lot; nothing is listed without your yes. | {crop}: कटाई का दिन आ गया है. बेचने के लिए अपनी फ़सल बिक्री पर लगाइए; आपकी हाँ के बिना कुछ नहीं लगाया जाता. |
 | `ret_price` | ` Price at {mandi}: Rs {price} a quintal ({src}).` | ` {mandi} में भाव: {price} रुपये प्रति क्विंटल ({src}).` |
+| `ret_src_illustrative` | illustrative price, not market data | नमूना भाव, बाज़ार का आँकड़ा नहीं |
+| `ret_mandi_davangere` | Davangere | दावणगेरे |
+| `ret_mandi_harihara` | Harihara | हरिहर |
+| `ret_mandi_honnali` | Honnali | होन्नाली |
+| `ret_mandi_shimoga` | Shimoga | शिवमोग्गा |
+| `ret_mandi_shikaripura` | Shikaripura | शिकारीपुर |
+| `ret_mandi_hb_halli` | H.B. Halli | हगरीबोम्मनहल्ली |
+| `ret_mandi_harappana_halli` | Harappana Halli | हरपनहल्ली |
 | `ret_range` | ` Forecast for harvest week: Rs {low} to Rs {high} a quintal; 8 times in 10 the price stays inside such a range.` | ` कटाई वाले हफ़्ते का अनुमान: {low} से {high} रुपये प्रति क्विंटल; दस में आठ बार भाव ऐसी सीमा के अंदर रहता है.` |
 | `ret_demand` | ` {n} buyers within 60 km need {crop} this week.` | ` 60 किलोमीटर के अंदर {n} खरीदारों को इस हफ़्ते {crop} चाहिए.` |
 | `ret_stored_sell` | Stored {crop}: by Bele's rule, selling now is better than waiting. To sell, ask Bele to call buyers. | गोदाम में रखी {crop}: बेले के नियम से रुकने से अच्छा अभी बेचना है. बेचने के लिए बेले से खरीदारों को बुलाने को कहिए. |
@@ -867,6 +885,7 @@ These words are also written to the case file as what he said.
 | `seller_why_best` | {buyer} leaves the most in your hand after the truck, the wait for payment and the fees: {in_hand}. | ट्रक, पैसे के इंतज़ार और शुल्क के बाद {buyer} से आपके हाथ में सबसे ज़्यादा आता है: {in_hand}। |
 | `seller_why_match` | {buyer} is your own trader. He beat the best open offer, so you keep at least as much: {in_hand}. | {buyer} आपके अपने व्यापारी हैं। उन्होंने सबसे अच्छी खुली बोली से ज़्यादा दिया, इसलिए आपको कम से कम उतना ही मिलता है: {in_hand}। |
 | `seller_why_none` | You have not chosen a buyer yet. The offers are ranked by what reaches your hand. | आपने अभी कोई खरीदार नहीं चुना है। बोलियाँ आपके हाथ में आने वाले पैसे के हिसाब से क्रम में हैं। |
+| `seller_truck_over_sale` | Every offer is less than the truck costs to carry {qty} quintal, so nothing would reach your hand. I have not sold it; the crop stays with you. | {qty} क्विंटल ले जाने के ट्रक भाड़े से हर बोली कम है, आपके हाथ में कुछ नहीं आएगा। मैंने नहीं बेचा है; फ़सल आपके पास ही है। |
 | `seller_step_listed` | Your lot was written down: {crop}, {qty} quintal. | आपकी फसल दर्ज हुई: {crop}, {qty} क्विंटल। |
 | `seller_step_yes` | You said yes. | आपने हाँ कहा। |
 | `seller_step_yes_checked` | Your yes was checked against this lot and this amount. | आपकी हाँ को इस फसल और इस रकम से मिलाकर जाँचा गया। |
@@ -905,7 +924,7 @@ These words are also written to the case file as what he said.
 | `seller_ans_best` | Best offer: {buyer}, {price} a quintal. {in_hand} reaches you. | सबसे अच्छी बोली: {buyer}, {price} प्रति क्विंटल। आपके हाथ में {in_hand} आता है। |
 | `seller_ans_sealed` | The bids are sealed until the round closes at {closes}. | दौर {closes} पर खत्म होने तक बोलियाँ बंद हैं। |
 | `seller_ans_no_offer` | There is no offer on your lot yet. | आपकी फसल पर अभी कोई बोली नहीं आई है। |
-| `seller_ans_price` | Market price at {mandi}: {price} a quintal, week of {week}. This is a dated snapshot, not today's price. | {mandi} का मंडी भाव: {price} प्रति क्विंटल, {week} का हफ्ता। यह तारीख वाली पुरानी प्रति है, आज का भाव नहीं। |
+| `seller_ans_price` | Market price of {crop} at {mandi}: {price} a quintal, week of {week}. This is a dated snapshot, not today's price. | {mandi} मंडी में {crop} का भाव: {price} प्रति क्विंटल, {week} का हफ्ता। यह तारीख वाली पुरानी प्रति है, आज का भाव नहीं। |
 | `seller_ans_no_price` | Bele has no market price for this crop. | इस फसल का बेले में कोई मंडी भाव नहीं है। |
 | `seller_ans_forecast` | In {weeks} weeks the price may be between {low} and {high} a quintal. Ranges like this held {held} times in 100 in the past. | {weeks} हफ्तों में भाव {low} से {high} प्रति क्विंटल के बीच हो सकता है। पहले ऐसे दायरे 100 में {held} बार सही निकले। |
 | `seller_ans_no_forecast` | There is no price range for your lot yet. | आपकी फसल के लिए अभी आगे के भाव का दायरा नहीं है। |
@@ -922,6 +941,7 @@ These words are also written to the case file as what he said.
 | `seller_kw_dues` | dues debt loan owe lender interest | बकाया कर्ज़ उधार ब्याज साहूकार |
 | `seller_kw_paid` | paid payment money account payout | पैसा भुगतान खाता |
 | `seller_kw_demand` | need needs demand who wants | किसे चाहिए माँग |
+| `seller_draft_no` | Nothing has gone to any buyer. Fix what is wrong below, and I will read it back to you again. | किसी भी खरीदार को कुछ नहीं गया है। नीचे जो गलत है उसे ठीक कीजिए, मैं फिर से पढ़कर सुनाऊंगा। |
 
 ### Crop names
 

@@ -928,3 +928,87 @@ details.fold[open] > summary::before, .wts-fold[open] > summary::before { transf
   .print-area .gloss { display: none; }
   @page { margin: 14mm; }
 }
+
+/* the bids card (sale chat and home while a sealed round is open) and the bids page */
+.bids-card { display: grid; grid-template-columns: 48px minmax(0, 1fr) 20px; align-items: center; gap: 12px; text-align: left; width: 100%; background: var(--paper); color: var(--ink); border: 1.5px solid var(--maize); border-radius: var(--r-lg); padding: 12px 14px; min-height: 76px; font: inherit; box-shadow: 0 8px 18px -14px var(--ink); }
+.bids-card .tile-icon { background: var(--maize); color: var(--ink); }
+.bids-what { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.bids-what b { font-size: 17px; line-height: 1.25; }
+.bids-what small { color: var(--muted, #5b6157); font-size: 13.5px; }
+.bids-left { font-variant-numeric: tabular-nums; font-weight: 700; }
+.thread > .bids-card { align-self: stretch; }
+.bids-link { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); font: inherit; font-size: 15px; font-weight: 600; }
+.bids-head b { font-size: 18px; }
+.bids-head p { margin: 0; }
+.bids-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.bid-row { gap: 4px; }
+.bid-row.best { border-color: var(--maize); border-width: 1.5px; }
+.bid-row.chosen { border-color: var(--leaf); border-width: 2px; }
+.bid-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.bid-top b { min-width: 0; overflow-wrap: anywhere; }
+.bid-money { font-size: 20px; font-weight: 700; line-height: 1.2; }
+.bid-chosen { color: var(--leaf); font-weight: 700; }
+.actions .ask-back { color: var(--ink); text-align: left; background: var(--maize-soft, #fbeec2); border: 1px solid var(--maize); border-radius: var(--r); padding: 10px 12px; margin: 0; font-size: 15.5px; line-height: 1.35; }
+.actions .stopped { margin: 0; }
+.rest-card { align-self: stretch; background: var(--paper); border: 1.5px dashed var(--maize); border-radius: var(--r-lg); padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+.rest-card p { margin: 0; font-size: 16px; line-height: 1.4; }
+.btn-rest { min-height: 48px; border-radius: 999px; border: 0; background: var(--leaf); color: #fff; font: inherit; font-size: 16px; font-weight: 700; padding: 8px 16px; }
+.other-sale { display: grid; grid-template-columns: minmax(0, 1fr) auto 18px; align-items: center; gap: 10px; width: 100%; min-height: 52px; text-align: left; background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: var(--r); padding: 8px 14px; font: inherit; font-size: 15px; }
+.thread > .bids-card, .thread > .rest-card, .thread > .bids-link { flex: none; }
+.top-acts .pill { white-space: nowrap; }
+@media (max-width: 420px) { .top-acts .pill { font-size: 13px; padding-left: 10px; padding-right: 10px; } }
+/* "sample farmer (prototype)": its own class. As .sim-tag it was hidden by the calm-view rule in roles.css, which hides every .sim-tag */
+.snap-tag.sample-tag { display: inline-block; color: #fff !important; margin-left: 6px; background: var(--sky-ink, #2c5a7a); text-transform: none; letter-spacing: 0; font-weight: 600; white-space: normal; }
+/* the header buttons give way before the brand does: they shrink and their words may break, the meaning is kept */
+.top-acts { min-width: 0; flex-shrink: 1; }
+@media (max-width: 420px) { .top-acts { gap: 6px; } .top-acts .pill { font-size: 12.5px; padding-left: 9px; padding-right: 9px; white-space: normal; line-height: 1.15; text-align: center; max-width: 96px; } }
+
+/* ---- round 5: say or type a sale on Home, the sale tracker, confirms that say what is next, the prototype line */
+.start-card { display: flex; flex-direction: column; align-items: stretch; gap: 10px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 16px 14px; box-shadow: 0 10px 22px -18px var(--leaf); }
+.start-card .start-title { font-size: 19px; line-height: 1.25; text-align: center; }
+.start-card .mic { margin-top: 2px; }
+.start-card .hint { padding: 0; }
+.start-type { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; }
+.start-type label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; min-width: 0; }
+.start-type input { min-height: 48px; border: 1px solid var(--line); border-radius: var(--r); padding: 8px 12px; font: inherit; font-size: 16px; background: var(--field); color: var(--ink); min-width: 0; width: 100%; }
+.start-type .big { min-height: 48px; padding: 8px 16px; flex: none; }
+.start-card.readback { border-color: var(--leaf); }
+.start-heard { font-size: 18px; line-height: 1.35; font-weight: 600; margin: 0; }
+.start-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.start-card > .ghost { align-self: center; }
+
+.tracker { list-style: none; margin: 0; padding: 8px 10px; display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; background: var(--paper); border-bottom: 1px solid var(--line); flex: none; }
+.tracker::-webkit-scrollbar { display: none; }
+.pane.home .tracker { border: 1px solid var(--line); border-radius: var(--r); }
+.tk { flex: 1 0 auto; min-width: 0; position: relative; }
+.tk button { display: flex; flex-direction: column; align-items: center; gap: 3px; width: 100%; min-width: 46px; min-height: 44px; background: none; border: 0; padding: 2px 4px; font: inherit; font-size: 11.5px; line-height: 1.15; color: var(--ink-2); text-align: center; }
+.tk button:disabled { opacity: .55; }
+.tk-dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--line); background: var(--paper); display: grid; place-items: center; color: #fff; position: relative; z-index: 1; }
+.tk::before { content: ''; position: absolute; top: 9px; left: -50%; width: 100%; height: 2px; background: var(--line); }
+.tk:first-child::before { display: none; }
+.tk.done .tk-dot { background: var(--leaf); border-color: var(--leaf); }
+.tk.done::before, .tk.now::before { background: var(--leaf); }
+.tk.now .tk-dot { border-color: var(--maize); background: var(--maize); box-shadow: 0 0 0 4px var(--maize-soft); }
+.tk.now .tk-name { color: var(--ink); font-weight: 700; }
+.tk-time { font-size: 10.5px; color: var(--ink-2); }
+.tk-name { white-space: nowrap; }
+
+.confirm-line { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0 0; font-size: 14px; line-height: 1.35; color: var(--leaf); }
+.confirm-line svg { flex: none; margin-top: 2px; }
+.wait-note.late { background: var(--rose-soft); }
+.wait-note.done { background: var(--leaf-soft); }
+.tabbar button { position: relative; }
+.tab-dot { position: absolute; top: 6px; left: calc(50% + 8px); width: 10px; height: 10px; border-radius: 50%; background: var(--maize); border: 2px solid var(--paper); }
+.proto-line { margin: 14px 2px 4px; line-height: 1.35; }
+.login .proto-line { text-align: center; }
+/* the same strip inside a deal or a job card (steps are not buttons there), and steps that share the width */
+.tk { flex: 1 1 0; }
+.tk button, .tk-step { min-width: 0; }
+.tk-name { white-space: normal; overflow-wrap: normal; word-break: normal; hyphens: none; }
+/* seven steps on a 375 px phone leave ~50 px a step: the bold current step ("Weighed") broke mid-word at 11.5 px */
+.tk button { padding: 2px 0; }
+.tk-name { font-size: 11px; letter-spacing: -0.1px; max-width: calc(100% - 6px); }
+.tracker.in-card { border: 0; border-radius: var(--r); background: var(--field); margin: 8px 0; padding: 8px 4px; }
+.tk-step { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11.5px; line-height: 1.15; color: var(--ink-2); text-align: center; padding: 2px; }
+.tk.next .tk-step { opacity: .55; }
+.confirm-next { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }

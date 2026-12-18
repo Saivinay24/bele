@@ -2,14 +2,17 @@
 // And the plans: sell part now and store the rest (figures from the sale's own rule), and the floor guarantee quote,
 // under a clear PLAN label. An alert only tells; a plan moves no money.
 import { useState } from 'react'
+import { asciiDigits } from './i18n/words'
 import { api, CROP_EN, keys, offline, profile, rs, type Case } from './api'
 import { cropName, type Key } from './i18n'
+import { place } from './i18n/places'
 import { dayOf, ErrLine, L, Loading, Pane, useFT, useLoad } from './FarmerKit'
 
 const PHASE: Record<string, Key> = { growing: 'phase_growing', pre_harvest: 'phase_pre_harvest', selling: 'phase_selling', stored: 'phase_stored', done: 'phase_done' }
 const NEXT: Record<string, Key> = { weekly_check: 'next_weekly_check', daily_price_watch: 'next_daily_price_watch', list_the_lot: 'next_list_the_lot', follow_the_sale: 'next_follow_the_sale', daily_storage_watch: 'next_daily_storage_watch' }
 const MANDIS = ['Davangere', 'Harihara', 'Honnali', 'Shimoga', 'Shikaripura', 'H.B. Halli', 'Harappana Halli']
-const inDays = (n: number) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10) }
+// the server takes a harvest day from 30 days ago to 120 days ahead (levels/retention): the picker offers only those
+const inDays = (n: number) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
 
 export function FarmerAgenda({ back }: { back: () => void }) {
   const { lang, tr } = useFT()
@@ -53,9 +56,9 @@ export function FarmerAgenda({ back }: { back: () => void }) {
       {!open ? <button className="big even" onClick={() => setOpen(true)}><L k="ag_add" /></button> : (
         <div className="card">
           <label className="field"><L k="crop" /><select value={crop} onChange={(e) => setCrop(e.target.value)}>{Object.keys(CROP_EN).map((k) => <option key={k} value={k}>{cropName(k, lang)}</option>)}</select></label>
-          <label className="field"><L k="ag_acres" /><input inputMode="decimal" value={acres} onChange={(e) => setAcres(e.target.value.replace(',', '.').replace(/[^0-9.]/g, ''))} /></label>
-          <label className="field"><L k="ag_harvest" /><input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></label>
-          <label className="field"><L k="login_mandi" /><select value={mandi} onChange={(e) => setMandi(e.target.value)}>{MANDIS.map((m) => <option key={m}>{m}</option>)}</select></label>
+          <label className="field"><L k="ag_acres" /><input inputMode="decimal" value={acres} onChange={(e) => setAcres(asciiDigits(e.target.value).replace(',', '.').replace(/[^0-9.]/g, ''))} /></label>
+          <label className="field"><L k="ag_harvest" /><input type="date" value={date} min={inDays(-30)} max={inDays(120)} onChange={(e) => setDate(e.target.value)} /></label>
+          <label className="field"><L k="login_mandi" /><select value={mandi} onChange={(e) => setMandi(e.target.value)}>{MANDIS.map((m) => <option key={m} value={m}>{place(lang, m)}</option>)}</select></label>
           <ErrLine e={e2} />
           <button className="big yes" disabled={busy || !(Number(acres) > 0) || !date} onClick={save}><L k="ag_save" /></button>
         </div>
@@ -78,7 +81,7 @@ export function FarmerPlans({ c, back }: { c: Case | null; back: () => void }) {
       <p className="plan-banner" role="note"><b lang={lang}>{tr('plan_tag')}</b><L k="pl_sub" /></p>
       <div className="card">
         <label className="field"><L k="crop" /><select value={crop} onChange={(e) => setCrop(e.target.value)}>{Object.keys(CROP_EN).map((k) => <option key={k} value={k}>{cropName(k, lang)}</option>)}</select></label>
-        <label className="field"><L k="pl_qty" /><input inputMode="decimal" value={qty} onChange={(e) => setQty(e.target.value.replace(',', '.').replace(/[^0-9.]/g, ''))} /></label>
+        <label className="field"><L k="pl_qty" /><input inputMode="decimal" value={qty} onChange={(e) => setQty(asciiDigits(e.target.value).replace(',', '.').replace(/[^0-9.]/g, ''))} /></label>
         <button className="btn" disabled={!(Number(qty) > 0)} onClick={() => setAsk({ crop, qty: Number(qty) })}><span lang={lang}>{tr('pl_show')}</span></button>
       </div>
 
@@ -90,7 +93,7 @@ export function FarmerPlans({ c, back }: { c: Case | null; back: () => void }) {
           <p><L k="pl_split_line" v={{ sell: f.sell_now_qtl, now: rs(f.sell_now_rupees), store: f.store_qtl, days: f.store_horizon_days, low: rs(f.store_part_rupees_after_costs?.low ?? 0), high: rs(f.store_part_rupees_after_costs?.high ?? 0) }} /></p>
           {f.loan_now_rupees != null && <p className="muted"><L k="pl_loan" v={{ loan: rs(f.loan_now_rupees) }} /></p>}
         </> : <p><L k="pl_split_none" /></p>)}
-        {sp?.best_now?.price?.as_of && <p className="muted small"><L k="rc_mandis_when" v={{ date: dayOf(sp.best_now.price.as_of, lang), days: Math.round((Date.now() - Date.parse(sp.best_now.price.as_of)) / 86400000) }} /></p>}
+        {sp?.best_now?.price?.as_of && <p className="muted small">{Math.round((Date.now() - Date.parse(sp.best_now.price.as_of)) / 86400000) <= 0 ? <L k="rc_mandis_latest" v={{ date: dayOf(sp.best_now.price.as_of, lang) }} /> : <L k="rc_mandis_when" v={{ date: dayOf(sp.best_now.price.as_of, lang), days: Math.round((Date.now() - Date.parse(sp.best_now.price.as_of)) / 86400000) }} />}</p>}
         <p className="muted small"><L k="pl_not_built" /></p>
       </section>
 

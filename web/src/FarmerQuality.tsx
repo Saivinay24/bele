@@ -3,6 +3,7 @@
 // suggestion ("AI suggested, not yet validated"); the seal is drawn on screen as a QR code. Nothing here changes the
 // money: the slip still pays on the farm-gate meter and weighbridge.
 import { useRef, useState } from 'react'
+import { asciiDigits } from './i18n/words'
 import { api, keys, offline, type Case } from './api'
 import { Check } from './icons'
 import type { Key } from './i18n'
@@ -105,7 +106,7 @@ export default function FarmerQuality({ c, back }: { c: Case; back: () => void }
       <ErrLine e={qErr} />
       {box && !box.s && !notMaize && (c.terminal ? <p className="note"><L k="q_closed" /></p> : (
         <div className="card">
-          <label className="field"><L k="q_bags_total" /><input inputMode="numeric" value={bags} onChange={(e) => setBags(e.target.value.replace(/\D/g, '').slice(0, 4))} /></label>
+          <label className="field"><L k="q_bags_total" /><input inputMode="numeric" value={bags} onChange={(e) => setBags(asciiDigits(e.target.value).replace(/\D/g, '').slice(0, 4))} /></label>
           <button className="big yes" disabled={!!busy || !(Number(bags) > 0)} onClick={() => start(Number(bags))}><L k="q_start" /></button>
         </div>
       ))}

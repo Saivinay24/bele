@@ -5,7 +5,7 @@
 import { useCallback, useState } from 'react'
 import { tr, type RKey } from './i18n/roles'
 import { roles, type AiStatus, type AiUsage, type EscrowSummary, type JobM, type PendingAccount, type QualityReview, type ResearchStatus, type RingFlag } from './apiRoles'
-import { errText, paise, Refusal, usePoll, word } from './RoleBits'
+import { dmy, errText, paise, Refusal, usePoll, word } from './RoleBits'
 import { useOnce } from './RoleKit'
 
 const L = (k: RKey, v?: Record<string, string | number>) => tr('en', k, v)
@@ -187,7 +187,7 @@ export function CafeSystem({ active }: { active: boolean }) {
     <div className="role-block">
       <h3>{L('cs_head')}</h3>
       {rs && <>
-        <p><span className="snap-tag">{L('snapshot')}</span> {rs.as_of ? L('bp_asof', { date: rs.as_of, age: (rs.age_days ?? 0).toLocaleString('en-IN') }) : L('bp_none_run')}</p>
+        <p><span className="snap-tag">{L('snapshot')}</span> {rs.as_of ? L('bp_asof', { date: dmy('en', rs.as_of), age: (rs.age_days ?? 0).toLocaleString('en-IN') }) : L('bp_none_run')}</p>
         <ul className="r-facts">{rs.sources.map((s) => <li key={s.name}><span>{s.name}{s.real ? '' : ` (${L('cs_not_real')})`}</span><b>{typeof s.status === 'string' ? s.status : s.status?.state ?? s.status?.status ?? '-'}</b></li>)}</ul>
         <p className="muted">{L('cs_model')}</p>
       </>}

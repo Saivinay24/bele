@@ -3,14 +3,16 @@
 // weighbridge slip, sample seal), his ledger (his hire and deposit only), his reliability score and return loads as a
 // plain list. He never sees a price, a bid, dues or the buyer's name: the server does not send them.
 import { useCallback, useEffect, useState } from 'react'
+import { asciiDigits } from './i18n/words'
 import { CROP_EN } from './api'
 import { cropName } from './i18n'
+import { place } from './i18n/places'
 import { day, tr, type RKey, type RLang } from './i18n/roles'
 import { roles, type JobM, type Ledger, type Money, type ReturnLoads, type Vehicle, type VehicleDraft, type VehicleIn } from './apiRoles'
-import { errText, Fallback, paise, PhotoPick, Refusal, SealInput, SpeakOrType, useLocation, usePoll, word } from './RoleBits'
+import { decimal, spanOf, dmy, errText, Fallback, paise, PhotoPick, Refusal, SealInput, SpeakOrType, useLocation, usePoll, word } from './RoleBits'
 import { useOnce } from './RoleKit'
 
-const crop = (lang: RLang, c: string) => (lang === 'kn' ? cropName(c, 'kn') : CROP_EN[c] ?? c)
+const crop = (lang: RLang, c: string) => (lang === 'en' ? CROP_EN[c] ?? c : cropName(c, lang))
 const hm = (iso: string) => (iso || '').slice(11, 16)
 const isoDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
@@ -21,7 +23,8 @@ export function JobMoney({ lang, m, big }: { lang: RLang; m?: Money | null; big?
   if (!m) return null
   return (
     <div className={'r-money' + (big ? ' big' : '')}>
-      {m.money_secured ? <span className="r-secured">{tr(lang, 'tm_secured', { amt: paise(m.secured_paise) })}</span> : <span className="r-unsecured">{tr(lang, 'tm_not_secured')}</span>}
+      {/* after the hire is paid out nothing is held any more: that is not "not secured yet" */}
+      {m.money_secured ? <span className="r-secured">{tr(lang, 'tm_secured', { amt: paise(m.secured_paise) })}</span> : (m as any).paid_paise > 0 || m.deposit === 'returned' ? null : <span className="r-unsecured">{tr(lang, 'tm_not_secured')}</span>}
       {big && m.money_secured && <span className="r-secured-line">{tr(lang, 'tp_secured_first')}</span>}
       {m.held_payments && m.deposit && <span className="muted">{tr(lang, 'tm_deposit_' + m.deposit as RKey, { amt: paise(m.deposit_paise) })}</span>}
       {!m.held_payments && m.deposit_paise ? <span className="muted">{tr(lang, 'tm_deposit_would', { amt: paise(m.deposit_paise) })}</span> : null}
@@ -33,11 +36,20 @@ export function JobMoney({ lang, m, big }: { lang: RLang; m?: Money | null; big?
 
 // ---------------------------------------------------------------- vehicles
 
+const VKIND: Record<string, RKey> = { LCV: 'vk_lcv', truck: 'vk_truck', 'tractor trolley': 'vk_tractor_trolley', pickup: 'vk_pickup', tempo: 'vk_tempo' }
+/** a vehicle type in the screen's language; the value sent to the server stays the English word */
+const kindName = (lang: RLang, k: string) => (VKIND[k] ? tr(lang, VKIND[k]) : k)
 const FIELD: Record<string, RKey> = { kind: 'tv_kind', capacity_qtl: 'tv_cap', mandi: 'tv_base', rate_per_km_rupees: 'tv_rate', min_fare_rupees: 'tv_fare', free_from: 'tv_from', free_to: 'tv_to' }
 const blank = (): Record<keyof VehicleIn, string> => {
   const t = new Date(), l = new Date(); l.setDate(t.getDate() + 30)
   return { kind: 'LCV', capacity_qtl: '', mandi: '', rate_per_km_rupees: '', min_fare_rupees: '', free_from: isoDay(t), free_to: isoDay(l) }
 }
+// the server's own limits (escrow params): a figure past them is named here before Save, not refused after it
+const LIMIT: Partial<Record<keyof VehicleIn, (x: number) => boolean>> = {
+  capacity_qtl: (x) => x > 0 && x <= 400, rate_per_km_rupees: (x) => x > 0 && x <= 200, min_fare_rupees: (x) => x >= 0 && x <= 100000,
+}
+const outOfRange = (f: Record<keyof VehicleIn, string>) =>
+  (Object.keys(LIMIT) as (keyof VehicleIn)[]).filter((k) => f[k] !== '' && !LIMIT[k]!(decimal(f[k], k === 'capacity_qtl' ? undefined : 2)))
 const toIn = (f: Record<keyof VehicleIn, string>): VehicleIn => ({ kind: f.kind, capacity_qtl: Number(f.capacity_qtl), mandi: f.mandi, rate_per_km_rupees: Number(f.rate_per_km_rupees), min_fare_rupees: Number(f.min_fare_rupees || 0), free_from: f.free_from, free_to: f.free_to })
 
 export function TransporterVehicles({ lang, home, mandis }: { lang: RLang; home: string; mandis: string[] }) {
@@ -54,9 +66,9 @@ export function TransporterVehicles({ lang, home, mandis }: { lang: RLang; home:
       {list === null ? <p className="muted">{tr(lang, 'loading')}</p> : list.length === 0 ? <p className="muted">{tr(lang, 'tv_none')}</p> : (
         <ul className="r-veh">{list.map((v) => (
           <li key={v.vehicle_id}>
-            <b>{v.kind} · {tr(lang, 'tv_cap_q', { qtl: v.capacity_qtl })}</b>
+            <b>{kindName(lang, v.kind)} · {tr(lang, 'tv_cap_q', { qtl: v.capacity_qtl })}</b>
             <span>{tr(lang, 'tp_base', { mandi: v.mandi })} · {tr(lang, 'tv_rate_line', { rate: paise(v.rate_per_km_paise), fare: paise(v.min_fare_paise) })}</span>
-            <span className="muted">{tr(lang, 'tv_free', { from: v.free_from, to: v.free_to })}</span>
+            <span className="muted">{tr(lang, 'tv_free', { from: dmy(lang, v.free_from), to: dmy(lang, v.free_to) })}</span>
           </li>
         ))}</ul>
       )}
@@ -70,18 +82,17 @@ export function TransporterVehicles({ lang, home, mandis }: { lang: RLang; home:
   )
 }
 
-function Fields({ lang, f, set, kinds, mandis, only }: { lang: RLang; f: Record<keyof VehicleIn, string>; set: (f: Record<keyof VehicleIn, string>) => void; kinds: string[]; mandis: string[]; only?: string[] }) {
-  const show = (k: keyof VehicleIn) => !only || only.includes(k)
-  const num = (k: keyof VehicleIn) => <label key={k}>{tr(lang, FIELD[k])}<input inputMode="decimal" value={f[k]} onChange={(e) => set({ ...f, [k]: e.target.value.replace(/[^0-9.]/g, '') })} /></label>
+function Fields({ lang, f, set, kinds, mandis }: { lang: RLang; f: Record<keyof VehicleIn, string>; set: (f: Record<keyof VehicleIn, string>) => void; kinds: string[]; mandis: string[] }) {
+  const num = (k: keyof VehicleIn) => <label key={k}>{tr(lang, FIELD[k])}<input inputMode="decimal" value={f[k]} onChange={(e) => set({ ...f, [k]: asciiDigits(e.target.value) })} /></label>
   return (
     <div className="bid-form">
-      {show('kind') && <label>{tr(lang, 'tv_kind')}<select value={f.kind} onChange={(e) => set({ ...f, kind: e.target.value })}>{kinds.map((k) => <option key={k}>{k}</option>)}</select></label>}
-      {show('capacity_qtl') && num('capacity_qtl')}
-      {show('mandi') && <label>{tr(lang, 'tv_base')}<select value={f.mandi} onChange={(e) => set({ ...f, mandi: e.target.value })}><option value="" disabled>{tr(lang, 'tv_pick')}</option>{mandis.map((m) => <option key={m}>{m}</option>)}</select></label>}
-      {show('rate_per_km_rupees') && num('rate_per_km_rupees')}
-      {show('min_fare_rupees') && num('min_fare_rupees')}
-      {show('free_from') && <label>{tr(lang, 'tv_from')}<input type="date" value={f.free_from} onChange={(e) => set({ ...f, free_from: e.target.value })} /></label>}
-      {show('free_to') && <label>{tr(lang, 'tv_to')}<input type="date" value={f.free_to} min={f.free_from} onChange={(e) => set({ ...f, free_to: e.target.value })} /></label>}
+      <label>{tr(lang, 'tv_kind')}<select value={f.kind} onChange={(e) => set({ ...f, kind: e.target.value })}>{kinds.map((k) => <option key={k} value={k}>{kindName(lang, k)}</option>)}</select></label>
+      {num('capacity_qtl')}
+      <label>{tr(lang, 'tv_base')}<select value={f.mandi} onChange={(e) => set({ ...f, mandi: e.target.value })}><option value="" disabled>{tr(lang, 'tv_pick')}</option>{mandis.map((m) => <option key={m} value={m}>{place(lang, m)}</option>)}</select></label>
+      {num('rate_per_km_rupees')}
+      {num('min_fare_rupees')}
+      <label>{tr(lang, 'tv_from')}<input type="date" value={f.free_from} onChange={(e) => set({ ...f, free_from: e.target.value })} /></label>
+      <label>{tr(lang, 'tv_to')}<input type="date" value={f.free_to} min={f.free_from} onChange={(e) => set({ ...f, free_to: e.target.value })} /></label>
     </div>
   )
 }
@@ -91,13 +102,16 @@ function VehicleForm({ lang, kinds, mandis, home, saved }: { lang: RLang; kinds:
   const [f, setF] = useState(() => ({ ...blank(), mandi: home }))
   const [err, setErr] = useState<string | null>(null)
   const [ok, setOk] = useState(false)
-  const good = !!f.kind && Number(f.capacity_qtl) > 0 && !!f.mandi && Number(f.rate_per_km_rupees) > 0 && !!f.free_from && !!f.free_to && f.free_from <= f.free_to
+  const bad = outOfRange(f)
+  const good = !bad.length && !!f.kind && Number(f.capacity_qtl) > 0 && !!f.mandi && Number(f.rate_per_km_rupees) > 0 && !!f.free_from && !!f.free_to && f.free_from <= f.free_to
   const go = () => once(async () => {
     setErr(null); setOk(false)
     try { await roles.addVehicle(toIn(f)); setOk(true); setF({ ...blank(), mandi: home }); saved() } catch (e) { setErr(errText(e)) }
   })
   return <>
     <Fields lang={lang} f={f} set={setF} kinds={kinds} mandis={mandis} />
+    {f.free_from > f.free_to && <p className="stopped">{tr(lang, 'tv_from')} ≤ {tr(lang, 'tv_to')}</p>}
+    {bad.length > 0 && <p className="stopped" role="alert">{tr(lang, 'tv_range')}</p>}
     <button className="btn r-main" disabled={busy || !good} onClick={go}>{tr(lang, 'tv_save')}</button>
     <Refusal msg={err} />
     {ok && <p className="r-ok">{tr(lang, 'tv_saved')}</p>}
@@ -111,7 +125,7 @@ function VehicleVoice({ lang, kinds, mandis, saved }: { lang: RLang; kinds: stri
   const [err, setErr] = useState<string | null>(null)
   const [ok, setOk] = useState<string | null>(null)
   const draft = (x: { audio?: Blob; text?: string }) => once(async () => {
-    setErr(null); setOk(null)
+    setErr(null); setOk(null); setD(null)
     try {
       const r = x.audio ? await roles.vehicleDraftAudio(x.audio, lang) : await roles.vehicleDraftText(x.text!, lang)
       setD(r)
@@ -122,14 +136,12 @@ function VehicleVoice({ lang, kinds, mandis, saved }: { lang: RLang; kinds: stri
   const confirm = () => once(async () => {
     if (!d?.draft_id) return
     setErr(null)
-    const missing = d.missing
-    const patch: Partial<VehicleIn> = {}
     const full = toIn(fill)
-    for (const k of missing) (patch as any)[k] = (full as any)[k]
-    try { const r = await roles.vehicleConfirm(d.draft_id, patch); setOk(lang === 'en' ? r.said?.en || tr(lang, 'tv_saved') : r.said?.text || tr(lang, 'tv_saved')); setD(null); saved() } catch (e) { setErr(errText(e)) }
+    try { const r = await roles.vehicleConfirm(d.draft_id, full); setOk(lang === 'en' ? r.said?.en || tr(lang, 'tv_saved') : r.said?.text || tr(lang, 'tv_saved')); setD(null); saved() } catch (e) { setErr(errText(e)) }
   })
   const left = d?.missing ?? []
-  const filled = left.every((k) => (fill as any)[k] && (k === 'kind' || k === 'mandi' || k.startsWith('free') || Number((fill as any)[k]) > 0 || k === 'min_fare_rupees'))
+  const badFill = outOfRange(fill)
+  const filled = !badFill.length && fill.free_from <= fill.free_to && Object.values(fill).every(Boolean)
   return (
     <div className="r-card">
       <SpeakOrType lang={lang} hint={tr(lang, 'tv_hint')} busy={busy} send={draft} />
@@ -139,12 +151,13 @@ function VehicleVoice({ lang, kinds, mandis, saved }: { lang: RLang; kinds: stri
       {d?.draft_id && (
         <div className="r-readback">
           <span className="muted">{tr(lang, 'bn_readback')}</span>
-          <b>{lang === 'en' ? d.read_back.en : d.read_back.text}</b>
+          {left.length > 0 && <b>{lang === 'en' ? d.read_back.en : d.read_back.text}</b>}
           {d.not_in_your_words.length > 0 && <span className="muted">{tr(lang, 'tv_dropped', { what: d.not_in_your_words.map((k) => word(lang, FIELD, k)).join(', ') })}</span>}
-          {left.length > 0 && <>
-            <span>{tr(lang, 'bn_missing', { what: left.map((k) => word(lang, FIELD, k)).join(', ') })}</span>
-            <Fields lang={lang} f={fill} set={setFill} kinds={kinds} mandis={mandis} only={left} />
-          </>}
+          {(d.out_of_range ?? []).length > 0 && <span className="stopped">{tr(lang, 'tv_too_big', { what: (d.out_of_range ?? []).map((k) => word(lang, FIELD, k)).join(', ') })}</span>}
+          {left.length > 0 && <span>{tr(lang, 'bn_missing', { what: left.map((k) => word(lang, FIELD, k)).join(', ') })}</span>}
+          <Fields lang={lang} f={fill} set={setFill} kinds={kinds} mandis={mandis} />
+          {fill.free_from > fill.free_to && <span className="stopped">{tr(lang, 'tv_from')} ≤ {tr(lang, 'tv_to')}</span>}
+          {badFill.length > 0 && <span className="stopped" role="alert">{tr(lang, 'tv_range')}</span>}
           <div className="r-row">
             <button className="btn r-main" disabled={busy || !filled} onClick={confirm}>{tr(lang, 'tv_confirm')}</button>
             <button className="ghost" disabled={busy} onClick={() => setD(null)}>{tr(lang, 'bn_no')}</button>
@@ -172,9 +185,9 @@ export function ProofPanel({ lang, j, stage, done }: { lang: RLang; j: JobM; sta
   const [err, setErr] = useState<string | null>(null)
   const [ok, setOk] = useState<string | null>(null)
   if (!m?.held_payments) return null
-  if (m.waiting_for === 'buyer_confirm') return <p className="note quiet">{tr(lang, 'tpf_wait_buyer')}</p>
+  if (m.waiting_for === 'buyer_confirm') return <p className="note quiet" role="status">{tr(lang, 'tp_wait_confirm', { t: spanOf(lang, 10) })}</p>
   if (!kind) return j.status === 'accepted' && m.deposit === 'held' && m.waiting_for === null ? <p className="note quiet" role="status">{tr(lang, 'tpf_proof_in')}</p> : null
-  const fix = loc.fix ?? (stage && Number(typed.lat) && Number(typed.lon) ? { lat: Number(typed.lat), lon: Number(typed.lon), accuracy_m: null, at: new Date().toISOString(), typed: true } : null)
+  const fix = loc.fix ?? (stage && /^-?\d+(\.\d+)?$/.test(typed.lat) && /^-?\d+(\.\d+)?$/.test(typed.lon) && Math.abs(Number(typed.lat)) <= 90 && Math.abs(Number(typed.lon)) <= 180 ? { lat: Number(typed.lat), lon: Number(typed.lon), accuracy_m: null, at: new Date().toISOString(), typed: true } : null)
   const slipOk = kind === 'drop' || /^[A-Za-z0-9/-]{3,30}$/.test(slip.trim())
   const send = () => once(async () => {
     if (!photo || !fix) return
@@ -187,6 +200,7 @@ export function ProofPanel({ lang, j, stage, done }: { lang: RLang; j: JobM; sta
   })
   return (
     <div className="r-card">
+      {kind === 'drop' && <p className="r-ok confirm-next" role="status"><span>{tr(lang, 'tp_loaded_next')}</span></p>}
       <b>{tr(lang, kind === 'pickup' ? 'tpf_pickup' : 'tpf_drop')}</b>
       <p className="muted">{tr(lang, kind === 'pickup' ? 'tpf_pickup_sub' : 'tpf_drop_sub')}</p>
       <PhotoPick lang={lang} photo={photo} set={setPhoto} label={tr(lang, 'tpf_photo')} />
@@ -194,18 +208,22 @@ export function ProofPanel({ lang, j, stage, done }: { lang: RLang; j: JobM; sta
         {loc.fix ? <span>{tr(lang, 'tpf_here', { lat: loc.fix.lat.toFixed(4), lon: loc.fix.lon.toFixed(4), acc: loc.fix.accuracy_m != null ? Math.round(loc.fix.accuracy_m) : '?' })}</span>
           : <button className="btn" disabled={loc.busy} onClick={loc.ask}>{tr(lang, loc.busy ? 'tpf_locating' : 'tpf_locate')}</button>}
         {loc.err && <span className="stopped">{tr(lang, loc.err === 'geo_denied' ? 'tpf_geo_denied' : 'tpf_geo_failed')}</span>}
+        {/* no location on this phone or computer (refused, switched off, indoors): the proof can still be sent. The
+            place is then marked as not measured; outside the prototype the server still checks the distance. */}
+        {loc.err && !loc.fix && <button className="btn" onClick={() => loc.setFix({ lat: 14.4646, lon: 75.9218, accuracy_m: null, at: new Date().toISOString(), typed: true })}>{tr(lang, 'tpf_no_loc')}</button>}
       </div>
       {stage && !loc.fix && (
         <div className="r-stage">
           <span className="muted">{tr(lang, 'tpf_stage_loc')}</span>
           <div className="bid-form">
-            <label>{tr(lang, 'tpf_lat')}<input inputMode="decimal" value={typed.lat} onChange={(e) => setTyped({ ...typed, lat: e.target.value.replace(/[^0-9.-]/g, '') })} /></label>
-            <label>{tr(lang, 'tpf_lon')}<input inputMode="decimal" value={typed.lon} onChange={(e) => setTyped({ ...typed, lon: e.target.value.replace(/[^0-9.-]/g, '') })} /></label>
+            <label>{tr(lang, 'tpf_lat')}<input inputMode="decimal" value={typed.lat} onChange={(e) => setTyped({ ...typed, lat: asciiDigits(e.target.value) })} /></label>
+            <label>{tr(lang, 'tpf_lon')}<input inputMode="decimal" value={typed.lon} onChange={(e) => setTyped({ ...typed, lon: asciiDigits(e.target.value) })} /></label>
           </div>
         </div>
       )}
       {kind === 'pickup' && <>
-        <div className="bid-form one"><label>{tr(lang, 'tpf_slip')}<input autoComplete="off" autoCapitalize="characters" maxLength={30} value={slip} onChange={(e) => setSlip(e.target.value)} /></label></div>
+        <div className="bid-form one"><label>{tr(lang, 'tpf_slip')}<input autoComplete="off" autoCapitalize="characters" maxLength={30} value={slip} onChange={(e) => setSlip(asciiDigits(e.target.value))} /></label></div>
+        {slip.trim() !== '' && !slipOk && <span className="stopped" role="alert">{tr(lang, 'tpf_slip_bad')}</span>}
         <span className="muted">{tr(lang, 'tpf_seal_opt')}</span>
         <SealInput lang={lang} value={seal} set={setSeal} />
       </>}

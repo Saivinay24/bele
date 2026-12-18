@@ -15,6 +15,8 @@ import logging
 import os
 from datetime import timedelta
 
+from bele.geo import MANDIS
+
 log = logging.getLogger("bele.seed")
 
 # (phone, name, crop, quintals, home mandi, village, harvest in N days, acres)
@@ -59,7 +61,32 @@ LOADS = (
     ("9845011205", "Girijamma", "maize", 55, "Shikaripura", "Shiralakoppa", 5, 4, 2090),
     ("9845011206", "Veeresh", "maize", 70, "H.B. Halli", "Hampasagara", 6, 0, 2130),
     ("9845011207", "Chandrappa", "maize", 70, "Harappana Halli", "Telagi", 7, 1, 2105),
+    # two more from every sign-up mandi, loading later in the judging window, so several transporters who sign up
+    # the same day each find a load near them instead of racing for one
+    ("9845011208", "Siddappa", "maize", 45, "Davangere", "Kurki", 5, 1, 2125),
+    ("9845011209", "Nagamma", "maize", 60, "Davangere", "Kurki", 10, 0, 2135),
+    ("9845011210", "Prakash", "maize", 55, "Harihara", "Belludi", 6, 0, 2115),
+    ("9845011211", "Savitha", "maize", 40, "Harihara", "Belludi", 11, 1, 2120),
+    ("9845011212", "Eshwarappa", "maize", 50, "Honnali", "Sasvehalli", 7, 2, 2095),
+    ("9845011213", "Kamalamma", "maize", 65, "Honnali", "Sasvehalli", 12, 0, 2105),
+    ("9845011214", "Lokesh", "maize", 45, "Shimoga", "Ayanur", 8, 4, 2100),
+    ("9845011215", "Rathnamma", "maize", 55, "Shimoga", "Ayanur", 13, 1, 2110),
+    ("9845011216", "Basavanagouda", "maize", 60, "Shikaripura", "Shiralakoppa", 9, 4, 2095),
+    ("9845011217", "Jayamma", "maize", 50, "Shikaripura", "Shiralakoppa", 14, 0, 2100),
+    ("9845011218", "Mahesh", "maize", 65, "H.B. Halli", "Hampasagara", 10, 1, 2125),
+    ("9845011219", "Gowramma", "maize", 45, "H.B. Halli", "Hampasagara", 14, 0, 2130),
+    ("9845011220", "Shankrappa", "maize", 55, "Harappana Halli", "Telagi", 11, 0, 2110),
+    ("9845011221", "Yashodamma", "maize", 60, "Harappana Halli", "Telagi", 13, 1, 2100),
 )
+MARKET_ROUND_MINUTES = 21 * 24 * 60
+"""[ours] The seeded farmers' open lots keep their sealed round open for three weeks, so a buyer who signs up any day of
+the judging, the finale included, finds lots he can still visit and bid on. A lot a person lists himself closes after
+BELE_BID_ROUND_MINUTES (one minute in the prototype)."""
+SEED_MAIZE_LEVEL = 2100.0
+"""[ours] The maize figures typed below were written around Rs 2,100 a quintal. With live prices on, each is kept at
+the same ratio to today's highest reference price in the cluster (2,150 becomes reference x 2150/2100), so a seeded bid sits
+beside the simulated buyers' bids and the prices screen instead of far under them."""
+MUST_WIN = 1.05
 BID_WINDOW_MINUTES = 400  # one step of the clock that closes a lot's bidding window (as history() steps it)
 # finished sales for the passbook: (phone, name, crop, quintals, village, price, days ago)
 HISTORY = (("9845011101", "Basavaraj Patil", "maize", 40, "Mayakonda", 2120, 21),
@@ -77,6 +104,28 @@ class Seeder:
         self.op, self.demo = H(s["operator_key"]), H(s["demo_key"])
         self.people: dict[str, dict] = {}
         self.buyers: list[dict] = []
+
+    def price(self, crop: str, mandi: str, typed: float, must_win: bool = False) -> float:
+        """A seeded price: as typed, or for maize with live prices on, the same ratio to today's reference. `must_win`
+        (the finished sales and the waiting loads, whose story needs this buyer chosen): never under reference x
+        MUST_WIN, since a simulated buyer can bid a few per cent over his mandi's price."""
+        from bele.forecast import live
+
+        book = self.app.state.agent.sys.network.prices
+        # the highest cluster reference: the simulated buyers bid around their own mandi's price, and the seeded
+        # buyers' figures were typed to sit a little above all of them
+        ref = max((book.reference(crop, m) or 0.0 for m in MANDIS), default=0.0) if crop == "maize" and live.enabled() else None
+        if not ref:
+            return typed
+        return float(round(ref * max(typed / SEED_MAIZE_LEVEL, MUST_WIN if must_win else 0.0) / 5) * 5)
+
+    def round_minutes(self, minutes: float | None) -> None:
+        a = self.app.state.agent
+        a.bid_round_minutes = minutes
+        if minutes is None:  # the stepped sales also keep the simulated buyers' own pay-in days and the 6 hour lead
+            a.sim_payin_seconds = None
+            a.pickup_lead_minutes = None
+            a.payin_grace_minutes = None
 
     def post(self, path, headers=None, **body):
         r = self.c.post(path, json=body or None, headers=headers or {})
@@ -119,7 +168,7 @@ class Seeder:
     def parties(self) -> None:
         for name, kind, mandi, crops, _needs in BUYERS:
             b = self.post("/api/operator/buyers", headers=self.op, name=name, kind=kind, mandi=mandi, crops=crops)
-            self.buyers.append({"key": H(b["buyer_key"]), "name": name, "mandi": mandi})
+            self.buyers.append({"key": H(b["buyer_key"]), "name": name, "mandi": mandi, "id": b.get("buyer_id")})
         today = self.app.state.clock.now().date()
         for name, mandi, vehicle, kind, cap, rate, fare in TRANSPORTERS:
             t = self.post("/api/operator/transporters", headers=self.op, name=name, mandi=mandi, vehicle=vehicle, capacity_qtl=cap)
@@ -136,7 +185,7 @@ class Seeder:
             try:
                 buyer = self.buyers[0]
                 cid, pid, fk = self.lot(phone, name, crop, qty, "Davangere", village)
-                self.binding_bid(cid, pid, fk, buyer["key"], price, qty, buyer["mandi"])
+                self.binding_bid(cid, pid, fk, buyer["key"], self.price(crop, buyer["mandi"], price, must_win=True), qty, buyer["mandi"])
                 for _ in range(3):
                     v = self.c.get(f"/api/cases/{cid}", headers=fk).json()
                     if (v.get("pending") or {}).get("kind") == "choose":
@@ -172,7 +221,7 @@ class Seeder:
             try:
                 buyer = self.buyers[bi]
                 cid, pid, fk = self.lot(phone, name, crop, qty, mandi, village, days, round(qty / 12, 1))
-                self.binding_bid(cid, pid, fk, buyer["key"], price, qty, buyer["mandi"])
+                self.binding_bid(cid, pid, fk, buyer["key"], self.price(crop, buyer["mandi"], price, must_win=True), qty, buyer["mandi"])
                 for _ in range(3):
                     v = self.c.get(f"/api/cases/{cid}", headers=fk).json()
                     if (v.get("pending") or {}).get("kind") == "choose":
@@ -205,7 +254,9 @@ class Seeder:
                 continue
             (cid, pid, fk), qty = lots[fi]
             try:
-                self.binding_bid(cid, pid, fk, self.buyers[bi]["key"], price, qty, self.buyers[bi]["mandi"])
+                crop = FARMERS[fi][2]
+                self.binding_bid(cid, pid, fk, self.buyers[bi]["key"], self.price(crop, self.buyers[bi]["mandi"], price),
+                                 qty, self.buyers[bi]["mandi"])
             except Exception as e:  # noqa: BLE001
                 log.warning("seed: bid not placed: %s", str(e)[:200])
         from bele.domain.demand import week_start  # the Monday of a date, as the needs board keys it
@@ -228,21 +279,57 @@ def seed(app) -> bool:
         return False
     with TestClient(app) as c:
         s = Seeder(c)
+        app.state.agent.seeding = True  # the sample buyers' bids must not move a round's close as a person's would
         s.parties()
+        s.round_minutes(None)  # the finished sales and the waiting loads are stepped with the engine's own 4 hour round
         s.history()
         s.loads()
+        s.round_minutes(MARKET_ROUND_MINUTES)
         s.market()
+    # the sample farmers, by id: in the prototype a field visit asked of one of them is allowed by the prototype itself
+    # (levels/deal ask_visit), since nobody holds that farmer's phone
+    import json
+
+    from bele.repos.store import ServerStore
+
+    st = ServerStore(app.state.agent.store.engine)
+    st.put("seed_farmers", json.dumps(sorted({f for _cid, f, _at in app.state.agent.store.list_cases()})))
+    st.put("seed_buyers", json.dumps(sorted(b["id"] for b in s.buyers if b.get("id"))))
     return True
 
 
 def create_seeded_app():
     """The server's entry point (uvicorn --factory): in demo mode an empty database is seeded first, then the app is
     built on it. BELE_SEED=0 leaves an empty database empty. A database that already has a lot is never touched."""
-    from bele.api.app import create_app
+    from bele.api.app import DATA, ROOT, create_app, load_dotenv
+    from bele.forecast import live
 
+    load_dotenv(ROOT / ".env")  # before the first price call, so a key kept in .env is the one used
+
+    if os.environ.get("BELE_DEMO") == "1":
+        # the prototype's defaults; each can be set otherwise in the environment (0 turns live prices off)
+        # round 5: a first-time visitor's own sale runs listing to money in about two minutes. The sealed round
+        # is 30 seconds (the first simulated bid shows after about 5), a simulated buyer pays 15 seconds after the
+        # farmer's yes, the truck loads 30 seconds after it is booked
+        os.environ.setdefault("BELE_BID_ROUND_MINUTES", "0.5")
+        os.environ.setdefault("BELE_SIM_PAYIN_SECONDS", "15")
+        os.environ.setdefault("BELE_PICKUP_LEAD_MINUTES", "0.5")
+        os.environ.setdefault("BELE_PAYIN_GRACE_MINUTES", "15")
+        os.environ.setdefault("BELE_STAND_IN", "1")
+        os.environ.setdefault("BELE_LIVE_PRICES", "1")
+    try:
+        live.bring_up(DATA)  # ask data.gov.in once, build this week's snapshot; never raises, falls back by itself
+        live.start_background(DATA)
+    except Exception as e:  # noqa: BLE001  prices must never stop the server
+        log.warning("live prices: not started: %s", str(e)[:200])
     if os.environ.get("BELE_DEMO") == "1" and os.environ.get("BELE_SEED", "1") != "0":
         try:
-            if seed(create_app(voice_enabled=False)):
+            os.environ["BELE_STAND_IN_THREAD"] = "0"  # the throwaway app that seeds must not leave a ticking thread
+            try:
+                seeding_app = create_app(voice_enabled=False)
+            finally:
+                os.environ["BELE_STAND_IN_THREAD"] = "1"
+            if seed(seeding_app):
                 log.warning("seed: empty database seeded with lots, buyers, transporters and two finished sales")
         except Exception as e:  # noqa: BLE001  a seed that fails must never stop the server
             log.warning("seed: not seeded: %s", str(e)[:200])

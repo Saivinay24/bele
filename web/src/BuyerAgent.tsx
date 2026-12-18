@@ -2,18 +2,22 @@
 // that match a need, his private ceiling, the bid code proposes and his one tap), a lot's quality summary, today's
 // researched prices near him, and the held payment on a lot he won (confirm delivered, cancel with the charge shown
 // first). Every figure is computed by the server's code. The agent never bids on its own.
-import { useCallback, useEffect, useState } from 'react'
+import { createContext, useContext, useCallback, useEffect, useState } from 'react'
+import { asciiDigits } from './i18n/words'
 import { CROP_EN } from './api'
-import { cropName } from './i18n'
-import { tr, type RKey, type RLang } from './i18n/roles'
+import { CodeShownIn } from './Login'
+import { cropName, t, type Key } from './i18n'
+import { place } from './i18n/places'
+import { RLOCALE, tr, type RKey, type RLang } from './i18n/roles'
 import { roles, type Account, type Agent, type AgentLot, type AgentNeed, type BuyerMoney, type LotQuality, type NeedDraft, type Prices } from './apiRoles'
-import { errText, Fallback, paise, Refusal, rupees, SpeakOrType, usePoll, word } from './RoleBits'
+import { decimal, acresOf, dmy, errText, Fallback, paise, Refusal, rupees, SpeakOrType, usePoll, word } from './RoleBits'
+import { DealLot, type DealRows } from './BuyerDeal'
 import { useOnce } from './RoleKit'
 
 type Act = (p: Promise<any>) => Promise<any>
-const crop = (lang: RLang, c: string) => (lang === 'kn' ? cropName(c, 'kn') : CROP_EN[c] ?? c)
+const crop = (lang: RLang, c: string) => (lang === 'en' ? CROP_EN[c] ?? c : cropName(c, lang))
 const area = (lang: RLang, a: string) => { const m = /^near (.+)$/.exec(a || ''); return m ? tr(lang, 'near', { mandi: m[1] }) : a }
-const shortDate = (lang: RLang, iso: string) => new Date(iso.slice(0, 10) + 'T00:00:00').toLocaleDateString(lang === 'kn' ? 'kn-IN' : 'en-IN', { day: 'numeric', month: 'short' })
+const shortDate = (lang: RLang, iso: string) => new Date(iso.slice(0, 10) + 'T00:00:00').toLocaleDateString(RLOCALE[lang], { day: 'numeric', month: 'short' })
 const n = (x: number) => Number(x).toLocaleString('en-IN')
 
 // ---------------------------------------------------------------- identity on file
@@ -30,6 +34,7 @@ export function BuyerIdentity({ lang }: { lang: RLang }) {
   const load = useCallback(() => roles.account().then((a) => { setAcc(a); setMissing(false) }).catch((e) => { if (e?.missing) setMissing(true) }), [])
   useEffect(() => { load() }, [load])
   if (missing) return null
+  const reset = () => { setSent(false); setSms(null); setErr(null); setF({ ...f, code: '' }) }
   const id = acc?.identity
   const linked = !!(id && (id.phone_last4 || id.bank_account_last4 || id.licence_last4))
   const code = () => once(async () => {
@@ -39,7 +44,8 @@ export function BuyerIdentity({ lang }: { lang: RLang }) {
   const link = () => once(async () => {
     setErr(null)
     try { setAcc(await roles.linkIdentity({ phone: f.phone.trim(), code: f.code.trim(), bank_account: f.bank_account.trim(), licence: f.licence.trim() })) }
-    catch (e: any) { setErr(e?.code === 'DUPLICATE_IDENTITY' && e?.data?.field ? tr(lang, 'bi_dupe', { field: word(lang, FIELD, e.data.field) }) : errText(e)) }
+    catch (e: any) { setErr(e?.code === 'BAD_CODE' && ['wrong', 'expired', 'locked'].includes(e.data?.reason)
+      ? t(lang, ('otp_' + e.data.reason) as Key) : e?.code === 'DUPLICATE_IDENTITY' && e?.data?.field ? tr(lang, 'bi_dupe', { field: word(lang, FIELD, e.data.field) }) : errText(e)) }
   })
   return (
     <div className="role-block">
@@ -54,14 +60,15 @@ export function BuyerIdentity({ lang }: { lang: RLang }) {
       ) : <>
         <p className="muted">{tr(lang, 'bi_why')}</p>
         <div className="bid-form one">
-          <label>{tr(lang, 'bi_phone')}<input inputMode="tel" autoComplete="tel" maxLength={10} value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value.replace(/\D/g, '') })} /></label>
+          <label>{tr(lang, 'bi_phone')}<input inputMode="tel" autoComplete="tel" maxLength={10} disabled={sent || busy} value={f.phone} onChange={(e) => setF({ ...f, phone: asciiDigits(e.target.value).replace(/\D/g, '') })} /></label>
         </div>
         {!sent ? <button className="btn r-main" disabled={busy || !/^[6-9]\d{9}$/.test(f.phone)} onClick={code}>{tr(lang, 'bi_send_code')}</button> : <>
-          {sms && <p className="r-sms">{sms}</p>}
+          <CodeShownIn sms={sms} tl={(k, vars) => t(lang, k, vars)} dl={lang} />
+          <button className="ghost" disabled={busy} onClick={reset}>{t(lang, 'login_change_number')}</button>
           <div className="bid-form one">
-            <label>{tr(lang, 'bi_code')}<input inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={f.code} onChange={(e) => setF({ ...f, code: e.target.value.replace(/\D/g, '') })} /></label>
-            <label>{tr(lang, 'bi_bank')}<input inputMode="numeric" autoComplete="off" value={f.bank_account} onChange={(e) => setF({ ...f, bank_account: e.target.value })} /></label>
-            <label>{tr(lang, 'bi_licence')}<input autoComplete="off" autoCapitalize="characters" value={f.licence} onChange={(e) => setF({ ...f, licence: e.target.value })} /></label>
+            <label>{tr(lang, 'bi_code')}<input inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={f.code} onChange={(e) => setF({ ...f, code: asciiDigits(e.target.value).replace(/\D/g, '') })} /></label>
+            <label>{tr(lang, 'bi_bank')}<input inputMode="numeric" autoComplete="off" value={f.bank_account} onChange={(e) => setF({ ...f, bank_account: asciiDigits(e.target.value) })} /></label>
+            <label>{tr(lang, 'bi_licence')}<input autoComplete="off" autoCapitalize="characters" value={f.licence} onChange={(e) => setF({ ...f, licence: asciiDigits(e.target.value) })} /></label>
           </div>
           <button className="btn r-main" disabled={busy || f.code.length !== 6 || !f.bank_account.trim() || !f.licence.trim()} onClick={link}>{tr(lang, 'bi_link')}</button>
         </>}
@@ -79,7 +86,7 @@ export function BuyerNeedVoice({ lang, done }: { lang: RLang; done: () => void }
   const [err, setErr] = useState<string | null>(null)
   const [posted, setPosted] = useState<string | null>(null)
   const draft = (x: { audio?: Blob; text?: string }) => once(async () => {
-    setErr(null); setPosted(null)
+    setErr(null); setPosted(null); setD(null)
     try { setD(await roles.needDraft({ ...x, lang })) } catch (e) { setErr(errText(e)) }
   })
   const answer = (yes: boolean) => once(async () => {
@@ -113,7 +120,8 @@ export function BuyerNeedVoice({ lang, done }: { lang: RLang; done: () => void }
 // ---------------------------------------------------------------- the agent
 
 const NONE: Record<string, RKey> = { no_ceiling_set: 'ba_none_ceiling', round_not_open: 'ba_none_round', no_market_price_at_your_mandi: 'ba_none_price', ceiling_below_the_price_band: 'ba_none_band' }
-export function BuyerAgentView({ lang, active, act, bump }: { lang: RLang; active: boolean; act: Act; bump: number }) {
+const AgentDeals = createContext<DealRows | null>(null)
+export function BuyerAgentView({ lang, active, act, bump, deals }: { deals: DealRows | null; lang: RLang; active: boolean; act: Act; bump: number }) {
   const [a, setA] = useState<Agent | null>(null)
   const [missing, setMissing] = useState(false)
   const [err, setErr] = useState<string | null>(null)
@@ -126,9 +134,11 @@ export function BuyerAgentView({ lang, active, act, bump }: { lang: RLang; activ
       <h3>{tr(lang, 'ba_head')}</h3>
       <p className="note quiet">{tr(lang, 'ba_never')}</p>
       <Refusal msg={err} />
-      {!a ? <p className="muted">{tr(lang, 'loading')}</p> : a.needs.length === 0 ? <p className="muted">{tr(lang, 'ba_no_needs')}</p> : a.needs.map((nd) => <AgentNeedCard key={nd.need_id} lang={lang} nd={nd} act={act} reload={f} />)}
+      <AgentDeals.Provider value={deals}>
+        {!a ? <p className="muted">{tr(lang, 'loading')}</p> : a.needs.length === 0 ? <p className="muted">{tr(lang, 'ba_no_needs')}</p> : a.needs.map((nd) => <AgentNeedCard key={nd.need_id} lang={lang} nd={nd} act={act} reload={f} />)}
+      </AgentDeals.Provider>
       {a?.explanation && <div className="r-explain"><span className="muted">{tr(lang, 'ba_says')}</span> {a.explanation.text}<Fallback x={a.explanation} lang={lang} /></div>}
-      {a && <details className="terms"><summary>{tr(lang, 'ba_rules')}</summary><p>{a.rank_rule}</p><p>{a.proposal_rule}</p></details>}
+      {a && <details className="terms"><summary>{tr(lang, 'ba_rules')}</summary><p>{lang === 'en' ? a.rank_rule : tr(lang, 'ba_rank_rule')}</p><p>{lang === 'en' ? a.proposal_rule : tr(lang, 'ba_proposal_rule')}</p></details>}
     </div>
   )
 }
@@ -137,14 +147,17 @@ function AgentNeedCard({ lang, nd, act, reload }: { lang: RLang; nd: AgentNeed; 
   const [busy, once] = useOnce()
   const [ceil, setCeil] = useState(nd.your_max_landed_price_per_qtl != null ? String(nd.your_max_landed_price_per_qtl) : '')
   useEffect(() => { if (nd.your_max_landed_price_per_qtl != null) setCeil(String(nd.your_max_landed_price_per_qtl)) }, [nd.your_max_landed_price_per_qtl])
+  const amount = decimal(ceil, 2)
+  const valid = amount > 0 && amount < 100000
   const save = (v: number | null) => once(async () => { await act(roles.ceiling(nd.need_id, v)); if (v === null) setCeil(''); reload() })
   return (
     <div className="lot r-need">
       <div className="lot-h"><b>{tr(lang, 'qtl_crop', { qtl: nd.quantity_qtl, crop: crop(lang, nd.crop) })}</b><span className="muted">{tr(lang, 'week_of', { date: shortDate(lang, nd.week_start) })}</span></div>
       <div className="r-ceiling">
-        <label>{tr(lang, 'ba_ceiling')}<input inputMode="decimal" value={ceil} placeholder="₹" onChange={(e) => setCeil(e.target.value.replace(/[^0-9.]/g, ''))} /></label>
-        <button className="btn" disabled={busy || !(Number(ceil) > 0) || Number(ceil) === nd.your_max_landed_price_per_qtl} onClick={() => save(Number(ceil))}>{tr(lang, 'ba_ceiling_save')}</button>
+        <label>{tr(lang, 'ba_ceiling')}<input inputMode="decimal" value={ceil} placeholder="₹" onChange={(e) => setCeil(asciiDigits(e.target.value))} /></label>
+        <button className="btn" disabled={busy || !valid || amount === nd.your_max_landed_price_per_qtl} onClick={() => save(amount)}>{tr(lang, 'ba_ceiling_save')}</button>
       </div>
+      {ceil && !valid && <p className="hint">{tr(lang, 'ba_ceiling')} (₹0.01-₹99,999.99)</p>}
       <p className="r-private">{tr(lang, 'ba_private')}{nd.your_max_landed_price_per_qtl != null && <> <button className="link-btn" disabled={busy} onClick={() => save(null)}>{tr(lang, 'ba_ceiling_clear')}</button></>}</p>
       {nd.lots.length === 0 ? <p className="muted">{tr(lang, 'ba_no_lots')}</p> : (
         <ol className="r-lots">{nd.lots.map((l) => <AgentLotRow key={l.lot_id} lang={lang} l={l} nd={nd} act={act} reload={reload} />)}</ol>
@@ -156,6 +169,7 @@ function AgentNeedCard({ lang, nd, act, reload }: { lang: RLang; nd: AgentNeed; 
 function AgentLotRow({ lang, l, nd, act, reload }: { lang: RLang; l: AgentLot; nd: AgentNeed; act: Act; reload: () => void }) {
   const [busy, once] = useOnce()
   const [placed, setPlaced] = useState(false)
+  const deals = useContext(AgentDeals)
   const p = l.proposal
   const place = () => once(async () => { const r = await act(roles.place(l.lot_id, nd.need_id)); if (r?.placed) { setPlaced(true); reload() } })
   return (
@@ -163,7 +177,7 @@ function AgentLotRow({ lang, l, nd, act, reload }: { lang: RLang; l: AgentLot; n
       <div className="r-lot-top">
         <span className="near-km"><b>{n(Math.round(l.distance_km))}</b><small>{tr(lang, 'km_unit')}</small></span>
         <span className="near-what">
-          <span className="near-title"><b>{tr(lang, 'qtl_crop', { qtl: l.quantity_qtl, crop: crop(lang, l.crop) })}</b>{l.acres ? <span className="muted"> · {tr(lang, 'acres', { n: l.acres })}</span> : null}</span>
+          <span className="near-title"><b>{tr(lang, 'qtl_crop', { qtl: l.quantity_qtl, crop: crop(lang, l.crop) })}</b>{l.acres ? <span className="muted"> · {acresOf(lang, l.acres)}</span> : null}</span>
           <span className="near-meta">{area(lang, l.area)} · {l.harvest_date ? tr(lang, 'nb_harvest', { date: shortDate(lang, l.harvest_date) }) : tr(lang, 'nb_no_date')}</span>
           <span className="near-tags">
             <span className={'tag ' + (l.state === 'open_for_bids' ? 's-open' : 's-coming')}>{tr(lang, l.state === 'open_for_bids' ? 'tag_open' : 'tag_coming')}</span>
@@ -179,7 +193,9 @@ function AgentLotRow({ lang, l, nd, act, reload }: { lang: RLang; l: AgentLot; n
           <b className="r-big">{tr(lang, 'ba_price', { p: rupees(p.price_per_qtl) })}</b>
           <span>{tr(lang, 'ba_math', { freight: rupees(p.freight_per_qtl), landed: rupees(p.landed_per_qtl), qtl: p.quantity_qtl ?? 0 })} <span className="est">{tr(lang, 'est')}</span></span>
           <span className="muted">{tr(lang, p.capped_by === 'your_ceiling' ? 'ba_capped_you' : 'ba_capped_market')} {tr(lang, 'ba_own_truck')}</span>
-          <button className="btn r-main" disabled={busy} onClick={place}>{tr(lang, l.your_bid || placed ? 'ba_place_again' : 'ba_place')}</button>
+          {deals && p.mandi
+            ? <DealLot lang={lang} lot={l} proposed={p} row={deals.byLot[l.lot_id]} mandis={[p.mandi]} reload={deals.reload} />
+            : <button className="btn r-main" disabled={busy} onClick={place}>{tr(lang, l.your_bid || placed ? 'ba_place_again' : 'ba_place')}</button>}
         </div>
       )}
     </li>
@@ -215,10 +231,12 @@ export function BuyerPrices({ lang, crops, home }: { lang: RLang; crops: string[
   const [err, setErr] = useState<string | null>(null)
   const [missing, setMissing] = useState(false)
   useEffect(() => {
+    let current = true
     setP(null); setErr(null)
     // near his base mandi; a mandi the research store does not cover gets every market it has
     roles.prices('buyer', c, home, 100).catch((e) => { if (e?.status === 422) return roles.prices('buyer', c); throw e })
-      .then(setP).catch((e) => { if (e?.missing) setMissing(true); else setErr(errText(e)) })
+      .then((result) => { if (current) setP(result) }).catch((e) => { if (!current) return; if (e?.missing) setMissing(true); else setErr(errText(e)) })
+    return () => { current = false }
   }, [c, home])
   if (missing) return null
   return (
@@ -229,13 +247,13 @@ export function BuyerPrices({ lang, crops, home }: { lang: RLang; crops: string[
       </div>}
       <Refusal msg={err} />
       {!p ? !err && <p className="muted">{tr(lang, 'loading')}</p> : <>
-        <div className="wts-src"><span className="snap-tag">{tr(lang, 'snapshot')}</span><b>{p.as_of ? tr(lang, 'bp_asof', { date: p.as_of, age: n(p.age_days ?? 0) }) : tr(lang, 'bp_none_run')}</b></div>
+        <div className="wts-src"><span className="snap-tag">{tr(lang, 'snapshot')}</span><b>{p.as_of ? tr(lang, 'bp_asof', { date: dmy(lang, p.as_of), age: n(p.age_days ?? 0) }) : tr(lang, 'bp_none_run')}</b></div>
         <ul className="r-prices">
           {p.markets.filter((m) => m.latest).map((m) => (
             <li key={m.market}>
-              <span className="r-pm"><b>{m.market}</b><span className="muted">{m.distance_km != null ? tr(lang, 'bp_km', { km: n(Math.round(m.distance_km)) }) : m.district}</span></span>
+              <span className="r-pm"><b>{place(lang, m.market)}</b><span className="muted">{m.distance_km != null ? tr(lang, 'bp_km', { km: n(Math.round(m.distance_km)) }) : m.district}</span></span>
               <span className="r-pp"><b>{rupees(m.latest!.modal_price_per_qtl)}</b><span className="muted">{tr(lang, 'bp_per_qtl')}</span></span>
-              <span className="r-pd">{tr(lang, 'bp_on', { date: m.latest!.obs_date })}{m.latest!.estimate ? <> <span className="est">{tr(lang, 'est')}</span></> : <> <span className="tag s-open">{tr(lang, 'bp_reported')}</span></>}</span>
+              <span className="r-pd">{tr(lang, 'bp_on', { date: dmy(lang, m.latest!.obs_date) })}{m.latest!.estimate ? <> <span className="est">{tr(lang, 'est')}</span></> : <> <span className="tag s-open">{tr(lang, 'bp_reported')}</span></>}</span>
             </li>
           ))}
         </ul>

@@ -218,3 +218,47 @@ class DataGovIn:
             msg = str(e).replace(self._api_key() or "\0", "<key>")
             out.status = f"error: {type(e).__name__}: {msg[:120]}"
         return out
+
+
+# ---------------------------------------------------------------- data.gov.in rows already on disk (live prices)
+
+class DataGovInFiles:
+    """The data.gov.in rows bele.forecast.live keeps on disk: the committed recent history (data/recent/<crop>) and
+    the cache of the daily resource (data/live/<crop>/daily.csv). Used in place of DataGovIn when live prices are on
+    (BELE_LIVE_PRICES=1): the network is asked by the live layer a few times a day, never by a research run, so a run
+    cannot hang or fail on it. No arrivals in these rows: varieties of a day weigh the same."""
+
+    name = "data_gov_in"
+    real = True
+
+    def __init__(self, data_dir: Path) -> None:
+        from bele.forecast import live
+
+        self.data_dir, self.live, self.url = Path(data_dir), live, live.DAILY_PAGE
+        self._at: tuple | None = None
+        self._by_day: dict[date, list[dict]] = {}
+
+    def _load(self, crop: str) -> dict[date, list[dict]]:
+        files = self.live.extra_files(self.data_dir, crop)
+        stamp = (crop, tuple((str(f), f.stat().st_mtime) for f in files if f.is_file()))
+        if stamp != self._at:
+            by: dict[date, list[dict]] = {}
+            for r in self.live.all_rows(self.data_dir, crop):
+                d = self.live._day(r["Arrival_Date"])
+                src = self.live.DAILY_PAGE if d and d >= date.today() - self.live.timedelta(days=2) else self.live.HISTORY_PAGE
+                by.setdefault(d, []).append({"market": r["Market"], "district": r.get("District") or None,
+                                             "modal": _num(r["Modal_x0020_Price"]), "min": _num(r.get("Min_x0020_Price") or None),
+                                             "max": _num(r.get("Max_x0020_Price") or None), "arrivals_t": None,
+                                             "source_url": src})
+            self._at, self._by_day = stamp, by
+        return self._by_day
+
+    def status(self, crop: str = "maize") -> str:
+        return "ok" if self._load(crop) else "not run: no data.gov.in rows on disk for this crop"
+
+    def last_date(self, crop: str) -> date | None:
+        return max(self._load(crop), default=None)
+
+    def fetch(self, crop: str, day: date) -> Fetch:
+        rows = self._load(crop).get(day, [])
+        return Fetch(rows=list(fold_day(rows).values()), status="ok" if self._load(crop) else self.status(crop))

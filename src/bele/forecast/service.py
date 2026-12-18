@@ -12,11 +12,14 @@ from pathlib import Path
 from typing import Protocol
 
 import numpy as np
+import pandas as pd
 
 from bele.domain.decision import PriceRange
 from bele.forecast import model as M
 
 HORIZON_WEEKS = (4, 8)
+MIN_WEEKS_LAST_YEAR = 20
+"""[ours] Live prices only: a forecast needs the yard to have reported in at least 20 of the last 52 weeks."""
 
 
 class RangeProvider(Protocol):
@@ -28,12 +31,22 @@ def latest_backtest(evidence_dir: Path, crop: str) -> dict | None:
     return json.loads(files[-1].read_text()) if files else None
 
 
+def recent_coverage(evidence_dir: Path, crop: str) -> dict | None:
+    """The same ranges measured on recent prices (eval/forecast_recent.py: origins from 2023, calibration of record,
+    nothing refitted), or None when it has not been run. With live prices on, this is the coverage the screens show:
+    it is the honest figure for prices that reach this week (77% at 4 weeks and 72% at 8 on 2023 to 2026, against
+    81% and 83% on 2015 to 2017)."""
+    files = sorted(evidence_dir.glob(f"R-forecast-recent_{crop}_*.json"))
+    return json.loads(files[-1].read_text()) if files else None
+
+
 class ChronosRanges:
     def __init__(self, df_by_crop: dict, evidence_dir: Path, state: str = "Karnataka") -> None:
         self.df_by_crop, self.evidence_dir, self.state = df_by_crop, evidence_dir, state
 
     @lru_cache(maxsize=64)
     def ranges(self, crop: str, mandi: str):
+        from bele.forecast import live
         from bele.forecast.data import market_series
 
         df = self.df_by_crop.get(crop)
@@ -49,13 +62,28 @@ class ChronosRanges:
         cal = M.Calibration(bt["alpha"], {int(k): v for k, v in bt["calibration"]["q_hat_rel"].items()},
                             bt["calibration"]["n_origins"])
         adj = M.apply_calibration(raw, cal)
-        cov = bt["by_horizon_weeks"]
+        cov, measured_on = bt["by_horizon_weeks"], "2015 to mid 2017 (held out)"
+        recent = recent_coverage(self.evidence_dir, crop) if live.enabled() else None
+        if recent and all(str(h) in recent["by_horizon_weeks"] for h in HORIZON_WEEKS):
+            cov, measured_on = recent["by_horizon_weeks"], " to ".join(x[:4] for x in recent["data"]["origins"]) + " (recent prices)"
         out = [PriceRange(h * 7, float(adj.q10[h - 1]), float(adj.q50[h - 1]), float(adj.q90[h - 1]),
                           measured_coverage=cov[str(h)]["coverage_calibrated"]) for h in HORIZON_WEEKS]
-        meta = {"model": M.MODEL_ID, "as_of": str(s.index[-1].date()), "last_price": float(ctx[-1]),
+        as_of = s.index[-1].date()  # the Sunday that labels the last week
+        if live.enabled():  # with prices up to this week that Sunday can lie ahead: say the last day with a price
+            k = df[(df["state"] == self.state) & (df["market"] == mandi)]
+            as_of = min(as_of, k["date"].max().date())
+            # the model reads the last 156 reporting weeks as one unbroken run. If the yard reported in fewer than
+            # MIN_WEEKS_LAST_YEAR of the 52 weeks before its last one (the recent history is missing, or the yard went
+            # quiet), old weeks would be glued to this week and the range would mean nothing: give no forecast
+            year = s[s.index > s.index[-1] - pd.Timedelta(weeks=52)]
+            if len(year) < MIN_WEEKS_LAST_YEAR:
+                return None
+        meta = {"model": M.MODEL_ID, "as_of": str(as_of), "last_price": float(ctx[-1]),
                 "history_weeks": len(ctx), "series": [float(x) for x in np.round(ctx[-52:], 1)],
                 "calibrated_on": "2012-2014 origins", "coverage_held_out": {h: cov[str(h)]["coverage_calibrated"]
-                                                                            for h in HORIZON_WEEKS}}
+                                                                            for h in HORIZON_WEEKS},
+                "coverage_n": {h: cov[str(h)]["n"] for h in HORIZON_WEEKS}, "coverage_measured_on": measured_on,
+                "coverage_of_record_2015_2017": {h: bt["by_horizon_weeks"][str(h)]["coverage_calibrated"] for h in HORIZON_WEEKS}}
         return out, meta
 
 

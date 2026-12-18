@@ -102,8 +102,13 @@ class BuyerNetwork:
         """`terms` is what a buyer is told before bidding (pay before pickup, farm-gate weighing, the moisture
         table, whether the lender has a last look). The simulated buyers do not change their bids on it: we have
         no data on how a last look shades real bids, so we do not invent an effect."""
-        near = [b for b in BUYERS if crop in b.crops and road_km(home_mandi, b.mandi) <= radius_km
-                and b.appetite_qtl >= qty * 0.5]
+        reach = [b for b in BUYERS if crop in b.crops and road_km(home_mandi, b.mandi) <= radius_km]
+        near = [b for b in reach if b.appetite_qtl >= qty * 0.5]
+        if not near:
+            # a lot bigger than twice any buyer's appetite (a farmers' company's pooled lot): nobody passed the half
+            # rule and the lot went to "0 buyers". Every buyer in reach is asked instead; each bids for the part he
+            # can take (quantity_qtl below), and the farmer is told the quantity with the price.
+            near = reach
         bids = []
         for b in near:
             r = _rng(self.seed, case_id, round_no, b.buyer_id)
@@ -291,14 +296,29 @@ class PriceBook:
     def from_agmarknet(cls, df, crop: str, state: str = "Karnataka") -> "PriceBook":
         from bele.forecast.data import market_series
 
-        table, last = {}, None
+        table, last, weeks = {}, None, {}
         for m in MANDIS:
             try:
                 s = market_series(df, state, m).dropna()
             except KeyError:
                 continue
-            table[m] = float(s.iloc[-1])
+            table[m], weeks[m] = float(s.iloc[-1]), s.index[-1]
             last = max(last, s.index[-1]) if last is not None else s.index[-1]
+        from bele.forecast import live
+
+        if live.enabled() and last.date() > live.MIRROR_LAST_DAY:
+            # live prices: a cluster yard that has not reported in the last weeks would anchor its simulated buyers on
+            # a price months (or, before the history is fetched, years) old. Such a yard takes the mean of the yards
+            # that did report, and the source line says how many.
+            import pandas as pd
+
+            fresh = {m: p for m, p in table.items() if weeks[m] >= last - pd.Timedelta(days=live.WINDOW_DAYS)}
+            stale = sorted(m for m in MANDIS if m not in fresh)
+            for m in stale:
+                table[m] = round(sum(fresh.values()) / len(fresh), 2)
+            day = min(last.date(), df[df["state"] == state]["date"].max().date())
+            note = f"; {len(stale)} of {len(MANDIS)} yards had no report in {live.WINDOW_DAYS} days and take the mean of the rest" if stale else ""
+            return cls({crop: table}, {crop: f"Agmarknet modal price, week to {day} (real, data.gov.in{note})"})
         return cls({crop: table}, {crop: f"Agmarknet modal price, week of {last.date()} (real, public mirror)"})
 
     @classmethod
@@ -311,5 +331,7 @@ class PriceBook:
         if set(table) != set(MANDIS):
             return None
         crop = snap["crop"]
+        if snap.get("live"):
+            return cls({crop: table}, {crop: f"Agmarknet modal price, week to {snap['week_of']} (real, data.gov.in)"})
         return cls({crop: table}, {crop: f"Agmarknet modal price, week of {snap['week_of']} (real, public mirror, "
                                          "committed snapshot)"})

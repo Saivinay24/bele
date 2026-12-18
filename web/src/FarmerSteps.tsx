@@ -24,8 +24,9 @@ export default function FarmerSteps({ c, back }: { c: Case; back: () => void }) 
           <li key={s.seq} className={'step s-' + s.tag}>
             <span className={'tag t-' + s.tag} lang={lang}>{tr(TAG[s.tag] ?? 'tag_rule')}</span>
             <span className="step-text">
-              <span lang={lang}>{s.text}</span>
-              {keys.hasStage() && s.en && <small className="gloss" lang="en">{s.en}</small>}
+              {/* a lot listed in another language, read on an English screen: the server sends each line's English too */}
+              <span lang={lang === 'en' && s.en ? 'en' : (s.lang ?? lang)}>{lang === 'en' && s.en ? s.en : s.text}</span>
+              {keys.hasStage() && lang !== 'en' && s.en && <small className="gloss" lang="en">{s.en}</small>}
               <small className="step-at">{dayOf(s.at, lang)} {new Date(s.at).toLocaleTimeString(lang + '-IN', { hour: '2-digit', minute: '2-digit' })}</small>
             </span>
           </li>

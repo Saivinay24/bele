@@ -22,6 +22,7 @@ EN = {
     "seller_why_best": "{buyer} leaves the most in your hand after the truck, the wait for payment and the fees: {in_hand}.",
     "seller_why_match": "{buyer} is your own trader. He beat the best open offer, so you keep at least as much: {in_hand}.",
     "seller_why_none": "You have not chosen a buyer yet. The offers are ranked by what reaches your hand.",
+    "seller_truck_over_sale": "Every offer is less than the truck costs to carry {qty} quintal, so nothing would reach your hand. I have not sold it; the crop stays with you.",
     # the steps the agent took
     "seller_step_listed": "Your lot was written down: {crop}, {qty} quintal.",
     "seller_step_yes": "You said yes.",
@@ -63,7 +64,7 @@ EN = {
     "seller_ans_best": "Best offer: {buyer}, {price} a quintal. {in_hand} reaches you.",
     "seller_ans_sealed": "The bids are sealed until the round closes at {closes}.",
     "seller_ans_no_offer": "There is no offer on your lot yet.",
-    "seller_ans_price": "Market price at {mandi}: {price} a quintal, week of {week}. This is a dated snapshot, not today's price.",
+    "seller_ans_price": "Market price of {crop} at {mandi}: {price} a quintal, week of {week}. This is a dated snapshot, not today's price.",
     "seller_ans_no_price": "Bele has no market price for this crop.",
     "seller_ans_forecast": ("In {weeks} weeks the price may be between {low} and {high} a quintal. Ranges like this "
                             "held {held} times in 100 in the past."),
@@ -82,6 +83,8 @@ EN = {
     "seller_kw_dues": "dues debt loan owe lender interest",
     "seller_kw_paid": "paid payment money account payout",
     "seller_kw_demand": "need needs demand who wants",
+    # a no at the read-back: nothing is shared; the form opens with the lot to put right
+    "seller_draft_no": "Nothing has gone to any buyer. Fix what is wrong below, and I will read it back to you again.",
 }
 
 KN = {
@@ -95,6 +98,7 @@ KN = {
     "seller_why_best": "ಲಾರಿ, ಹಣಕ್ಕಾಗಿ ಕಾಯುವಿಕೆ ಮತ್ತು ಶುಲ್ಕದ ನಂತರ {buyer} ಅವರಿಂದ ನಿಮ್ಮ ಕೈಗೆ ಹೆಚ್ಚು ಬರುತ್ತದೆ: {in_hand}.",
     "seller_why_match": "{buyer} ನಿಮ್ಮದೇ ವ್ಯಾಪಾರಿ. ಉತ್ತಮ ತೆರೆದ ದರಕ್ಕಿಂತ ಹೆಚ್ಚು ಕೊಟ್ಟರು, ಹಾಗಾಗಿ ನಿಮಗೆ ಕನಿಷ್ಠ ಅಷ್ಟೇ ಉಳಿಯುತ್ತದೆ: {in_hand}.",
     "seller_why_none": "ನೀವು ಇನ್ನೂ ಖರೀದಿದಾರರನ್ನು ಆರಿಸಿಲ್ಲ. ದರಗಳನ್ನು ನಿಮ್ಮ ಕೈಗೆ ಬರುವ ಹಣದ ಪ್ರಕಾರ ಜೋಡಿಸಲಾಗಿದೆ.",
+    "seller_truck_over_sale": "{qty} ಕ್ವಿಂಟಾಲ್ ಸಾಗಿಸುವ ಲಾರಿ ಖರ್ಚಿಗಿಂತ ಎಲ್ಲ ದರಗಳೂ ಕಡಿಮೆ ಇವೆ, ನಿಮ್ಮ ಕೈಗೆ ಏನೂ ಬರುವುದಿಲ್ಲ. ನಾನು ಮಾರಿಲ್ಲ; ಬೆಳೆ ನಿಮ್ಮ ಬಳಿಯೇ ಇದೆ.",
     "seller_step_listed": "ನಿಮ್ಮ ಬೆಳೆ ಬರೆದುಕೊಳ್ಳಲಾಯಿತು: {crop}, {qty} ಕ್ವಿಂಟಾಲ್.",
     "seller_step_yes": "ನೀವು ಹೌದು ಎಂದಿರಿ.",
     "seller_step_yes_checked": "ನಿಮ್ಮ ಹೌದನ್ನು ಈ ಬೆಳೆ ಮತ್ತು ಈ ಮೊತ್ತಕ್ಕೆ ಹೊಂದಿಸಿ ನೋಡಲಾಯಿತು.",
@@ -134,7 +138,7 @@ KN = {
     "seller_ans_best": "ಉತ್ತಮ ದರ: {buyer}, ಕ್ವಿಂಟಾಲಿಗೆ {price}. ನಿಮ್ಮ ಕೈಗೆ {in_hand} ಬರುತ್ತದೆ.",
     "seller_ans_sealed": "ಸುತ್ತು {closes}ಕ್ಕೆ ಮುಗಿಯುವವರೆಗೆ ದರಗಳು ಮುಚ್ಚಿವೆ.",
     "seller_ans_no_offer": "ನಿಮ್ಮ ಬೆಳೆಗೆ ಇನ್ನೂ ಯಾವ ದರವೂ ಬಂದಿಲ್ಲ.",
-    "seller_ans_price": "{mandi} ಮಾರುಕಟ್ಟೆ ಬೆಲೆ: ಕ್ವಿಂಟಾಲಿಗೆ {price}, {week} ವಾರ. ಇದು ದಿನಾಂಕ ಇರುವ ಹಳೆಯ ಪ್ರತಿ, ಇಂದಿನ ಬೆಲೆ ಅಲ್ಲ.",
+    "seller_ans_price": "{mandi} ಮಾರುಕಟ್ಟೆಯಲ್ಲಿ {crop} ಬೆಲೆ: ಕ್ವಿಂಟಾಲಿಗೆ {price}, {week} ವಾರ. ಇದು ದಿನಾಂಕ ಇರುವ ಹಳೆಯ ಪ್ರತಿ, ಇಂದಿನ ಬೆಲೆ ಅಲ್ಲ.",
     "seller_ans_no_price": "ಈ ಬೆಳೆಗೆ ಬೆಲೆಯಲ್ಲಿ ಮಾರುಕಟ್ಟೆ ಬೆಲೆ ಇಲ್ಲ.",
     "seller_ans_forecast": ("{weeks} ವಾರದಲ್ಲಿ ಬೆಲೆ ಕ್ವಿಂಟಾಲಿಗೆ {low} ರಿಂದ {high} ನಡುವೆ ಇರಬಹುದು. ಹಿಂದೆ ಇಂತಹ ವ್ಯಾಪ್ತಿ "
                             "100ರಲ್ಲಿ {held} ಸಲ ಸರಿಯಾಗಿತ್ತು."),
@@ -152,6 +156,8 @@ KN = {
     "seller_kw_dues": "ಬಾಕಿ ಸಾಲ ಬಡ್ಡಿ",
     "seller_kw_paid": "ಹಣ ಪಾವತಿ ಖಾತೆ ದುಡ್ಡು",
     "seller_kw_demand": "ಯಾರಿಗೆ ಬೇಕು ಬೇಡಿಕೆ",
+    # a no at the read-back: nothing is shared; the form opens with the lot to put right
+    "seller_draft_no": "ಯಾವ ಖರೀದಿದಾರರಿಗೂ ಏನೂ ಹೋಗಿಲ್ಲ. ಕೆಳಗೆ ತಪ್ಪಾಗಿರುವುದನ್ನು ಸರಿ ಮಾಡಿ, ನಾನು ಮತ್ತೆ ಓದಿ ಹೇಳುತ್ತೇನೆ.",
 }
 
 TE = {
@@ -165,6 +171,7 @@ TE = {
     "seller_why_best": "లారీ, డబ్బు కోసం ఎదురుచూపు, రుసుముల తర్వాత {buyer} నుండి మీ చేతికి ఎక్కువ వస్తుంది: {in_hand}.",
     "seller_why_match": "{buyer} మీ సొంత వ్యాపారి. ఉత్తమ తెరిచిన ధర కంటే ఎక్కువ ఇచ్చారు, కాబట్టి మీకు కనీసం అంతే మిగులుతుంది: {in_hand}.",
     "seller_why_none": "మీరు ఇంకా కొనుగోలుదారుని ఎంచుకోలేదు. ధరలు మీ చేతికి వచ్చే డబ్బు ప్రకారం వరుసగా ఉన్నాయి.",
+    "seller_truck_over_sale": "{qty} క్వింటాళ్ళు తీసుకెళ్ళే లారీ ఖర్చు కంటే అన్ని ధరలూ తక్కువగా ఉన్నాయి, మీ చేతికి ఏమీ రాదు. నేను అమ్మలేదు; పంట మీ దగ్గరే ఉంది.",
     "seller_step_listed": "మీ పంట నమోదు అయింది: {crop}, {qty} క్వింటాల్.",
     "seller_step_yes": "మీరు అవును అన్నారు.",
     "seller_step_yes_checked": "మీ అవునును ఈ పంటకు, ఈ మొత్తానికి సరిపోల్చి చూశాం.",
@@ -204,7 +211,7 @@ TE = {
     "seller_ans_best": "ఉత్తమ ధర: {buyer}, క్వింటాల్‌కు {price}. మీ చేతికి {in_hand} వస్తుంది.",
     "seller_ans_sealed": "రౌండ్ {closes}కి ముగిసే వరకు ధరలు మూసి ఉన్నాయి.",
     "seller_ans_no_offer": "మీ పంటకు ఇంకా ఏ ధరా రాలేదు.",
-    "seller_ans_price": "{mandi} మార్కెట్ ధర: క్వింటాల్‌కు {price}, {week} వారం. ఇది తేదీ ఉన్న పాత ప్రతి, ఈరోజు ధర కాదు.",
+    "seller_ans_price": "{mandi} మార్కెట్‌లో {crop} ధర: క్వింటాల్‌కు {price}, {week} వారం. ఇది తేదీ ఉన్న పాత ప్రతి, ఈరోజు ధర కాదు.",
     "seller_ans_no_price": "ఈ పంటకు బెలెలో మార్కెట్ ధర లేదు.",
     "seller_ans_forecast": ("{weeks} వారాల్లో ధర క్వింటాల్‌కు {low} నుండి {high} మధ్య ఉండవచ్చు. గతంలో ఇలాంటి పరిధి "
                             "100లో {held} సార్లు నిజమైంది."),
@@ -222,6 +229,8 @@ TE = {
     "seller_kw_dues": "బాకీ అప్పు వడ్డీ",
     "seller_kw_paid": "డబ్బు చెల్లింపు ఖాతా",
     "seller_kw_demand": "ఎవరికి కావాలి డిమాండ్",
+    # a no at the read-back: nothing is shared; the form opens with the lot to put right
+    "seller_draft_no": "ఏ కొనుగోలుదారుకూ ఏమీ వెళ్ళలేదు. కింద తప్పుగా ఉన్నదాన్ని సరిచేయండి, నేను మళ్ళీ చదివి చెబుతాను.",
 }
 
 HI = {
@@ -235,6 +244,7 @@ HI = {
     "seller_why_best": "ट्रक, पैसे के इंतज़ार और शुल्क के बाद {buyer} से आपके हाथ में सबसे ज़्यादा आता है: {in_hand}।",
     "seller_why_match": "{buyer} आपके अपने व्यापारी हैं। उन्होंने सबसे अच्छी खुली बोली से ज़्यादा दिया, इसलिए आपको कम से कम उतना ही मिलता है: {in_hand}।",
     "seller_why_none": "आपने अभी कोई खरीदार नहीं चुना है। बोलियाँ आपके हाथ में आने वाले पैसे के हिसाब से क्रम में हैं।",
+    "seller_truck_over_sale": "{qty} क्विंटल ले जाने के ट्रक भाड़े से हर बोली कम है, आपके हाथ में कुछ नहीं आएगा। मैंने नहीं बेचा है; फ़सल आपके पास ही है।",
     "seller_step_listed": "आपकी फसल दर्ज हुई: {crop}, {qty} क्विंटल।",
     "seller_step_yes": "आपने हाँ कहा।",
     "seller_step_yes_checked": "आपकी हाँ को इस फसल और इस रकम से मिलाकर जाँचा गया।",
@@ -274,7 +284,7 @@ HI = {
     "seller_ans_best": "सबसे अच्छी बोली: {buyer}, {price} प्रति क्विंटल। आपके हाथ में {in_hand} आता है।",
     "seller_ans_sealed": "दौर {closes} पर खत्म होने तक बोलियाँ बंद हैं।",
     "seller_ans_no_offer": "आपकी फसल पर अभी कोई बोली नहीं आई है।",
-    "seller_ans_price": "{mandi} का मंडी भाव: {price} प्रति क्विंटल, {week} का हफ्ता। यह तारीख वाली पुरानी प्रति है, आज का भाव नहीं।",
+    "seller_ans_price": "{mandi} मंडी में {crop} का भाव: {price} प्रति क्विंटल, {week} का हफ्ता। यह तारीख वाली पुरानी प्रति है, आज का भाव नहीं।",
     "seller_ans_no_price": "इस फसल का बेले में कोई मंडी भाव नहीं है।",
     "seller_ans_forecast": ("{weeks} हफ्तों में भाव {low} से {high} प्रति क्विंटल के बीच हो सकता है। पहले ऐसे दायरे 100 में "
                             "{held} बार सही निकले।"),
@@ -292,4 +302,6 @@ HI = {
     "seller_kw_dues": "बकाया कर्ज़ उधार ब्याज साहूकार",
     "seller_kw_paid": "पैसा भुगतान खाता",
     "seller_kw_demand": "किसे चाहिए माँग",
+    # a no at the read-back: nothing is shared; the form opens with the lot to put right
+    "seller_draft_no": "किसी भी खरीदार को कुछ नहीं गया है। नीचे जो गलत है उसे ठीक कीजिए, मैं फिर से पढ़कर सुनाऊंगा।",
 }

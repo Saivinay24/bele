@@ -1,0 +1,11 @@
+/* The role screens with four languages on the toggle (English, Kannada, Telugu, Hindi). At phone width the toggle
+   no longer fits beside the role name: it squeezed the name to one letter a line. The name keeps a floor, and the
+   toggle drops to its own row under it. Loaded by RoleKit.tsx. */
+.role-head .role-title { flex: 1 1 170px; }
+.role-head .lang-toggle { flex: 0 1 auto; max-width: 100%; flex-wrap: wrap; border-radius: 24px; }
+.role-head .lang-toggle button { padding: 4px 11px; }
+/* A job card's head on My loads: quantity and crop, the "sample farmer and buyer (prototype)" tag, the status. The
+   tag would neither shrink nor wrap (.snap-tag is flex: none), so the longer Telugu and Hindi tag pushed the whole
+   page wider than the phone. The head wraps, and the tag may break onto two lines. */
+.block-body .lot-h { flex-wrap: wrap; align-items: flex-start; }
+.lot-h .sample-tag { flex: 0 1 auto; min-width: 0; margin-left: 0; }

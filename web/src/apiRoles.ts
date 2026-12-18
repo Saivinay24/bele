@@ -102,7 +102,7 @@ export type JobM = Job & { money?: Money | null }
 export type Vehicle = { vehicle_id: string; kind: string; capacity_qtl: number; mandi: string; rate_per_km_paise: number; min_fare_paise: number; free_from: string; free_to: string; source: string; note: string }
 export type VehicleIn = { kind: string; capacity_qtl: number; mandi: string; rate_per_km_rupees: number; min_fare_rupees: number; free_from: string; free_to: string }
 export type VehicleDraft = AiLabel & {
-  draft_id: string | null; draft: Partial<VehicleIn> | null; missing: string[]; not_in_your_words: string[]
+  draft_id: string | null; draft: Partial<VehicleIn> | null; missing: string[]; not_in_your_words: string[]; out_of_range?: string[]
   read_back: { text: string; en: string; lang: string }; hint?: string
 }
 export type Ledger = {
@@ -130,7 +130,7 @@ export type AiUsage = { calls: number; live_calls: number; fallback_calls: numbe
 export type AiStatus = { mode: 'live' | 'fallback'; provider: string | null; note: string | null }
 
 // ---- deal lock (DEAL_CONTRACT.md): field visit, binding bid with an earnest deposit, full payment per load
-export type DealMethod = { method: string; label: string; available: boolean; reason?: string; limit_note: string }
+export type DealMethod = { method: string; label: string; available: boolean; reason?: string; limit_note: string; limit_code?: string; limit_paise?: number[]; reason_code?: string; reason_paise?: number }
 export type DealLoad = { n: number; of: number; quantity_qtl: number; amount_paise: number; reference: string; state: 'not_due' | 'due' | 'paid' | 'truck_booked' | 'picked_up' | 'delivered'; due_at: string | null; utr: string | null }
 export type DealRow = {
   lot_id: string; crop: string; quantity_qtl: number; area: string
@@ -140,6 +140,8 @@ export type DealRow = {
   loads: DealLoad[]
   next: null | { what: 'pay_deposit' | 'pay_load' | 'wait'; reference: string | null; amount_paise: number | null; due_at: string | null }
   virtual_account: VirtualAccount; can_walk: boolean; walk_costs_paise: number; multi_load?: any; ledger: DealLine[]
+  /** when the sealed round his bid is in closes (only while it is open) */
+  round_closes_at?: string | null
 }
 export type DealBid = { ok: boolean; binding?: boolean; in_round?: boolean; deposit?: { reference: string; amount_paise: number; due: boolean; virtual_account: VirtualAccount; already_held_paise?: number; released_paise?: number; due_by?: string } }
 export type DealQuote = { lot_id: string; price_per_qtl: number; quantity_qtl: number; deposit_paise: number; rule: string; loads: { n: number; of: number; quantity_qtl: number; amount_paise: number }[]; note: string }
@@ -153,7 +155,8 @@ export const roles = {
   dealBid: (lot: string, body: { mandi: string; price_per_qtl: number; quantity_qtl: number; payment_delay_days: number; pickup_by_buyer: boolean }) => send<DealBid>(`/api/buyer/lots/${encodeURIComponent(lot)}/bids`, 'buyer', body),
   // with the deposit or load reference, so the list is exactly what /api/deal/pay accepts (cash by the sale total)
   methods: (reference: string) => get<{ amount_paise: number; sale_total_paise?: number; methods: DealMethod[]; bank: { simulated: boolean; partner: string } }>('/api/deal/methods' + q({ reference }), 'buyer'),
-  quote: (lot_id: string, price_per_qtl: number, quantity_qtl: number) => get<DealQuote>('/api/deal/quote' + q({ lot_id, price_per_qtl, quantity_qtl }), 'buyer'),
+  // with the delivery mandi the server runs the bid's own checks first, so a bid it would refuse is never quoted
+  quote: (lot_id: string, price_per_qtl: number, quantity_qtl: number, mandi?: string) => get<DealQuote>('/api/deal/quote' + q({ lot_id, price_per_qtl, quantity_qtl, mandi }), 'buyer'),
   pay: (body: { reference: string; method: string; amount_paise: number }) => send<DealPaid>('/api/deal/pay', 'buyer', body),
   walk: (lot: string) => send<{ forfeited_paise: number; to: string; refunded_paise?: number }>(`/api/deal/lots/${encodeURIComponent(lot)}/walk`, 'buyer', {}),
   // ---- test controls (the demo key, BELE_DEMO=1 only): the clock and outside parties

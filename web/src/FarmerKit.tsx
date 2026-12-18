@@ -45,9 +45,18 @@ export function FallbackTag({ mode }: { mode?: string | null }) {
 export function Loading() {
   return <div className="working"><span className="dots"><i /><i /><i /></span><L k="loading" /></div>
 }
+/** A refused input (400, 422) in his language, as the sale screens say it (App.tsx act): the server's line is English
+ * and names its fields ("quantity_qtl: Input should be less than or equal to 10000"); English keeps it in brackets */
+export function errText(e: any, lang: string, tr: (k: Key, v?: Vars) => string): string {
+  const refused = e?.status === 400 || e?.status === 422
+  if (!refused) return String(e?.message || e)
+  return lang === 'en' ? `${tr('err_check_input')} (${e?.message})` : tr('err_check_input')
+}
+
 export function ErrLine({ e }: { e: any }) {
+  const { lang, tr } = useFT()
   if (!e) return null
-  return <p className="stopped" role="alert">{e?.missing ? <L k="not_here" /> : String(e?.message || e)}</p>
+  return <p className="stopped" role="alert" lang={lang}>{e?.missing ? <L k="not_here" /> : errText(e, lang, tr)}</p>
 }
 
 /** Load once on mount (and again when `dep` changes). */
@@ -58,7 +67,8 @@ export function useLoad<T>(f: () => Promise<T>, dep: unknown[] = []): { data: T 
   useEffect(() => {
     let live = true
     setErr(null)
-    f().then((d) => { if (live) setData(d) }).catch((e) => { if (live) setErr(e) })
+    // a refused request leaves no older answer under its error (Prices kept the 20 quintal rows under a 99999 refusal)
+    f().then((d) => { if (live) setData(d) }).catch((e) => { if (live) { setData(null); setErr(e) } })
     return () => { live = false }
   }, [n, ...dep]) // eslint-disable-line react-hooks/exhaustive-deps
   return { data, err, reload: () => setN((x) => x + 1) }

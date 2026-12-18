@@ -48,7 +48,7 @@ export class ApiError extends Error {
 }
 async function j<T>(r: Response): Promise<T> {
   const body = await r.json().catch(() => ({}))
-  if (!r.ok) throw new ApiError(body?.error?.message || (r.status >= 500 ? 'Bele could not do that just now. Please try again.' : `request failed (${r.status})`), r.status)
+  if (!r.ok) throw new ApiError(body?.error?.message || (r.status >= 500 ? 'Bele could not do that just now. Please try again.' : `request failed (${r.status})`), r.status, false, body?.error)
   return body as T
 }
 // The routes of the four-roles phase (transporter, a buyer's won lots, onboarding a transporter) may not exist on the
@@ -209,7 +209,15 @@ export const api = {
     K.farmer[r.case_id] = r.farmer_key; save()
     return r
   },
+  /** list what the chosen buyer did not take as its own lot; the new lot's key is kept like any lot he lists */
+  rest: async (id: string) => {
+    const r = await post(`/api/cases/${id}/rest`, K.farmer[id]).then(j<Case & { farmer_key: string }>)
+    K.farmer[r.case_id] = r.farmer_key; save()
+    return r
+  },
   reply: (id: string, body: any) => post(`/api/cases/${id}/reply`, K.farmer[id], body).then(j<Case>),
+  /** after his no at the read-back: the lot put right, read back again for a fresh yes (only before buyers see it) */
+  correct: (id: string, body: any) => post(`/api/cases/${id}/lot`, K.farmer[id], body).then(j<Case>),
   replyVoice: (id: string, blob: Blob) => { const f = new FormData(); f.append('audio', blob, noteName(blob)); return heard<any>(`/api/cases/${id}/reply/voice`, { method: 'POST', headers: auth(K.farmer[id]), body: f }) },
   listingVoice: (blob: Blob, home_mandi: string, lang?: Lang) => asPerson(() => { const f = new FormData(); f.append('audio', blob, noteName(blob)); f.append('home_mandi', home_mandi); if (lang) f.append('lang', lang); return heard<any>('/api/voice/listing', { method: 'POST', headers: auth(undefined, false, true), body: f }) }),
   // the Cafe gets its own need-to-know view back; the stage screen then re-reads the lot with the farmer's key
@@ -275,6 +283,7 @@ export const api = {
     return r
   },
   steps: (id: string) => fetch(`/api/cases/${id}/steps`, { headers: auth(K.farmer[id]) }).then(jn<any>),
+  bids: (id: string) => fetch(`/api/cases/${id}/bids`, { headers: auth(K.farmer[id]) }).then(jn<any>),
   receipt: (id: string) => fetch(`/api/cases/${id}/receipt`, { headers: auth(K.farmer[id]) }).then(jn<any>),
   honesty: () => fetch('/api/honesty').then(jn<any>),
   ask: (body: { text?: string; audio_b64?: string; mime?: string; lang?: Lang }) => asPerson(() => post('/api/farmer/ask', undefined, body, true).then(jn<any>)),

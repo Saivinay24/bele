@@ -1,4 +1,5 @@
 import { useContext, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { asciiDigits } from './i18n/words'
 import { api, CROP_EN, keys, profile, rs, rsPaise, type Case, type HarvestMachines } from './api'
 import { useRecorder } from './recorder'
 import { SetPin } from './Call'
@@ -7,6 +8,9 @@ import { canSwitch, chosenLang, choose, cropName, gloss, LangCtx, lotLang, needs
 import { FarmerHome, TabBar, type View } from './FarmerHome'
 import { FarmerSignIn, OnboardFarmer } from './LoginFarmer'
 import FarmerSteps from './FarmerSteps'
+import FarmerBids, { BidsCard } from './FarmerBids'
+import { SaleTracker, WaitNote } from './SaleTracker'
+import { Chev } from './FarmerKit'
 import FarmerReceipt from './FarmerReceipt'
 import FarmerHonesty from './FarmerHonesty'
 import FarmerAsk from './FarmerAsk'
@@ -30,6 +34,9 @@ type Props = {
 
 // The sample lot is the same in every language (20 quintal maize, owes Manjunath 15,000 at 2 per hundred for four
 // months, quoted 1,480); only the transcript he "said" is in his language.
+// the listing form's number bands, the same as src/bele/constants.py (LOT_QTL_MIN/MAX, LOT_QTL_HARD_MIN/MAX,
+// LOT_ACRES_MAX) and the API's price ceiling; a truck load is the 70 quintal of the deal level
+const QTY_USUAL_MIN = 2, QTY_USUAL_MAX = 500, QTY_HARD_MIN = 0.5, QTY_HARD_MAX = 10000, ACRES_MAX = 500, PRICE_MAX = 100000, PRICE_USUAL_MIN = 200, TRUCK_QTL = 70
 const sample = (lang: Lang) => ({ ...SAMPLE, transcript: t(lang, 'sample_transcript') })
 const SAMPLE = {
   transcript: '',
@@ -158,13 +165,32 @@ function hush() {
   if (typeof window !== 'undefined') window.speechSynthesis?.cancel()
   setVoice({ text: null, phase: 'idle' })
 }
+// One voice for the whole app, and only while the farmer's screen is the one he is looking at. The role screens stay
+// mounted (hidden) after "Change role", and the sale they hold keeps polling: without this gate a new message was read
+// aloud while he was on the buyer's screen, with nothing on screen to say where the voice came from (17 Dec 2026).
+let audible = true
+/** Stop the voice now and drop everything waiting. Called on every screen, tab or role change, on sign out, and when
+ * the page is hidden. */
+export function stopVoice() { hush() }
+/** The farmer's screen is in front (true) or not (false: nothing is read aloud until it is again). */
+export function setVoiceAudible(on: boolean) { audible = on; if (!on) hush() }
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', () => { if (document.hidden) hush() })
+  window.addEventListener('pagehide', () => hush())
+}
+// What was last read aloud on each lot, kept for the life of the page: opening My sale again does not read an old
+// message a second time. `justListed` is the one lot whose first question is read on opening (he has just listed it).
+const lastRead = new Map<string, number>()
+let justListed: string | null = null
+
 /** Bele's new messages, in order, after anything already being spoken. They are all sent to be made at once. */
 function sayNext(lines: Line[]) {
+  if (!audible || (typeof document !== 'undefined' && document.hidden)) return
   for (const l of lines) { queue.push(l); fetchVoice(l).catch(() => {}) }
   pump()
 }
 /** He asked to hear this one: it replaces whatever was playing. */
-function sayNow(l: Line) { hush(); queue = [l]; pump() }
+function sayNow(l: Line) { hush(); if (!audible) return; queue = [l]; pump() }
 
 function unlockAudio() {
   if (unlocked || !player) return
@@ -236,6 +262,8 @@ export default function Phone({ c, voice, stage, act, onCreated, onNew, refresh,
   // which of his screens is open. A lot under way opens on the sale; otherwise his home.
   const [view, setView] = useState<View>(() => (c ? 'sale' : 'home'))
   const [hasProfile, setHasProfile] = useState(() => !!profile.get())
+  // what he said or typed on Home that needs the form (a debt, a doubt, a correction): the form opens with it filled in
+  const [draft, setDraft] = useState<any>(null)
   const had = useRef(!!c)
   useEffect(() => { if (c && !had.current) setView('sale'); had.current = !!c }, [c])
   const i18n = useI18n()
@@ -259,6 +287,16 @@ export default function Phone({ c, voice, stage, act, onCreated, onNew, refresh,
   const useSample = () => { setOwnNumber(false); api.registerSample().then(() => setMe(keys.person())).catch(() => {}) }
   useEffect(() => { if (!me && stage && !ownNumber && !pickFirst && i18n.ready) api.registerSample().then(() => setMe(keys.person())).catch(() => {}) }, [me, stage, ownNumber, pickFirst, i18n.ready])
   // the sample farmer of the stage demo lives at Mayakonda near Davangere: no onboarding for him
+  // a farmer who has sold on Bele before (another phone, or a cleared browser): his mandi and village are on his last
+  // lot, so he is not asked "about you" again
+  useEffect(() => {
+    if (!me || hasProfile) return
+    let live = true
+    api.myCases().then((xs) => (xs[0] ? api.get(xs[0].case_id) : null)).then((x) => {
+      if (live && x?.lot?.home_mandi && x.lot.village_cluster) { profile.set({ mandi: x.lot.home_mandi, village: x.lot.village_cluster }); setHasProfile(true) }
+    }).catch(() => {})
+    return () => { live = false }
+  }, [me, hasProfile])
   useEffect(() => { if (me && stage && !profile.get()) { profile.set({ mandi: 'Davangere', village: 'Mayakonda' }); setHasProfile(true) } }, [me, stage])
   // a farmer who signs in on a phone that does not hold his lot (signed out, a new phone): his newest sale that is
   // still under way opens, straight from the server. Once per sign-in, so "new sale" still gives him an empty form.
@@ -269,7 +307,23 @@ export default function Phone({ c, voice, stage, act, onCreated, onNew, refresh,
     fetched.current = who
     api.myCases().then((xs) => { const live = xs.find((x) => !x.terminal) ?? xs[0]; if (live) return api.get(live.case_id).then((x) => { had.current = true; onCreated(x) }) }).catch(() => {})
   }, [me, c]) // eslint-disable-line react-hooks/exhaustive-deps
-  const go = (v: View) => { setView(v); box.current?.querySelector('.pane, .thread')?.scrollTo?.({ top: 0 }) }
+  // the phone's Back button: every screen he opens is a history entry, so Back goes to the screen before, not out
+  // of Bele. Home is the floor (one entry is kept under it so the first Back from Home stays on Home).
+  const go = (v: View) => {
+    if (v !== view) { hush(); try { window.history.pushState({ bele: v }, '') } catch { /* history not available */ } }
+    setView(v); box.current?.querySelector('.pane, .thread')?.scrollTo?.({ top: 0 })
+  }
+  useEffect(() => {
+    try { if (!window.history.state?.bele) { window.history.replaceState({ bele: 'home' }, ''); window.history.pushState({ bele: 'home' }, '') } } catch { /* history not available */ }
+    const pop = (e: PopStateEvent) => {
+      const v = (e.state?.bele ?? 'home') as View
+      hush()  // Back is a screen change like any other: the voice of the screen he left stops
+      setView(v)
+      if (v === 'home' && !e.state?.bele) { try { window.history.pushState({ bele: 'home' }, '') } catch { /* */ } }
+    }
+    window.addEventListener('popstate', pop)
+    return () => window.removeEventListener('popstate', pop)
+  }, [])
   const home = () => go('home')
   const out = () => { hush(); keys.signOut(); setOwnNumber(true); setMe(null); setHasProfile(false); setView('home'); signOut?.() }
   // the server no longer knows this browser's number: show the one-time-code screen again
@@ -299,6 +353,14 @@ export default function Phone({ c, voice, stage, act, onCreated, onNew, refresh,
     }, 400)
   }
   useEffect(() => () => window.clearTimeout(leave.current), [])
+  // a field that is removed while it has focus (Enter on the typed sale line swaps the box for the read-back) fires no
+  // blur, so the layout stayed in typing mode with the tab bar hidden for good. While typing, check that a field
+  // still has focus; once none has, leave typing mode as a blur would.
+  useEffect(() => {
+    if (!typing) return
+    const t = window.setInterval(() => { if (!isField(document.activeElement)) { window.clearTimeout(leave.current); setTyping(false) } }, 700)
+    return () => window.clearInterval(t)
+  }, [typing])
   return (
     <LangCtx value={lang}>
     <section ref={box} className={'phone' + (typing ? ' typing' : '')} aria-label="Farmer's phone" onFocus={onFocus} onBlur={onBlur}>
@@ -311,10 +373,11 @@ export default function Phone({ c, voice, stage, act, onCreated, onNew, refresh,
         : !i18n.ready && !me ? <div className="screen" />
         : !me ? (stage && !ownNumber ? <div className="screen"><div className="working"><span className="dots"><i /><i /><i /></span>Registering the sample farmer by one-time code</div></div> : <FarmerSignIn act={act} sample={stage ? useSample : undefined} done={() => { setOwnNumber(false); setMe(keys.person()); setHasProfile(!!profile.get()) }} />)
         : !hasProfile ? <OnboardFarmer done={() => setHasProfile(true)} />
-        : view === 'sale' ? (c ? <Chat openDeal={() => go('deal')} key={c.case_id} c={c} voice={voice} act={act} onNew={onNew} refresh={refresh} machines={machines} /> : <Listing voice={voice} act={act} onCreated={onCreated} />)
+        : view === 'sale' ? (c ? <><SaleLangNote c={c} now={chosenLang(i18n)} /><Chat go={go} openDeal={() => go('deal')} openBids={() => go('bids')} openLot={onCreated} key={c.case_id} c={c} voice={voice} act={act} onNew={onNew} refresh={refresh} machines={machines} /></> : <Listing voice={voice} act={act} onCreated={onCreated} initial={draft} taken={() => setDraft(null)} />)
         : view === 'steps' && c ? <FarmerSteps c={c} back={home} />
         : view === 'receipt' && c ? <FarmerReceipt c={c} back={home} />
         : view === 'deal' && c ? <DealPane c={c} back={home} />
+        : view === 'bids' && c ? <FarmerBids c={c} back={() => go('sale')} toSale={() => go('sale')} />
         : view === 'prices' ? <PricesPane c={c} back={home} />
         : view === 'outlook' ? <OutlookPane c={c} back={home} />
         : view === 'agenda' ? <FarmerAgenda back={home} />
@@ -325,15 +388,20 @@ export default function Phone({ c, voice, stage, act, onCreated, onNew, refresh,
         : view === 'gains' ? <FarmerGains back={home} />
         : view === 'statement' ? <FarmerStatement back={home} />
         : view === 'profile' ? <FarmerProfile back={home} signOut={out} act={act} />
-        : <FarmerHome c={c} name={me.name} go={go} />}
-      {me && hasProfile && !asked && <TabBar view={view === 'sale' || view === 'ask' || view === 'profile' ? view : 'home'} go={go} />}
+        : <FarmerHome c={c} name={me.name} go={go} openLot={(x) => { onCreated(x); go('sale') }} start={{ voice, act, created: (x) => { had.current = true; onCreated(x); go('bids') }, review: (x) => { justListed = x.case_id; had.current = true; onCreated(x); go('sale') }, toForm: (d) => { setDraft(d ?? blank()); if (c) onNew(); had.current = false; go('sale') } }} />}
+      {me && hasProfile && !asked && <TabBar view={view === 'sale' || view === 'ask' || view === 'profile' ? view : 'home'} go={go} turn={!!c && !c.terminal && !!c.pending && c.pending.kind !== 'waiting'} />}
       {pinOpen && <SetPin close={() => setPinOpen(false)} />}
     </section>
     </LangCtx>
   )
 }
 
-function Listing({ voice, act, onCreated }: { voice: boolean; act: Props['act']; onCreated: Props['onCreated'] }) {
+/** the one lender the prototype's Cafe has registered (T01 in /api/meta traders); a debt is always owed to a registered trader */
+const LENDER = { trader_id: 'T01', trader_name: 'Manjunath' }
+
+// `fix`: the same form, opened on a lot he said no to at the read-back. It saves onto that lot instead of listing anew
+type Fix = { save: (body: { lot: any; dues: any; utterance?: string }) => Promise<any>; cancel: () => void }
+function Listing({ voice, act, onCreated, initial, taken, fix }: { voice: boolean; act: Props['act']; onCreated: Props['onCreated']; initial?: any; taken?: () => void; fix?: Fix }) {
   const { lang, tr, gl } = useT()
   const rec = useRecorder()
   const [heard, setHeard] = useState<any>(null)
@@ -341,7 +409,22 @@ function Listing({ voice, act, onCreated }: { voice: boolean; act: Props['act'];
   const [noDues, setNoDues] = useState(false)
   // the two decimal fields keep what he typed ("1." on the way to "1.5"); the number is worked out beside it
   const [typed, setTyped] = useState<{ rate?: string; months?: string }>({})
-  const open = (h: any) => { setTyped({}); setNoDues(false); setHeard(h) }
+  // a crop outside the list (the voice model may say "other" or "unknown") is never kept: the select would show Maize
+  // while the lot still carried the unknown crop, and the server refused it. Every way into the form passes through here
+  // A debt with no lender name (the "I owe a trader" button on Home) had no box to type one in and the server refused
+  // the empty name, so the sale could never be listed: the debt goes to the lender the Cafe registered, as "Add a
+  // debt" below does, and its empty figures are marked for him to fill in
+  const open = (h: any) => {
+    setTyped({}); setNoDues(false)
+    if (h?.draft_dues && !String(h.draft_dues.trader_name ?? '').trim()) {
+      const blank = (v: any) => v == null || v === ''
+      h = { ...h, draft_dues: { ...h.draft_dues, ...LENDER },
+        unconfirmed: [...new Set([...(h.unconfirmed || []), ...(blank(h.draft_dues.principal_rupees) ? ['dues_rupees'] : []), ...(blank(h.draft_dues.days_outstanding) ? ['dues_months'] : [])])] }
+    }
+    setHeard(h?.draft_lot && !CROP_EN[h.draft_lot.crop] ? { ...h, draft_lot: { ...h.draft_lot, crop: 'maize' }, unconfirmed: [...new Set([...(h.unconfirmed || []), 'crop'])] } : h)
+  }
+  // what he said or typed on Home comes in already filled
+  useEffect(() => { if (initial) { open({ unconfirmed: [], draft_dues: null, ...initial }); taken?.() } }, [initial]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const stopAndSend = async () => {
     const blob = await rec.stop()
@@ -351,7 +434,7 @@ function Listing({ voice, act, onCreated }: { voice: boolean; act: Props['act'];
     setBusy(false)
     // the form can only show a crop Bele sells. If none was heard, or one it does not handle, maize is put in for
     // real (what he sees selected is what is sent) and the field is marked for him to check.
-    if (r?.draft_lot) open(CROP_EN[r.draft_lot.crop] ? { ...r, unconfirmed: r.unconfirmed || [] } : { ...r, draft_lot: { ...r.draft_lot, crop: 'maize' }, unconfirmed: [...new Set([...(r.unconfirmed || []), 'crop'])] })
+    if (r?.draft_lot) open({ ...r, unconfirmed: r.unconfirmed || [] })
   }
 
   const d = heard?.draft_dues
@@ -359,10 +442,32 @@ function Listing({ voice, act, onCreated }: { voice: boolean; act: Props['act'];
   const ratePm = d?.rate_pa != null ? Math.round(d.rate_pa * 10000 / 12) / 100 : ''
   const duesOk = !d || (Number(d.principal_rupees) > 0 && d.days_outstanding != null && d.days_outstanding !== '' && !Number.isNaN(d.days_outstanding) && !Number.isNaN(d.rate_pa))
   const qtyOk = Number(heard?.draft_lot.quantity_qtl) > 0
-  const dec = (v: string) => v.replace(',', '.').replace(/[^0-9.]/g, '')
+  // one decimal point only: "1.2.3" was kept as typed, read as no number, and greyed the button with no reason
+  const dec = (v: string) => { const t = asciiDigits(v).replace(',', '.').replace(/[^0-9.]/g, ''); const i = t.indexOf('.'); return i < 0 ? t : t.slice(0, i + 1) + t.slice(i + 1).replace(/\./g, '') }
 
+  // the numbers a slip of the finger produces are refused here with a reason in his language; a believable but
+  // unusual quantity is asked back once and then taken on his second tap (src/bele/constants.py: LOT_QTL_*)
+  const [ask, setAsk] = useState<{ key: string; msg: string } | null>(null)
+  const [refuse, setRefuse] = useState<string | null>(null)
   const start = async () => {
     if (!heard) return
+    const q = Number(heard.draft_lot.quantity_qtl) || 0
+    const ac = Number(heard.draft_lot.acres) || 0
+    const tq = Number(heard.draft_lot.trader_quote_per_qtl) || 0
+    const no = q > QTY_HARD_MAX ? tr('qty_too_big', { max: QTY_HARD_MAX.toLocaleString('en-IN') }) : q < QTY_HARD_MIN ? tr('qty_too_small')
+      : ac > ACRES_MAX ? tr('acres_too_big', { max: ACRES_MAX }) : tq > PRICE_MAX ? tr('price_too_big') : null
+    setRefuse(no)
+    if (no) { setAsk(null); return }
+    if ((q > QTY_USUAL_MAX || q < QTY_USUAL_MIN) && ask?.key !== `q:${q}`) {
+      setAsk({ key: `q:${q}`, msg: q > QTY_USUAL_MAX ? tr('qty_ask_big', { n: Math.ceil(q / TRUCK_QTL), qty: q.toLocaleString('en-IN') }) : tr('qty_ask_small', { qty: q }) })
+      return
+    }
+    // a quote far below any mandi price is most often a price per kg: asked back once, never changed for him
+    if (tq > 0 && tq < PRICE_USUAL_MIN && ask?.key !== `p:${tq}`) {
+      setAsk({ key: `p:${tq}`, msg: tr('price_ask_small', { p: tq.toLocaleString('en-IN'), q: (tq * 100).toLocaleString('en-IN') }) })
+      return
+    }
+    setAsk(null)
     setBusy(true)
     const num = (v: any) => (v === '' || v == null ? null : Number(v))
     const lot = { ...heard.draft_lot, crop: heard.draft_lot.crop || 'maize', quantity_qtl: Number(heard.draft_lot.quantity_qtl) || 0,
@@ -370,9 +475,11 @@ function Listing({ voice, act, onCreated }: { voice: boolean; act: Props['act'];
     // acres are typed, never heard (D12): sent only when he filled them in
     const acres = num(heard.draft_lot.acres)
     if (acres && acres > 0) lot.acres = acres; else delete lot.acres
-    const r = await act(api.create({ lot, dues: d ? { ...d, principal_rupees: Number(d.principal_rupees), days_outstanding: Number(d.days_outstanding) } : null, utterance: heard.transcript, ...(wire(lang) ? { lang } : {}) }))
+    const dues = d ? { ...d, principal_rupees: Number(d.principal_rupees), days_outstanding: Number(d.days_outstanding) } : null
+    if (fix) { await fix.save({ lot, dues, utterance: heard.transcript || '' }); setBusy(false); return }
+    const r = await act(api.create({ lot, dues, utterance: heard.transcript, ...(wire(lang) ? { lang } : {}) }))
     setBusy(false)
-    if (r?.case_id) onCreated(r)
+    if (r?.case_id) { justListed = r.case_id; onCreated(r) }
   }
 
   // the voice check calls the quantity field "quantity"; correcting it must clear its highlight too
@@ -387,11 +494,12 @@ function Listing({ voice, act, onCreated }: { voice: boolean; act: Props['act'];
   return (
     <div className="screen">
       <div className="thread">
-      <div className="bubble agent">
+      {!fix && <div className="bubble agent">
         <p lang={lang}>{greeting}</p>
         {keys.hasStage() && lang !== 'en' && <p className="en" lang="en">Hello. Tell me the crop, how much, when it is ready, whether you owe a trader, and what price your trader quoted.</p>}
         {voice && <Speak text={greeting} id="" />}
-      </div>
+      </div>}
+      {fix && <div className="bubble agent"><p lang={lang}>{tr('fix_lot_title')}</p></div>}
       {heard && (
         <>
           {heard.transcript && <div className="bubble farmer">
@@ -423,7 +531,7 @@ function Listing({ voice, act, onCreated }: { voice: boolean; act: Props['act'];
                   <button className="link" onClick={() => setNoDues(true)}><L k="no_dues_link" /></button>
                 </div>
                 <label className={'field' + flag('dues_rupees')}><L k="amount" />
-                  <input inputMode="numeric" value={d.principal_rupees ?? ''} onChange={(e) => setDue('principal_rupees', e.target.value.replace(/\D/g, ''), 'dues_rupees')} /></label>
+                  <input inputMode="numeric" value={d.principal_rupees ?? ''} onChange={(e) => setDue('principal_rupees', asciiDigits(e.target.value).replace(/\D/g, ''), 'dues_rupees')} /></label>
                 <label className={'field' + flag('interest_rate')}><L k="interest" />
                   <input inputMode="decimal" value={typed.rate ?? ratePm} onChange={(e) => { const t = dec(e.target.value); setTyped({ ...typed, rate: t }); setDue('rate_pa', t === '' ? null : Number(t) * 12 / 100, 'interest_rate') }} /></label>
                 <label className={'field' + flag('dues_months')}><L k="months" />
@@ -440,7 +548,7 @@ function Listing({ voice, act, onCreated }: { voice: boolean; act: Props['act'];
             ) : (
               <div className={'dues-box none' + flag('dues')}>
                 <div className="dues-h"><L k="no_dues_any" />
-                  <button className="link" onClick={() => { setTyped({}); setHeard({ ...heard, draft_dues: { trader_id: 'T01', trader_name: 'Manjunath', principal_rupees: '', rate_pa: null, days_outstanding: null } }) }}><L k="add_debt" /></button>
+                  <button className="link" onClick={() => { setTyped({}); setHeard({ ...heard, draft_dues: { ...LENDER, principal_rupees: '', rate_pa: null, days_outstanding: null } }) }}><L k="add_debt" /></button>
                 </div>
               </div>
             )}
@@ -452,8 +560,11 @@ function Listing({ voice, act, onCreated }: { voice: boolean; act: Props['act'];
       <div className="actions">
         {heard ? (
           <>
+            {(refuse || ask) && <p className={refuse ? 'stopped' : 'hint ask-back'} role="alert" lang={lang}>{refuse || ask?.msg}</p>}
+            {/* a grey button says why: the quantity, or a figure of the debt, is still empty */}
+            {!busy && !(refuse || ask) && (!qtyOk || !duesOk) && <p className="hint" role="status" lang={lang}>{tr('form_fill_hint')}</p>}
             <button className="big yes" disabled={busy || !qtyOk || !duesOk} onClick={start}><Check /> <T k="go_ahead" />{keys.hasStage() && <small lang="en">{gl('go_ahead')}</small>}</button>
-            <button className="ghost" disabled={busy} onClick={() => open(null)}><L k="start_over" /></button>
+            <button className="ghost" disabled={busy} onClick={() => (fix ? fix.cancel() : open(null))}>{fix ? <L k="back_to_sale" /> : <L k="start_over" />}</button>
           </>
         ) : (
           <>
@@ -473,13 +584,26 @@ function Listing({ voice, act, onCreated }: { voice: boolean; act: Props['act'];
   )
 }
 
-function Chat({ openDeal, c, voice, act, onNew, refresh, machines }: { openDeal: () => void; c: Case; voice: boolean; act: Props['act']; onNew: () => void; refresh: () => void; machines: boolean }) {
+/** He switched language while a sale is open: the sale stays in the language it was listed in (every message on it
+ * was written and spoken in that language), and the screen says so in the language he just picked. */
+function SaleLangNote({ c, now }: { c: Case; now: Lang }) {
+  const was = lotLang(c)
+  if (was === now) return null
+  return <p className="note quiet" role="status" lang={now}>{t(now, 'sale_lang_kept', { lot: TABLES[was].self_name, now: TABLES[now].self_name })}</p>
+}
+
+function Chat({ go, openDeal, openBids, openLot, c, voice, act, onNew, refresh, machines }: { go: (v: View) => void; openDeal: () => void; openBids: () => void; openLot: (c: Case) => void; c: Case; voice: boolean; act: Props['act']; onNew: () => void; refresh: () => void; machines: boolean }) {
   // the lot's own language (the provider above is set from c.lang)
   const { lang, tr, gl } = useT()
   const rec = useRecorder()
   const [heardNote, setHeardNote] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [sending, setSending] = useState<string | null>(null)
+  // he said no at the read-back: the form opens on this lot so he can put it right (POST /api/cases/{id}/lot)
+  const [fixing, setFixing] = useState(false)
+  // by tap or by voice, a no at the read-back opens the form once per no (the case file marks it consent_declined)
+  const declined = (c.events ?? []).reduce((a: number, e: any) => (e.type === 'consent_declined' ? e.seq : e.type === 'lot_corrected' ? 0 : a), 0)
+  useEffect(() => { if (declined) setFixing(true) }, [declined])
   const end = useRef<HTMLDivElement>(null)
   const spoken = useRef<number | null>(null)
   useEffect(() => hush, [])  // leaving this lot stops its voice
@@ -516,9 +640,16 @@ function Chat({ openDeal, c, voice, act, onNew, refresh, machines }: { openDeal:
   // a lot that is already under way only the newest is.
   useEffect(() => {
     if (!voice || !mine || !lastAgent) return
-    const from = spoken.current
-    if (from !== null && lastAgent.seq <= from) return
+    const from = spoken.current ?? lastRead.get(c.case_id) ?? null
+    if (from !== null && lastAgent.seq <= from) { spoken.current = from; return }
     spoken.current = lastAgent.seq
+    lastRead.set(c.case_id, lastAgent.seq)
+    if (from === null) {
+      // the first time this page shows the lot: nothing old is read by itself. Only the question of a lot he has
+      // just listed is, since he is waiting for it. Every message stays readable with its own button
+      if (justListed !== c.case_id) return
+      justListed = null
+    }
     const fresh = from === null ? [lastAgent] : lines.filter((l) => l.who === 'agent' && l.seq > from)
     sayNext(fresh.map((l) => ({ text: l.kn, id: c.case_id, lang })))
   }, [voice, mine, lastAgent?.seq, c.case_id]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -567,11 +698,19 @@ function Chat({ openDeal, c, voice, act, onNew, refresh, machines }: { openDeal:
   const paidToTrader = moved.filter((x) => String(x.to).startsWith('trader:T')).reduce((a, x) => a + x.paise, 0)
   const trader = c.dues?.trader_name ?? ''
   const days = (n: number) => (n ? tr('days_money', { n }) : tr('same_day_money'))
+  // an offer for part of the lot says so: "for 400 of 700 quintal" (first by price a quintal, less money in all)
+  const partOf = (o: any) => (c?.lot && Number(o.quantity_qtl) > 0 && Number(o.quantity_qtl) < c.lot.quantity_qtl ? tr('opt_part', { q: o.quantity_qtl, total: c.lot.quantity_qtl }) : '')
   const firstLine = (o: any) => [o.to_bank_paise ? tr('to_bank', { amt: rsPaise(o.to_bank_paise) }) : '', o.to_trader_paise ? tr('to_trader_due', { amt: rsPaise(o.to_trader_paise) }) : '', o.truck_paise ? tr('to_truck', { amt: rsPaise(o.truck_paise) }) : ''].filter(Boolean).join(' · ')
   // a buyer's name as the farmer reads it: in his language (servers with the language layer), or in Kannada (before)
   const localName = (o: any): string => o.buyer_name_local ?? o.buyer_name_kn ?? o.buyer_name
+  if (fixing && p?.kind === 'consent' && c.lot) {
+    const initial = { transcript: '', draft_lot: { ...c.lot }, draft_dues: c.dues ? { ...c.dues } : null, unconfirmed: [] }
+    const save = async (b: any) => { const r = await act(api.correct(c.case_id, b)); if (r) { setFixing(false); refresh() } }
+    return <Listing voice={voice} act={act} onCreated={() => {}} initial={initial} fix={{ save, cancel: () => setFixing(false) }} />
+  }
   return (
     <div className="screen">
+      {mine && <SaleTracker c={c} go={go} />}
       <div className="thread">
         {lines.map((l) => (
           <div key={l.seq} className={'bubble ' + l.who}>
@@ -583,7 +722,17 @@ function Chat({ openDeal, c, voice, act, onNew, refresh, machines }: { openDeal:
         {sending && <div className="bubble farmer sending"><p lang={lang}>{sending}</p></div>}
         {sending && <div className="working"><span className="dots"><i /><i /><i /></span><L k="sending" /></div>}
         {!mine && <p className="hint">This lot was listed from another phone. Only that farmer's phone can answer for it.</p>}
-        {mine && !p && !c.terminal && c.state !== 'stored' && <div className="working"><span className="dots"><i /><i /><i /></span><L k="working" /></div>}
+        {mine && <BidsCard c={c} open={openBids} follow onClosed={refresh} />}
+        {mine && (c as any).rest && (
+          <div className="rest-card" lang={lang}>
+            <p>{(c as any).rest.rest_case_id ? tr('rest_listed', { rest: (c as any).rest.rest_qtl }) : tr('rest_note', { all: (c as any).rest.listed_qtl, sold: (c as any).rest.sold_qtl, rest: (c as any).rest.rest_qtl })}</p>
+            <button className="btn-rest" disabled={busy} onClick={async () => { setBusy(true); const x = await act((c as any).rest.rest_case_id ? api.get((c as any).rest.rest_case_id) : api.rest(c.case_id)); setBusy(false); if (x?.case_id) openLot(x) }}>
+              {(c as any).rest.rest_case_id ? tr('rest_open') : tr('rest_sell', { rest: (c as any).rest.rest_qtl })}
+            </button>
+          </div>
+        )}
+        {mine && c.state !== 'bidding' && !c.terminal && c.events.some((e) => e.type === 'ranked') && <button className="bids-link" onClick={openBids}><L k="bd_title" /><Chev size={16} /></button>}
+        {mine && !p && !c.terminal && c.state !== 'stored' && c.state !== 'bidding' && <div className="working"><span className="dots"><i /><i /><i /></span><L k="working" /></div>}
         <div ref={end} />
       </div>
       {mine && <VisitRequests c={c} openDeal={openDeal} compact />}
@@ -627,7 +776,7 @@ function Chat({ openDeal, c, voice, act, onNew, refresh, machines }: { openDeal:
               <button key={o.n} className={'choice' + (p.recommended === 'sell_now' && o.n === 1 ? ' rec' : '')} disabled={busy}
                 onClick={(e) => reply(e, { intent: 'choose_option', option: o.n })}>
                 <span className="n">{o.n}</span>
-                <span className="who"><span lang={lang}>{localName(o)}</span>{keys.hasStage() && localName(o) !== o.buyer_name && <small>{o.buyer_name}</small>}<small><span lang={lang}>{days(o.payment_delay_days)}</span>{o.below_reserve ? ` · ${tr('below_min')}` : ''}{firstLine(o) ? ` · ${firstLine(o)}` : ''}</small>{(o as any).buyer_standing?.won > 0 && <small className="standing" lang={lang}>{tr('standing', { won: (o as any).buyer_standing.won, paid: (o as any).buyer_standing.paid_on_time })}{keys.hasStage() ? ` · ${gl('standing', { won: (o as any).buyer_standing.won, paid: (o as any).buyer_standing.paid_on_time })}` : ''}</small>}</span>
+                <span className="who"><span lang={lang}>{localName(o)}</span>{keys.hasStage() && localName(o) !== o.buyer_name && <small>{o.buyer_name}</small>}{partOf(o) && <small lang={lang}>{partOf(o)}</small>}<small><span lang={lang}>{days(o.payment_delay_days)}</span>{o.below_reserve ? ` · ${tr('below_min')}` : ''}{firstLine(o) ? ` · ${firstLine(o)}` : ''}</small>{(o as any).buyer_standing?.won > 0 && <small className="standing" lang={lang}>{tr('standing', { won: (o as any).buyer_standing.won, paid: (o as any).buyer_standing.paid_on_time })}{keys.hasStage() ? ` · ${gl('standing', { won: (o as any).buyer_standing.won, paid: (o as any).buyer_standing.paid_on_time })}` : ''}</small>}</span>
                 <span className="amt">{rsPaise(o.in_hand_paise)}<small lang={lang}>{tr('in_your_hand')}</small>{keys.hasStage() && <small lang="en">{gl('in_your_hand')}</small>}</span>
               </button>
             ))}
@@ -670,8 +819,7 @@ function Chat({ openDeal, c, voice, act, onNew, refresh, machines }: { openDeal:
           ))}
         {p?.kind === 'waiting' && (
           <>
-            <p className="wait-note" lang={lang}>{tr(p.for === 'buyer_money' ? 'wait_money' : 'wait_truck')}
-              {keys.hasStage() && <small lang="en">{gl(p.for === 'buyer_money' ? 'wait_money' : 'wait_truck')}</small>}</p>
+            <WaitNote c={c} what={p.for === 'buyer_money' ? 'buyer_money' : 'truck'} />
             {p.can_cancel && <button className="ghost danger" disabled={busy} onClick={(e) => reply(e, { intent: 'cancel' })}><L k="cancel_sale" /></button>}
           </>
         )}
@@ -695,6 +843,7 @@ function Chat({ openDeal, c, voice, act, onNew, refresh, machines }: { openDeal:
             {paidToTrader > 0 && <span className="done-what"><span lang={lang}>{tr('to_trader_due', { amt: rsPaise(paidToTrader) })}</span>{keys.hasStage() && <small lang="en">{trader || 'The trader'} was paid {rsPaise(paidToTrader)} first</small>}</span>}
           </div>
         )}
+        {mine && paidToHim > 0 && c.state === 'paid' && <p className="wait-note done" lang={lang} role="status">{tr('cf_paid')}</p>}
         {skip && <button className="demo-skip" lang="en" disabled={busy} onClick={skipNow}>Demo only: {skip.label}</button>}
         {c.terminal && <button className="ghost" onClick={onNew}><L k="sell_another" /></button>}
       </div>
@@ -768,7 +917,7 @@ function HarvestCard({ c, act, refresh }: { c: Case; act: Props['act']; refresh:
         <div className="hv-body">
           <div className="hv-fields">
             <label className="field"><L k="harvest_date" /><input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></label>
-            <label className="field"><L k="acres_field" /><input inputMode="decimal" value={acres} onChange={(e) => setAcres(e.target.value.replace(',', '.').replace(/[^0-9.]/g, ''))} /></label>
+            <label className="field"><L k="acres_field" /><input inputMode="decimal" value={acres} onChange={(e) => setAcres(asciiDigits(e.target.value).replace(',', '.').replace(/[^0-9.]/g, ''))} /></label>
           </div>
           {!hm ? <div className="working"><span className="dots"><i /><i /><i /></span></div>
             : hm.machines.length === 0 ? <p className="hv-none"><L k="hv_none" /></p>

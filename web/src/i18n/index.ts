@@ -20,7 +20,9 @@ export const isLang = (x: unknown): x is Lang => typeof x === 'string' && Object
 
 const fill = (s: string, v?: Vars) => (v ? s.replace(/\{(\w+)\}/g, (m, k: string) => (k in v ? String(v[k]) : m)) : s)
 /** A string of the farmer's screen in `lang`. The English table may name `{language}` (English, on its own screen). */
-export const t = (lang: Lang, k: Key, v?: Vars) => fill(TABLES[lang][k], lang === 'en' ? { language: NAME_EN.en, ...v } : v)
+/** English only: "1 day(s) old" reads as "1 day old", "3 day(s) old" as "3 days old", "money in 1 days" as "money in 1 day" */
+const plural = (s: string) => (s.includes('day') ? s.replace(/\b1 day\(s\)/g, '1 day').replace(/day\(s\)/g, 'days').replace(/\b1 days\b/g, '1 day') : s)
+export const t = (lang: Lang, k: Key, v?: Vars) => (lang === 'en' ? plural(fill(TABLES.en[k], { language: NAME_EN.en, ...v })) : fill(TABLES[lang][k], v))
 /** The English gloss of the same string (stage demo only). `{language}` is the English name of `lang`. A screen that
  * already runs in English has no gloss: '' (callers show nothing). */
 export const gloss = (lang: Lang, k: Key, v?: Vars) => (lang === 'en' ? '' : fill(en[k], { language: NAME_EN[lang], ...v }))

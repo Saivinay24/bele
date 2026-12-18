@@ -64,4 +64,5 @@ VEHICLE_KINDS = ("LCV", "truck", "tractor trolley", "pickup", "tempo")
 VEHICLE_MAX_CAPACITY_QTL = 400.0
 """[ours] A 40 tonne cap: anything above is a typing error in this market."""
 RATE_PER_KM_MAX_RUPEES = 200.0
+MIN_FARE_MAX_RUPEES = 100_000.0
 """[ours] Sanity cap on a posted rate. Bele's own truck model is Rs 32 a km (constants.TRUCK_COST_PER_KM, assumed)."""

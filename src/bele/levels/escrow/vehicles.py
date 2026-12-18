@@ -25,7 +25,7 @@ class VehicleIn(BaseModel):
     capacity_qtl: float = Field(gt=0, le=P.VEHICLE_MAX_CAPACITY_QTL)
     mandi: str
     rate_per_km_rupees: float = Field(gt=0, le=P.RATE_PER_KM_MAX_RUPEES)
-    min_fare_rupees: float = Field(ge=0, le=100_000)
+    min_fare_rupees: float = Field(ge=0, le=P.MIN_FARE_MAX_RUPEES)
     free_from: date
     free_to: date
 
@@ -104,7 +104,10 @@ def _dates(text: str, today: date) -> list[date]:
 def parse_text(text: str, today: date) -> dict:
     """The fallback reader for a typed sentence (no model): digits and English words only. What it cannot find stays
     null and is asked back."""
-    t = text.lower()
+    # Parse dates separately so their hyphens and day numbers cannot become amounts.
+    ds = _dates(text.lower(), today)
+    t = re.sub(r"\b20\d\d-\d\d-\d\d\b", " ", text.lower())
+    t = re.sub(r"[-−]\s*\d[\d,]*(?:\.\d+)?|\d+(?:\.\d+)?e[+-]?\d+", " ", t)
     out: dict = dict.fromkeys(FIELDS)
     for kind, words in KIND_WORDS.items():
         if any(w in t for w in words):
@@ -120,10 +123,9 @@ def parse_text(text: str, today: date) -> dict:
     m = re.search(r"(?:rs\.?|₹)?\s*(\d[\d,]*(?:\.\d+)?)\s*(?:rs|rupees)?\s*(?:a|per|/)\s*km", t)
     if m:
         out["rate_per_km_rupees"] = _num(m.group(1))
-    m = re.search(r"(?:minimum|min)(?:\s+fare)?\s*(?:of)?\s*(?:rs\.?|₹)?\s*(\d[\d,]*)", t)
+    m = re.search(r"(?:minimum|min)(?:\s+fare)?\s*(?:of)?\s*(?:rs\.?|₹)?\s*(\d[\d,]*(?:\.\d+)?)", t)
     if m:
         out["min_fare_rupees"] = _num(m.group(1))
-    ds = _dates(t, today)
     if ds:
         out["free_from"], out["free_to"] = min(ds), max(ds)
     return out
@@ -160,6 +162,28 @@ def check_against_words(draft: dict, words: str) -> tuple[dict, list[str]]:
             else:
                 out[f] = d
     return out, dropped
+
+
+def out_of_range(draft: dict) -> tuple[dict, list[str]]:
+    """Leave out a figure no vehicle can have (a 5000 quintal LCV, Rs 999 a km): it is asked for again instead of
+    failing at confirm. Same limits as VehicleIn."""
+    lim = {"capacity_qtl": (0, P.VEHICLE_MAX_CAPACITY_QTL, False), "rate_per_km_rupees": (0, P.RATE_PER_KM_MAX_RUPEES, False),
+           "min_fare_rupees": (0, P.MIN_FARE_MAX_RUPEES, True)}
+    out, bad = dict(draft), []
+    for f, (lo, hi, zero_ok) in lim.items():
+        v = out.get(f)
+        if v is None:
+            continue
+        try:
+            x = float(v)
+        except (TypeError, ValueError):
+            out[f] = None
+            bad.append(f)
+            continue
+        if x > hi or x < lo or (x == lo and not zero_ok):
+            out[f] = None
+            bad.append(f)
+    return out, bad
 
 
 def missing(draft: dict) -> list[str]:

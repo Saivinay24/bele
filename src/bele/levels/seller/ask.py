@@ -75,8 +75,12 @@ def answer(ctx: Any, v: CaseView | None, intent: str, lang: str) -> tuple[str, d
         row = next((m for m in (snap or {}).get("markets", []) if m["market"] == v.lot.home_mandi), None)
         if not row:
             return "seller_ans_no_price", {}, {}
-        return ("seller_ans_price", {"mandi": row["market"], "price": MSG.rs(row["modal_price_per_qtl"]),
-                                     "week": row["price_week_of"]},
+        # the answer names the crop it is about (his lot's) and the mandi in his script: asked "onion price" with a
+        # maize lot, it gave the maize figure as "the market price" with no crop and the mandi in English letters
+        slug = str(row["market"]).lower().replace(".", "").replace(" ", "_")
+        return ("seller_ans_price", {"mandi": get(lang).messages.get("ret_mandi_" + slug, row["market"]),
+                                     "crop": get(lang).crops.get(v.lot.crop, v.lot.crop),
+                                     "price": MSG.rs(row["modal_price_per_qtl"]), "week": row["price_week_of"]},
                 {"market": row["market"], "modal_price_per_qtl": row["modal_price_per_qtl"],
                  "week_of": row["price_week_of"], "source": snap["source"], "estimate": False, "snapshot": True})
     if intent == "forecast":
@@ -119,6 +123,8 @@ def respond(ctx: Any, views: list[CaseView], question: str | None, audio: tuple[
         en_fill["last"] = v.last_message_en or ""
     if "crop" in fill and v is not None:
         en_fill["crop"] = v.lot.crop
+    if key == "seller_ans_price":
+        en_fill["mandi"] = data["market"]
     return {"intent": intent, "answer": MSG.names(get(lang).messages[key].format(**fill), lang),
             "answer_en": en_messages()[key].format(**en_fill), "lang": lang, "case_id": v.case_id if v else None,
             "data": data, "understood_by": label, "figures_from": "code", "at": now.isoformat()}

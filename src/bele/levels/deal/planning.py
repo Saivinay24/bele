@@ -88,7 +88,10 @@ def mount(app: Any, ctx: Any) -> None:
             for r in rngs:
                 w = r.horizon_days // 7
                 forecast.append({"weeks": w, "low": round(r.low, 1), "high": round(r.high, 1),
-                                 "held_out_coverage": r.measured_coverage, "n": (by.get(str(w)) or {}).get("n")})
+                                 "held_out_coverage": r.measured_coverage,
+                                 "n": (meta.get("coverage_n") or {}).get(w, (by.get(str(w)) or {}).get("n")),
+                                 "coverage_measured_on": meta.get("coverage_measured_on"),
+                                 "coverage_2015_2017": (meta.get("coverage_of_record_2015_2017") or {}).get(w)})
             forecast = [f for f in forecast if f["weeks"] in HORIZON_WEEKS]
         season = seasonal(ctx.data, crop, mandi)
         notes = []
@@ -99,12 +102,14 @@ def mount(app: Any, ctx: Any) -> None:
         return {"crop": crop, "mandi": mandi, "as_of": as_of, "forecast": forecast, "seasonal": season,
                 "labels": {"forecast": FORECAST_LABEL, "seasonal": HISTORY_LABEL},
                 "source": {"forecast": (f"{model}, calibrated on the backtest evidence file" if model else None),
-                           "seasonal": ("Agmarknet modal price, public mirror (data/raw), daily rows, arrivals-weighted"
+                           "seasonal": (("Agmarknet modal price: public mirror to June 2017, data.gov.in after it; daily rows"
+                                         if (as_of or "") > "2017-12-31" else
+                                         "Agmarknet modal price, public mirror (data/raw), daily rows, arrivals-weighted")
                                         if season else None)},
                 "note": "; ".join(notes) or None}
 
     @app.get("/api/farmer/prices")
-    def prices(request: Request, crop: str = Query(max_length=20), quantity_qtl: float = Query(gt=0, le=2000),
+    def prices(request: Request, crop: str = Query(max_length=20), quantity_qtl: float = Query(gt=0, le=10000),
                mandi: str = Query("Davangere", max_length=40)):
         farmer_of(request)
         crop_mandi(crop, mandi)
@@ -131,6 +136,7 @@ def mount(app: Any, ctx: Any) -> None:
         age = (ctx.clock.now().date() - date.fromisoformat(as_of[:10])).days if as_of else None
         return {"crop": crop, "mandi": mandi, "quantity_qtl": quantity_qtl, "as_of": as_of, "age_days": age,
                 "rows": rows, "source": sorted(used),
-                "note": (f"real prices, the latest in the data ({as_of}), not today's; net is the price less an estimated "
+                "note": (f"real prices, the latest in the data ({as_of})"
+                         + ("" if age == 0 else ", not today's") + "; net is the price less an estimated "
                          f"truck hire ({FREIGHT_NOTE}); before any yard charges" if rows else
                          f"no market price data for {crop} in Bele yet, so no markets are shown")}

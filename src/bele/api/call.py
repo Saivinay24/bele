@@ -63,8 +63,8 @@ class PinIn(BaseModel):
     code: str | None = Field(default=None, pattern=r"^\d{6}$")  # a fresh one-time code: needed to change or unlock
 
 
-def _err(status: int, code: str, message: str) -> HTTPException:
-    return HTTPException(status, {"code": code, "message": message})
+def _err(status: int, code: str, message: str, **extra: Any) -> HTTPException:
+    return HTTPException(status, {"code": code, "message": message, **extra})
 
 
 def mount_call(app: FastAPI, x: Any) -> None:
@@ -308,7 +308,7 @@ def mount_call(app: FastAPI, x: Any) -> None:
             res = server.try_otp(fid, keys._sig(f"otp:{fid}:{body.code}"), clock.now(), C.OTP_MAX_TRIES)
             if res != "ok":
                 raise _err(403, "BAD_CODE", {"wrong": "that code is not right", "expired": "the code has expired; ask "
-                                             "for a new one", "locked": "too many wrong tries; ask for a new code"}[res])
+                                             "for a new one", "locked": "too many wrong tries; ask for a new code"}[res], reason=res)
         calls.set_pin(fid, pin_hash(fid, pin), clock.now())
         return {"call_pin": "set", "phone_last4": f["phone_last4"], "locked": False}
 

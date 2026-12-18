@@ -261,6 +261,36 @@ def mount(app: Any, ctx: Any) -> None:
     esc = Escrow(ctx, app)
     app.state.escrow = esc
     ctx.agent.truck_gate = esc.gate
+    # prototype only (BELE_STAND_IN=1, set by the seeded entry point): one person can drive a whole transport job in a
+    # few minutes. His pickup proof is taken any time after he accepts and loads the lot at once (the slot is days
+    # ahead on the sample loads), and a SAMPLE buyer's "delivered" is written by the prototype when his drop proof is in.
+    import json as _json
+    import os as _os
+
+    fast = bool(getattr(ctx, "demo_on", False)) and _os.environ.get("BELE_STAND_IN") == "1"
+    if fast:
+        ctx.agent.loads_on_proof = lambda v: bool(v.truck and v.truck.get("transporter_id")
+                                                  and esc.store.proofs(v.truck["booking_id"], "pickup"))
+
+        def sample_buyer_confirms() -> None:
+            try:
+                sample = set(_json.loads(ctx.server.get("seed_buyers") or "[]"))
+            except Exception:  # noqa: BLE001
+                return
+            drops = esc.store.drops()
+            for cid, _f, _at in ctx.agent.store.list_cases():
+                v = ctx.agent.view(cid)
+                if not v.truck or not v.truck.get("picked_up") or not v.chosen:
+                    continue
+                b = v.truck["booking_id"]
+                bid = next((r for r in v.ranking if r["bid_id"] == v.chosen.get("bid_id")), None)
+                if bid is None or bid["buyer_id"] not in sample or esc.store.job_row(b) is None:
+                    continue
+                if esc.store.proofs(b, "drop") and not drops.get(b, L.Drop()).confirmed.get(cid):
+                    esc.store.confirm_drop(b, cid, bid["buyer_id"], ctx.clock.now())
+                    esc.sync()
+
+        app.state.stand_ins = [*getattr(app.state, "stand_ins", []), sample_buyer_confirms]
     need, keys, server, clock, lock, agent = ctx.need, ctx.keys, ctx.server, ctx.clock, ctx.lock, ctx.agent
 
     def registered(request: Request) -> tuple[str, dict]:
@@ -301,18 +331,19 @@ def mount(app: Any, ctx: Any) -> None:
         else:
             key = "truck_escrow_vehicle_readback"
             kw = {"kind": draft["kind"], "cap": f"{float(draft['capacity_qtl']):g}", "mandi": draft["mandi"],
-                  "rate": f"{float(draft['rate_per_km_rupees']):g}", "fare": f"{float(draft['min_fare_rupees']):,.0f}",
+                  "rate": f"{float(draft['rate_per_km_rupees']):g}", "fare": f"{float(draft['min_fare_rupees']):,.2f}".rstrip("0").rstrip("."),
                   "start": str(draft["free_from"]), "end": str(draft["free_to"])}
         return {"text": get_lang(lang).messages[key].format(**kw), "en": en_messages()[key].format(**kw), "lang": lang}
 
     def make_draft(tid: str, data: dict, words: str, lang: str, label: dict, source: str) -> dict:
         digits = words.translate(get_lang(lang).digit_table) if lang in ("kn", "te", "hi") else words
         checked, dropped = VH.check_against_words({k: data.get(k) for k in VH.FIELDS}, digits)
+        checked, too_big = VH.out_of_range(checked)
         checked = {k: (str(x) if isinstance(x, date) else x) for k, x in checked.items()}
         did = "D" + uuid.uuid4().hex[:9].upper()
         esc.store.add_draft(did, tid, {"draft": checked, "lang": lang, "source": source}, label["mode"], clock.now())
         return {"draft_id": did, "draft": checked, "missing": VH.missing(checked), "not_in_your_words": dropped,
-                "read_back": readback(checked, lang), **label}
+                "out_of_range": too_big, "read_back": readback(checked, lang), **label}
 
     @app.post("/api/transporter/vehicles/draft")
     def vehicle_draft(body: DraftIn, request: Request):
@@ -334,7 +365,7 @@ def mount(app: Any, ctx: Any) -> None:
                               audio=(blob, audio.content_type or "audio/webm"))
         if not res.live:
             return {"draft_id": None, "draft": None, "missing": list(VH.FIELDS), "not_in_your_words": [],
-                    "read_back": readback({}, lang), **res.label(),
+                    "out_of_range": [], "read_back": readback({}, lang), **res.label(),
                     "hint": "with no AI key a recording cannot be heard here: type it, or use the form"}
         return make_draft(tid, res.data, str(res.data.get("transcript") or ""), lang, res.label(), "voice_audio")
 
@@ -387,7 +418,7 @@ def mount(app: Any, ctx: Any) -> None:
                 if not live_legs:
                     raise _err(409, "NOT_NOW", "this job is not waiting for its pickup")
                 at = datetime.fromisoformat(first["data"]["pickup_at"])
-                if now < at - timedelta(hours=P.PROOF_EARLY_HOURS):
+                if now < at - timedelta(hours=P.PROOF_EARLY_HOURS) and not fast:
                     raise _err(409, "TOO_EARLY", f"pickup proof is taken from {P.PROOF_EARLY_HOURS} hours before the slot")
                 slip = (weighbridge_slip or "").strip()
                 if not (3 <= len(slip) <= 30 and all(ch.isalnum() or ch in "-/" for ch in slip)):
@@ -400,7 +431,17 @@ def mount(app: Any, ctx: Any) -> None:
             if len(esc.store.proofs(b, kind)) >= P.PROOF_MAX_PER_KIND:
                 raise _err(409, "TOO_MANY", f"at most {P.PROOF_MAX_PER_KIND} {kind} photos a job")
             ext = PF.check_photo(data)
-            km = PF.check_place(lat, lon, ref)
+            try:
+                km = PF.check_place(lat, lon, ref)
+            except ValueError:
+                if not fast or not (-90 <= lat <= 90 and -180 <= lon <= 180):
+                    raise
+                # prototype: the person trying the app is not standing at the yard. The distance is still recorded
+                # with the proof, it just does not refuse the photo
+                from bele.geo import MANDIS as _M
+                from bele.geo import haversine_km as _hk
+
+                km = round(_hk((lat, lon), _M[ref]), 1) if ref in _M else None
             n = len(esc.store.proofs(b, kind)) + 1
             path, sha = PF.save(esc.proof_dir, jid, kind, n, data, ext)
             sealed = None

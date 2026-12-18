@@ -4,6 +4,8 @@ paying (deposit to the farmer, standby offered), deposit release rules, ledger c
 multi-load lots, privacy, and the switch off leaving everything as it was. Fixed ranges, voice off, no key."""
 from __future__ import annotations
 
+import re
+
 import pytest
 from fastapi.testclient import TestClient
 from test_api import CANARY_DUES, CANARY_NAME, CANARY_PHONE, FLAT
@@ -137,6 +139,8 @@ def test_a_registered_buyer_buys_end_to_end_under_the_deal_lock(st):
     assert pay(st, st.buyer, dep["reference"], dep["amount_paise"]).json()["error"]["code"] == "ALREADY_PAID"
     assert [b["binding"] for b in st.view(cid).bids if b["buyer_id"] == "WDEMO001"] == [True]
     assert mine(st, st.buyer, pid)["bid"]["status"] == "in_round"
+    # while his bid is in the sealed round his row says when the round closes, and no longer once it has
+    assert mine(st, st.buyer, pid)["round_closes_at"] == st.view(cid).bid_round_closes_at.isoformat(timespec="seconds")
 
     opts = to_options(st, cid)
     st.choose(cid, opts)
@@ -146,6 +150,7 @@ def test_a_registered_buyer_buys_end_to_end_under_the_deal_lock(st):
     assert st.view(cid).state.value == "awaiting_funds"
     row = mine(st, st.buyer, pid)
     assert row["bid"]["status"] == "won" and row["deposit"]["state"] == "held" and row["can_walk"] is True
+    assert row["round_closes_at"] is None
     [load] = row["loads"]
     assert load["state"] == "due" and load["amount_paise"] == v.funds["amount_paise"] and row["next"]["what"] == "pay_load"
     p = pay(st, st.buyer, load["reference"], load["amount_paise"] - 100)
@@ -252,7 +257,7 @@ def test_walking_away_forfeits_the_deposit_to_the_farmer_and_the_standby_is_offe
 def test_a_buyer_who_never_pays_loses_his_deposit_and_the_engine_recovery_runs(st):
     cid, pid, _other = two_bidders(st)
     dep = earnest(MY_PRICE, 20)
-    st.advance(60 * 49)  # the due day, then the reminders at 2, 24 and 48 hours
+    st.advance(60 * (49 + C.SAME_DAY_PAYIN_HOURS))  # his same-day grace, then the reminders at 2, 24 and 48 hours
     v = st.view(cid)
     rec = [e.data["what"] for e in v.events if e.type == "recovery"]
     assert "buyer_no_funds" in rec
@@ -542,6 +547,13 @@ def test_a_buyer_can_see_the_deposit_and_loads_before_bidding(st):
     d = binding_bid(st, cid, pid, st.buyer, MY_PRICE, qty=150)
     assert d["amount_paise"] == q["deposit_paise"]  # the same function the bid uses
     assert st.c.get(f"/api/deal/quote?lot_id={pid}&price_per_qtl=1&quantity_qtl=1", headers=st.farmer[cid]).status_code == 403
+    # with the delivery mandi the quote runs the bid's own checks: no deposit is shown on a bid that would be refused
+    far = st.c.get(f"/api/deal/quote?lot_id={pid}&price_per_qtl=999999&quantity_qtl=150&mandi=Davangere", headers=st.buyer)
+    assert far.status_code == 400 and far.json()["error"]["code"] == "PRICE_FAR" and far.json()["error"]["ref_per_qtl"] > 0
+    over = st.c.get(f"/api/deal/quote?lot_id={pid}&price_per_qtl={MY_PRICE}&quantity_qtl=151&mandi=Davangere", headers=st.buyer)
+    assert over.status_code == 400 and "150 quintal" in over.json()["error"]["message"]
+    ok = st.c.get(f"/api/deal/quote?lot_id={pid}&price_per_qtl={MY_PRICE}&quantity_qtl=150&mandi=Davangere", headers=st.buyer)
+    assert ok.status_code == 200 and ok.json()["deposit_paise"] == q["deposit_paise"]
 
 
 def test_won_lots_say_the_bank_is_simulated_not_the_payer(st):
@@ -567,6 +579,9 @@ def test_neither_view_leaks_what_its_reader_must_not_see(st):
     for key, me, them in ((st.buyer, "Shiva Agro Traders", "Rival Canary Buyer"), (other, "Rival Canary Buyer", "Shiva")):
         st.choose(cid, to_options(st, cid)) if st.view(cid).state.value == "bidding" else None
         t = st.c.get("/api/deal/buyer", headers=key).text
+        # "T01" is the lender's id, and also what an ISO time reads at one in the night ("2026-12-17T01:22:00"): the
+        # hour of a timestamp is taken out before the canaries are looked for, as nothing else here is
+        t = re.sub(r"(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})", r"\1 \2", t)
         for bad in (FARMER_CANARY, CANARY_PHONE, str(CANARY_DUES), "47,321", CANARY_NAME, them, "Manjunath", "T01", cid):
             assert bad not in t, (me, bad)
     # the farmer key of the lot only; a buyer key or another lot's key is refused

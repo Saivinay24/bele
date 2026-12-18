@@ -123,7 +123,9 @@ def run(agent: Any, v: CaseView, ai: Any, canary: dict, price_book: Any) -> Case
                                                    "asks": asked}),
                     *replies, *revised)
     if revised:
-        ranking = agent._rank(v)  # the winner is picked again by code, never by the model
+        # the winner is picked again by code, never by the model; an offer under the truck's cost stays out
+        # (agent/orchestrator.py _on_bidding)
+        ranking = [r for r in agent._rank(v) if r["cash_paise"] > 0]
         v = agent._emit(v, ("ranked", "agent", {"ranking": ranking, "after": "counter_ask"}))
         v = agent._log_quote_gap(v, ranking)
     L = get(v.lang)

@@ -53,12 +53,35 @@ def _read_one(path: Path, commodity: str) -> pd.DataFrame:
     return df
 
 
+def recent_frames(data_dir: Path, commodity: str) -> list[pd.DataFrame]:
+    """The data.gov.in rows that carry the history on from the mirror's last day (bele.forecast.live): the committed
+    recent file and the live cache, as one frame without repeats. Empty when live prices are off (BELE_LIVE_PRICES),
+    so tests and eval scripts read the pinned 2008 to 2017 mirror alone. A file that cannot be read is skipped."""
+    from bele.forecast import live
+
+    frames = []
+    for f in live.extra_files(Path(data_dir), commodity):
+        try:
+            frames.append(_read_one(f, commodity))
+        except Exception:  # noqa: BLE001  a damaged cache file must not take the price screens down
+            continue
+    if not frames:
+        return []
+    df = pd.concat(frames, ignore_index=True).dropna(subset=["date", "modal_price"])
+    keys = [c for c in ("date", "state", "market", "variety", "Grade") if c in df.columns]
+    return [df.drop_duplicates(subset=keys, keep="last")]
+
+
 def load(folder: str | Path, commodity: str) -> pd.DataFrame:
     """All CSVs in `folder`, cleaned: valid dates, positive modal prices, inside min..max when given."""
     files = sorted(Path(folder).glob("*.csv"))
     if not files:
         raise FileNotFoundError(f"no CSV files in {folder}")
-    df = pd.concat([_read_one(f, commodity) for f in files], ignore_index=True)
+    frames = [_read_one(f, commodity) for f in files]
+    folder = Path(folder)
+    if folder.parent.name == "raw":  # the app's own history folder: data/raw/<crop>
+        frames += recent_frames(folder.parents[1], commodity)
+    df = pd.concat(frames, ignore_index=True)
     df = df.dropna(subset=["date", "modal_price"])
     df = df[df["modal_price"] > 0]
     if {"min_price", "max_price"} <= set(df.columns):

@@ -124,8 +124,16 @@ def snapshot_path(crop: str) -> Path:
 
 
 def load_snapshot(crop: str) -> dict[str, Any] | None:
-    """The committed snapshot for a crop, or None when there is none (no market data for that crop)."""
+    """The snapshot for a crop, or None when there is none (no market data for that crop): the committed 2017 one,
+    or with live prices on (BELE_LIVE_PRICES=1) the one bele.forecast.live built from data.gov.in over the same
+    yards. If that file is missing or unreadable the committed one is returned."""
     p = snapshot_path(crop)
     if crop not in C.CROPS or not p.is_file():
         return None
+    from bele.forecast import live
+
+    if live.enabled():  # the same yards on this week's prices, when the live layer has built it (never raises)
+        snap = live.read_snapshot(SNAPSHOT_DIR, crop)
+        if snap:
+            return snap
     return json.loads(p.read_text())

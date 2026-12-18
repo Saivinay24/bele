@@ -7,10 +7,12 @@
 //     /verify, docs/levels/BUYERS.md), giving his details the first time; in this prototype the code is shown;
 //   * the Cafe signs in with the demo session's operator key in demo mode, or pastes its key on its own screen.
 import { useState } from 'react'
+import { asciiDigits } from './i18n/words'
 import { api, keys, offline, type AccountOut } from './api'
 import en from './i18n/en'
 import { chosenLang, choose, offeredList, t, TABLES, useI18n, type Key, type Lang, type Vars } from './i18n'
-import { setRoleLang } from './i18n/roles'
+import { setRoleLang, type RLang } from './i18n/roles'
+import { place } from './i18n/places'
 import { ROLE_ICON, type Role } from './RoleKit'
 import { Check } from './icons'
 
@@ -44,7 +46,7 @@ export default function Login({ current, machines, stage, done }: { current: Rol
       if (farmerCan(dl)) { choose(dl); return done('farmer') }
       return setRole('farmer')
     }
-    if (r === 'buyer' || r === 'transporter' || r === 'machine') setRoleLang(dl === 'kn' ? 'kn' : 'en')
+    if (r === 'buyer' || r === 'transporter' || r === 'machine') setRoleLang(dl)
     // a key this phone already holds (signed in before, or the stage demo's) opens the screen at once
     if (r === 'machine' || ((stage || r !== 'operator') && keys.has(r as 'buyer' | 'transporter' | 'operator'))) return done(r)
     setRole(r)
@@ -73,6 +75,7 @@ export default function Login({ current, machines, stage, done }: { current: Rol
             )
           })}
         </div>
+        <p className="proto-line muted small" lang={dl}>{tl('proto_line')}</p>
       </> : role === 'farmer' ? (
         <div className="login-step">
           <h2><Tl k="login_lang" /></h2>
@@ -103,7 +106,7 @@ export default function Login({ current, machines, stage, done }: { current: Rol
 /** The same phone-and-code sign-in, on the buyer's or the transporter's own screen: shown when this phone holds no
  * key for the role, or held one the server no longer knows (the database was replaced). It used to ask him to paste
  * a key there, which nobody outside a Cafe has, so sign-in looked dead. */
-export function RoleSignIn({ role, lang, done }: { role: 'buyer' | 'transporter'; lang: 'en' | 'kn'; done: () => void }) {
+export function RoleSignIn({ role, lang, done }: { role: 'buyer' | 'transporter'; lang: RLang; done: () => void }) {
   const tl = (k: Key, v?: Vars) => (lang === 'en' ? fill(en[k], v) : t(lang, k, v))
   return <AccountSignIn role={role} tl={tl} dl={lang} done={done} />
 }
@@ -112,25 +115,31 @@ function AccountSignIn({ role, tl, dl, back, done }: { role: 'buyer' | 'transpor
   const Tl = ({ k, v }: { k: Key; v?: Vars }) => <span lang={dl}>{tl(k, v)}</span>
   const [phone, setPhone] = useState(''), [code, setCode] = useState('')
   const [sent, setSent] = useState<any>(null)
-  const [f, setF] = useState({ name: '', mandi: 'Davangere', kind: 'trader', crops: ['maize'] as string[], vehicle: '7 t LCV', capacity_qtl: '100' })
+  const [f, setF] = useState({ name: '', mandi: 'Davangere', kind: 'trader', crops: ['maize'] as string[], vehicle: '7 t LCV', capacity_qtl: '70' })
   const [busy, setBusy] = useState(false), [err, setErr] = useState<string | null>(null)
   const [out, setOut] = useState<AccountOut | null>(null)
-  const digits = (v: string, n: number) => v.replace(/\D/g, '').slice(0, n)
+  const digits = (v: string, n: number) => asciiDigits(v).replace(/\D/g, '').slice(0, n)
   const known = !!sent?.registered
   const phoneOk = /^[6-9]\d{9}$/.test(phone), codeOk = /^\d{6}$/.test(code)
-  const newOk = known || (f.name.trim().length >= 2 && (role === 'transporter' || f.crops.length > 0))
-  const fail = (e: any) => setErr(offline(e) ? tl('offline') : e?.missing ? tl('not_here') : String(e?.message || e))
+  const available = f.kind === 'retailer' ? ['tomato', 'onion', 'potato'] : BUY_CROPS
+  const crops = f.crops.filter((c) => available.includes(c))
+  const newOk = known || (f.name.trim().length >= 2 && (role === 'transporter' || crops.length > 0))
+  // a refused input (400, 422) is said in the screen's language; the server's own line is English and names its fields
+  const fail = (e: any) => setErr(offline(e) ? tl('offline') : e?.missing ? tl('not_here') : e?.code === 'DUPLICATE_NAME' ? tl('login_taken') : e?.code === 'BAD_CODE' && ['wrong', 'expired', 'locked'].includes(e?.data?.reason) ? tl(('otp_' + e.data.reason) as Key) : (e?.status === 400 || e?.status === 422) && dl !== 'en' ? tl('err_check_input') : String(e?.message || e))
   const send = async () => {
     setBusy(true); setErr(null)
     try { setSent(await api.accountOtp(role, phone)) } catch (e) { fail(e) } finally { setBusy(false) }
   }
   const verify = async () => {
+    const cap = /^\d+$/.test(f.capacity_qtl) ? Number(f.capacity_qtl) : NaN
+    if (role === 'transporter' && !known && !(cap >= 1 && cap <= 400)) { setErr(tl('login_capacity_range')); return }
     setBusy(true); setErr(null)
     try {
       const body = known ? { role, phone, code } : role === 'buyer'
-        ? { role, phone, code, name: f.name.trim(), mandi: f.mandi, kind: f.kind, crops: f.kind === 'retailer' ? f.crops.filter((c) => ['tomato', 'onion', 'potato'].includes(c)) : f.crops }
-        : { role, phone, code, name: f.name.trim(), mandi: f.mandi, vehicle: f.vehicle.trim() || undefined, capacity_qtl: Number(f.capacity_qtl) || undefined }
+        ? { role, phone, code, name: f.name.trim(), mandi: f.mandi, kind: f.kind, crops }
+        : { role, phone, code, name: f.name.trim(), mandi: f.mandi, vehicle: f.vehicle.trim() || undefined, capacity_qtl: cap }
       const r = await api.accountVerify(body)
+      setRoleLang(dl)
       setOut(r)
       if (r.status === 'active' && r.key) done()
     } catch (e) { fail(e) } finally { setBusy(false) }
@@ -145,17 +154,17 @@ function AccountSignIn({ role, tl, dl, back, done }: { role: 'buyer' | 'transpor
         {sent && !known && <>
           <div className="draft-title"><Tl k="login_new_account" /></div>
           <label className="field"><Tl k={role === 'buyer' ? 'login_business_name' : 'login_name'} /><input maxLength={80} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></label>
-          <label className="field"><Tl k="login_mandi" /><select value={f.mandi} onChange={(e) => setF({ ...f, mandi: e.target.value })}>{MANDIS.map((m) => <option key={m}>{m}</option>)}</select></label>
+          <label className="field"><Tl k="login_mandi" /><select value={f.mandi} onChange={(e) => setF({ ...f, mandi: e.target.value })}>{MANDIS.map((m) => <option key={m} value={m}>{place(dl, m)}</option>)}</select></label>
           {role === 'buyer' ? <>
             <label className="field"><Tl k="login_kind" /><select value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value })}>{KINDS.map((k) => <option key={k} value={k} lang={dl}>{tl(('kind_' + k) as Key)}</option>)}</select></label>
             <div className="field"><Tl k="login_buys" />
               <div className="chips" role="group">
-                {BUY_CROPS.map((c) => { const on = f.crops.includes(c); return <button type="button" key={c} lang={dl} aria-pressed={on} className={'chip' + (on ? ' on' : '')} onClick={() => setF({ ...f, crops: on ? f.crops.filter((x) => x !== c) : [...f.crops, c] })}>{tl(('crop_' + c) as Key)}</button> })}
+                {available.map((c) => { const on = f.crops.includes(c); return <button type="button" key={c} lang={dl} aria-pressed={on} className={'chip' + (on ? ' on' : '')} onClick={() => setF({ ...f, crops: on ? f.crops.filter((x) => x !== c) : [...f.crops, c] })}>{tl(('crop_' + c) as Key)}</button> })}
               </div>
             </div>
           </> : <>
             <label className="field"><Tl k="login_vehicle" /><input maxLength={40} value={f.vehicle} onChange={(e) => setF({ ...f, vehicle: e.target.value })} /></label>
-            <label className="field"><Tl k="login_capacity" /><input inputMode="numeric" maxLength={4} value={f.capacity_qtl} onChange={(e) => setF({ ...f, capacity_qtl: digits(e.target.value, 4) })} /></label>
+            <label className="field"><Tl k="login_capacity" /><input inputMode="numeric" value={f.capacity_qtl} onChange={(e) => setF({ ...f, capacity_qtl: asciiDigits(e.target.value) })} /></label>
           </>}
         </>}
       </div>
@@ -164,14 +173,15 @@ function AccountSignIn({ role, tl, dl, back, done }: { role: 'buyer' | 'transpor
       {!sent
         ? <button className="big yes" disabled={busy || !phoneOk} onClick={send}><Tl k="login_send" /></button>
         : <button className="big yes" disabled={busy || !codeOk || !newOk} onClick={verify}><Check /><Tl k="login_verify" /></button>}
-      {sent && <button className="ghost" disabled={busy} onClick={() => { setSent(null); setCode(''); setOut(null) }}><Tl k="login_change_number" /></button>}
+      {sent && codeOk && !newOk && <p className="hint" lang={dl}>{tl(role === 'buyer' ? 'login_fill_hint_crop' : 'login_fill_hint')}</p>}
+      {sent && <button className="ghost" disabled={busy} onClick={() => { setSent(null); setCode(''); setOut(null); setErr(null) }}><Tl k="login_change_number" /></button>}
       {back && <button className="ghost" onClick={back}><Tl k="login_back" /></button>}
     </div>
   )
 }
 
 /** the same labelled code box as the farmer's, in the login screen's own language */
-function CodeShownIn({ sms, tl, dl }: { sms: unknown; tl: (k: Key, v?: Vars) => string; dl: DL }) {
+export function CodeShownIn({ sms, tl, dl }: { sms: unknown; tl: (k: Key, v?: Vars) => string; dl: DL }) {
   const code = String(sms ?? '').match(/\b(\d{6})\b/)?.[1]
   return code
     ? <div className="otp-shown" role="status"><b lang={dl}>{tl('login_code_is', { code })}</b><small className="muted small" style={{ display: 'block', marginTop: 4 }} lang={dl}>{tl('login_code_shown')}</small></div>

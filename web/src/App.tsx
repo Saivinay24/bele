@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { api, keys, offline, STAGE, STAGE_CLOCK, type Case } from './api'
 import { chosenLang, lotLang, metaFailed, setMeta, t, useI18n } from './i18n'
-import Phone from './Phone'
+import { useRoleLang } from './i18n/roles'
+import Phone, { setVoiceAudible, stopVoice } from './Phone'
 import Call from './Call'
 import CaseFile from './CaseFile'
 import Side from './Side'
@@ -13,7 +14,6 @@ import MachineScreen from './MachineScreen'
 import CafeScreen from './CafeScreen'
 import SaleStrip from './SaleStrip'
 import { keepRole, storedRole, type Role } from './RoleKit'
-import { tr } from './i18n/roles'
 import TestControls from './TestControls'
 
 export default function App() {
@@ -91,7 +91,14 @@ export default function App() {
       // the answer belongs to the lot it was given for; if he has moved to another lot meanwhile it is not shown
       if (x && shown.current === x.case_id) show(x)
       say(null); return r
-    } catch (e: any) { say(offline(e) ? OFFLINE_MSG : e.message); return null }
+    } catch (e: any) {
+      // a refused input (400, 422) is said in his language; the server's own line is English and names its fields
+      const refused = e?.status === 400 || e?.status === 422
+      // a wrong, expired or locked one-time code is said in his language too (the server names which in `reason`)
+      const otp = e?.code === 'BAD_CODE' && ['wrong', 'expired', 'locked'].includes(e?.data?.reason) ? ('otp_' + e.data.reason) as 'otp_wrong' : null
+      say(offline(e) ? OFFLINE_MSG : otp ? t(chosenLang(), otp) : refused && chosenLang() !== 'en' ? t(chosenLang(), 'err_check_input') : refused ? `${t('en', 'err_check_input')} (${e.message})` : e.message)
+      return null
+    }
     finally { turn.current++ }
   }
 
@@ -102,6 +109,10 @@ export default function App() {
   const shownRole: Role | null = role === 'machine' && !machines ? null : role
   const [seen, setSeen] = useState<Role[]>(() => (role ? [role] : []))
   const [picking, setPicking] = useState(false)
+  // the header speaks the language of the screen under it: the farmer's own, the role screens' (English, Kannada, Telugu or Hindi),
+  // English on the Cafe desk
+  const rl = useRoleLang()
+  const hl = role === 'operator' ? 'en' : role && role !== 'farmer' ? rl : chosenLang(i18n)
   const setRole = (r: Role) => {
     keepRole(r); setRoleNow(r); setPicking(false)
     setSeen((s) => (s.includes(r) ? s : [...s, r]))
@@ -111,7 +122,10 @@ export default function App() {
   const slot = (r: Role, el: React.ReactNode) => (seen.includes(r) ? <div key={r} className="role-slot" hidden={role !== r}>{el}</div> : null)
 
   /** Sign out on this phone: every key it holds is forgotten (the test-controls key stays), back to the first screen. */
-  const signOutAll = () => { keys.signOut(); select(null); keepRole(null); setRoleNow(null); setSeen([]); setPicking(false) }
+  // one voice, and only for the screen in front: leaving the farmer's screen (another role, the role picker, the call
+  // handset) stops it and keeps it quiet until he is back
+  useEffect(() => { setVoiceAudible(role === 'farmer' && !picking && !calling) }, [role, picking, calling])
+  const signOutAll = () => { stopVoice(); keys.signOut(); select(null); keepRole(null); setRoleNow(null); setSeen([]); setPicking(false) }
 
   return (
     <div className="shell">
@@ -125,8 +139,8 @@ export default function App() {
         {stage && role === 'farmer' && <div className="status" lang="en"><button className={'pill call-tab' + (calling ? ' on' : '')} onClick={() => setCalling(!calling)}>{calling ? 'Back to the app' : 'Call Bele'}</button></div>}
         {stage ? <RoleSwitch role={shownRole} set={setRole} machines={machines} />
           : shownRole && !picking && <div className="top-acts">
-            <button className="pill change-role" onClick={() => setPicking(true)}><span lang="en">{tr('en', 'change_role')}</span></button>
-            <button className="pill change-role" onClick={signOutAll}><span lang="en">Sign out</span></button>
+            <button className="pill change-role" onClick={() => setPicking(true)}><span lang={hl}>{t(hl, 'hdr_change_role')}</span></button>
+            <button className="pill change-role" onClick={signOutAll}><span lang={hl}>{t(hl, 'hdr_sign_out')}</span></button>
           </div>}
       </header>
       {(err || down) && <div className="toast" role="alert" onClick={() => { say(null); setDown(false) }}>{err || OFFLINE_MSG}</div>}

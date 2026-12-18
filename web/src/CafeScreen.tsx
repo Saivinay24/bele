@@ -2,8 +2,9 @@
 // after the farmer's own yes, re-listing from storage, and signing up a transporter or a harvest machine owner. His view of a lot has no debts,
 // no bids and no farmer id, and he cannot say yes for a farmer.
 import { useCallback, useEffect, useState } from 'react'
+import { asciiDigits } from './i18n/words'
 import { api, keys, type Case, type MachineKind } from './api'
-import { cropName, lotLang } from './i18n'
+import { cropName } from './i18n'
 import { KeyGate, NotHere, RoleHead, useOnce } from './RoleKit'
 import { Clock, Leaf, Shield, Users } from './icons'
 import { RoleTabs, useTab } from './RoleBits'
@@ -93,7 +94,7 @@ function Desk({ c, act, select, active }: { c: Case | null; act: Act; select: Pr
   return <>
     {c && needsCosign && (
       <div className={'cosign' + (farmerSaidStore ? ' urgent' : '')}>
-        <b>{farmerSaidStore ? 'The farmer said yes to the loan. Your signature as witness is needed.' : 'Storage is on offer for this lot.'}</b>
+        <b>{farmerSaidStore ? 'The farmer said yes to the loan. Your signature as witness is needed.' : `Storage is on offer for the lot you have open${c.lot ? ` (${cropName(c.lot.crop, 'en')}, ${c.lot.quantity_qtl} quintal)` : ''}.`}</b>
         <p className="muted">Loan of ₹{((loan!.amount_paise) / 100).toLocaleString('en-IN')} against a warehouse receipt. You sign as a witness that the terms were read to him in his language and he agreed. You do not guarantee the loan, and you can sign only after his yes.</p>
         <button className="btn" disabled={!farmerSaidStore || busy} onClick={() => once(() => act(api.cosign(c.case_id)))}>{farmerSaidStore ? 'Sign as witness' : 'Waiting for the farmer\'s yes'}</button>
       </div>
@@ -111,7 +112,7 @@ function Desk({ c, act, select, active }: { c: Case | null; act: Act; select: Pr
         {cases.slice().reverse().map((x) => (
           <li key={x.case_id}>
             <button className={c?.case_id === x.case_id ? 'on' : ''} onClick={() => select(x.case_id)}>
-              <span><span lang={lotLang(x)}>{cropName(x.crop, lotLang(x))}</span> {x.quantity_qtl} quintal{x.assisted ? ' · listed at the Cafe' : ''}</span>
+              <span>{cropName(x.crop, 'en')} {x.quantity_qtl} quintal{x.assisted ? ' · listed at the Cafe' : ''}</span>
               <span className={'state s-' + x.state}>{x.needs_cafe ? 'needs you: ' + x.needs_cafe : x.waiting_on && x.waiting_on !== 'waiting' ? 'waiting on the farmer' : STATE[x.state] ?? x.state.replace(/_/g, ' ')}</span>
             </button>
           </li>
@@ -202,7 +203,7 @@ function OnboardMachine() {
             </select>
           </label>
           <label>Village (optional)<input value={form.village} autoComplete="off" onChange={(e) => setForm({ ...form, village: e.target.value })} /></label>
-          <label>₹ per acre<input inputMode="numeric" value={form.rate} onChange={(e) => setForm({ ...form, rate: e.target.value.replace(/[^0-9.]/g, '') })} /></label>
+          <label>₹ per acre<input inputMode="numeric" value={form.rate} onChange={(e) => setForm({ ...form, rate: asciiDigits(e.target.value).replace(/[^0-9.]/g, '') })} /></label>
           <label>Free from<input type="date" value={form.from} onChange={(e) => setForm({ ...form, from: e.target.value })} /></label>
           <label>Free to<input type="date" value={form.to} min={form.from} onChange={(e) => setForm({ ...form, to: e.target.value })} /></label>
         </div>

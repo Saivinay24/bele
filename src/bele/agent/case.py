@@ -42,7 +42,7 @@ HARVEST_STATUS = {"harvest_accepted": "accepted", "harvest_declined": "declined"
 
 class Lot(BaseModel):
     crop: str
-    quantity_qtl: float = Field(gt=0, le=2000)
+    quantity_qtl: float = Field(gt=0, le=10000)
     ready_date: str | None = None  # ISO date, as the farmer said it
     grade: str | None = None
     home_mandi: str
@@ -148,6 +148,8 @@ def fold(case_id: str, farmer_id: str, events: list[Event]) -> CaseView:
             v.lang = d.get("lang") or "kn"
         elif t == "lot_corrected":
             v.lot = Lot(**d["lot"])
+            if "dues" in d:  # the farmer's own correction at the read-back; a part-lot split carries no "dues"
+                v.dues = DuesIn(**d["dues"]) if d["dues"] else None
         elif t == "approval":
             v.approvals.append(d)
         elif t == "approval_used":
@@ -163,6 +165,9 @@ def fold(case_id: str, farmer_id: str, events: list[Event]) -> CaseView:
                 v.picked, v.funds, v.pickup, v.payout_held = None, None, None, False
             v.state = State.BIDDING
             v.invite_round = d["round"]
+            v.bid_round_closes_at = datetime.fromisoformat(d["closes_at"])
+        elif t == "round_rescheduled":
+            # prototype only (levels/deal): a person is visiting or has bid, so the close moved; nothing else changes
             v.bid_round_closes_at = datetime.fromisoformat(d["closes_at"])
         elif t == "bid_received":
             # one live bid per buyer per lot: a new bid from the same buyer replaces his earlier one

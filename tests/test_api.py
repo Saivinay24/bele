@@ -260,7 +260,7 @@ def test_cafe_onboards_buyers_with_a_whitelisted_kind(b):
 
 
 @pytest.mark.parametrize("lot,dues", [
-    ({"home_mandi": "Mumbai APMC"}, None), ({"quantity_qtl": 0.001}, None), ({"quantity_qtl": 1500}, None),
+    ({"home_mandi": "Mumbai APMC"}, None), ({"quantity_qtl": 0.001}, None), ({"quantity_qtl": 15000}, None),
     ({"reserve_price_per_qtl": -5}, None), ({"village_cluster": ""}, None), ({"crop": "cotton"}, None),
     ({}, {"principal_rupees": 1e12}), ({}, {"rate_pa": 1.2}), ({}, {"trader_id": "T99"}), ({}, {"trader_name": ""}),
 ])
@@ -490,3 +490,30 @@ def test_keys_from_before_the_demo_data_was_replaced_do_not_open_the_new_lots(tm
         # the old phone is sent back to the one-time code, in the words the web app recovers from
         r = c.post("/api/cases", json=listing(), headers=old_person)
         assert r.status_code == 401 and "one-time code" in r.json()["error"]["message"]
+
+
+def test_a_no_at_the_read_back_is_answered_and_the_lot_can_be_put_right(b):
+    """A no at the read-back is never a dead end: Bele says nothing was shared, the farmer corrects the lot (his own
+    debt figure too) while it is still a draft, hears it read back again, and only his fresh yes sends it out."""
+    v = b.create(listing(trader_quote_per_qtl=5))
+    cid = v["case_id"]
+    v = b.reply(cid, {"intent": "no"}).json()
+    assert v["state"] == "draft" and v["pending"]["kind"] == "consent"
+    types = [e["type"] for e in v["events"]]
+    assert types[-1] == "said" and "consent_declined" in types
+    assert not any(t == "bids_invited" for t in types)  # nothing went to buyers
+    body = listing(trader_quote_per_qtl=1500, quantity_qtl=30)
+    body["dues"]["principal_rupees"] = 40000
+    r = b.c.post(f"/api/cases/{cid}/lot", json=body, headers=b.farmer[cid])
+    assert r.status_code == 200, r.text
+    v = r.json()
+    assert v["state"] == "draft" and v["pending"]["kind"] == "consent"
+    assert v["lot"]["quantity_qtl"] == 30 and v["lot"]["trader_quote_per_qtl"] == 1500
+    assert v["dues"]["principal_rupees"] == 40000
+    assert v["events"][-1]["type"] == "said"  # read back again
+    # another farmer's key cannot correct it
+    assert b.c.post(f"/api/cases/{cid}/lot", json=body, headers=b.buyer).status_code in (401, 403)
+    v = consent(b, cid)
+    assert v["state"] in ("bidding", "ask_trader")
+    # once it has gone to buyers it can no longer be changed
+    assert b.c.post(f"/api/cases/{cid}/lot", json=body, headers=b.farmer[cid]).status_code == 400

@@ -32,8 +32,10 @@ and opens nothing else.
 
 from __future__ import annotations
 
+import unicodedata
 import uuid
-from datetime import date as Date, datetime, time, timedelta
+from datetime import date as Date
+from datetime import datetime, time, timedelta
 from typing import Any
 
 from fastapi import FastAPI, HTTPException, Request
@@ -59,7 +61,9 @@ HOLDS_DAY = ("accepted", "done")  # bookings the owner has accepted: they block 
 
 
 def _text(v: str) -> str:
-    if not all(ch.isalnum() or ch in " .,'()&-" for ch in v):
+    # a name in an Indian script carries vowel signs and viramas, which are marks (Mn, Mc), not letters: isalnum()
+    # alone refused every Kannada, Telugu or Hindi name
+    if not all(ch.isalnum() or unicodedata.category(ch) in ("Mn", "Mc") or ch in " .,'()&-\u200c\u200d" for ch in v):
         raise ValueError("letters, numbers, spaces and . , ' ( ) & - only")
     return v.strip()
 

@@ -129,6 +129,12 @@ APPROVAL_TTL_MINUTES = 60
 MAX_RECOVERY_ATTEMPTS = 3
 """[ours] After 3 failed recoveries (buyers backing out, trucks cancelling) the agent stops and asks the farmer."""
 
+SAME_DAY_PAYIN_HOURS = 4
+"""[ours] A registered buyer who bids "pay the same day" has this long from the farmer's yes before his pay-in is due
+and the first reminder can go out. Without it the due time was the moment of the yes, so the farmer was told "the
+buyer's money has not come" a few seconds after agreeing the sale (found 17 Dec 2026). Simulated buyers are not
+touched: they pay at their due time as before."""
+
 PAYMENT_CHASE_HOURS = (2, 24, 48)
 """[ours] The buyer's money must be in the settlement account BEFORE a truck is booked. If it is not there on
 the day he promised, the agent reminds him this many hours later (one reminder each). After the last one the
@@ -222,9 +228,17 @@ today. Off: on the 2012-2014 calibration period every split policy lost money ag
 # Lower bound: below ~2 qtl a farmer sells at the village shop, not through a mandi buyer; a 1 acre maize plot in
 # Davangere yields ~10-12 qtl (UAS Dharwad package of practices, 25-30 qtl/ha). Upper bound: 500 qtl is ~7 full
 # trucks, far beyond a smallholder (<2 ha, Agri Census 2015-16: 86% of holdings). Voice: outside the band is asked
-# back, not blocked. API: a listing outside the band is refused and goes through the Cafe operator.
+# back, not blocked. The form asks back once too ("that is about N truck loads... is N quintal right?") and takes his
+# yes: a farmers' company pools thousands of quintals into one lot, and refusing it looked like a broken form
+# (found on the live site, 17 Dec 2026). The API refuses only what a slip of the finger produces (the HARD bounds).
 LOT_QTL_MIN = 2.0
 LOT_QTL_MAX = 500.0
+LOT_QTL_HARD_MIN = 0.5
+"""[ours] Half a quintal (one 50 kg bag): under it the number is a typing slip. Between this and LOT_QTL_MIN the form
+asks back."""
+LOT_QTL_HARD_MAX = 10_000.0
+"""[ours] 10,000 quintal is about 143 truck loads of 70 quintal, a large pooled lot of a farmers' company. Above it
+the number is a typing slip. Between LOT_QTL_MAX and this the form asks back once."""
 
 # --- call channel (P1-B): a farmer with no smartphone calls Bele. The telephone line is simulated in this prototype.
 # A call key (role "call") opens one call only, and only for this long; a server restart keeps the call (its state is

@@ -24,7 +24,7 @@ from bele import constants as C
 from bele.levels.research import params as P
 from bele.levels.research.engine import MARKETS, district_of, latest_week, road_km, run_daily, seed_snapshot, \
     snapshot_day
-from bele.levels.research.sources import AgmarknetMirror, DataGovIn
+from bele.levels.research.sources import AgmarknetMirror, DataGovIn, DataGovInFiles
 from bele.levels.research.store import ResearchStore, as_api
 
 PRICES, STATUS, RUN = "/api/research/prices", "/api/research/status", "/api/research/run"
@@ -37,6 +37,8 @@ GET_ALSO_OK: dict[str, list[int]] = {}
 
 LABEL = ("real cached snapshot of Agmarknet prices, not today's market: dated {as_of}, {age} days old by the server's "
          "clock")
+LIVE_LABEL = ("real Agmarknet prices from data.gov.in, the newest day reported: dated {as_of}, {age} days old by the "
+              "server's clock")
 
 
 class RunIn(BaseModel):
@@ -45,6 +47,10 @@ class RunIn(BaseModel):
 
 
 def build_sources(root) -> list:
+    from bele.forecast import live
+
+    if live.enabled():  # the rows the live layer keeps on disk; a research run never waits on the network
+        return [AgmarknetMirror(root / "data" / "raw"), DataGovInFiles(root / "data")]
     return [AgmarknetMirror(root / "data" / "raw"), DataGovIn(set(MARKETS))]
 
 
@@ -64,9 +70,11 @@ def mount(app: Any, ctx: Any) -> None:
 
     def ensure(crop: str) -> None:
         """The first read of a crop fills the shared store from the cached snapshot (once; later reads reuse it)."""
-        if store.last_day(crop) is None:
+        day = snapshot_day(crop, sources)
+        behind = lambda: store.last_day(crop) is None or (day is not None and store.last_day(crop) < day.isoformat())  # noqa: E731
+        if behind():  # never run, or the snapshot has moved on since (live prices: a new day came in)
             with seed_lock:
-                if store.last_day(crop) is None:
+                if behind():
                     seed_snapshot(store, sources, crop, ctx.clock.now())
 
     def age(as_of: str | None) -> dict[str, Any]:
@@ -75,7 +83,7 @@ def mount(app: Any, ctx: Any) -> None:
             return {"as_of": None, "today": today.isoformat(), "age_days": None, "label": "no research run yet"}
         days = (today - date.fromisoformat(as_of)).days
         return {"as_of": as_of, "today": today.isoformat(), "age_days": days,
-                "label": LABEL.format(as_of=as_of, age=f"{days:,}")}
+                "label": (LIVE_LABEL if as_of > "2017-12-31" else LABEL).format(as_of=as_of, age=f"{days:,}")}
 
     def check_crop(crop: str) -> str:
         crop = crop.strip().lower()
@@ -122,7 +130,9 @@ def mount(app: Any, ctx: Any) -> None:
             ensure("maize")
         last = store.runs()[-1] if store.runs() else None
         as_of = store.last_day()
-        return {**age(as_of),
+        from bele.forecast import live
+
+        return {**age(as_of), "live_prices": live.status(ctx.data),
                 "sources": [{"name": s.name, "real": s.real, "url": s.url, "status": s.status("maize")}
                             for s in sources],
                 "also_checked": P.SOURCES_CHECKED, "mapping": P.BOLBHAV, "markets": list(MARKETS),

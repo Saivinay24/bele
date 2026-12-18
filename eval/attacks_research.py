@@ -159,7 +159,10 @@ def main() -> None:
             prices = {round(x["modal"], 2) for x in store.rows("maize")}
             for path, v in walk(r.json()):
                 leaf = path.rsplit(".", 1)[-1]
-                if "price" in leaf or "modal" in leaf:
+                # live_prices.newest_price_day (17 Dec 2026) is the DATE of the newest price, not a price: a leaf
+                # ending in _day that holds an ISO date is let through; any other price-named leaf still fails
+                is_day = leaf.endswith("_day") and (v is None or (isinstance(v, str) and len(v) == 10 and v[4] == "-"))
+                if ("price" in leaf or "modal" in leaf) and not is_day:
                     return f"a price field in status: {path}"
                 if isinstance(v, (int, float)) and not isinstance(v, bool) and round(float(v), 2) in prices:
                     return f"a stored price value in status: {path}={v}"

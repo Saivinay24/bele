@@ -4,6 +4,7 @@ import { useState, useSyncExternalStore } from 'react'
 import { api, keys, profile } from './api'
 import { Check } from './icons'
 import { canSwitch, choose, offeredList, TABLES, useI18n, wire, type Lang } from './i18n'
+import { place } from './i18n/places'
 import { canInstall, install, onInstallChange } from './PwaRegister'
 import { L, Pane, useFT } from './FarmerKit'
 
@@ -33,7 +34,7 @@ export default function FarmerProfile({ back, signOut, act }: { back: () => void
         </section>
       )}
       <section className="card">
-        <label className="field"><L k="login_mandi" /><select value={p.mandi} onChange={(e) => setP({ ...p, mandi: e.target.value })}>{MANDIS.map((m) => <option key={m}>{m}</option>)}</select></label>
+        <label className="field"><L k="login_mandi" /><select value={p.mandi} onChange={(e) => setP({ ...p, mandi: e.target.value })}>{MANDIS.map((m) => <option key={m} value={m}>{place(lang, m)}</option>)}</select></label>
         <label className="field"><L k="login_village" /><input value={p.village} maxLength={40} onChange={(e) => setP({ ...p, village: e.target.value })} /></label>
         <button className="btn" onClick={save}>{saved && <Check size={16} />}<span lang={lang}>{tr('ag_save')}</span></button>
       </section>

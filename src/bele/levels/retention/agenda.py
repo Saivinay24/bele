@@ -216,8 +216,11 @@ class Agenda:
                 parts.append(M["ret_stored_sell"].format(crop=crop))
         p = data.get("price")
         if p:
-            parts.append(M["ret_price"].format(mandi=data["mandi"], price=f"{p['per_qtl']:.0f}",
-                                               src=p["as_of"] or p["source"]))
+            # the mandi in his script and the source in his words: the price book's source is an English note
+            # ("illustrative price, not market data (...)") and was printed as it is inside a Kannada line
+            src = p["as_of"] or (M["ret_src_illustrative"] if "illustrative" in str(p["source"]) else p["source"])
+            parts.append(M["ret_price"].format(mandi=M.get("ret_mandi_" + str(data["mandi"]).lower().replace(".", "").replace(" ", "_"), data["mandi"]),
+                                               price=f"{p['per_qtl']:.0f}", src=src))
         if ph == "pre_harvest" and data.get("range"):
             r = data["range"]
             parts.append(M["ret_range"].format(low=f"{r['low']:.0f}", high=f"{r['high']:.0f}"))

@@ -159,7 +159,7 @@ def mount(app: Any, ctx: Any) -> None:
 
     # ------------------------------------------------------------ split plan
     @app.get("/api/farmer/split")
-    def split(request: Request, crop: str = Query(max_length=20), quantity_qtl: float = Query(gt=0, le=2000),
+    def split(request: Request, crop: str = Query(max_length=20), quantity_qtl: float = Query(gt=0, le=10000),
               mandi: str = Query(default="Davangere", max_length=40), case_id: str | None = Query(default=None, max_length=40)):
         fid = farmer_of(request)
         if crop not in C.CROPS:
@@ -187,7 +187,7 @@ def mount(app: Any, ctx: Any) -> None:
     # ------------------------------------------------------------ floor guarantee (F7)
     @app.get("/api/guarantee/quote")
     def guarantee(request: Request, crop: str = Query(default="maize", max_length=20),
-                  quantity_qtl: float = Query(default=20, gt=0, le=2000)):
+                  quantity_qtl: float = Query(default=20, gt=0, le=10000)):
         fid = farmer_of(request)
         if crop not in C.CROPS:
             raise _bad(422, "INVALID_INPUT", f"crop: one of {', '.join(C.CROPS)}")

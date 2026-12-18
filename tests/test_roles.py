@@ -167,6 +167,14 @@ TRANSPORTER_CALLS = [("get", "/api/transporter/me"), ("get", "/api/transporter/j
                      ("post", "/api/transporter/jobs/JNOPE/cancel")]
 
 
+def test_a_transporter_name_in_an_indian_script_is_taken(st):
+    """Vowel signs and viramas are marks, not letters: a name typed in Kannada, Telugu or Hindi was refused."""
+    for name in ("किरण ट्रांसपोर्ट", "ಕಿರಣ್ ಟ್ರಾನ್ಸ್‌ಪೋರ್ಟ್", "కిరణ్ ట్రాన్స్‌పోర్ట్"):
+        assert st.register(name)["name"] == name
+    r = st.c.post("/api/operator/transporters", headers=st.op, json={"name": "Bad <name>", "mandi": "Davangere"})
+    assert r.status_code in (400, 422)
+
+
 def test_only_the_cafe_registers_a_transporter(st):
     body = {"name": "Fake Lines", "mandi": "Davangere"}
     cid = st.list_lot()

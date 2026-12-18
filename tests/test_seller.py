@@ -471,3 +471,20 @@ def test_keyword_fallback_needs_one_clear_winner():
     assert by_keywords("when will the money be paid to my account") == "payment"
     assert by_keywords("hello") == "unknown"
     assert by_keywords("ಬಾಕಿ ಎಷ್ಟು") == "dues"
+
+
+def test_price_answer_names_the_crop_and_the_mandi_in_his_script(tmp_path):
+    # asked "onion price" on a maize lot, the answer gave the maize figure as "the market price" with no crop, and in
+    # kn/te/hi the mandi stayed in English letters
+    from types import SimpleNamespace
+
+    from bele.lang import get
+    from bele.levels.seller.ask import answer
+
+    for lang in ("kn", "te", "hi"):
+        v = SimpleNamespace(lot=SimpleNamespace(crop="maize", home_mandi="Davangere"))
+        key, fill, data = answer(SimpleNamespace(), v, "price_today", lang)
+        assert key == "seller_ans_price"
+        line = get(lang).messages[key].format(**fill)
+        assert get(lang).crops["maize"] in line
+        assert "Davangere" not in line and data["market"] == "Davangere"

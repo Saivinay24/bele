@@ -469,3 +469,17 @@ def test_no_farmer_endpoint_answers_another_role_and_no_response_leaks_a_rival_o
     # the lot's own farmer key opens his agenda too, and shows his own case only
     t = b.c.get("/api/farmer/agenda", headers=b.farmer[v["case_id"]]).text
     assert v["case_id"] in t and CANARY_NAME not in t
+
+
+def test_alert_price_line_is_in_the_farmer_language(tmp_path):
+    """Hunt 18 Dec: a Kannada, Telugu or Hindi alert printed the mandi in English letters and the price book's English
+    note "(illustrative price, not market data (no data downloaded for this crop))" inside the sentence."""
+    from bele.levels.retention.agenda import Agenda
+    data = {"crop": "onion", "phase": "growing", "days_to_harvest": 14, "harvest_date": "2027-01-01",
+            "preharvest_from": "2026-12-18", "mandi": "Honnali",
+            "price": {"per_qtl": 1165.0, "as_of": None,
+                      "source": "illustrative price, not market data (no data downloaded for this crop)"}}
+    for lang, mandi in (("kn", "ಹೊನ್ನಾಳಿ"), ("te", "హొన్నాళి"), ("hi", "होन्नाली")):
+        s = Agenda.render(None, data, lang)
+        assert mandi in s and "Honnali" not in s and "illustrative" not in s, (lang, s)
+    assert "Honnali" in Agenda.render(None, data, "en")

@@ -28,6 +28,7 @@ import hashlib
 import json
 import math
 import uuid
+from datetime import timedelta
 from typing import Any
 
 from fastapi import HTTPException, Query, Request  # module level: postponed annotations
@@ -94,27 +95,39 @@ def method_rows(amount: int, sale_total: int | None = None) -> list[dict]:
     ban = (f"cash of Rs {_rs(P.CASH_BAN_PAISE)} or more cannot be received for one sale: section 269ST of the "
            "Income-tax Act 1961 (section 186 of the Income-tax Act 2025)")
     cash_banned = amount >= P.CASH_BAN_PAISE or (sale_total is not None and sale_total >= P.CASH_BAN_PAISE)
+    # every row also carries its limit and its refusal as a code with the figures (paise), so a screen in another
+    # language words them from its own table; the English sentences stay as they were
     out = [{"method": "neft", "label": P.LABELS["neft"], "available": True,
-            "limit_note": "no RBI limit; your bank may set its own"}]
+            "limit_note": "no RBI limit; your bank may set its own", "limit_code": "neft", "limit_paise": []}]
     rt = amount >= P.RTGS_MIN_PAISE
     out.append({"method": "rtgs", "label": P.LABELS["rtgs"], "available": rt,
-                **({} if rt else {"reason": f"RTGS is for Rs {_rs(P.RTGS_MIN_PAISE)} or more (RBI)"}),
-                "limit_note": f"minimum Rs {_rs(P.RTGS_MIN_PAISE)}, no upper limit (RBI RTGS FAQ)"})
+                **({} if rt else {"reason": f"RTGS is for Rs {_rs(P.RTGS_MIN_PAISE)} or more (RBI)",
+                                  "reason_code": "rtgs_min", "reason_paise": P.RTGS_MIN_PAISE}),
+                "limit_note": f"minimum Rs {_rs(P.RTGS_MIN_PAISE)}, no upper limit (RBI RTGS FAQ)",
+                "limit_code": "rtgs", "limit_paise": [P.RTGS_MIN_PAISE]})
     im = amount <= P.IMPS_MAX_PAISE
     out.append({"method": "imps", "label": P.LABELS["imps"], "available": im,
-                **({} if im else {"reason": f"IMPS carries at most Rs {_rs(P.IMPS_MAX_PAISE)} a payment (RBI)"}),
-                "limit_note": f"at most Rs {_rs(P.IMPS_MAX_PAISE)} a payment (RBI, 8 Oct 2021); your bank may set less"})
+                **({} if im else {"reason": f"IMPS carries at most Rs {_rs(P.IMPS_MAX_PAISE)} a payment (RBI)",
+                                  "reason_code": "imps_max", "reason_paise": P.IMPS_MAX_PAISE}),
+                "limit_note": f"at most Rs {_rs(P.IMPS_MAX_PAISE)} a payment (RBI, 8 Oct 2021); your bank may set less",
+                "limit_code": "imps", "limit_paise": [P.IMPS_MAX_PAISE]})
     for m, cap, who in (("cash_branch", P.CASH_BRANCH_MAX_PAISE, "at a bank branch"),
                         ("cash_bc", P.CASH_BC_MAX_PAISE, "at a banking correspondent")):
         reason = ban if cash_banned else (f"cash {who} into another person's account is at most Rs {_rs(cap)} a "
                                           "deposit (RBI Domestic Money Transfer Directions 2026)" if amount > cap else None)
-        out.append({"method": m, "label": P.LABELS[m], "available": reason is None, **({"reason": reason} if reason else {}),
+        code = {"reason_code": "cash_ban", "reason_paise": P.CASH_BAN_PAISE} if cash_banned else (
+            {"reason_code": "cash_cap", "reason_paise": cap} if amount > cap else {})
+        out.append({"method": m, "label": P.LABELS[m], "available": reason is None,
+                    **({"reason": reason, **code} if reason else {}),
                     "limit_note": f"below Rs {_rs(P.CASH_BAN_PAISE)} for the whole sale (section 269ST / 186), and at "
-                                  f"most Rs {_rs(cap)} a deposit {who}"})
+                                  f"most Rs {_rs(cap)} a deposit {who}",
+                    "limit_code": "cash", "limit_paise": [P.CASH_BAN_PAISE, cap]})
     out.append({"method": "upi", "label": P.LABELS["upi"], "available": False,
                 "reason": (f"UPI person to person stops at Rs {_rs(P.UPI_P2P_MAX_PAISE)} a payment (RBI, 9 Apr 2025), "
                            "below most lots; not offered in this prototype"),
-                "limit_note": f"Rs {_rs(P.UPI_P2P_MAX_PAISE)} a payment, person to person"})
+                "reason_code": "upi", "reason_paise": P.UPI_P2P_MAX_PAISE,
+                "limit_note": f"Rs {_rs(P.UPI_P2P_MAX_PAISE)} a payment, person to person",
+                "limit_code": "upi", "limit_paise": [P.UPI_P2P_MAX_PAISE]})
     return out
 
 
@@ -543,7 +556,30 @@ def mount(app: Any, ctx: Any) -> None:
             raise _err(409, "NOT_LOCKED", "this lot was listed before the deal lock was switched on")
         return v
 
+    # ------------------------------------------------------------------ prototype: a person and the short round
+    HUMAN_STEP_MINUTES, HUMAN_BID_MINUTES = 5.0, 1.0
+    """[ours] Prototype only. A registered buyer who asks for a visit, or marks it done, keeps the sealed round open at
+    least 5 more minutes (the one minute round would close on him); once his deposit is paid and his bid is in, the
+    round closes one minute later, on a person's lot and on a sample farmer's 7 day lot alike."""
+
+    def move_close(cid: str, minutes: float, why: str, exactly: bool = False) -> None:
+        if not getattr(agent, "bid_round_minutes", None) or getattr(agent, "seeding", False):
+            return  # not the prototype (the round is the engine's own), or the seed writing its sample bids
+        v = agent.view(cid)
+        if v.state is not State.BIDDING or v.bid_round_closes_at is None:
+            return
+        to = ctx.clock.now() + timedelta(minutes=minutes)
+        if exactly or to > v.bid_round_closes_at:
+            agent._emit(v, ("round_rescheduled", "agent", {"closes_at": to.isoformat(timespec="seconds"), "why": why,
+                                                           "was": v.bid_round_closes_at.isoformat()}))
+
     # ------------------------------------------------------------------ field visit
+    def seeded_farmers() -> set[str]:
+        try:
+            return set(json.loads(ctx.server.get("seed_farmers") or "[]"))
+        except Exception:  # noqa: BLE001
+            return set()
+
     @app.post("/api/deal/lots/{lot_id}/visit")
     def ask_visit(lot_id: str, request: Request):
         me, b = ctx.registered_buyer(request)
@@ -556,6 +592,14 @@ def mount(app: Any, ctx: Any) -> None:
             agent._emit(v, ("deal_visit_requested", f"buyer:{me}", {"visit_id": vid, "buyer_id": me,
                                                                    "buyer_name": b["name"], "buyer_kind": b["kind"]}),
                         deal.tell(v, "buyer_deal_visit_asked", b=b["name"]))
+            move_close(v.case_id, HUMAN_STEP_MINUTES, "a registered buyer asked for a field visit")
+            # prototype only: a lot of one of the seeded sample farmers (bele/seed.py) has nobody to tap "allow", so a
+            # buyer trying the app alone would wait for ever. The sample farmer's yes is written by the prototype and
+            # marked simulated. A lot listed by a person is never answered for him.
+            if getattr(ctx, "demo_on", False) and v.farmer_id in seeded_farmers():
+                agent._emit(agent.view(v.case_id), ("deal_visit_answered", "farmer",
+                                                    {"visit_id": vid, "allow": True, "by": "prototype sample farmer"}, True))
+                return {"visit_id": vid, "status": "allowed", "simulated": True}
         return {"visit_id": vid, "status": "requested"}
 
     @app.post("/api/deal/cases/{cid}/visits/{visit_id}/answer")
@@ -570,6 +614,7 @@ def mount(app: Any, ctx: Any) -> None:
             if x["status"] != "requested":
                 raise _err(409, "ALREADY_ANSWERED", f"this visit is already {x['status']}")
             agent._emit(v, ("deal_visit_answered", "farmer", {"visit_id": visit_id, "allow": body.allow}))
+            move_close(cid, HUMAN_STEP_MINUTES, "the farmer answered a field visit")
         return {"status": "allowed" if body.allow else "refused"}
 
     @app.post("/api/deal/lots/{lot_id}/visit/done")
@@ -584,6 +629,7 @@ def mount(app: Any, ctx: Any) -> None:
                            if x else "ask for a visit first")
             if x["status"] == "allowed":
                 agent._emit(v, ("deal_visit_done", f"buyer:{me}", {"visit_id": x["visit_id"]}))
+                move_close(v.case_id, HUMAN_STEP_MINUTES, "a registered buyer has seen the crop")
         return {"status": "done"}
 
     # ------------------------------------------------------------------ the simulated bank
@@ -628,7 +674,8 @@ def mount(app: Any, ctx: Any) -> None:
 
     @app.get("/api/deal/quote")
     def quote(request: Request, lot_id: str = Query(min_length=3, max_length=40),
-              price_per_qtl: float = Query(gt=0, le=10**6), quantity_qtl: float = Query(gt=0, le=10**5)):
+              price_per_qtl: float = Query(gt=0, le=10**6), quantity_qtl: float = Query(gt=0, le=10**5, multiple_of=0.001),
+              mandi: str | None = Query(default=None, max_length=40)):
         """Before a bid: the earnest deposit it would carry (the same function the bid uses) and the loads it would
         be paid in, truck by truck."""
         ctx.registered_buyer(request)
@@ -638,9 +685,16 @@ def mount(app: Any, ctx: Any) -> None:
             if v is None or not v.lot or not deal.locked(v):
                 raise _err(404, "NOT_FOUND", "no deal-locked lot with this id")
             qty = min(float(quantity_qtl), float(v.lot.quantity_qtl))
+            if mandi is not None:
+                # with the delivery mandi, the bid's own checks first: no deposit is quoted on a bid that would be refused
+                if quantity_qtl > v.lot.quantity_qtl:
+                    raise ValueError(f"the lot is {v.lot.quantity_qtl:g} quintal; bid for that much or less")
+                check = getattr(app.state, "bid_price_check", None)
+                if check is not None:
+                    check(v.lot.crop, mandi, price_per_qtl)
         amount = int(round(price_per_qtl * qty * 100))
         return {"lot_id": lot_id, "price_per_qtl": price_per_qtl, "quantity_qtl": qty,
-                "deposit_paise": deal.earnest(price_per_qtl, quantity_qtl),
+                "deposit_paise": deal.earnest(price_per_qtl, qty),
                 "rule": f"{P.EARNEST_PCT * 100:g}% of the bid value (price x quantity), at least Rs "
                         f"{_rs(P.EARNEST_MIN_PAISE)}; paid into the sale's account before the bid enters the round",
                 "loads": [{"n": n, "of": of, "quantity_qtl": q, "amount_paise": a}
@@ -680,6 +734,7 @@ def mount(app: Any, ctx: Any) -> None:
                     raise _err(409, "ROUND_CLOSED", "the bid round has closed; this deposit was not taken")
                 deal.store.set_deposit(body.reference, "paid", now, body.method, utr)
                 agent._emit(v, ("bid_received", f"buyer:{me}", row["bid"], False))
+                move_close(v.case_id, HUMAN_BID_MINUTES, "a registered buyer's binding bid is in", exactly=True)
                 return {"paid": True, "utr": utr, "bank": P.BANK, "reference": body.reference,
                         "what": "deposit", "bid_in_round": True}
             parts = body.reference.split("-")
@@ -777,7 +832,16 @@ def mount(app: Any, ctx: Any) -> None:
             touched = any(x["buyer_id"] == me for x in deal.visits(v).values()) or deal.store.deposits(cid, me) \
                 or (deal.chosen_bid(v) or {}).get("buyer_id") == me
             if touched:
-                out.append(deal.buyer_row(v, me))
+                row = deal.buyer_row(v, me)
+                # the sample farmer's answers on this lot were written by the prototype (app.py stand-in): say so
+                row["farmer_simulated"] = any(e.type == "stand_in" for e in v.events) or any(
+                    e.type == "deal_visit_answered" and e.simulated for e in v.events)
+                # his bid is in the sealed round: when it closes (the lot's own listing already tells every buyer),
+                # so "in the sealed round, nothing due" is not a wait with no end in sight
+                row["round_closes_at"] = (v.bid_round_closes_at.isoformat(timespec="seconds")
+                                          if (row["bid"] or {}).get("status") == "in_round"
+                                          and v.state is State.BIDDING and v.bid_round_closes_at else None)
+                out.append(row)
         out.sort(key=lambda r: r.pop("_touched"), reverse=True)
         return out
 
@@ -785,6 +849,20 @@ def mount(app: Any, ctx: Any) -> None:
     def farmer_view(cid: str, request: Request):
         ctx.need(request, "farmer", case_id=cid)
         v = ctx.run(cid)
-        return deal.case_view(v)
+        out = deal.case_view(v)
+
+        def local(x: Any) -> None:
+            # every buyer named on his screen also in his script, beside the name of record (as his offers carry it)
+            if isinstance(x, dict):
+                if isinstance(x.get("buyer_name"), str):
+                    x["buyer_name_local"] = MSG.names(x["buyer_name"], v.lang)
+                for y in x.values():
+                    local(y)
+            elif isinstance(x, list):
+                for y in x:
+                    local(y)
+
+        local(out)
+        return out
 
     planning.mount(app, ctx)

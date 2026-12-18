@@ -3,20 +3,20 @@
 // quintal at pickup, his hire). The server never sends him the farmer's name, his price, the bids or any dues.
 // English or Kannada (his choice, kept in this browser).
 import { useCallback, useEffect, useState } from 'react'
-import { api, CROP_EN, keys, rsPaise, type Job, type TransporterMe } from './api'
+import { api, CROP_EN, keys, type Job, type TransporterMe } from './api'
 import { cropName } from './i18n'
 import { day, tr, useRoleLang, type RKey, type RLang } from './i18n/roles'
 import { NotHere, RoleHead, useOnce } from './RoleKit'
 import { RoleSignIn } from './Login'
 import { Clock, Rupee, Store, Truck } from './icons'
-import { RoleTabs, usePoll, useTab } from './RoleBits'
+import { paise as rsPaise, RoleTabs, Steps, usePoll, useTab } from './RoleBits'
 import { JobMoney, ProofPanel, TransporterMoney, TransporterVehicles } from './TransporterFleet'
 import { roles, type JobM } from './apiRoles'
 
 type Act = (p: Promise<any>) => Promise<any>
 type Props = { stage: boolean; active: boolean; act: Act }
 
-const crop = (lang: RLang, c: string) => (lang === 'kn' ? cropName(c, 'kn') : CROP_EN[c] ?? c)
+const crop = (lang: RLang, c: string) => (lang === 'en' ? CROP_EN[c] ?? c : cropName(c, lang))
 const hm = (iso: string) => (iso || '').slice(11, 16)
 const slot = (lang: RLang, j: Job) => tr(lang, 'tp_slot', { day: day(lang, j.pickup_at), from: hm(j.pickup_at), to: hm(j.ends_at) })
 const when = (lang: RLang, iso: string) => `${day(lang, iso)} ${hm(iso)}`
@@ -93,13 +93,15 @@ function Board({ lang, active, act, stage, me }: { lang: RLang; active: boolean;
   const accept = (j: Job) => once(async () => {
     try {
       await api.acceptJob(j.job_id)
+      setJustTook(true)
       setRefusal((r) => { const { [j.job_id]: _, ...rest } = r; return rest })
     } catch (e: any) {
-      if (e?.status === 409) setRefusal((r) => ({ ...r, [j.job_id]: { code: e.code, clashes_with: e.data?.clashes_with, message: e.message } }))
+      if (e?.status === 409 && ['OVERLAP', 'TAKEN', 'LOW_SCORE', 'NO_VEHICLE'].includes(e.code)) setRefusal((r) => ({ ...r, [j.job_id]: { code: e.code, clashes_with: e.data?.clashes_with, message: e.message } }))
       else await act(Promise.reject(e))
     }
     load()
   })
+  const [justTook, setJustTook] = useState(false)
   const decline = (j: Job) => once(async () => { await act(api.declineJob(j.job_id)); load() })
   const cancel = (j: Job) => once(async () => { await act(api.cancelJob(j.job_id)); load() })
   // the schedule reads in time order: the block that starts first is on top
@@ -108,6 +110,8 @@ function Board({ lang, active, act, stage, me }: { lang: RLang; active: boolean;
   return <>
     <div className="r-pane" hidden={tab !== 'jobs'}>
     {fleet.error && <p className="stopped" role="alert">{fleet.error}</p>}
+    {/* done, next, where: what Accept did and where the job went */}
+    {justTook && <p className="r-ok confirm-next" role="status"><span>{tr(lang, 'tp_accepted_next')}</span><button className="btn" onClick={() => { setJustTook(false); setTab('sched') }}>{tr(lang, 'tp_open_loads')}</button></p>}
     {fleet.empty && <button className="btn" onClick={() => setTab('fleet')}>{tr(lang, 'tp_list_first')}</button>}
     <p className="note quiet">{tr(lang, 'tp_never')}</p>
     <div className="role-block">
@@ -123,8 +127,10 @@ function Board({ lang, active, act, stage, me }: { lang: RLang; active: boolean;
             {j.held_by === 'standby_simulated' && <div className="won-line"><span className="muted">{tr(lang, 'tp_standby')}</span><span className="sim-tag">{tr(lang, 'sim')}</span></div>}
             {clash !== null && clash !== undefined && <p className="stopped" role="alert">{tr(lang, 'tp_overlap', { what: named(clash) })}</p>}
             {no?.code === 'TAKEN' && <p className="stopped" role="alert">{tr(lang, 'tp_taken')}</p>}
+            {no?.code === 'LOW_SCORE' && <p className="stopped" role="alert">{tr(lang, 'tp_low_score')}</p>}
+            {no?.code === 'NO_VEHICLE' && <p className="stopped" role="alert">{tr(lang, 'tp_no_fit')}</p>}
             <div className="job-actions">
-              <button className="btn" disabled={busy || clash !== null && clash !== undefined || no?.code === 'TAKEN'} onClick={() => accept(j)}>{tr(lang, 'tp_accept')}</button>
+              <button className="btn" disabled={busy || fleet.empty !== false || clash !== null && clash !== undefined || no?.code === 'TAKEN'} onClick={() => accept(j)}>{tr(lang, 'tp_accept')}</button>
               <button className="ghost" disabled={busy} onClick={() => decline(j)}>{tr(lang, 'tp_decline')}</button>
             </div>
           </div>
@@ -142,9 +148,10 @@ function Board({ lang, active, act, stage, me }: { lang: RLang; active: boolean;
             <li key={j.job_id} className={'block-row s-' + j.status}>
               <div className="block-time"><b>{hm(j.pickup_at)}</b><span>{hm(j.ends_at)}</span><span className="muted">{day(lang, j.pickup_at)}</span></div>
               <div className="block-body">
-                <div className="lot-h"><b>{tr(lang, 'qtl_crop', { qtl: j.load_qtl, crop: crop(lang, j.crop) })}</b><span className={'tag s-' + j.status}>{tr(lang, STATUS[j.status] ?? 's_accepted')}</span></div>
+                <div className="lot-h"><b>{tr(lang, 'qtl_crop', { qtl: j.load_qtl, crop: crop(lang, j.crop) })}</b>{(j as any).sample_parties && <span className="snap-tag sample-tag">{tr(lang, 'sample_parties')}</span>}<span className={'tag s-' + j.status}>{tr(lang, STATUS[j.status] ?? 's_accepted')}</span></div>
                 <div className="muted">{tr(lang, 'tp_from', { village: j.pickup.village_cluster, near: j.pickup.near })}</div>
                 <div className="muted">{tr(lang, 'tp_to', { mandi: j.destination, km: j.distance_km })}</div>
+                {j.money?.held_payments && j.status !== 'cancelled' && <Steps label={tr(lang, 'jt_label')} now={jobStep(j)} names={(['jt_accepted', 'jt_pickup', 'jt_drop', 'jt_confirm', 'jt_paid'] as RKey[]).map((k) => tr(lang, k))} />}
                 <JobMoney lang={lang} m={j.money} big />
                 {(j.status === 'accepted' || j.status === 'picked_up') && <ProofPanel key={j.status} lang={lang} j={j} stage={stage} done={load} />}
                 {j.pickup_confirmed && <div>{tr(lang, 'tp_picked', { qtl: j.pickup_confirmed.weighed_qtl, when: when(lang, j.pickup_confirmed.at) })}</div>}
@@ -172,11 +179,14 @@ function Board({ lang, active, act, stage, me }: { lang: RLang; active: boolean;
   </>
 }
 
+/** the step a held-payments job is on: accepted, pickup proof, drop proof, the buyer's confirm, paid (5 = all done) */
+const jobStep = (j: any) => (j.status === 'paid' ? 5 : j.money?.waiting_for === 'pickup_proof' ? 1 : j.money?.waiting_for === 'drop_proof' ? 2 : j.money?.waiting_for === 'buyer_confirm' ? 3 : j.status === 'picked_up' ? 2 : 1)
+
 /** Where, what and when for one truck, and his hire. Nothing about who sold it or for how much. */
 function JobFacts({ lang, j }: { lang: RLang; j: Job }) {
   return <>
     <div className="lot-h">
-      <b>{tr(lang, 'qtl_crop', { qtl: j.load_qtl, crop: crop(lang, j.crop) })}</b>
+      <b>{tr(lang, 'qtl_crop', { qtl: j.load_qtl, crop: crop(lang, j.crop) })}{(j as any).sample_parties && <span className="snap-tag sample-tag">{tr(lang, 'sample_parties')}</span>}</b>
       <span className="hire"><span className="muted">{tr(lang, 'tp_hire')}</span><b>{rsPaise(j.hire_paise)}</b></span>
     </div>
     <div>{tr(lang, 'tp_from', { village: j.pickup.village_cluster, near: j.pickup.near })}</div>

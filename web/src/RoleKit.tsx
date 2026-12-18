@@ -1,9 +1,10 @@
 // What the buyer, transporter, harvest machine and Cafe screens share: the role names, the key gate (outside the stage demo each of
-// them pastes the key the JanAI Cafe issued), the English / Kannada toggle, and the quiet "not on this server" line.
+// them pastes the key the JanAI Cafe issued), the language toggle (English, Kannada, Telugu, Hindi), and the quiet "not on this server" line.
 import { useState } from 'react'
 import { api, keys, type RoleKey } from './api'
-import { RNAME, tr, setRoleLang, useRoleLang, type RLang } from './i18n/roles'
+import { RLANGS, RNAME, tr, setRoleLang, useRoleLang, type RLang } from './i18n/roles'
 import { Desk, Harvester, Key, Person, Scale, Truck } from './icons'
+import './roleLang.css'
 
 export type Role = 'farmer' | 'buyer' | 'transporter' | 'machine' | 'operator'
 export const ROLES: Role[] = ['farmer', 'buyer', 'transporter', 'machine', 'operator']
@@ -26,8 +27,8 @@ export function useOnce(): [boolean, (f: () => Promise<any>) => Promise<void>] {
 export function LangToggle() {
   const lang = useRoleLang()
   return (
-    <div className="seg small" role="group" aria-label={tr(lang, 'language')}>
-      {(['en', 'kn'] as RLang[]).map((l) => <button key={l} lang={l} aria-pressed={lang === l} className={lang === l ? 'on' : ''} onClick={() => setRoleLang(l)}>{RNAME[l]}</button>)}
+    <div className="seg small lang-toggle" role="group" aria-label={tr(lang, 'language')}>
+      {RLANGS.map((l) => <button key={l} lang={l} aria-pressed={lang === l} className={lang === l ? 'on' : ''} onClick={() => setRoleLang(l)}>{RNAME[l]}</button>)}
     </div>
   )
 }

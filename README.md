@@ -2,7 +2,19 @@
 
 **A selling agent that works for the small farmer, in Kannada, Telugu or Hindi.** He speaks one voice note. Bele reads his lot and his debt back to him, gets nearby buyers to bid against each other, and tells him what each offer puts in his hand after his lender and the truck. No truck moves until the buyer's money is in. The crop is weighed at his own gate. The lender is paid first and gives a receipt. Nothing is shared, sold, borrowed or paid without his yes.
 
-**Try it live:** https://bele-demo.centralindia.cloudapp.azure.com (click "Use the sample farmer instead")
+**Try it live:** https://bele-demo.centralindia.cloudapp.azure.com (pick a language and a role, sign in with any 10 digit number; the one-time code is shown on screen)
+
+**Prototype mode, as the live link runs it (17 Dec 2026).** The start command `bele.seed:create_seeded_app` sets five switches so one person can finish any role alone in a few minutes; a real deployment sets none of them and keeps the 4 hour round and the 6 hour truck lead.
+
+| Switch | Prototype | What it does |
+|---|---|---|
+| `BELE_LIVE_PRICES` | 1 | Maize prices from data.gov.in (daily Agmarknet resource, key in `DATA_GOV_IN_API_KEY`, else the public sample key), cached on disk, with the committed history of 2017 to 2026 under `data/recent/`. Every price screen prints the date of its newest price. 0 puts back the pinned 2008 to 2017 figures the tests run on |
+| `BELE_BID_ROUND_MINUTES` | 0.5 | Sealed round for a lot a person lists. It stays open 5 more minutes while a registered buyer is visiting and closes 1 minute after his bid is in |
+| `BELE_SIM_PAYIN_SECONDS` | 15 | A simulated buyer's money arrives this soon after the farmer's yes |
+| `BELE_PICKUP_LEAD_MINUTES` | 0.5 | The truck loads this soon after it is booked |
+| `BELE_STAND_IN` | 1 | The seeded sample farmers and buyers answer what waits for them (a field visit, the best offer, the payout, "delivered"), each answer marked simulated. A lot listed by a person is never answered for him |
+
+The farmer sees every bid on his own lot as it comes in (Bids card and page); no buyer ever sees another buyer's price. This replaces "sealed for the farmer too" further down. A lot may be 0.5 to 10,000 quintal: outside 2 to 500 the form asks once. Full notes: `TEST_REPORT_2026-12-17.md` and `HONEST_LOG.md` (entries 62 on) in the event folder.
 
 **Demo film (3 minutes):** https://youtu.be/Mu4FjY183rA
 
@@ -127,7 +139,7 @@ change because free disk fell under the 5 GB stop line; rerun them before this b
 | Village load, truck cost model (20 quintal lots from one cluster) | **₹50 a quintal less on the truck** (₹1,000 a lot) when three neighbours' lots ride one truck to the home mandi; ₹67 to ₹114 a quintal to buyers 60 to 107 km away. Arithmetic on the product's truck costs, checked end to end in `test_village_load_is_told_to_buyers_and_the_farmer_and_pays_what_it_said` (paid = told + the saving) | `P-pool_20261210-1047.json` |
 | Usual yard arrivals (supply calendar) | Tonnes each cluster yard receives in each week of the year, as the quarter marks across 2008 to 2017. Davangere, week 50: 1,663 to 2,487 tonnes | computed from `data/raw/maize` by `forecast/data.py` `usual_arrivals` |
 | When to sell | Said **sell now 427 times of 427** on held-out years, and was right: storing blindly for 8 weeks would have lost ₹18.1 a quintal after rent, weight loss and interest. Bele says wait only when even the low end of the range beats today after costs, which never happened on this data | same |
-| Forecast ranges (80% target), 549 forecasts per horizon | Calibrated coverage **84.7 / 82.0 / 81.1 / 82.9%** at 1 / 2 / 4 / 8 weeks. The raw model alone: 79.6 / 78.3 / 76.7 / 76.5% | `R-forecast_maize_20261208-0951.json` |
+| Forecast ranges (80% target), 549 forecasts per horizon | Calibrated coverage **84.7 / 82.0 / 81.1 / 82.9%** at 1 / 2 / 4 / 8 weeks. The raw model alone: 79.6 / 78.3 / 76.7 / 76.5%. These figures are the 2015 to mid 2017 backtest. Re-measured on recent prices (origins from 2023 to Oct 2026, same model and calibration, nothing refitted) the same ranges held less often: **77.2%** at 4 weeks over 303 checks and **71.6%** at 8 weeks over 296, and with live prices on the app shows the recent figures | `R-forecast_maize_20261208-0951.json`, `R-forecast-recent_maize_20261217-0906.json` |
 | Forecast error (MAPE) | Chronos-2 wins at 8 weeks, the horizon a store decision rests on (6.90% vs 7.38% for "same as last week"), and ties at 4 (5.44% vs 5.49%). What Bele uses is the calibrated range, not the point | same |
 | Agent harness, 5 seeds × 40 simulated lots, random failures and a farmer who sometimes says no | **0** violations of 11 money and consent rules (lender never contacted before the farmer's yes; no truck before the buyer's money; told in hand = paid, less only the weighed shortfall and the published moisture cut). **557/557** replayed, expired, wrong-amount, other-lot or operator-only approvals refused. 175 injected failures recovered. 153 paid, 35 stored, 12 handed back. Control with no failures: 0 recoveries. No transporter is registered in the harness, and every case file came out the same as the run before the transporter role | `H-agent_seed*_20261216-1116*.json` |
 | Attacks on the app's HTTP API (in-process client) | **84/84** held: listing in someone's name, guessing the one-time code, answering for another farmer, telling the lender without him, the Cafe reading debts or live bids, a witness signature before the farmer's yes, forged keys, absurd bids | `H-http_20261216-112634.json` |

@@ -27,11 +27,11 @@ from pydantic import BaseModel, Field
 
 from bele.agent.case import CaseView
 from bele.levels.seller import ask as ASK
-from bele.levels.seller import bargain, honesty, outreach, receipt, standby, steps
+from bele.levels.seller import bargain, bids, honesty, outreach, receipt, standby, steps
 from bele.levels.seller import wording as W
 
 # who may read each GET (the privacy matrix in eval/http_attacks.py reads this through levels.declared_gets)
-GETS = {"public": {"/api/honesty"}, "farmer": {"/api/cases/{cid}/steps", "/api/cases/{cid}/receipt"}}
+GETS = {"public": {"/api/honesty"}, "farmer": {"/api/cases/{cid}/steps", "/api/cases/{cid}/receipt", "/api/cases/{cid}/bids"}}
 
 
 class AskIn(BaseModel):
@@ -76,6 +76,13 @@ def mount(app: Any, ctx: Any) -> None:
                 "tags": {"ai": "the language model or the forecast model did this part; figures still from code",
                          "rule": "code did it", "farmer": "you said or chose it",
                          "party": "a buyer, your lender, the truck, settlement, the warehouse, the bank or the Cafe"}}
+
+    @app.get("/api/cases/{cid}/bids")
+    def case_bids(cid: str, request: Request):
+        """The lot's farmer only: every bid so far as the money that reaches his hand, when it came, and when the
+        round closes (levels/seller/bids.py). No buyer, transporter or Cafe key opens this."""
+        ctx.need(request, "farmer", case_id=cid)
+        return bids.build(ctx.agent, ctx.run(cid), ctx.clock.now())
 
     @app.get("/api/cases/{cid}/receipt")
     def case_receipt(cid: str, request: Request):

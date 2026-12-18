@@ -171,6 +171,24 @@ def test_a_missing_field_is_asked_back_and_must_be_filled_before_confirm(st):
     assert ok.status_code == 200 and ok.json()["kind"] == "tractor trolley"
 
 
+
+def test_a_figure_no_vehicle_can_have_is_left_out_and_a_bad_fill_reads_as_one_line(st):
+    k = H(st.register("Big Co")["transporter_key"])
+    r = st.c.post("/api/transporter/vehicles/draft", headers=k, json={
+        "text": "LCV 5000 quintal, Davangere, 999 rupees a km, minimum 1500, free 2026-12-20 to 2027-01-15",
+        "lang": "en"}).json()
+    assert set(r["out_of_range"]) == {"capacity_qtl", "rate_per_km_rupees"}
+    assert r["draft"]["capacity_qtl"] is None and r["draft"]["rate_per_km_rupees"] is None
+    assert {"capacity_qtl", "rate_per_km_rupees"} <= set(r["missing"])  # asked for again, not refused at confirm
+    bad = st.c.post(f"/api/transporter/vehicles/draft/{r['draft_id']}/confirm", headers=k,
+                    json={"capacity_qtl": 70, "rate_per_km_rupees": 999})
+    e = bad.json()["error"]
+    assert bad.status_code == 422 and e["code"] == "INVALID_INPUT"
+    assert e["message"].startswith("rate_per_km_rupees:") and "pydantic" not in e["message"] and "\n" not in e["message"]
+    ok = st.c.post(f"/api/transporter/vehicles/draft/{r['draft_id']}/confirm", headers=k,
+                   json={"capacity_qtl": 70, "rate_per_km_rupees": 30})
+    assert ok.status_code == 200 and ok.json()["capacity_qtl"] == 70
+
 class FakeGemini:
     models, last_model, on_usage = ("fake-model",), None, None
 
@@ -262,6 +280,33 @@ def test_deposit_proof_and_release_on_delivery(st):
     assert st.view(cid).state.value == "paid" and bal(es, f"settlement:{cid}") == 0 and L.check(es) == []
     sc = st.c.get("/api/transporter/ledger", headers=f["key"]).json()["reliability"]
     assert sc["score"] == 100 and sc["counts"]["delivered"] == 1
+
+
+def test_a_payout_released_before_the_drop_proof_leaves_the_job_open_for_it(st):
+    """The farmer may release his own money as soon as the slip is read, before the transporter has posted the drop.
+    The slip then names the truck line, but under held payments the hire is still in its hold: the job must not read
+    "paid" (the screen offers the drop proof only on a job that is not), and the drop proof, the buyer's confirm, the
+    hire and the deposit all still go through afterwards."""
+    f, cid, acc = sold_with_fleet(st)
+    jid, hire = acc["job_id"], acc["hire_paise"]
+    st.advance(60 * C.PICKUP_LEAD_HOURS + 1)
+    assert proof(st, f, jid, "pickup").status_code == 200
+    st.reply(cid, {"intent": "yes"})  # the farmer's yes to the payout, with no drop proof yet
+    assert st.view(cid).state.value == "paid"
+    j = st.schedule(f["key"])["jobs"][0]
+    assert j["status"] == "picked_up" and j["payout"] == {"expected_paise": hire, "paid_paise": 0, "paid": False,
+                                                           "simulated": True}
+    assert j["money"]["deposit"] == "held" and j["money"]["waiting_for"] == "drop_proof"
+    assert proof(st, f, jid, "drop").status_code == 200
+    assert st.schedule(f["key"])["jobs"][0]["money"]["waiting_for"] == "buyer_confirm"
+    lot = st.app.state.keys.public_lot_id(cid)
+    assert st.c.post(f"/api/escrow/buyer/{lot}/delivered", headers=st.buyer).json()["confirmed"] is True
+    j = st.schedule(f["key"])["jobs"][0]
+    assert j["status"] == "paid" and j["payout"]["paid"] is True and j["payout"]["paid_paise"] == hire
+    assert j["money"]["deposit"] == "returned" and j["money"]["hire_released_paise"] == hire
+    es = ledger(st)
+    assert bal(es, f"transporter:{f['transporter_id']}") == hire and bal(es, f"wallet:{f['transporter_id']}") == 0
+    assert L.check(es) == []
 
 
 def test_proof_photo_rules(st):
@@ -444,6 +489,10 @@ def test_privacy_canary_his_ledger_and_screens_hold_only_his_hire_and_deposit(st
     forbidden = {s["gross_paise"], s["farmer_paise"], s["dues_total_paise"], CANARY_DUES * 100,
                  *[p["paise"] for p in s["payouts"] if p["to"] != "transporter"],
                  *[int(round(b["price_per_qtl"] * 100)) for b in v.bids]} - {0}
+    # his own hire and deposit are his to see. A simulated bid of exactly Rs 1,500 a quintal is 150000 paise, the same
+    # number as his Rs 1,500 hire: that coincidence failed about one run in twelve (17 Dec 2026). A figure equal to
+    # one of his own ledger amounts is therefore not a leak
+    forbidden -= {r["amount_paise"] for r in st.c.get("/api/transporter/ledger", headers=f["key"]).json()["rows"]}
     # whole numbers only: a run of digits inside a random hex id is not a figure (seen once in a full run)
     nums = {int(x) for x in re.findall(r"(?<![\w.])\d{3,}(?![\w.])", text)}
     assert not (forbidden & nums), forbidden & nums

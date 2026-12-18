@@ -6,8 +6,9 @@
 //   4. each table is in its own script: no Kannada in te or hi, no Telugu in kn or hi, no Devanagari in kn or te
 //   5. no em dash and none of the words the project does not use, in any string
 //   6. no Kannada, Telugu or Devanagari character anywhere in web/src outside web/src/i18n/ (one allowlisted line)
-//   7. the role screens' tables (src/i18n/roles/en.ts, kn.ts): the same keys, the same {placeholders} both ways, no
-//      empty string, Kannada only in kn (no Telugu or Devanagari) and no Indian script in en, no em dash, no banned word
+//   7. the role screens' tables (src/i18n/roles/en.ts, kn.ts, te.ts, hi.ts): the same keys and the same {placeholders}
+//      as en, no empty string, each table in its own script only (and every string in it, so no table is half English),
+//      no Indian script in en, no em dash, no banned word
 //   8. English is a full farmer table too: every {placeholder} kn carries is in en (an English farmer is shown no less)
 import fs from 'node:fs'
 import path from 'node:path'
@@ -88,24 +89,34 @@ for (const f of files) {
 // 7
 const ROLES = path.join(I18N, 'roles')
 const ren = (await import(path.join(ROLES, 'en.ts'))).default
-const rkn = (await import(path.join(ROLES, 'kn.ts'))).default
-for (const k of Object.keys(ren)) if (!(k in rkn)) fail(7, `roles/kn.ts is missing "${k}"`)
-for (const k of Object.keys(rkn)) if (!(k in ren)) fail(7, `roles/kn.ts has "${k}", which roles/en.ts does not`)
-for (const [code, tb] of Object.entries({ en: ren, kn: rkn })) {
+const rtables = {}
+for (const code of ['kn', 'te', 'hi']) rtables[code] = (await import(path.join(ROLES, code + '.ts'))).default
+for (const [code, tb] of Object.entries(rtables)) {
+  for (const k of Object.keys(ren)) if (!(k in tb)) fail(7, `roles/${code}.ts is missing "${k}"`)
+  for (const k of Object.keys(tb)) if (!(k in ren)) fail(7, `roles/${code}.ts has "${k}", which roles/en.ts does not`)
+}
+for (const [code, tb] of Object.entries({ en: ren, ...rtables })) {
   for (const [k, v] of Object.entries(tb)) {
     if (typeof v !== 'string' || !v.trim()) fail(7, `roles/${code}.${k} is empty`)
     for (const re of BANNED) if (re.test(v)) fail(7, `roles/${code}.${k} matches ${re}`)
   }
 }
-for (const k of Object.keys(ren)) {
-  const a = [...holes(ren[k])].sort().join(','), b = [...holes(rkn[k] ?? '')].sort().join(',')
-  if (k in rkn && a !== b) fail(7, `roles/kn.${k} has {${b}} but roles/en has {${a}}`)
+for (const [code, tb] of Object.entries(rtables)) {
+  for (const k of Object.keys(ren)) {
+    const a = [...holes(ren[k])].sort().join(','), b = [...holes(tb[k] ?? '')].sort().join(',')
+    if (k in tb && a !== b) fail(7, `roles/${code}.${k} has {${b}} but roles/en has {${a}}`)
+  }
+  for (const [k, v] of Object.entries(tb)) {
+    for (const [other, re] of Object.entries(SCRIPT)) if (other !== code && re.test(v)) fail(7, `roles/${code}.${k} has ${other} script: ${v}`)
+    // a full table: every string with words is in its own script (a bare code such as IFSC is the same in every
+    // language, and a string of {placeholders} only has no words)
+    if (!SCRIPT[code].test(v) && v !== ren[k] && /[A-Za-z]/.test(v.replace(/\{\w+\}/g, ''))) fail(7, `roles/${code}.${k} has no ${code} script: ${v}`)
+  }
 }
 for (const [k, v] of Object.entries(ren)) if (ANY_INDIC.test(v)) fail(7, `roles/en.${k} has an Indian script`)
-for (const [k, v] of Object.entries(rkn)) if (SCRIPT.te.test(v) || SCRIPT.hi.test(v)) fail(7, `roles/kn.${k} has Telugu or Devanagari: ${v}`)
 
 if (fails.length) {
   console.error(`i18n check FAILED (${fails.length}):\n  ` + fails.join('\n  '))
   process.exit(1)
 }
-console.log(`i18n check passed: ${keys.length} keys x ${Object.keys(tables).length} languages + English (gloss and farmer table); role screens ${Object.keys(ren).length} keys x en/kn; ${files.length} files outside src/i18n/ hold no Indian script (${ALLOW.length} allowlisted brand lines)`)
+console.log(`i18n check passed: ${keys.length} keys x ${Object.keys(tables).length} languages + English (gloss and farmer table); role screens ${Object.keys(ren).length} keys x en/${Object.keys(rtables).join('/')}; ${files.length} files outside src/i18n/ hold no Indian script (${ALLOW.length} allowlisted brand lines)`)

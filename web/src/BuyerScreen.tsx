@@ -5,23 +5,25 @@
 // He never sees the farmer's name, village, phone, debts or anyone else's bid: the server does not send them. The
 // village of a lot reaches him only on a won lot, because the farmer chose him.
 import { useCallback, useEffect, useState } from 'react'
-import { api, CROP_EN, keys, rsPaise, type HarvestMachines, type NearbyLot, type Won } from './api'
+import { api, CROP_EN, keys, type HarvestMachines, type NearbyLot, type Won } from './api'
 import { cropName } from './i18n'
-import { count, day, tr, useRoleLang, type RKey, type RLang } from './i18n/roles'
+import { place } from './i18n/places'
+import { count, day, RLOCALE, tr, useRoleLang, type RKey, type RLang } from './i18n/roles'
 import { NotHere, RoleHead, useOnce } from './RoleKit'
 import { RoleSignIn } from './Login'
 import { Bolt, Harvester, Leaf, Person, Rupee, Truck } from './icons'
 import { KIND } from './MachineScreen'
 import { BuyerAgentView, BuyerIdentity, BuyerNeedVoice, BuyerPrices, HeldPayment } from './BuyerAgent'
 import { DealLot, MyDeals, useDealRows, VisitTag, type DealRows } from './BuyerDeal'
-import { RoleTabs, useTab } from './RoleBits'
+import { asciiDigits } from './i18n/words'
+import { paise as rsPaise, decimal, validDays, acresOf, RoleTabs, useTab } from './RoleBits'
 import { roles, type BuyerMoney } from './apiRoles'
 
 type Act = (p: Promise<any>) => Promise<any>
 type Props = { stage: boolean; active: boolean; act: Act }
 
-/** A crop's name in the screen's language: Kannada from the farmer's tables (cropName), English from CROP_EN. */
-const crop = (lang: RLang, c: string) => (lang === 'kn' ? cropName(c, 'kn') : CROP_EN[c] ?? c)
+/** A crop's name in the screen's language: from the farmer's tables (cropName), English from CROP_EN. */
+const crop = (lang: RLang, c: string) => (lang === 'en' ? CROP_EN[c] ?? c : cropName(c, lang))
 /** "near Davangere" from the server, read in the screen's language */
 const area = (lang: RLang, a: string) => { const m = /^near (.+)$/.exec(a || ''); return m ? tr(lang, 'near', { mandi: m[1] }) : a }
 const n = (x: number) => Number(x).toLocaleString('en-IN')
@@ -29,7 +31,7 @@ const n = (x: number) => Number(x).toLocaleString('en-IN')
 export const KIND_LABEL: Record<string, RKey> = { trader: 'kind_trader', fpo: 'kind_fpo', processor: 'kind_processor', bulk: 'kind_bulk', retailer: 'kind_retailer' }
 const dateOf = (iso: string) => new Date(iso.slice(0, 10) + 'T00:00:00')
 /** "22 Dec" in the screen's language */
-const plainDate = (lang: RLang, iso: string) => dateOf(iso).toLocaleDateString(lang === 'kn' ? 'kn-IN' : 'en-IN', { day: 'numeric', month: 'short' })
+const plainDate = (lang: RLang, iso: string) => dateOf(iso).toLocaleDateString(RLOCALE[lang], { day: 'numeric', month: 'short' })
 /** whole days from today to an ISO date (negative: past). `today` is the server's date (its clock is the one the
  * stage demo advances); only a server that does not send it falls back to this browser's clock. */
 const daysTo = (iso: string, today?: string | null) => {
@@ -91,14 +93,14 @@ function BuyerTabs({ lang, active, act, me }: { lang: RLang; active: boolean; ac
   // the deal lock (field visit, binding bid with a deposit, full payment per load) when the server has it on
   const [dealLock, setDealLock] = useState(false)
   useEffect(() => { api.meta().then((m) => { setMachines(!!m?.features?.harvest_machines); setDealLock(!!m?.features?.deal_lock) }).catch(() => {}) }, [])
-  const deals = useDealRows(active && dealLock && (tab === 'lots' || tab === 'won'))
+  const deals = useDealRows(active && dealLock && (tab === 'lots' || tab === 'won' || tab === 'agent'))
   const crops: string[] = me?.crops ?? []
   return <>
     <div className="r-pane" hidden={tab !== 'lots'}><Near lang={lang} active={active && tab === 'lots'} act={act} home={me?.mandi} deals={dealLock ? deals : null} /></div>
     <div className="r-pane" hidden={tab !== 'agent'}>
       <BuyerNeedVoice lang={lang} done={() => setNeedsBump((x) => x + 1)} />
       <Needs lang={lang} act={act} crops={crops} bump={needsBump} posted={() => setNeedsBump((x) => x + 1)} />
-      <BuyerAgentView lang={lang} active={active && tab === 'agent'} act={act} bump={needsBump} />
+      <BuyerAgentView deals={dealLock ? deals : null} lang={lang} active={active && tab === 'agent'} act={act} bump={needsBump} />
     </div>
     <div className="r-pane" hidden={tab !== 'won'}>
       {dealLock && <MyDeals lang={lang} d={deals} />}
@@ -130,7 +132,7 @@ function Supply({ lang, active }: { lang: RLang; active: boolean }) {
   const f = useCallback(() => { api.buyerSupply().then(setS).catch(() => {}) }, [])
   usePoll(f, 4000, active)
   if (!s) return null
-  const wk = (iso: string) => new Date(iso + 'T00:00:00').toLocaleDateString(lang === 'kn' ? 'kn-IN' : 'en-IN', { day: 'numeric', month: 'short' })
+  const wk = (iso: string) => new Date(iso + 'T00:00:00').toLocaleDateString(RLOCALE[lang], { day: 'numeric', month: 'short' })
   const st = s.your_standing ?? { won: 0 }
   const standing = st.won === 0 ? tr(lang, 'st_none')
     : [tr(lang, 'st_some', { ontime: st.paid_on_time, won: st.won }), st.paid_late ? tr(lang, 'st_late', { n: st.paid_late }) : '', st.never_paid ? tr(lang, 'st_never', { n: st.never_paid }) : ''].filter(Boolean).join(', ')
@@ -144,7 +146,7 @@ function Supply({ lang, active }: { lang: RLang; active: boolean }) {
           <div key={r.crop + r.near + r.week_start} className="supply-row">
             <span className="wk">{tr(lang, 'week_of', { date: wk(r.week_start) })}</span>
             <span className="what"><b>{tr(lang, 'qtl_crop', { qtl: r.quantity_qtl, crop: crop(lang, r.crop) })}</b> {tr(lang, 'near', { mandi: r.near })} · {tr(lang, 's_lots', { lots: count(lang, r.lots, 'one_lot', 'n_lots'), villages: count(lang, r.villages, 'one_village', 'n_villages') })}{r.stored_qtl ? ` · ${tr(lang, 's_stored', { qtl: r.stored_qtl })}` : ''}</span>
-            {u && <span className="usual">{tr(lang, 's_usual', { mandi: s.usual_yard_arrivals.mandi, low: n(u.low_t), high: n(u.high_t), years: u.years })}</span>}
+            {u && r.crop === 'maize' && <span className="usual">{tr(lang, 's_usual', { mandi: s.usual_yard_arrivals.mandi, low: n(u.low_t), high: n(u.high_t), years: u.years })}</span>}
           </div>
         )
       })}
@@ -169,8 +171,10 @@ function Needs({ lang, act, crops, bump = 0, posted }: { lang: RLang; act: Act; 
   // the form opens on maize when he buys it (the Cafe's default crop order put onion first)
   useEffect(() => { setForm((f) => ({ ...f, crop: f.crop || (crops.includes('maize') ? 'maize' : crops[0] ?? '') })) }, [crops.join(',')])
   if (crops.length === 0) return null
-  const wk = (s: string) => new Date(s + 'T00:00:00').toLocaleDateString(lang === 'kn' ? 'kn-IN' : 'en-IN', { day: 'numeric', month: 'short' })
-  const post = () => once(async () => { const r = await act(api.postNeed({ crop: form.crop, quantity_qtl: Number(form.quantity_qtl), week: form.week })); if (r?.need_id) { load(); posted?.() } })
+  const wk = (s: string) => new Date(s + 'T00:00:00').toLocaleDateString(RLOCALE[lang], { day: 'numeric', month: 'short' })
+  const quantity = decimal(form.quantity_qtl)
+  const valid = quantity > 0 && quantity <= 10000
+  const post = () => once(async () => { const r = await act(api.postNeed({ crop: form.crop, quantity_qtl: quantity, week: form.week })); if (r?.need_id) { load(); posted?.() } })
   const close = (id: number) => once(async () => { await act(api.closeNeed(id)); load(); posted?.() })
   return (
     <div className="supply needs">
@@ -181,14 +185,15 @@ function Needs({ lang, act, crops, bump = 0, posted }: { lang: RLang; act: Act; 
             {crops.map((c) => <option key={c} value={c}>{crop(lang, c)}</option>)}
           </select>
         </label>
-        <label>{tr(lang, 'f_quintal')}<input inputMode="decimal" value={form.quantity_qtl} onChange={(e) => setForm({ ...form, quantity_qtl: e.target.value })} /></label>
+        <label>{tr(lang, 'f_quintal')}<input inputMode="decimal" value={form.quantity_qtl} onChange={(e) => setForm({ ...form, quantity_qtl: asciiDigits(e.target.value) })} /></label>
         <label>{tr(lang, 'f_week')}
           <select value={form.week} onChange={(e) => setForm({ ...form, week: e.target.value })}>
             {weeks.map((w, i) => <option key={iso(w)} value={iso(w)}>{i === 0 ? tr(lang, 'this_week') : wk(iso(w))}</option>)}
           </select>
         </label>
       </div>
-      <button className="btn" disabled={busy || !form.crop || !(Number(form.quantity_qtl) > 0)} onClick={post}>{tr(lang, 'n_post')}</button>
+      {!valid && <p className="hint">{tr(lang, 'f_quintal')} (&gt; 0, ≤ 10,000)</p>}
+      <button className="btn" disabled={busy || !form.crop || !valid} onClick={post}>{tr(lang, 'n_post')}</button>
       <p className="muted">{tr(lang, 'n_note')}</p>
       {mine.length > 0 && (
         <ul className="need-list">
@@ -231,7 +236,7 @@ function useBidForm(act: Act, home?: string) {
   useEffect(() => { api.meta().then((m) => setMandis(m.mandis ?? ['Davangere'])).catch(() => {}) }, [])
   const mandi = form.mandi || (home && mandis.includes(home) ? home : mandis[0])
   const bid = (lot: any) => once(async () => {
-    const r = await act(api.bid(lot.lot_id, { mandi, price_per_qtl: Number(form.price_per_qtl), payment_delay_days: Number(form.payment_delay_days), pickup_by_buyer: !!form.pickup_by_buyer, quantity_qtl: lot.quantity_qtl }))
+    const r = await act(api.bid(lot.lot_id, { mandi, price_per_qtl: decimal(form.price_per_qtl), payment_delay_days: decimal(form.payment_delay_days), pickup_by_buyer: !!form.pickup_by_buyer, quantity_qtl: lot.quantity_qtl }))
     if (r?.ok) setSent((s) => ({ ...s, [lot.lot_id]: true }))
   })
   return { busy, form, setForm, sent, mandis, mandi, bid }
@@ -256,11 +261,11 @@ function LotBid({ lang, l, b, head, rulesOpen }: { lang: RLang; l: any; b: Biddi
     <div className="bid-form">
       <label>{tr(lang, 'f_mandi')}
         <select value={mandi} onChange={(e) => setForm({ ...form, mandi: e.target.value })}>
-          {mandis.map((m) => <option key={m}>{m}</option>)}
+          {mandis.map((m) => <option key={m} value={m}>{place(lang, m)}</option>)}
         </select>
       </label>
-      <label>{tr(lang, 'f_price')}<input inputMode="decimal" value={form.price_per_qtl} onChange={(e) => setForm({ ...form, price_per_qtl: e.target.value })} /></label>
-      <label>{tr(lang, 'f_days')}<input inputMode="numeric" value={form.payment_delay_days} onChange={(e) => setForm({ ...form, payment_delay_days: e.target.value })} /></label>
+      <label>{tr(lang, 'f_price')}<input inputMode="decimal" value={form.price_per_qtl} onChange={(e) => setForm({ ...form, price_per_qtl: asciiDigits(e.target.value) })} /></label>
+      <label>{tr(lang, 'f_days')}<input inputMode="numeric" value={form.payment_delay_days} onChange={(e) => setForm({ ...form, payment_delay_days: asciiDigits(e.target.value) })} /></label>
     </div>
     <fieldset className="truck-choice">
       <legend><Truck size={16} /> {tr(lang, 'truck_q')}</legend>
@@ -268,7 +273,7 @@ function LotBid({ lang, l, b, head, rulesOpen }: { lang: RLang; l: any; b: Biddi
       {truck(true, 'truck_own', 'truck_own_line')}
     </fieldset>
     {form.pickup_by_buyer === null && <p className="muted">{tr(lang, 'truck_pick')}</p>}
-    <button className="btn" disabled={b.busy || form.pickup_by_buyer === null} onClick={() => b.bid(l)}>{b.sent[l.lot_id] ? tr(lang, 'bid_replace') : tr(lang, 'bid_place')}</button>
+    <button className="btn" disabled={b.busy || form.pickup_by_buyer === null || !(decimal(form.price_per_qtl) > 0) || !validDays(form.payment_delay_days)} onClick={() => b.bid(l)}>{b.sent[l.lot_id] ? tr(lang, 'bid_replace') : tr(lang, 'bid_place')}</button>
   </>
 }
 
@@ -319,7 +324,7 @@ function Near({ lang, active, act, home, deals }: { lang: RLang; active: boolean
         {near && <span className="muted">{tr(lang, 'nb_sub', { mandi: near.of })}</span>}
       </div>
       {deals && <p className="note quiet">{tr(lang, 'dl_rule')}</p>}
-      {near && all.length > 3 && <div className="near-find">
+      {near && (all.length > 3 || cropF !== 'all') && <div className="near-find">
         <div className="chips" role="group" aria-label={tr(lang, 'nb_f_all')}>
           <button type="button" className={'chip' + (cropF === 'all' ? ' on' : '')} aria-pressed={cropF === 'all'} onClick={() => setCropF('all')}>{tr(lang, 'nb_f_all')} · {all.length}</button>
           {anyMine && <button type="button" className={'chip' + (cropF === 'mine' ? ' on' : '')} aria-pressed={cropF === 'mine'} onClick={() => setCropF('mine')}>{tr(lang, 'nb_f_mine')}</button>}
@@ -330,6 +335,7 @@ function Near({ lang, active, act, home, deals }: { lang: RLang; active: boolean
         </div>
       </div>}
       {!near ? <p className="muted">{tr(lang, 'loading')}</p> : all.length === 0 && extra.length === 0 ? <p className="muted">{tr(lang, 'nb_none')}</p> : null}
+      {near && !listed.length && all.length > 0 && <p className="muted">{tr(lang, 'nb_none')}</p>}
       {near && <ol className="near-list">
         {listed.map((x) => {
           const l = byId.get(x.lot_id)
@@ -340,7 +346,7 @@ function Near({ lang, active, act, home, deals }: { lang: RLang; active: boolean
               <button className="near-main" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : x.lot_id)}>
                 <span className="near-km"><b>{n(Math.round(x.distance_km))}</b><small>{tr(lang, 'km_unit')}</small></span>
                 <span className="near-what">
-                  <span className="near-title"><b>{tr(lang, 'qtl_crop', { qtl: x.quantity_qtl, crop: crop(lang, x.crop) })}</b>{x.acres ? <span className="muted"> · {tr(lang, 'acres', { n: x.acres })}</span> : null}</span>
+                  <span className="near-title"><b>{tr(lang, 'qtl_crop', { qtl: x.quantity_qtl, crop: crop(lang, x.crop) })}</b>{x.acres ? <span className="muted"> · {acresOf(lang, x.acres)}</span> : null}</span>
                   <span className="near-meta">{area(lang, x.area)} · {x.harvest_date ? <>{tr(lang, 'nb_harvest', { date: plainDate(lang, x.harvest_date) })}, <b>{whenHarvest(lang, x.harvest_date, near.today)}</b></> : tr(lang, 'nb_no_date')}</span>
                   <span className="near-meta">{tr(lang, 'nb_freight', { rs: n(Math.round(x.freight_per_qtl_to_you)) })} <span className="est">{tr(lang, 'est')}</span></span>
                   <span className="near-tags">
@@ -448,7 +454,7 @@ function WonHarvest({ lang, w, act }: { lang: RLang; w: Won; act: Act }) {
   const cancel = () => once(async () => { if (bk) { await act(api.cancelHarvest(bk.booking_id, w.lot_id)); await load() } })
   return (
     <div className="won-harvest">
-      {when && <div className="won-line"><Harvester size={16} /><span>{tr(lang, 'w_harvest', { date: plainDate(lang, when) })}, {whenHarvest(lang, when, w.today, hv?.status === 'done')}{acres ? ` · ${tr(lang, 'acres', { n: acres })}` : ''}</span></div>}
+      {when && <div className="won-line"><Harvester size={16} /><span>{tr(lang, 'w_harvest', { date: plainDate(lang, when) })}, {whenHarvest(lang, when, w.today, hv?.status === 'done')}{acres ? ` · ${acresOf(lang, acres)}` : ''}</span></div>}
       {hv ? <>
         <div className="won-line">
           <span>{bk ? tr(lang, 'w_booked', { name: bk.machine.name, date: plainDate(lang, bk.date) }) : tr(lang, 'w_booked_day', { date: plainDate(lang, hv.date) })}</span>

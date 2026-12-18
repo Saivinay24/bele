@@ -213,6 +213,9 @@
   .top-acts .proto-tag { display: none; }
   .top-acts .pill { padding: 4px 10px; font-size: 13.5px; white-space: nowrap; }
   .solo .phone { height: calc(100vh - 60px); height: calc(100dvh - 60px); }
+  /* the farmer's phone fills the screen under the header. With the shell's 24 px bottom padding the page was 24 px
+     taller than the screen, so the first scrollIntoView (the Bids card) pushed the header half off the top */
+  .shell:has(> main.solo-farmer) { padding-bottom: 0; }
 }
 
 /* ---- 16 Dec UI pass: one calm default view. Nothing on a normal screen says what is simulated; the stage clock

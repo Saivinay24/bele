@@ -7,8 +7,10 @@
 //     month observed history, labelled "history, not a forecast".
 // Every figure comes from the server; an error is shown as the server said it.
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { asciiDigits } from './i18n/words'
 import { api, CROP_EN, keys, offline, profile, rs, rsPaise, type Case, type DealCase } from './api'
 import { cropName, type Key } from './i18n'
+import { place } from './i18n/places'
 import { dayOf, ErrLine, L, Loading, Pane, useFT, useLoad } from './FarmerKit'
 import { Check } from './icons'
 
@@ -64,7 +66,7 @@ export function VisitRequests({ c, compact, openDeal }: { c: Case | null; compac
       {waiting.length > 0 && <b><L k="vr_head" /></b>}
       {waiting.map((v) => (
         <div key={v.visit_id!} className="visit-row">
-          <p lang={lang}>{tr('vr_line', { name: v.buyer_name, kind: tr(KIND[v.buyer_kind] ?? 'kind_trader') })}</p>
+          <p lang={lang}>{tr('vr_line', { name: (v as any).buyer_name_local ?? v.buyer_name, kind: tr(KIND[v.buyer_kind] ?? 'kind_trader') })}</p>
           <div className="row">
             <button className="big yes" disabled={!!busy} onClick={() => answer(v.visit_id!, true)}><Check /><L k="vr_allow" /></button>
             <button className="big no" disabled={!!busy} onClick={() => answer(v.visit_id!, false)}><L k="vr_refuse" /></button>
@@ -100,7 +102,7 @@ export function DealPane({ c, back }: { c: Case; back: () => void }) {
       {d?.deal_lock && <>
         {d.parts?.map((part, i) => (
           <section className="card" key={i}>
-            <b><L k="part_sale" v={{ name: part.buyer_name, q: part.weighed_qtl, n: part.loads.length, of: part.of }} /></b>
+            <b><L k="part_sale" v={{ name: (part as any).buyer_name_local ?? part.buyer_name, q: part.weighed_qtl, n: part.loads.length, of: part.of }} /></b>
             <p><L k="st_sold" /> {rsPaise(part.gross_paise)}</p>
             {part.payouts.map((p, j) => p.to === 'transporter' || p.to.startsWith('trader:') ?
               <p key={j}><L k={p.to === 'transporter' ? 'to_truck' : 'to_trader_due'} v={{ amt: rsPaise(p.paise) }} /></p> : null)}
@@ -136,7 +138,7 @@ export function DealPane({ c, back }: { c: Case; back: () => void }) {
           <ul className="deal-list">
             {d.visits!.map((v, i) => (
               <li key={v.visit_id ?? i}>
-                <span>{v.buyer_name}</span>
+                <span lang={lang}>{(v as any).buyer_name_local ?? v.buyer_name}</span>
                 <small lang={lang}>{tr(VS[v.status] ?? 'vs_requested')}</small>
               </li>
             ))}
@@ -184,24 +186,26 @@ export function PricesPane({ c, back }: { c: Case | null; back: () => void }) {
       <p className="pane-sub"><L k="pz_sub" /></p>
       <div className="card form-row">
         <CropPick crop={crop} set={(x) => { setCrop(x); setAsk({ crop: x, qty: Number(qty) || 0 }) }} />
-        <label className="field"><L k="quintals" /><input inputMode="decimal" value={qty} onChange={(e) => setQty(e.target.value.replace(',', '.').replace(/[^0-9.]/g, ''))} /></label>
+        <label className="field"><L k="quintals" /><input inputMode="decimal" value={qty} onChange={(e) => setQty(asciiDigits(e.target.value).replace(',', '.').replace(/[^0-9.]/g, ''))} /></label>
         <button className="big even" disabled={!(Number(qty) > 0)} onClick={() => setAsk({ crop, qty: Number(qty) })}><L k="pz_show" /></button>
       </div>
       <ErrLine e={err} />
       {ask.qty > 0 && !data && !err && <Loading />}
       {data && <>
         {data.as_of && <p className="muted"><L k="pz_asof" v={{ date: dayOf(data.as_of, lang), days: data.age_days ?? 0 }} /></p>}
-        {data.rows.length === 0 ? <p className="muted">{data.note || tr('pz_none')}</p> : (
+        {data.rows.length === 0 ? <p className="muted" lang={lang}>{lang === 'en' ? data.note || tr('pz_none') : tr('pz_none')}</p> : (
           <ol className="price-rows">
             {data.rows.map((r) => (
               <li key={r.market}>
-                <span className="pr-what"><b>{r.market}</b><small lang={lang}>{tr('pz_line', { p: rs(r.price_per_qtl), f: rs(r.freight_per_qtl), km: Math.round(r.distance_km) })}</small></span>
+                <span className="pr-what"><b lang={lang}>{place(lang, r.market)}</b><small lang={lang}>{tr('pz_line', { p: rs(r.price_per_qtl), f: rs(r.freight_per_qtl), km: Math.round(r.distance_km) })}</small></span>
                 <span className="pr-hand"><b lang={lang}>{tr('pz_hand', { amt: rs(r.net_to_hand_rupees) })}</b>{r.estimate && <small className="est" lang={lang}>{tr('pz_est')}</small>}</span>
               </li>
             ))}
           </ol>
         )}
-        {data.note && data.rows.length > 0 && <p className="muted" lang="en">{data.note}</p>}
+        {/* the server's note is an English sentence: in his own language the same two facts are the date line above and
+            this line about the truck figure */}
+        {data.rows.length > 0 && (lang === 'en' ? data.note && <p className="muted" lang="en">{data.note}</p> : <p className="muted" lang={lang}>{tr('rc_freight_note')}</p>)}
       </>}
     </Pane>
   )

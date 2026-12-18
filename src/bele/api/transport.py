@@ -20,6 +20,8 @@ farmer's name, phone, dues, lender, other bids or the case id.
 
 from __future__ import annotations
 
+import json
+import unicodedata
 import uuid
 from datetime import datetime
 from typing import Any
@@ -49,7 +51,9 @@ class TransporterIn(BaseModel):
     @field_validator("name", "vehicle")
     @classmethod
     def _text(cls, v: str) -> str:
-        if not all(ch.isalnum() or ch in " .,'()&-" for ch in v):
+        # a name in an Indian script carries vowel signs and viramas, which are marks (Mn, Mc), not letters: isalnum()
+        # alone refused every Kannada, Telugu or Hindi name
+        if not all(ch.isalnum() or unicodedata.category(ch) in ("Mn", "Mc") or ch in " .,'()&-\u200c\u200d" for ch in v):
             raise ValueError("letters, numbers, spaces and . , ' ( ) & - only")
         return v.strip()
 
@@ -134,6 +138,12 @@ def mount_transport(app: FastAPI, ns: Any) -> None:
                 held.append((job_id(b), block(datetime.fromisoformat(mine[0]["data"]["pickup_at"]))))
         return sorted(held, key=lambda h: h[1][0])
 
+    def _sample_farmers() -> set:
+        try:
+            return set(json.loads(server.get("seed_farmers") or "[]"))
+        except Exception:  # noqa: BLE001
+            return set()
+
     def job_out(b: str, legs: list[dict], tid: str, *, status: str, clash: str | None = None,
                 cancelled: dict | None = None) -> dict:
         first = legs[0]
@@ -143,8 +153,19 @@ def mount_transport(app: FastAPI, ns: Any) -> None:
         picked = [s for s in legs if s["picked"]]
         paid = sum(s["paid_paise"] or 0 for s in counted)
         expected = sum(int(s["data"].get("transport_paise", 0)) for s in counted)
+        is_paid = bool(counted) and all(s["paid_paise"] is not None for s in counted) and paid == expected
+        # held payments (levels/escrow): money secured from the moment the freight is carved out of the pay-in
+        money = esc.job_money(b, legs, tid) if (esc := getattr(app.state, "escrow", None)) else None
+        if money and money.get("held_payments"):
+            # his hire sits in its own hold and leaves it only on his drop proof and the buyer's confirm. The farmer's
+            # slip names the truck line the moment the farmer releases his own money, which may be before the drop:
+            # the job is paid when the ledger has released the hire, not when the slip says so
+            paid = int(money["hire_released_paise"])
+            is_paid = bool(counted) and paid == expected
         return {
             "job_id": job_id(b), "status": status, "crop": lot.crop,
+            # prototype: this load belongs to a seeded sample farmer and buyer, whose answers the prototype writes
+            "sample_parties": first["case"].farmer_id in _sample_farmers(),
             "pickup": {"village_cluster": lot.village_cluster, "near": lot.home_mandi},
             "destination": first["data"].get("destination"),
             "distance_km": round(max(float(s["data"].get("distance_km") or 0) for s in legs), 1),
@@ -159,12 +180,9 @@ def mount_transport(app: FastAPI, ns: Any) -> None:
             "held_by": "standby_simulated" if status == "open" else "you",
             "pickup_confirmed": ({"weighed_qtl": round(sum(float(s["picked"]["weighed_qtl"] or 0) for s in picked), 2),
                                   "at": max(s["picked"]["at"] for s in picked).isoformat()} if picked else None),
-            "payout": {"expected_paise": expected, "paid_paise": paid,
-                       "paid": bool(counted) and all(s["paid_paise"] is not None for s in counted) and paid == expected,
-                       "simulated": True},
+            "payout": {"expected_paise": expected, "paid_paise": paid, "paid": is_paid, "simulated": True},
             "cancelled": cancelled,
-            # held payments (levels/escrow): money secured from the moment the freight is carved out of the pay-in
-            "money": esc.job_money(b, legs, tid) if (esc := getattr(app.state, "escrow", None)) else None,
+            "money": money,
         }
 
     def near(t: dict, legs: list[dict]) -> bool:

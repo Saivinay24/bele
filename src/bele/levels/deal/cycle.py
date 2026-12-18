@@ -109,7 +109,7 @@ def step(deal: Any, v: CaseView, bid: dict) -> dict:
 def book(deal: Any, v: CaseView, bid: dict, x: dict, e: dict) -> CaseView:
     agent, now = deal.agent, deal.clock.now()
     q = x["quantity_qtl"]
-    pickup_at = now + timedelta(hours=C.PICKUP_LEAD_HOURS)
+    pickup_at = now + agent._pickup_lead()
     if bid["pickup_by_buyer"]:
         tb = {"booking_id": f"BUYER-PICKUP-{x['n']}", "vehicle": "buyer's own truck"}
         cost = 0

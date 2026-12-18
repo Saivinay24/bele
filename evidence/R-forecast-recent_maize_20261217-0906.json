@@ -1,0 +1,102 @@
+{
+  "protocol": "R-forecast-recent: does the range the app shows still hold on recent prices?\n\nThe app's ranges are Chronos-2 10-90 bands widened by the calibration of record (fitted on 2012 to 2014 origins,\nevidence/R-forecast_maize_*.json). Their coverage was measured on 2015 to mid 2017. Since 17 Dec 2026 the app reads\nprices up to this week, so this script measures the SAME ranges (same model, same calibration, nothing refitted) on\norigins every 2 weeks from 2023-01 to the end of the data minus 8 weeks.\n\nRules, fixed before the first run (17 Dec 2026):\n- Markets: the cluster mandis that have recent history (bele.forecast.live recent file); a market is used only at\n  origins where the app itself would give a forecast (at least service.MIN_WEEKS_LAST_YEAR reporting weeks in the 52\n  before the origin), and only for horizons whose target week has a reported price.\n- Context: the last 156 reporting weeks before the origin, as the app builds it. Target coverage 80%.\n- The result is written beside the file of record under a different name, so the app's calibration is not replaced.",
+  "model": "amazon/chronos-2",
+  "alpha": 0.2,
+  "calibration_of_record": {
+    "file": "R-forecast_maize_20261208-0951.json",
+    "n_origins": 649,
+    "refitted": false
+  },
+  "data": {
+    "source": "Agmarknet: public mirror to June 2017, data.gov.in after it (data/recent/maize)",
+    "markets": [
+      "Davangere",
+      "H.B. Halli",
+      "Harappana Halli",
+      "Harihara",
+      "Honnali",
+      "Shikaripura",
+      "Shimoga"
+    ],
+    "origins": [
+      "2023-01-01",
+      "2026-10-18"
+    ]
+  },
+  "of_record_2015_2017": {
+    "4": {
+      "n": 549,
+      "coverage_calibrated": 0.8106
+    },
+    "8": {
+      "n": 549,
+      "coverage_calibrated": 0.8288
+    }
+  },
+  "by_horizon_weeks": {
+    "4": {
+      "n": 303,
+      "coverage_calibrated": 0.7723,
+      "coverage_raw": 0.736,
+      "mape_chronos": 0.0556,
+      "mape_persistence": 0.0504,
+      "width_calibrated": 0.1963
+    },
+    "8": {
+      "n": 296,
+      "coverage_calibrated": 0.7162,
+      "coverage_raw": 0.6689,
+      "mape_chronos": 0.0834,
+      "mape_persistence": 0.0755,
+      "width_calibrated": 0.2857
+    }
+  },
+  "h4_by_year": {
+    "2023": {
+      "n": 101,
+      "coverage_calibrated": 0.8218
+    },
+    "2024": {
+      "n": 94,
+      "coverage_calibrated": 0.7553
+    },
+    "2025": {
+      "n": 36,
+      "coverage_calibrated": 0.8889
+    },
+    "2026": {
+      "n": 72,
+      "coverage_calibrated": 0.6667
+    }
+  },
+  "h4_by_market": {
+    "Davangere": {
+      "n": 94,
+      "coverage_calibrated": 0.7447
+    },
+    "H.B. Halli": {
+      "n": 23,
+      "coverage_calibrated": 0.7391
+    },
+    "Harappana Halli": {
+      "n": 44,
+      "coverage_calibrated": 0.7727
+    },
+    "Harihara": {
+      "n": 52,
+      "coverage_calibrated": 0.7885
+    },
+    "Honnali": {
+      "n": 14,
+      "coverage_calibrated": 0.5714
+    },
+    "Shikaripura": {
+      "n": 9,
+      "coverage_calibrated": 0.8889
+    },
+    "Shimoga": {
+      "n": 67,
+      "coverage_calibrated": 0.8358
+    }
+  }
+}

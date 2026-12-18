@@ -276,6 +276,18 @@ class Agent:
             return v
         return self._emit(v, ("pick_cleared", "farmer", {}))
 
+    def correct_draft(self, case_id: str, lot: Lot, dues: DuesIn | None) -> CaseView:
+        """He said no at the read-back and put the lot right. Only while nothing has gone to any buyer (DRAFT): the
+        lot (and his own debt figure) is replaced and read back again for a fresh yes. A lender's lodged claim or an
+        advance written down on Bele stays on the lot; he cannot correct it away (see list_lot)."""
+        v = self.view(case_id)
+        if v.state != State.DRAFT:
+            raise ValueError("this lot has already gone to buyers; it can no longer be changed")
+        if v.dues is not None and v.dues.source in ("trader_claim", "bele_advance"):
+            dues = v.dues
+        v = self._emit(v, ("lot_corrected", "farmer", {"lot": lot.model_dump(), "dues": dues.model_dump() if dues else None}))
+        return self._emit(v, self._say(v, MSG.at(v.lang).ask_consent(lot, dues, self._trader_dues(dues) if dues else None)))
+
     def decline_last_look(self, case_id: str, words: str | None = None, channel: str = "tap") -> CaseView:
         """The farmer's no to telling his lender. A valid answer: nobody contacts the lender, there is no last
         look, and he is still paid first from the sale."""
@@ -466,7 +478,7 @@ class Agent:
             terms["village_load"] = load
         res = self.sys.network.invite(v.case_id, round_no, v.lot.crop, v.lot.quantity_qtl, v.lot.home_mandi, radius,
                                       terms)
-        closes = self.clock.now() + timedelta(minutes=C.BID_ROUND_MINUTES)
+        closes = self.clock.now() + timedelta(minutes=getattr(self, "bid_round_minutes", None) or C.BID_ROUND_MINUTES)
         items: list = [("bids_invited", "agent", {"round": round_no, "radius_km": radius, "invited": res["invited"],
                                                   "closes_at": closes.isoformat(), "from_storage": from_storage,
                                                   "reauction": reauction, "terms": terms,
@@ -554,6 +566,17 @@ class Agent:
                 return self._invite(v, v.invite_round + 1, from_storage=last.get("from_storage", False), widen=True)
             return self._stop(v, "not enough buyers bid, even after widening the radius")
         ranking = self._rank(v)
+        # an offer that is less than the truck to carry the lot leaves him nothing: settlement refuses such a sale
+        # (domain/settlement.py), and before this check he was offered "Rs 0 in your hand", said yes, the buyer paid,
+        # the crop was loaded, and only then did the case stop. Such offers are never put to him; when every offer is
+        # one, he is told so while the crop is still with him
+        payable = [r for r in ranking if r["cash_paise"] > 0]
+        if not payable:
+            v = self._emit(v, ("ranked", "agent", {"ranking": ranking}))
+            q = MSG.qtl(v.lot.quantity_qtl)
+            v = self._emit(v, self._say(v, MSG._pair(v.lang, "seller_truck_over_sale", qty=q)))
+            return self._stop(v, "every offer is less than the truck costs to carry this lot")
+        ranking = payable
         v = self._emit(v, ("ranked", "agent", {"ranking": ranking}))
         v = self._log_quote_gap(v, ranking)
         if self.on_round_close is not None:
@@ -690,6 +713,18 @@ class Agent:
         gross = _paise(bid["price_per_qtl"] * bid["quantity_qtl"])
         netted = bid["to_trader_paise"] if bid.get("is_match") else 0
         due = self.clock.now() + timedelta(days=float(bid["payment_delay_days"]))
+        # prototype only (BELE_SIM_PAYIN_SECONDS): a SIMULATED buyer's money arrives after that many seconds instead of
+        # on his promised day, so a person trying the app alone sees the pay-in and the truck. A registered buyer's
+        # day is never touched: his money is what he pays in himself.
+        quick = getattr(self, "sim_payin_seconds", None)
+        simulated = any(e.type == "bid_received" and e.simulated and e.data.get("bid_id") == bid["bid_id"] for e in v.events)
+        if quick and simulated:
+            due = self.clock.now() + timedelta(seconds=float(quick))
+        elif not simulated and not bid.get("is_match") and float(bid["payment_delay_days"]) == 0 \
+                and getattr(self, "funds_gate", None) is not None:  # deal lock: his pay-in is his own to make
+            # a person who pays "the same day" gets time to do it (prototype: BELE_PAYIN_GRACE_MINUTES)
+            grace = getattr(self, "payin_grace_minutes", None)
+            due = self.clock.now() + (timedelta(minutes=float(grace)) if grace else timedelta(hours=C.SAME_DAY_PAYIN_HOURS))
         said = MSG.at(v.lang).sale_agreed(bid["buyer_name"], bid["payment_delay_days"])
         return self._emit(v, ("funds_requested", "agent", {"bid_id": bid["bid_id"], "buyer_id": bid["buyer_id"],
                                                            "amount_paise": gross - netted, "netted_dues_paise": netted,
@@ -740,7 +775,7 @@ class Agent:
                                                                          "amount_paise": int(v.funds["amount_paise"])}, True),
                        self._say(v, MSG.at(v.lang).funds_in(bid["buyer_name"])))
         if bid["pickup_by_buyer"]:
-            pickup_at = self.clock.now() + timedelta(hours=C.PICKUP_LEAD_HOURS)
+            pickup_at = self.clock.now() + self._pickup_lead()
             return self._emit(v, ("truck_booked", "system:buyer", {"booking_id": "BUYER-PICKUP", "vehicle": "buyer's own truck",
                                                                    "transport_paise": 0, "shared_with": [],
                                                                    "pickup_at": pickup_at.isoformat()}, True),
@@ -775,7 +810,7 @@ class Agent:
 
         tb = self.sys.transport.book(v.case_id, bid["mandi"], qty, attempt)
         shared = mates(v.case_id)
-        pickup_at = self.clock.now() + timedelta(hours=C.PICKUP_LEAD_HOURS)
+        pickup_at = self.clock.now() + self._pickup_lead()
         joined = next((o for o in others if o.case_id in shared), None)
         if joined is not None:  # ride the neighbour's truck at its slot
             tb = {**tb, "booking_id": joined.truck["booking_id"]}
@@ -820,7 +855,9 @@ class Agent:
             g = gate(v)  # None: carry on as before; "wait": his pickup proof is not in yet; a view: the no-show path ran
             if g is not None:
                 return v if g == "wait" else g
-        if v.truck.get("pickup_at") and self.clock.now() < datetime.fromisoformat(v.truck["pickup_at"]):
+        early = getattr(self, "loads_on_proof", None)  # prototype: a registered transporter's pickup proof loads it now
+        if v.truck.get("pickup_at") and self.clock.now() < datetime.fromisoformat(v.truck["pickup_at"]) \
+                and not (early is not None and early(v)):
             return v  # waiting for the loading slot; neighbours may still join the truck
         if v.truck["booking_id"] != "BUYER-PICKUP":
             st = self.sys.transport.status(v.case_id, v.truck["booking_id"])
@@ -849,6 +886,12 @@ class Agent:
             "moisture_base_pct": base, "moisture_cut_pct": cut, "where": w["where"],
             # a sample drawn and sealed at loading, in front of the farmer: the referee if the buyer's gate disagrees
             "sample_id": f"S-{v.case_id}"}, True))
+
+    def _pickup_lead(self) -> timedelta:
+        """How long after booking the truck loads. Prototype only (BELE_PICKUP_LEAD_MINUTES): a short lead, so a
+        person trying the app alone sees the weighing and the slip in a minute or two. Unset: PICKUP_LEAD_HOURS."""
+        quick = getattr(self, "pickup_lead_minutes", None)
+        return timedelta(minutes=float(quick)) if quick else timedelta(hours=C.PICKUP_LEAD_HOURS)
 
     def _truck_cancelled(self, v: CaseView, st: dict, actor: str, simulated: bool) -> CaseView:
         """One recovery path for a cancelled truck, whoever cancelled it (the simulated transporter, an injected

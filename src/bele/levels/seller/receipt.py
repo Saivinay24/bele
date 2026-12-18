@@ -67,12 +67,20 @@ def mandis_checked(ctx: Any, v: CaseView) -> dict[str, Any]:
             "freight_note": FREIGHT_NOTE}
 
 
-def _forecast(ctx: Any, rec: dict | None) -> dict[str, Any] | None:
+def _forecast(ctx: Any, rec: dict | None, crop: str | None = None) -> dict[str, Any] | None:
     if not rec or not rec.get("ranges"):
         return None
     meta = {k: x for k, x in (rec.get("forecast") or {}).items() if k != "series"}
     rec_of = honesty.forecast_of_record(ctx.evidence)
     cal = {r["horizon_weeks"]: r for r in rec_of.get("by_horizon", [])}
+    # with live prices on, the price outlook shows coverage measured on recent prices (2023 on); the receipt must
+    # carry the same figure, not the 2015 to 2017 one, or the two screens disagree about one forecast
+    from bele.forecast import live
+    from bele.forecast.service import recent_coverage
+
+    recent = recent_coverage(ctx.evidence, crop) if (crop and live.enabled()) else None
+    if recent:
+        cal = {int(w): {"held": c["coverage_calibrated"], "n": c["n"]} for w, c in recent["by_horizon_weeks"].items()}
     return {"ranges": [{**r, "weeks": r["horizon_days"] // 7,
                         "held_out_coverage": (cal.get(r["horizon_days"] // 7) or {}).get("held"),
                         "held_out_n": (cal.get(r["horizon_days"] // 7) or {}).get("n")} for r in rec["ranges"]],
@@ -81,8 +89,9 @@ def _forecast(ctx: Any, rec: dict | None) -> dict[str, Any] | None:
             "what_is_ai": "the price range (Chronos-2, calibrated); the sell-or-store rule is code"}
 
 
-def _row(r: dict, i: int) -> dict[str, Any]:
-    return {"rank": i + 1, "buyer": r["buyer_name"], "buyer_kind": r["buyer_kind"], "price_per_qtl": r["price_per_qtl"],
+def _row(r: dict, i: int, lang: str = "en") -> dict[str, Any]:
+    # buyer stays the record's own name; buyer_local is the same name in the farmer's script, for display
+    return {"rank": i + 1, "buyer": r["buyer_name"], "buyer_local": MSG.names(r["buyer_name"], lang), "buyer_kind": r["buyer_kind"], "price_per_qtl": r["price_per_qtl"],
             "take_home_per_qtl": r["net_per_qtl"], "truck_rupees": r["truck_paise"] / 100,
             "in_hand_rupees": r["in_hand_paise"] / 100, "pays_in_days": r["payment_delay_days"],
             "pickup_by_buyer": r["pickup_by_buyer"], "distance_km": r["distance_km"],
@@ -122,8 +131,8 @@ def build(ctx: Any, v: CaseView) -> dict[str, Any]:
     else:
         ranking = list(v.ranking)
         rec = v.recommendation
-        out["forecast"] = _forecast(ctx, rec)
-        out["ranking"] = {"sealed": False, "rows": [_row(r, i) for i, r in enumerate(ranking)],
+        out["forecast"] = _forecast(ctx, rec, v.lot.crop)
+        out["ranking"] = {"sealed": False, "rows": [_row(r, i, v.lang) for i, r in enumerate(ranking)],
                           "rule": "ranked by take-home: price less truck, fees, weighing loss, the wait for payment and spoilage",
                           "freight_note": FREIGHT_NOTE}
         chosen = next((r for r in ranking if v.chosen and r["bid_id"] == v.chosen.get("bid_id")), None)
@@ -159,7 +168,7 @@ def build(ctx: Any, v: CaseView) -> dict[str, Any]:
         if ask:
             reps = [e.data for e in after if e.type == "bargain_reply"]
             out["bargaining"] = {"floor_from": ask.data["floor_from"], "floor_per_qtl": ask.data["floor_per_qtl"],
-                                 "asks": [{"buyer": a["buyer_name"], "from_per_qtl": a["from_price_per_qtl"],
+                                 "asks": [{"buyer": a["buyer_name"], "buyer_local": MSG.names(a["buyer_name"], v.lang), "from_per_qtl": a["from_price_per_qtl"],
                                            "asked_per_qtl": a["ask_price_per_qtl"],
                                            "message_mode": (a.get("message") or {}).get("mode")} for a in ask.data["asks"]],
                                  "answers": [{"buyer_id": r["buyer_id"], "answer": r["answer"], "raised": r["raised"],
@@ -169,12 +178,12 @@ def build(ctx: Any, v: CaseView) -> dict[str, Any]:
             out["bargaining"] = None
         promoted = next((e.data for e in reversed(after) if e.type == "standby_promoted"), None)
         if promoted:
-            out["standby"] = {"buyer": promoted["buyer_name"], "price_per_qtl": promoted["price_per_qtl"],
+            out["standby"] = {"buyer": promoted["buyer_name"], "buyer_local": MSG.names(promoted["buyer_name"], v.lang), "price_per_qtl": promoted["price_per_qtl"],
                               "valid_until": promoted["valid_until"], "promoted": True, "needs_farmer_yes": True}
         elif chosen:
             nxt = next((r for r in ranking if r["bid_id"] != chosen["bid_id"]), None)
             until = (v.bid_round_closes_at + timedelta(hours=C.BID_VALID_HOURS)).isoformat() if v.bid_round_closes_at else None
-            out["standby"] = ({"buyer": nxt["buyer_name"], "price_per_qtl": nxt["price_per_qtl"], "valid_until": until,
+            out["standby"] = ({"buyer": nxt["buyer_name"], "buyer_local": MSG.names(nxt["buyer_name"], v.lang), "price_per_qtl": nxt["price_per_qtl"], "valid_until": until,
                                "promoted": False, "needs_farmer_yes": True} if nxt else None)
         else:
             out["standby"] = None

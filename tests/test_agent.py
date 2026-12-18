@@ -477,3 +477,28 @@ def test_a_lot_on_its_own_hears_nothing_about_a_village_load(tmp_path):
     assert all(r["shared_truck_gain_paise"] == 0 for r in v.ranking)
     assert "village_load" not in (v.recommendation or {})
     assert "from your village" not in [e for e in v.events if e.type == "said"][-1].data["en"]
+
+
+def test_a_lot_smaller_than_its_truck_is_never_offered_for_nothing(tmp_path):
+    """Hunt 18 Dec: 0.5 quintal of tomato (Rs 410 a lot) against a Rs 2,010 truck was offered as "Rs 0 in your hand";
+    his yes made the buyer pay and the crop load, and only then did settlement refuse it. Offers under the truck's
+    cost are never put to him; when every offer is one he is told so, and the crop never leaves him."""
+    a = agent(tmp_path, seed=6)  # seed 6: no buyer collects it himself, so every offer pays a truck
+    cid = a.new_case("F1", LOT.model_copy(update={"crop": "tomato", "quantity_qtl": 0.5}), None, lang="en")
+    consent(a, cid, dues=False)
+    v = to_options(a, cid)
+    assert v.state is State.STOPPED
+    assert v.ranking == [] or all(r["cash_paise"] <= 0 for r in v.ranking)
+    said = " ".join(e.data["en"] for e in v.events if e.type == "said")
+    assert "less than the truck" in said
+    assert v.chosen is None and v.truck is None and not v.funds
+
+
+def test_an_offer_under_the_truck_is_left_out_when_others_pay(tmp_path):
+    """The same rule when only some offers are under the truck: those are dropped, the rest are offered."""
+    a = agent(tmp_path, seed=7)  # seed 7: one buyer collects the 0.5 quintal himself, the others would pay a truck
+    cid = a.new_case("F1", LOT.model_copy(update={"crop": "tomato", "quantity_qtl": 0.5}), None)
+    consent(a, cid, dues=False)
+    v = to_options(a, cid)
+    assert v.state is State.AWAITING_FARMER
+    assert len(v.bids) > len(v.ranking) >= 1 and all(r["cash_paise"] > 0 for r in v.ranking)

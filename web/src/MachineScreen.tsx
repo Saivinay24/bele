@@ -3,19 +3,20 @@
 // request, mark an accepted one done). The hire is agreed here and paid straight to him, outside Bele's settlement
 // slip. The server never sends him the farmer's name, phone, price or dues. English or Kannada (kept in this browser).
 import { useCallback, useEffect, useState } from 'react'
+import { asciiDigits } from './i18n/words'
 import { api, CROP_EN, keys, rs, type Booking, type Machine } from './api'
 import { cropName } from './i18n'
-import { tr, useRoleLang, type RKey, type RLang } from './i18n/roles'
+import { RLOCALE, tr, useRoleLang, type RKey, type RLang } from './i18n/roles'
 import { KeyGate, NotHere, RoleHead, useOnce } from './RoleKit'
 
 type Act = (p: Promise<any>) => Promise<any>
 type Props = { stage: boolean; active: boolean; act: Act }
 
-const crop = (lang: RLang, c: string) => (lang === 'kn' ? cropName(c, 'kn') : CROP_EN[c] ?? c)
+const crop = (lang: RLang, c: string) => (lang === 'en' ? CROP_EN[c] ?? c : cropName(c, lang))
 const hm = (iso: string) => (iso || '').slice(11, 16)
 /** a plain date (no time) read in the screen's language */
-const date = (lang: RLang, iso: string) => new Date((iso || '').slice(0, 10) + 'T00:00:00').toLocaleDateString(lang === 'kn' ? 'kn-IN' : 'en-IN', { day: 'numeric', month: 'short' })
-const weekday = (lang: RLang, iso: string) => new Date((iso || '').slice(0, 10) + 'T00:00:00').toLocaleDateString(lang === 'kn' ? 'kn-IN' : 'en-IN', { weekday: 'short' })
+const date = (lang: RLang, iso: string) => new Date((iso || '').slice(0, 10) + 'T00:00:00').toLocaleDateString(RLOCALE[lang], { day: 'numeric', month: 'short' })
+const weekday = (lang: RLang, iso: string) => new Date((iso || '').slice(0, 10) + 'T00:00:00').toLocaleDateString(RLOCALE[lang], { weekday: 'short' })
 export const KIND: Record<string, RKey> = { combine_harvester: 'mk_combine_harvester', thresher: 'mk_thresher', maize_sheller: 'mk_maize_sheller' }
 const STATUS: Record<string, RKey> = { requested: 'ms_requested', accepted: 'ms_accepted', declined: 'ms_declined', done: 'ms_done', cancelled: 'ms_cancelled' }
 
@@ -76,7 +77,7 @@ function MyMachine({ lang, me, saved, act }: { lang: RLang; me: Machine; saved: 
     <div className="supply machine-me">
       <div className="supply-h"><b>{tr(lang, 'm_mine')}</b><span className="muted">{tr(lang, 'm_line', { rate: Number(me.rate_rupees_per_acre).toLocaleString('en-IN'), from: date(lang, me.free_from), to: date(lang, me.free_to) })}</span></div>
       <div className="bid-form three">
-        <label>{tr(lang, 'm_rate')}<input inputMode="numeric" value={form.rate} onChange={(e) => { setOk(false); setForm({ ...form, rate: e.target.value.replace(/[^0-9.]/g, '') }) }} /></label>
+        <label>{tr(lang, 'm_rate')}<input inputMode="numeric" value={form.rate} onChange={(e) => { setOk(false); setForm({ ...form, rate: asciiDigits(e.target.value).replace(/[^0-9.]/g, '') }) }} /></label>
         <label>{tr(lang, 'm_from')}<input type="date" value={form.from} onChange={(e) => { setOk(false); setForm({ ...form, from: e.target.value }) }} /></label>
         <label>{tr(lang, 'm_to')}<input type="date" value={form.to} min={form.from} onChange={(e) => { setOk(false); setForm({ ...form, to: e.target.value }) }} /></label>
       </div>

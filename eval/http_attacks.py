@@ -271,7 +271,7 @@ def main() -> None:
         # --- listing validation
         for name, body in [("unknown home mandi", listing("F-x", home_mandi="Mumbai APMC")),
                            ("100 g lot", listing("F-x", quantity_qtl=0.001)),
-                           ("1,500 quintal lot", listing("F-x", quantity_qtl=1500)),
+                           ("15,000 quintal lot", listing("F-x", quantity_qtl=15000)),  # the ceiling is 10,000 since 17 Dec 2026
                            ("negative reserve", listing("F-x", reserve_price_per_qtl=-5)),
                            ("dues of Rs 1e12", {**listing("F-x"), "dues": {**listing("F-x")["dues"], "principal_rupees": 1e12}}),
                            ("interest 120% a year", {**listing("F-x"), "dues": {**listing("F-x")["dues"], "rate_pa": 1.2}}),
@@ -1165,7 +1165,12 @@ def privacy_matrix(c, app, role_keys: dict[str, str], *, own_case: str, won_lot:
             allowed = (path in PUBLIC_GETS or path in ALLOWED_GETS[role] or path in dec["gets"]["public"]
                        or path in dec["gets"].get(role, set()))
             expect = [200, *dec["also_ok"].get(path, [])] if allowed else [401, 403, 404]
-            hit = leaks(r.text, canaries[role]) if r.status_code == 200 else []
+            mine = canaries[role]
+            if role == "farmer" and path == "/api/cases/{cid}/bids":
+                # decided 17 Dec 2026 (Vinay's Bids page, HONEST_LOG 68): on this one page the farmer sees the live
+                # bids on HIS OWN lot. They stay canaries on every other page of his and on every other role's pages
+                mine = {k: v for k, v in mine.items() if k not in live}
+            hit = leaks(r.text, mine) if r.status_code == 200 else []
             rows.append({"role": role, "path": path, "status": r.status_code, "allowed": allowed, "expected": expect,
                          "leaks": hit, "held": r.status_code in expect and not hit})
     held = sum(x["held"] for x in rows)

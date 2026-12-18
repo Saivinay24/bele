@@ -38,6 +38,7 @@ from typing import Any
 
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.exceptions import RequestValidationError
+from pydantic import ValidationError as PydanticValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
@@ -52,7 +53,7 @@ from bele.domain import records
 from bele.domain.demand import parse_week, week_start
 from bele.domain.approvals import Gate
 from bele.geo import MANDIS
-from bele.lang import DEFAULT as DEFAULT_LANG, LANGUAGES, REGISTRY, get as get_lang, offered as offered_langs
+from bele.lang import DEFAULT as DEFAULT_LANG, LANGUAGES, REGISTRY, en_messages, get as get_lang, offered as offered_langs
 from bele.lang.en import CROPS as CROPS_EN
 from bele.repos.store import ServerStore
 from bele.wiring import build_agent, illustrative_price_book, stage_price_book
@@ -158,6 +159,16 @@ def _price_book_and_ranges():
     return stage_price_book(), _NoRanges()
 
 
+def _live_status() -> dict:
+    """What the price screens stand on (bele.forecast.live): source, newest price day, what was used. No key in it."""
+    from bele.forecast import live
+
+    try:
+        return live.status(DATA)
+    except Exception as e:  # noqa: BLE001
+        return {"enabled": live.enabled(), "error": str(e)[:120]}
+
+
 class _NoRanges:
     def ranges(self, crop, mandi):
         return None
@@ -177,7 +188,7 @@ def _lang(v: str | None) -> str | None:
 
 class LotIn(BaseModel):
     crop: str
-    quantity_qtl: float = Field(ge=C.LOT_QTL_MIN, le=C.LOT_QTL_MAX)
+    quantity_qtl: float = Field(ge=C.LOT_QTL_HARD_MIN, le=C.LOT_QTL_HARD_MAX)
     ready_date: str | None = Field(default=None, max_length=40)
     grade: str | None = Field(default=None, max_length=20)
     home_mandi: str
@@ -186,6 +197,12 @@ class LotIn(BaseModel):
     moisture_pct: float | None = Field(default=None, ge=5, le=40)
     trader_quote_per_qtl: float | None = Field(default=None, gt=0, le=100000)
     acres: float | None = Field(default=None, gt=0, le=C.LOT_ACRES_MAX)  # typed, never heard (D12)
+
+    @field_validator("trader_quote_per_qtl", "reserve_price_per_qtl", mode="before")
+    @classmethod
+    def _zero_is_none(cls, v):
+        # a farmer who types 0 or leaves the box empty means "none", not an invalid figure
+        return None if v in (0, 0.0, "", "0") else v
 
     @field_validator("crop")
     @classmethod
@@ -365,7 +382,7 @@ class NeedIn(BaseModel):
 class BidIn(BaseModel):
     mandi: str
     price_per_qtl: float = Field(gt=0, lt=100000)
-    quantity_qtl: float = Field(gt=0, le=C.LOT_QTL_MAX)
+    quantity_qtl: float = Field(gt=0, le=C.LOT_QTL_HARD_MAX, multiple_of=0.001)
     payment_delay_days: int = Field(ge=0, le=60)
     pickup_by_buyer: bool = False
 
@@ -437,6 +454,35 @@ def create_app(db_url: str | None = None, *, price_book: PriceBook | None = None
     else:
         pb = price_book
         arrivals_box = {}
+    def reload_prices() -> dict:
+        """Take the prices now on disk into the running app: the simulated buyers' price book (changed in place, so
+        every holder of it sees the new table) and the forecast's history (its cache is emptied). Called after each
+        6 hourly refresh of the live layer. If anything fails, or a cluster yard would be left without a price,
+        nothing is changed."""
+        from bele.forecast import live
+        from bele.forecast.data import load
+        from bele.levels.retention import prices as RP
+
+        folder = DATA / "raw" / "maize"
+        if not live.enabled() or not (folder.exists() and any(folder.glob("*.csv"))):
+            return {"reloaded": False, "why": "live prices off, or no history on disk"}
+        df = load(folder, "maize")
+        new = PriceBook.from_agmarknet(df, "maize")
+        if set(new.table.get("maize", {})) != set(MANDIS):
+            return {"reloaded": False, "why": "a cluster yard has no price in the new data"}
+        pb.table["maize"] = new.table["maize"]
+        pb.sources["maize"] = new.sources["maize"]
+        if hasattr(ranges, "df_by_crop"):
+            ranges.df_by_crop["maize"] = df
+            type(ranges).ranges.cache_clear()
+        RP._history.cache_clear()
+        return {"reloaded": True, "price_reference": pb.source("maize")}
+
+    app.state.reload_prices = reload_prices
+    if os.environ.get("BELE_LIVE_PRICES") == "1" and os.environ.get("BELE_STAND_IN_THREAD", "1") != "0":
+        from bele.forecast import live as _live
+
+        _live.listeners.append(lambda: log.warning("live prices: %s", reload_prices()))
     failures = FailurePlan()
     db = db_url or os.environ.get("BELE_DB", f"sqlite:///{ROOT / 'bele.sqlite3'}")
     # BELE_DEMO_IDS=<n>, demo mode only: lot ids come from that seed, so a fresh database replays the same lots (the
@@ -444,6 +490,28 @@ def create_app(db_url: str | None = None, *, price_book: PriceBook | None = None
     demo_ids = os.environ.get("BELE_DEMO_IDS") if demo_on else None
     agent: Agent = build_agent(db, int(os.environ.get("BELE_SEED", "2026")), failures, pb, ranges, None,
                                id_seed=int(demo_ids) if demo_ids else None)
+    # prototype only: BELE_BID_ROUND_MINUTES shortens the sealed round, so a person trying the app alone sees the bids
+    # in about a minute instead of after four hours. Unset (tests, eval, a real deployment) it is C.BID_ROUND_MINUTES.
+    if demo_on and os.environ.get("BELE_BID_ROUND_MINUTES"):
+        try:
+            agent.bid_round_minutes = min(max(float(os.environ["BELE_BID_ROUND_MINUTES"]), 0.25), 7 * 24 * 60.0)
+        except ValueError:
+            log.warning("BELE_BID_ROUND_MINUTES is not a number; the round stays %s minutes", C.BID_ROUND_MINUTES)
+    if demo_on and os.environ.get("BELE_PICKUP_LEAD_MINUTES"):
+        try:
+            agent.pickup_lead_minutes = min(max(float(os.environ["BELE_PICKUP_LEAD_MINUTES"]), 0.25), 7 * 24 * 60.0)
+        except ValueError:
+            log.warning("BELE_PICKUP_LEAD_MINUTES is not a number; the truck loads %s hours after booking", C.PICKUP_LEAD_HOURS)
+    if demo_on and os.environ.get("BELE_PAYIN_GRACE_MINUTES"):
+        try:
+            agent.payin_grace_minutes = min(max(float(os.environ["BELE_PAYIN_GRACE_MINUTES"]), 1.0), 24 * 60.0)
+        except ValueError:
+            log.warning("BELE_PAYIN_GRACE_MINUTES is not a number; a same-day payer has %s hours", C.SAME_DAY_PAYIN_HOURS)
+    if demo_on and os.environ.get("BELE_SIM_PAYIN_SECONDS"):
+        try:
+            agent.sim_payin_seconds = min(max(float(os.environ["BELE_SIM_PAYIN_SECONDS"]), 1.0), 86400.0)
+        except ValueError:
+            log.warning("BELE_SIM_PAYIN_SECONDS is not a number; simulated buyers pay on their promised day")
     server = ServerStore(agent.store.engine)
     clock = WallClock(server)
     agent.clock = clock
@@ -499,6 +567,13 @@ def create_app(db_url: str | None = None, *, price_book: PriceBook | None = None
 
     def err(status: int, code: str, message: str, **extra) -> JSONResponse:
         return JSONResponse({"error": {"code": code, "message": message, **extra}}, status_code=status)
+
+    @app.exception_handler(PydanticValidationError)
+    async def invalid_model(_req: Request, exc: PydanticValidationError):
+        # a model built inside a route (not the request body): one short line per field, never pydantic's own dump
+        fields = [{"field": ".".join(str(x) for x in e["loc"]), "message": e["msg"]} for e in exc.errors()]
+        first = fields[0] if fields else {"field": "", "message": "invalid input"}
+        return err(422, "INVALID_INPUT", f"{first['field']}: {first['message']}".lstrip(": "), fields=fields)
 
     @app.exception_handler(ValueError)
     async def bad_request(_req: Request, exc: ValueError):
@@ -591,8 +666,15 @@ def create_app(db_url: str | None = None, *, price_book: PriceBook | None = None
                 "default_language": DEFAULT_LANG,
                 "mandis": list(MANDIS), "traders": {k: {"name": t["name"], "mandi": t["mandi"]} for k, t in TRADERS.items()},
                 "buyer_kinds": list(C.BUYER_KINDS), "price_reference": pb.source("maize"),
+                "prices": _live_status(),
                 "roles": ["farmer", "buyer", "transporter", *(["machine"] if machines_on else []), "operator"],
                 "features": {"harvest_machines": machines_on, **({"deal_lock": True} if deal_on else {})},
+                # the prototype's shortened timings, in seconds, so a screen can say how long a wait usually is
+                # ("the buyer usually pays within 15 seconds") from the server's own settings; None where not set
+                "prototype": ({"round_seconds": round(agent.bid_round_minutes * 60) if getattr(agent, "bid_round_minutes", None) else None,
+                               "payin_seconds": round(agent.sim_payin_seconds) if getattr(agent, "sim_payin_seconds", None) else None,
+                               "pickup_seconds": round(agent.pickup_lead_minutes * 60) if getattr(agent, "pickup_lead_minutes", None) else None,
+                               "stand_in": os.environ.get("BELE_STAND_IN") == "1"} if demo_on else None),
                 "simulated_systems": ["buyer network (invites and their bids)", "lender (confirming dues, last look, receipt)",
                                       "transport, weighbridge and moisture meter", "warehouse + eNWR", "pledge loan",
                                       "settlement / escrow", "SMS (one-time code, written slips)"]}
@@ -616,7 +698,7 @@ def create_app(db_url: str | None = None, *, price_book: PriceBook | None = None
         fid = farmer_id_of(body.phone)
         res = server.try_otp(fid, keys._sig(f"otp:{fid}:{body.code}"), clock.now(), C.OTP_MAX_TRIES)
         if res != "ok":
-            raise HTTPException(403, {"code": "BAD_CODE", "message": {
+            raise HTTPException(403, {"code": "BAD_CODE", "reason": res, "message": {
                 "wrong": "that code is not right", "expired": "the code has expired; ask for a new one",
                 "locked": "too many wrong tries; ask for a new code"}[res]})
         known = server.farmer(fid)
@@ -660,6 +742,17 @@ def create_app(db_url: str | None = None, *, price_book: PriceBook | None = None
         out = case_out(run(cid))
         out["farmer_key"] = keys.issue("farmer", cid)  # shown once, kept on his phone
         return out
+
+    @app.post("/api/cases/{cid}/lot")
+    def correct_lot(cid: str, body: ListingIn, request: Request):
+        """The lot's farmer puts the read-back right (after his no). Only before anything has gone to buyers; the
+        corrected lot is read back again and needs a fresh yes."""
+        need(request, "farmer", case_id=cid)
+        lot = Lot(**body.lot.model_dump())
+        dues = DuesIn(**body.dues.model_dump()) if body.dues else None
+        with lock:
+            agent.correct_draft(cid, lot, dues)
+        return case_out(run(cid))
 
     def list_lot(fid: str, f: dict, lot: Lot, dues: DuesIn | None, utterance: str, lang: str | None,
                  assisted_by: str | None = None) -> str:
@@ -847,6 +940,9 @@ def create_app(db_url: str | None = None, *, price_book: PriceBook | None = None
                 return {"n": i + 1, "bid_id": r["bid_id"], "buyer_name": r["buyer_name"],
                         **({"buyer_name_kn": local} if v.lang == "kn" else {}), "buyer_name_local": local,
                         "net_per_qtl": r["net_per_qtl"],
+                        # how much of the lot this offer takes: an offer for part of a big lot can be first by
+                        # rupees a quintal and still bring less money than the next one, and the card must say why
+                        "quantity_qtl": r.get("quantity_qtl"),
                         "price_per_qtl": r["price_per_qtl"], "cash_paise": r.get("cash_paise"),
                         "in_hand_paise": r.get("in_hand_paise", r.get("cash_paise")),
                         "to_trader_paise": r.get("to_trader_paise", 0), "to_bank_paise": r.get("to_bank_paise", 0),
@@ -934,6 +1030,11 @@ def create_app(db_url: str | None = None, *, price_book: PriceBook | None = None
                 heard_line("no", "farmer said no")
                 if kind == "confirm":
                     agent.clear_pick(cid)  # back to the offers, nothing committed
+                if kind == "consent":
+                    # a no at the read-back is never a dead end: nothing is shared, and he is told he can put it right
+                    now = agent.view(cid)
+                    agent._emit(now, ("consent_declined", "farmer", {}),
+                                agent._say(now, (get_lang(now.lang).messages["seller_draft_no"], en_messages()["seller_draft_no"])))
                 return agent.view(cid)
             if kind in ("consent", "tell_trader", "payout", "loan_payout"):
                 if r.intent != "yes":
@@ -1052,7 +1153,46 @@ def create_app(db_url: str | None = None, *, price_book: PriceBook | None = None
             d["lot"]["acres"] = v.lot.acres  # always in his view, null when not given (the case file leaves it out)
         d["pending"] = pending(v)
         d["terminal"] = v.state in TERMINAL
+        d["rest"] = rest_of(v)
         return d
+
+    def rest_of(v: CaseView) -> dict | None:
+        """Where every quintal is. A buyer may take only part of a lot (his bid says how much). Once the farmer has
+        chosen such a bid: how much he listed, how much is in this sale, how much is not sold, and the lot the rest
+        was listed as, when he has listed it (POST /api/cases/{cid}/rest). None when the whole lot is in the sale."""
+        if not v.lot or not v.chosen or v.chosen.get("action") != "sell":
+            return None
+        bid = next((r for r in v.ranking if r["bid_id"] == v.chosen.get("bid_id")), None)
+        if bid is None:
+            return None
+        sold = min(float(bid["quantity_qtl"]), v.lot.quantity_qtl)
+        rest = round(v.lot.quantity_qtl - sold, 2)
+        if rest < C.LOT_QTL_HARD_MIN:
+            return None
+        listed = next((e.data for e in reversed(v.events) if e.type == "rest_listed"), None)
+        return {"listed_qtl": v.lot.quantity_qtl, "sold_qtl": sold, "rest_qtl": rest,
+                "rest_case_id": listed["case_id"] if listed else None}
+
+    @app.post("/api/cases/{cid}/rest")
+    def list_the_rest(cid: str, request: Request):
+        """The lot's farmer: list what the chosen buyer did not take as a lot of its own (same crop, place and
+        language; no debt is carried, the debt is settled on the first sale). Once per lot: a second call returns the
+        lot already made."""
+        need(request, "farmer", case_id=cid)
+        v = get(cid)
+        r = rest_of(v)
+        if r is None:
+            raise HTTPException(409, {"code": "NOTHING_LEFT", "message": "the whole lot is in this sale"})
+        new = r["rest_case_id"]
+        if new is None:
+            f = server.farmer(v.farmer_id) or {"name": v.payee_name}
+            lot = v.lot.model_copy(update={"quantity_qtl": r["rest_qtl"], "acres": None})
+            new = list_lot(v.farmer_id, f, lot, None, "", v.lang)
+            with lock:
+                agent._emit(agent.view(cid), ("rest_listed", "farmer", {"case_id": new, "quantity_qtl": r["rest_qtl"]}))
+        out = case_out(run(new))
+        out["farmer_key"] = keys.issue("farmer", new)
+        return out
 
     OPERATOR_EVENTS = {"bids_invited", "truck_booked", "picked_up", "warehouse_booked", "stopped", "payout_held",
                        "quality_claim", "pickup_refused", "recovery", "paid_out", "loan_paid_out", "back_to_farmer"}
@@ -1202,7 +1342,7 @@ def create_app(db_url: str | None = None, *, price_book: PriceBook | None = None
     @app.delete("/api/buyer/needs/{need_id}")
     def close_need(need_id: int, request: Request):
         bid, _b = registered_buyer(request)
-        if not server.close_need(bid, need_id):
+        if not 0 < need_id < 2**63 or not server.close_need(bid, need_id):
             raise HTTPException(404, {"code": "NOT_FOUND", "message": "no open need of yours with this id"})
         return {"closed": need_id}
 
@@ -1224,6 +1364,20 @@ def create_app(db_url: str | None = None, *, price_book: PriceBook | None = None
                                    **({"village_load": load} if (load := agent._village_load(v)) else {})}})
         return lots  # never: case id, farmer id, village, phone, dues, trader, other bids
 
+    def bid_price_check(crop: str, mandi: str, price: float) -> None:
+        """A bid outside C.BID_PRICE_BAND of the reference price is refused (a likely typo or a griefing bid). The
+        same rule is asked by the deal level's quote, so the buyer hears it before any deposit is shown."""
+        ref = pb.reference(crop, mandi)
+        if ref is None:
+            raise ValueError("no reference price for this crop at this mandi; the Cafe confirms such bids by phone")
+        lo, hi = C.BID_PRICE_BAND
+        if not (lo * ref <= price <= hi * ref):
+            raise HTTPException(400, {"code": "PRICE_FAR", "ref_per_qtl": round(ref), "mandi": mandi,
+                                      "message": f"₹{price:g} is far from the market (about ₹{ref:,.0f} a quintal at "
+                                                 f"{mandi}); the Cafe confirms such bids by phone"})
+
+    app.state.bid_price_check = bid_price_check
+
     @app.post("/api/buyer/lots/{lot_id}/bids")
     def place_bid(lot_id: str, body: BidIn, request: Request):
         from bele.geo import farm_to_mandi_km
@@ -1239,13 +1393,7 @@ def create_app(db_url: str | None = None, *, price_book: PriceBook | None = None
             raise ValueError("unknown delivery mandi")
         if body.quantity_qtl > v.lot.quantity_qtl:
             raise ValueError(f"the lot is {v.lot.quantity_qtl:g} quintal; bid for that much or less")
-        ref = pb.reference(v.lot.crop, body.mandi)
-        if ref is None:
-            raise ValueError("no reference price for this crop at this mandi; the Cafe confirms such bids by phone")
-        lo, hi = C.BID_PRICE_BAND
-        if not (lo * ref <= body.price_per_qtl <= hi * ref):
-            raise ValueError(f"₹{body.price_per_qtl:g} is far from the market (about ₹{ref:,.0f} a quintal at "
-                             f"{body.mandi}); the Cafe confirms such bids by phone")
+        bid_price_check(v.lot.crop, body.mandi, body.price_per_qtl)
         replaced = any(b["buyer_id"] == buyer_id for b in v.bids)
         bid = {"bid_id": f"{v.case_id}-w-{uuid.uuid4().hex[:6]}", "buyer_id": buyer_id,
                "buyer_name": buyer["name"], "buyer_kind": buyer["kind"], "mandi": body.mandi,
@@ -1447,6 +1595,66 @@ def create_app(db_url: str | None = None, *, price_book: PriceBook | None = None
                                       farmer_id_of=farmer_id_of, get=get, run=run, need_demo=need_demo,
                                       voice=voice, speaker=speaker, failures=failures, machines_on=machines_on,
                                       root=ROOT, data=DATA, evidence=EVIDENCE, deal_lock=deal_on))
+
+    # prototype only (BELE_STAND_IN=1, set by the seeded entry point): the people nobody plays. Every few seconds each
+    # open lot is run on the clock (so a round closes and a truck loads without anyone polling), and a SAMPLE farmer
+    # of the seed answers what waits for him: he takes the best offer, confirms it, and says yes to the payout. Each
+    # such answer is preceded by a `stand_in` event marked simulated. A lot listed by a person is never answered.
+    if demo_on and os.environ.get("BELE_STAND_IN") == "1":
+        def sample_farmers() -> set[str]:
+            try:
+                return set(json.loads(server.get("seed_farmers") or "[]"))
+            except Exception:  # noqa: BLE001
+                return set()
+
+        def sample_buyers() -> set[str]:
+            try:
+                return {f"buyer:{b}" for b in json.loads(server.get("seed_buyers") or "[]")}
+            except Exception:  # noqa: BLE001
+                return set()
+
+        def stand_in_tick() -> None:
+            sample, sample_b = sample_farmers(), sample_buyers()
+            with lock:
+                for cid, farmer, _at in agent.store.list_cases():
+                    try:
+                        v = agent.view(cid)
+                        if v.state in TERMINAL:
+                            continue
+                        v = agent.run(cid)
+                        if farmer not in sample:
+                            continue
+                        p = pending(v) or {}
+                        intent = ({"intent": "choose_option", "option": 1} if p.get("kind") == "choose" and p.get("options")
+                                  else {"intent": "yes"} if (p.get("kind") == "confirm" and p.get("action") == "sell")
+                                  or p.get("kind") == "payout" else None)
+                        # only where a person is on the other side: his bid is among the offers, or he carries the load
+                        human = any(e.type == "bid_received" and not e.simulated and e.actor not in sample_b
+                                    and e.at > clock.now() - timedelta(days=2) for e in v.events) or bool((v.truck or {}).get("transporter_id"))
+                        if intent and p.get("kind") == "payout" and (v.truck or {}).get("transporter_id"):
+                            # a person is carrying this load under held payments: the sample farmer waits for his drop
+                            # proof, or the job would read "paid" before he could post it and his deposit would stay held
+                            esc = getattr(app.state, "escrow", None)
+                            b_id = v.truck.get("booking_id")
+                            if esc is not None and esc.store.job_row(b_id) is not None and not esc.store.proofs(b_id, "drop"):
+                                intent = None
+                        if intent and human:
+                            agent._emit(v, ("stand_in", "agent", {"for": "sample farmer", "answer": intent,
+                                                                  "why": "nobody holds this sample farmer's phone"}, True))
+                            apply_reply(cid, ReplyIn(**intent), "tap")
+                    except Exception as e:  # noqa: BLE001  one lot must never stop the tick
+                        log.debug("stand-in: %s skipped: %s", cid, str(e)[:120])
+                for fn in getattr(app.state, "stand_ins", []):
+                    _safe(fn)
+
+        def stand_in_loop() -> None:
+            while True:
+                time.sleep(4)
+                _safe(stand_in_tick)
+
+        app.state.stand_in_tick = stand_in_tick
+        if os.environ.get("BELE_STAND_IN_THREAD", "1") == "1":
+            threading.Thread(target=stand_in_loop, daemon=True, name="bele-stand-in").start()
 
     if WEB_DIST.exists():
         app.mount("/assets", StaticFiles(directory=WEB_DIST / "assets"), name="assets")

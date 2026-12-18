@@ -117,7 +117,7 @@ class ConfirmIn(BaseModel):
 class CeilingIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     need_id: int
-    max_landed_price_per_qtl: float | None = Field(default=None, gt=0, lt=100000)  # null clears it
+    max_landed_price_per_qtl: float | None = Field(default=None, ge=0.01, lt=100000, multiple_of=0.01)  # null clears it
 
 
 class PlaceIn(BaseModel):
@@ -183,15 +183,21 @@ def parse_typed(text: str, lang: str, today: date) -> dict:
     digits = t.replace(",", "")
     for code in ("kn", "te", "hi"):
         digits = digits.translate(get_lang(code).digit_table)
+    # Remove dates, prices and malformed quantities before looking for a number.
+    digits = re.sub(r"\d{4}-(?:W\d{2}|\d{2}-\d{2})", " ", digits)
+    digits = re.sub(r"(?:₹|rs\.?)\s*\d+(?:\.\d+)?|\d+(?:\.\d+)?\s*(?:rupees|rs\b)", " ", digits, flags=re.I)
+    digits = re.sub(r"[-−]\s*\d+(?:\.\d+)?|\d+(?:\.\d+)?[eE][+-]?\d+", " ", digits)
     qty = None
     alt = "|".join(re.escape(s) for s in sorted(set(stems), key=len, reverse=True))
     m = re.search(rf"(\d+(?:\.\d+)?)\s*(?:{alt})", digits, flags=re.IGNORECASE)
     if m:
         qty = float(m.group(1))
     else:
-        nums = re.findall(r"\d+(?:\.\d+)?", re.sub(r"\d{4}-(?:W\d{2}|\d{2}-\d{2})", " ", digits))
+        nums = re.findall(r"\d+(?:\.\d+)?", digits)
         if len(nums) == 1:
             qty = float(nums[0])
+    if qty is not None and not 0 < qty <= 10000:
+        qty = None
     week = week_start(today)
     iso = re.search(r"(\d{4})-W(\d{2})", t)
     day = re.search(r"\d{4}-\d{2}-\d{2}", t)
@@ -293,7 +299,7 @@ def mount(app: Any, ctx: Any) -> None:
         sub = otp_subject(role, phone)
         res = server.try_otp(sub, keys._sig(f"otp:{sub}:{code}"), now(), C.OTP_MAX_TRIES)
         if res != "ok":
-            raise HTTPException(403, {"code": "BAD_CODE", "message": {
+            raise HTTPException(403, {"code": "BAD_CODE", "reason": res, "message": {
                 "wrong": "that code is not right", "expired": "the code has expired; ask for a new one",
                 "locked": "too many wrong tries; ask for a new code"}[res]})
 
@@ -306,13 +312,15 @@ def mount(app: Any, ctx: Any) -> None:
         if body.name and store.account_by_phone(body.role, ph) is None and name_taken(body.role, body.name.strip()):
             raise HTTPException(409, {"code": "DUPLICATE_NAME", "field": "name",
                                       "message": f"a {body.role} with this name is already registered"})
-        take_code(body.role, body.phone, body.code)
         known = store.account_by_phone(body.role, ph)
         if known:  # signing in again
+            take_code(body.role, body.phone, body.code)
             return key_out(body.role, known["account_id"], lang)
         if body.role == "buyer" and (owner := store.owner_of("phone", ph)) is not None:
+            take_code(body.role, body.phone, body.code)
             return key_out("buyer", owner, lang)  # a Cafe-registered buyer who linked this phone with its code
         if not body.name or not body.mandi:
+            take_code(body.role, body.phone, body.code)
             raise HTTPException(422, {"code": "INVALID_INPUT", "message": "name and mandi are needed the first time"})
         try:
             if body.role == "buyer":
@@ -328,6 +336,8 @@ def mount(app: Any, ctx: Any) -> None:
                 extra = {"kind": None, "crops": None, "vehicle": spec.vehicle, "capacity_qtl": spec.capacity_qtl}
         except ValidationError as e:
             raise _invalid(e) from None
+        # A form error must not consume the one-time code.
+        take_code(body.role, body.phone, body.code)
         ident: dict[str, str] = {}
         if body.role == "buyer":
             # sign-up asks for name, phone, place and crops only; the bank account and licence are linked later from his
@@ -495,7 +505,7 @@ def mount(app: Any, ctx: Any) -> None:
     @app.post("/api/buyer/needs/voice/{draft_id}/confirm")
     def confirm_need(draft_id: int, body: ConfirmIn, request: Request):
         bid, _b = ctx.registered_buyer(request)
-        d = store.draft(bid, draft_id)
+        d = store.draft(bid, draft_id) if 0 < draft_id < 2**63 else None
         if d is None or d["status"] != "draft" or \
                 now() - datetime.fromisoformat(d["created_at"]) > timedelta(minutes=P.NEED_DRAFT_TTL_MINUTES):
             raise HTTPException(404, {"code": "NOT_FOUND", "message": "no draft need of yours waiting for a yes"})
