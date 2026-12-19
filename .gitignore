@@ -10,3 +10,6 @@ data/voice_cache/
 data/quality/
 data/proof/
 data/live/
+data/national/pages/
+data/national/*/daily.csv.gz
+data/national/ceda_pages/

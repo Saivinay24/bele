@@ -1,0 +1,388 @@
+{
+ "protocol": "Phase 1 of docs/FORECAST_PLAN_2026-12-19.md: recalibrate the ranges on a rolling recent window.\n\nRules (pre-registered in the plan, 19 Dec 2026, before this script first ran):\n- Origins: every week from 2018-01 for the calibration pool; SCORED origins every 2 weeks (2W grid from 2019-01-06).\n  Validation 2019-01-01 to 2022-12-31 chooses the scheme; test 2023-01-01 to 8 weeks before the last price is scored\n  once with that choice. Every candidate's test score is printed too, but the choice is fixed by validation alone.\n- Markets: the 7 cluster yards; an origin counts only where the app itself would forecast (>= 60 past weeks, >= 20\n  reporting weeks in the 52 before, last report within 3 weeks). Context: the last 156 reporting weeks, as the app.\n- Model: Chronos-2 zero-shot 10/50/90 (unchanged). Only the widening changes.\n- Schemes: \"record\" (the 2012-2014 calibration the app uses now) and rolling split-conformal with a window of the last\n  W weeks of known misses (W = 52, 104, 156, all). A miss is \"known\" at an origin only if its target week is on or\n  before that origin: no look-ahead. Target coverage 80%.\n- Choice on validation: mean |coverage - 0.80| over h = 4 and 8, smallest; a tie (within 0.5 point) goes to the\n  narrower band. Pass bar on test: 78 to 82% at both horizons, no year below 70%.\nWrites evidence/R-forecast-recal_maize_<time>.json and caches the raw forecasts for phase 2 (evidence/cache/).",
+ "model": "amazon/chronos-2",
+ "alpha": 0.2,
+ "markets": [
+  "Davangere",
+  "H.B. Halli",
+  "Harappana Halli",
+  "Harihara",
+  "Honnali",
+  "Shikaripura",
+  "Shimoga"
+ ],
+ "origins_pool": [
+  "2018-01-07",
+  "2026-10-25"
+ ],
+ "chosen_on_validation": "rolling_156w",
+ "test_of_chosen": {
+  "4": {
+   "n": 303,
+   "coverage": 0.7921,
+   "width": 0.2104
+  },
+  "8": {
+   "n": 296,
+   "coverage": 0.7466,
+   "width": 0.3137
+  }
+ },
+ "test_by_year_h4_of_chosen": {
+  "2023": {
+   "n": 100,
+   "coverage": 0.86
+  },
+  "2024": {
+   "n": 95,
+   "coverage": 0.7789
+  },
+  "2025": {
+   "n": 36,
+   "coverage": 0.8889
+  },
+  "2026": {
+   "n": 72,
+   "coverage": 0.6667
+  }
+ },
+ "pass": false,
+ "all_schemes": {
+  "record_2012_2014": {
+   "validation": {
+    "4": {
+     "n": 571,
+     "coverage": 0.7548,
+     "width": 0.2281
+    },
+    "8": {
+     "n": 575,
+     "coverage": 0.7374,
+     "width": 0.3209
+    }
+   },
+   "validation_by_year_h4": {
+    "2019": {
+     "n": 166,
+     "coverage": 0.6867
+    },
+    "2020": {
+     "n": 176,
+     "coverage": 0.8352
+    },
+    "2021": {
+     "n": 122,
+     "coverage": 0.7295
+    },
+    "2022": {
+     "n": 107,
+     "coverage": 0.757
+    }
+   },
+   "test": {
+    "4": {
+     "n": 303,
+     "coverage": 0.7723,
+     "width": 0.1963
+    },
+    "8": {
+     "n": 296,
+     "coverage": 0.7162,
+     "width": 0.2857
+    }
+   },
+   "test_by_year_h4": {
+    "2023": {
+     "n": 100,
+     "coverage": 0.82
+    },
+    "2024": {
+     "n": 95,
+     "coverage": 0.7579
+    },
+    "2025": {
+     "n": 36,
+     "coverage": 0.8889
+    },
+    "2026": {
+     "n": 72,
+     "coverage": 0.6667
+    }
+   }
+  },
+  "rolling_52w": {
+   "validation": {
+    "4": {
+     "n": 571,
+     "coverage": 0.7968,
+     "width": 0.2646
+    },
+    "8": {
+     "n": 575,
+     "coverage": 0.7896,
+     "width": 0.3779
+    }
+   },
+   "validation_by_year_h4": {
+    "2019": {
+     "n": 166,
+     "coverage": 0.753
+    },
+    "2020": {
+     "n": 176,
+     "coverage": 0.8693
+    },
+    "2021": {
+     "n": 122,
+     "coverage": 0.7131
+    },
+    "2022": {
+     "n": 107,
+     "coverage": 0.8411
+    }
+   },
+   "test": {
+    "4": {
+     "n": 303,
+     "coverage": 0.7789,
+     "width": 0.2075
+    },
+    "8": {
+     "n": 296,
+     "coverage": 0.723,
+     "width": 0.3041
+    }
+   },
+   "test_by_year_h4": {
+    "2023": {
+     "n": 100,
+     "coverage": 0.8
+    },
+    "2024": {
+     "n": 95,
+     "coverage": 0.7789
+    },
+    "2025": {
+     "n": 36,
+     "coverage": 0.8889
+    },
+    "2026": {
+     "n": 72,
+     "coverage": 0.6944
+    }
+   }
+  },
+  "rolling_104w": {
+   "validation": {
+    "4": {
+     "n": 571,
+     "coverage": 0.7881,
+     "width": 0.2573
+    },
+    "8": {
+     "n": 575,
+     "coverage": 0.7878,
+     "width": 0.3738
+    }
+   },
+   "validation_by_year_h4": {
+    "2019": {
+     "n": 166,
+     "coverage": 0.7108
+    },
+    "2020": {
+     "n": 176,
+     "coverage": 0.8864
+    },
+    "2021": {
+     "n": 122,
+     "coverage": 0.7459
+    },
+    "2022": {
+     "n": 107,
+     "coverage": 0.7944
+    }
+   },
+   "test": {
+    "4": {
+     "n": 303,
+     "coverage": 0.7789,
+     "width": 0.2078
+    },
+    "8": {
+     "n": 296,
+     "coverage": 0.7399,
+     "width": 0.3151
+    }
+   },
+   "test_by_year_h4": {
+    "2023": {
+     "n": 100,
+     "coverage": 0.85
+    },
+    "2024": {
+     "n": 95,
+     "coverage": 0.7474
+    },
+    "2025": {
+     "n": 36,
+     "coverage": 0.8889
+    },
+    "2026": {
+     "n": 72,
+     "coverage": 0.6667
+    }
+   }
+  },
+  "rolling_156w": {
+   "validation": {
+    "4": {
+     "n": 571,
+     "coverage": 0.7881,
+     "width": 0.2583
+    },
+    "8": {
+     "n": 575,
+     "coverage": 0.7983,
+     "width": 0.3748
+    }
+   },
+   "validation_by_year_h4": {
+    "2019": {
+     "n": 166,
+     "coverage": 0.7108
+    },
+    "2020": {
+     "n": 176,
+     "coverage": 0.8864
+    },
+    "2021": {
+     "n": 122,
+     "coverage": 0.7541
+    },
+    "2022": {
+     "n": 107,
+     "coverage": 0.785
+    }
+   },
+   "test": {
+    "4": {
+     "n": 303,
+     "coverage": 0.7921,
+     "width": 0.2104
+    },
+    "8": {
+     "n": 296,
+     "coverage": 0.7466,
+     "width": 0.3137
+    }
+   },
+   "test_by_year_h4": {
+    "2023": {
+     "n": 100,
+     "coverage": 0.86
+    },
+    "2024": {
+     "n": 95,
+     "coverage": 0.7789
+    },
+    "2025": {
+     "n": 36,
+     "coverage": 0.8889
+    },
+    "2026": {
+     "n": 72,
+     "coverage": 0.6667
+    }
+   }
+  },
+  "expanding": {
+   "validation": {
+    "4": {
+     "n": 571,
+     "coverage": 0.7881,
+     "width": 0.2585
+    },
+    "8": {
+     "n": 575,
+     "coverage": 0.7948,
+     "width": 0.3736
+    }
+   },
+   "validation_by_year_h4": {
+    "2019": {
+     "n": 166,
+     "coverage": 0.7108
+    },
+    "2020": {
+     "n": 176,
+     "coverage": 0.8864
+    },
+    "2021": {
+     "n": 122,
+     "coverage": 0.7541
+    },
+    "2022": {
+     "n": 107,
+     "coverage": 0.785
+    }
+   },
+   "test": {
+    "4": {
+     "n": 303,
+     "coverage": 0.8086,
+     "width": 0.2192
+    },
+    "8": {
+     "n": 296,
+     "coverage": 0.7568,
+     "width": 0.3221
+    }
+   },
+   "test_by_year_h4": {
+    "2023": {
+     "n": 100,
+     "coverage": 0.87
+    },
+    "2024": {
+     "n": 95,
+     "coverage": 0.7895
+    },
+    "2025": {
+     "n": 36,
+     "coverage": 0.9167
+    },
+    "2026": {
+     "n": 72,
+     "coverage": 0.6944
+    }
+   }
+  }
+ },
+ "point_forecast": {
+  "validation": {
+   "4": {
+    "mape_chronos": 0.0762,
+    "mape_persistence": 0.0765,
+    "n": 571
+   },
+   "8": {
+    "mape_chronos": 0.1063,
+    "mape_persistence": 0.105,
+    "n": 575
+   }
+  },
+  "test": {
+   "4": {
+    "mape_chronos": 0.0556,
+    "mape_persistence": 0.0504,
+    "n": 303
+   },
+   "8": {
+    "mape_chronos": 0.0834,
+    "mape_persistence": 0.0755,
+    "n": 296
+   }
+  }
+ }
+}

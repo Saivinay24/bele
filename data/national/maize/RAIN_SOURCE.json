@@ -1,0 +1,40 @@
+{
+ "what": "daily precipitation (mm) at district centres, a proxy for district rainfall",
+ "source": "NASA POWER daily API, parameter PRECTOTCORR, community AG",
+ "api": "https://power.larc.nasa.gov/api/temporal/daily/point",
+ "why_not_imd": "IMD district daily rainfall has no working API on data.gov.in (checked 19 Dec 2026)",
+ "points": {
+  "Davanagere": [
+   14.46,
+   75.92
+  ],
+  "Shimoga": [
+   13.93,
+   75.57
+  ],
+  "Haveri": [
+   14.79,
+   75.4
+  ],
+  "Chitradurga": [
+   14.23,
+   76.4
+  ],
+  "Bellary": [
+   15.14,
+   76.92
+  ],
+  "Gadag": [
+   15.43,
+   75.63
+  ],
+  "Dharwad": [
+   15.46,
+   75.01
+  ]
+ },
+ "fetched_at_utc": "2026-12-19T10:02:25+00:00",
+ "rows": 56140,
+ "first_day": "2005-01-01",
+ "last_day": "2026-12-16"
+}
