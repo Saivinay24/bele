@@ -272,14 +272,17 @@ def numbers_in(text: str, lang: str = "kn") -> set[float]:
     acc = 0.0
     cur = 0.0
     lift = 0.0  # a "saadhe / sawa / paune" word waiting for the number after it
-    for word in found:
+    for i, word in enumerate(found):
         if word in L.modifiers and word not in L.number_words:
             lift += L.modifiers[word]
             continue
         w, mult = L.number_words[word], word in L.multipliers
         if lift and not mult:
             w, lift = w + lift, 0.0
-        out.add(float(w))
+        # a word that only counts the multiplier after it is not a number on its own: Telugu "oka vanda" (one
+        # hundred) is 100, never 1. Measured on a phone call: the 1 passed the check and the form said 1 quintal.
+        if mult or i + 1 >= len(found) or found[i + 1] not in L.multipliers:
+            out.add(float(w))
         if mult:
             cur = (cur or 1) * w
             if w >= 1000:

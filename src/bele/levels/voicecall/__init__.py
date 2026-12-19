@@ -44,6 +44,11 @@ class EndIn(BaseModel):
     room: str = Field(min_length=1, max_length=200)
 
 
+class SessionIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    lang: Literal["kn", "te", "hi", "en"] | None = None  # the language on his screen; the call hears and writes in it
+
+
 class ListingIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     said: str = Field(min_length=1, max_length=P.SAID_MAX_CHARS)  # his own lines only, as the call transcribed them
@@ -71,8 +76,11 @@ class LyzrVoice:
             raw = r.read()
         return json.loads(raw) if raw else {}
 
-    def start(self, identity: str) -> dict:
-        return self._transport("/v1/sessions/start", {"agentId": self.agent_id, "userIdentity": identity})
+    def start(self, identity: str, lang: str | None = None) -> dict:
+        body: dict = {"agentId": self.agent_id, "userIdentity": identity}
+        if lang in P.VOICE_LANGS:  # the whole engine, with his language: the call transcribes him in his own script
+            body["agentConfig"] = {"engine": {**P.VOICE_ENGINE, "language": lang}}
+        return self._transport("/v1/sessions/start", body)
 
     def end(self, room: str) -> None:
         self._transport("/v1/sessions/end", {"roomName": room})
@@ -96,8 +104,9 @@ def mount(app: Any, ctx: Any) -> None:
         return "bele-" + hashlib.sha256(ctx.keys._sig(f"voicecall:{fid}").encode()).hexdigest()[:16]
 
     @app.post("/api/voicecall/session")
-    def start(request: Request):
+    def start(request: Request, body: SessionIn | None = None):
         fid, f = ctx.person(request)
+        lang = (body.lang if body else None) or f.get("lang") or "kn"
         v = service()
         now = time.monotonic()
         with lock:
@@ -112,7 +121,7 @@ def mount(app: Any, ctx: Any) -> None:
                     except Exception:  # noqa: BLE001  the old room may already be gone
                         pass
         try:
-            s = v.start(opaque(fid))
+            s = v.start(opaque(fid), lang)
         except (urllib.error.URLError, TimeoutError, ValueError, OSError) as e:
             raise _err(502, "VOICE_AGENT_DOWN", f"the voice agent did not answer ({type(e).__name__})") from None
         room, url, token = s.get("roomName"), s.get("livekitUrl"), s.get("userToken")
@@ -122,7 +131,7 @@ def mount(app: Any, ctx: Any) -> None:
             rooms[room] = (fid, now)
             starts[fid] = recent + [now]
         # only what the browser needs to join: never the agent config, the key, or his number
-        return {"room": room, "url": url, "token": token, "lang": f.get("lang") or "kn",
+        return {"room": room, "url": url, "token": token, "lang": lang,
                 "minutes": P.SESSION_MINUTES}
 
     @app.post("/api/voicecall/end")

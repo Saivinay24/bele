@@ -53,7 +53,7 @@ export function CallBele({ onDraft }: { onDraft: (r: any) => void }) {
     setErr(null); setLines([]); setMuted(false); streams.current = false
     setPhase('connecting')
     try {
-      const s = await api.voiceCallStart()
+      const s = await api.voiceCallStart(wire(lang))
       const r = new Room({ adaptiveStream: true, dynacast: true })
       room.current = r; roomName.current = s.room
       const mine = () => new Set([...r.localParticipant.trackPublications.values()].map((p) => p.trackSid))
@@ -73,8 +73,12 @@ export function CallBele({ onDraft }: { onDraft: (r: any) => void }) {
         const tid = a['lk.transcribed_track_id']
         const you = info.identity === r.localParticipant.identity || (!!tid && mine().has(tid))
         const id = a['lk.segment_id'] || reader.info.id
-        for await (const chunk of reader) upsert(id, you ? 'you' : 'bele', chunk, false, true)
-        upsert(id, you ? 'you' : 'bele', '', true, true)
+        // Each stream carries the whole line so far: his interim lines come as a new stream per update with the same
+        // segment id, Bele's reply as one stream of pieces. So the text is built up within this stream and replaces
+        // the line, never appended to an earlier stream's text (that appending was the repeated text on the phone).
+        let acc = ''
+        for await (const chunk of reader) { acc += chunk; upsert(id, you ? 'you' : 'bele', acc, false) }
+        if (a['lk.transcription_final'] !== 'false') upsert(id, you ? 'you' : 'bele', acc, true)
       })
       r.on(RoomEvent.Disconnected, () => { void close() })
       await r.connect(s.url, s.token)

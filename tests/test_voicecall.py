@@ -127,3 +127,23 @@ def test_no_model_falls_back_and_says_so(b):
     fake_ai(b, None)
     out = b.c.post("/api/voicecall/listing", json={"said": SAID}, headers=b.person()).json()
     assert out["draft_lot"] is None and out["fell_back"] == "no key"
+
+
+def test_the_call_hears_him_in_the_language_on_his_screen(b):
+    """Measured on a phone: with the Studio language (kn) fixed, his Telugu came back in Kannada letters and the
+    sale was filled from that. The call now starts in the language he picked."""
+    fake = wire(b)
+    me = b.person()
+    out = b.c.post("/api/voicecall/session", json={"lang": "te"}, headers=me).json()
+    assert out["lang"] == "te"
+    body = fake.calls[-1][1]
+    assert body["agentConfig"]["engine"] == {**P.VOICE_ENGINE, "language": "te"} and body["agentId"] == "agent-1"
+    assert b.c.post("/api/voicecall/session", json={"lang": "fr"}, headers=me).status_code == 422
+
+
+def test_one_hundred_is_100_not_1():
+    """From the phone call: "ఒక వంద క్వింటాళ్లు" (one hundred quintal) let 1 pass the check and the form said 1."""
+    from bele.voice.gemini import numbers_in
+    assert numbers_in("ఒక వంద క్వింటాళ్లు", "te") == {100.0}
+    assert numbers_in("ಒಂದು ನೂರು ಕ್ವಿಂಟಾಲ್", "kn") == {100.0}
+    assert 20.0 in numbers_in("ఇరవై క్వింటాళ్లు", "te")
