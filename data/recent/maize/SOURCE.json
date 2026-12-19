@@ -5,11 +5,11 @@
  "api": "https://api.data.gov.in/resource/35985678-0d79-46b4-9ed6-6f13308a1d24",
  "publisher": "Directorate of Marketing and Inspection, Ministry of Agriculture and Farmers Welfare",
  "licence": "Government Open Data License India",
- "fetched_at_utc": "2026-12-16T21:24:13+00:00",
- "key": "data.gov.in public sample key",
- "rows": 9017,
+ "fetched_at_utc": "2026-12-19T09:56:24+00:00",
+ "key": "own key (DATA_GOV_IN_API_KEY)",
+ "rows": 23885,
  "first_day": "2017-06-23",
- "last_day": "2026-12-15",
+ "last_day": "2026-12-18",
  "market_names": "Market is the yard's name in the 2008 to 2017 files; Market_As_Reported is what the API said",
  "left_out": [
   "popcorn",
@@ -19,10 +19,10 @@
  "per_yard": {
   "Davangere": {
    "read_back_to": "2017-06-22",
-   "rows": 2065,
-   "days": 2062,
+   "rows": 2071,
+   "days": 2068,
    "first_day": "2017-06-23",
-   "last_day": "2026-12-15",
+   "last_day": "2026-12-18",
    "names_as_reported": [
     "Davangere",
     "Davangere APMC"
@@ -30,10 +30,10 @@
   },
   "Harihara": {
    "read_back_to": "2017-06-22",
-   "rows": 461,
-   "days": 461,
+   "rows": 474,
+   "days": 464,
    "first_day": "2017-07-07",
-   "last_day": "2026-12-08",
+   "last_day": "2026-12-16",
    "names_as_reported": [
     "Harihara",
     "Harihara APMC"
@@ -41,10 +41,10 @@
   },
   "Honnali": {
    "read_back_to": "2017-06-22",
-   "rows": 1205,
-   "days": 1204,
+   "rows": 1223,
+   "days": 1209,
    "first_day": "2017-06-27",
-   "last_day": "2026-12-15",
+   "last_day": "2026-12-18",
    "names_as_reported": [
     "Honnali",
     "Honnali APMC"
@@ -52,10 +52,10 @@
   },
   "Shimoga": {
    "read_back_to": "2017-06-22",
-   "rows": 1325,
-   "days": 1280,
+   "rows": 1330,
+   "days": 1285,
    "first_day": "2017-06-24",
-   "last_day": "2026-12-14",
+   "last_day": "2026-12-17",
    "names_as_reported": [
     "Shimoga",
     "Shimoga APMC"
@@ -63,10 +63,10 @@
   },
   "Shikaripura": {
    "read_back_to": "2017-06-22",
-   "rows": 953,
-   "days": 912,
+   "rows": 957,
+   "days": 916,
    "first_day": "2017-06-23",
-   "last_day": "2026-12-15",
+   "last_day": "2026-12-17",
    "names_as_reported": [
     "Shikaripura",
     "Shikaripura APMC"
@@ -74,10 +74,10 @@
   },
   "H.B. Halli": {
    "read_back_to": "2017-06-22",
-   "rows": 1031,
-   "days": 989,
+   "rows": 1041,
+   "days": 988,
    "first_day": "2017-06-25",
-   "last_day": "2026-12-15",
+   "last_day": "2026-12-16",
    "names_as_reported": [
     "H.B. Halli",
     "H.B. Halli APMC"
@@ -95,115 +95,130 @@
    ]
   },
   "Bangalore": {
-   "read_back_to": "2026-08-19",
-   "rows": 68,
-   "days": 68,
-   "first_day": "2026-08-20",
-   "last_day": "2026-12-15",
+   "read_back_to": "2017-06-22",
+   "rows": 1923,
+   "days": 1875,
+   "first_day": "2017-06-23",
+   "last_day": "2026-12-18",
    "names_as_reported": [
+    "Bangalore",
+    "Bangalore APMC",
     "Bengaluru APMC"
    ]
   },
   "Hubli (Amaragol)": {
-   "read_back_to": "2026-08-19",
-   "rows": 56,
-   "days": 56,
-   "first_day": "2026-08-27",
-   "last_day": "2026-12-15",
+   "read_back_to": "2017-06-22",
+   "rows": 1534,
+   "days": 1486,
+   "first_day": "2017-06-28",
+   "last_day": "2026-12-18",
    "names_as_reported": [
-    "APMC Hubballi"
+    "APMC Hubballi",
+    "Hubballi APMC",
+    "Hubli (Amaragol)",
+    "Hubli (Amaragol) APMC"
    ]
   },
   "Gadag": {
-   "read_back_to": "2026-08-19",
-   "rows": 75,
-   "days": 75,
-   "first_day": "2026-08-20",
-   "last_day": "2026-12-15",
+   "read_back_to": "2017-06-22",
+   "rows": 1587,
+   "days": 1574,
+   "first_day": "2017-06-27",
+   "last_day": "2026-12-18",
    "names_as_reported": [
+    "Gadag",
     "Gadag APMC"
    ]
   },
   "Haveri": {
-   "read_back_to": "2026-08-19",
-   "rows": 131,
-   "days": 102,
-   "first_day": "2026-08-20",
-   "last_day": "2026-12-15",
+   "read_back_to": "2017-06-22",
+   "rows": 1429,
+   "days": 1380,
+   "first_day": "2017-06-23",
+   "last_day": "2026-12-18",
    "names_as_reported": [
+    "Haveri",
     "Haveri APMC"
    ]
   },
   "Ranebennur": {
-   "read_back_to": "2026-08-19",
-   "rows": 105,
-   "days": 104,
-   "first_day": "2026-08-20",
-   "last_day": "2026-12-15",
+   "read_back_to": "2017-06-22",
+   "rows": 1368,
+   "days": 1348,
+   "first_day": "2017-06-23",
+   "last_day": "2026-12-18",
    "names_as_reported": [
+    "Ranebennur",
     "Ranebennur APMC"
    ]
   },
   "Chitradurga": {
-   "read_back_to": "2026-08-19",
-   "rows": 38,
-   "days": 38,
-   "first_day": "2026-08-24",
-   "last_day": "2026-12-14",
+   "read_back_to": "2017-06-22",
+   "rows": 1160,
+   "days": 1159,
+   "first_day": "2017-06-23",
+   "last_day": "2026-12-16",
    "names_as_reported": [
+    "Chitradurga",
     "Chitradurga APMC"
    ]
   },
   "Bellary": {
-   "read_back_to": "2026-08-19",
-   "rows": 69,
-   "days": 69,
-   "first_day": "2026-08-24",
-   "last_day": "2026-12-15",
+   "read_back_to": "2017-06-22",
+   "rows": 1894,
+   "days": 1847,
+   "first_day": "2017-06-27",
+   "last_day": "2026-12-18",
    "names_as_reported": [
-    "Ballari APMC"
+    "Ballari APMC",
+    "Bellary",
+    "Bellary APMC"
    ]
   },
   "Mysore (Bandipalya)": {
-   "read_back_to": "2026-08-19",
-   "rows": 78,
-   "days": 78,
-   "first_day": "2026-08-24",
-   "last_day": "2026-12-10",
+   "read_back_to": "2017-06-22",
+   "rows": 1219,
+   "days": 1203,
+   "first_day": "2017-06-27",
+   "last_day": "2026-12-15",
    "names_as_reported": [
+    "Mysore (Bandipalya)",
+    "Mysore (Bandipalya) APMC",
     "Mysuru APMC"
    ]
   },
   "Hanagal": {
-   "read_back_to": "2026-08-19",
-   "rows": 73,
-   "days": 73,
-   "first_day": "2026-08-20",
+   "read_back_to": "2017-06-22",
+   "rows": 1123,
+   "days": 1109,
+   "first_day": "2017-06-23",
    "last_day": "2026-12-11",
    "names_as_reported": [
+    "Hanagal",
     "Hanagal APMC"
    ]
   },
   "Hirekerur": {
-   "read_back_to": "2026-08-19",
-   "rows": 102,
-   "days": 102,
-   "first_day": "2026-08-21",
-   "last_day": "2026-12-14",
+   "read_back_to": "2017-06-22",
+   "rows": 779,
+   "days": 778,
+   "first_day": "2017-06-23",
+   "last_day": "2026-12-17",
    "names_as_reported": [
+    "Hirekerur",
     "Hirekerur APMC"
    ]
   },
   "Kottur": {
-   "read_back_to": "2026-08-19",
-   "rows": 87,
-   "days": 87,
-   "first_day": "2026-08-20",
-   "last_day": "2026-12-15",
+   "read_back_to": "2017-06-22",
+   "rows": 1723,
+   "days": 1690,
+   "first_day": "2017-06-29",
+   "last_day": "2026-12-18",
    "names_as_reported": [
+    "Kottur",
     "Kottur APMC"
    ]
   }
- },
- "note": "the seven cluster mandis are read back to the mirror's last day (22 Jun 2017); the eleven other yards 120 days back, enough for their latest week. Rows are as reported: no outlier is removed. per_yard counts are before 2 sweet corn rows were left out"
+ }
 }

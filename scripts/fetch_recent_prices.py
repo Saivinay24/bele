@@ -33,8 +33,11 @@ day. The eleven other yards are only on the where-to-sell screens, which need th
 back RECENT_ONLY_DAYS days: with the sample key's 10 rows a call the full history of all 18 is some 2,500 calls."""
 
 
+FULL = False  # set in main(): with a personal key (1,000 rows a call) every yard is read back to SINCE
+
+
 def since_for(yard: str) -> date:
-    return SINCE if yard in MANDIS else date.today() - timedelta(days=RECENT_ONLY_DAYS)
+    return SINCE if FULL or yard in MANDIS else date.today() - timedelta(days=RECENT_ONLY_DAYS)
 
 
 def pages(yard: str, name: str, key: str, cache: Path) -> tuple[list[dict], int]:
@@ -74,8 +77,11 @@ def pages(yard: str, name: str, key: str, cache: Path) -> tuple[list[dict], int]
 
 
 def main() -> None:
+    global FULL
     key, kind = L.api_key()
-    cache = ROOT / "data" / "live" / "pages"
+    FULL = key != L.SAMPLE_KEY
+    # pages read with the sample key are not mixed with a full read: a personal key gets its own page cache
+    cache = ROOT / "data" / "live" / ("pages_full" if FULL else "pages")
     cache.mkdir(parents=True, exist_ok=True)
     rows, per_yard, calls = [], {}, 0
     def one(yard: str) -> tuple[str, list[dict], int]:
