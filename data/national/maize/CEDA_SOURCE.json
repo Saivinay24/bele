@@ -1,0 +1,32 @@
+{
+ "what": "Agmarknet maize arrivals (tonnes) and prices, daily, per Census 2011 district (Karnataka yards' districts) and per state",
+ "source": "CEDA, Ashoka University: agmarknet.ceda.ashoka.edu.in (the JSON its own charts read)",
+ "underlying": "Agmarknet, Directorate of Marketing and Inspection",
+ "fetched_at_utc": "2026-12-19T10:27:17+00:00",
+ "rows": 93370,
+ "first_day": "2008-01-01",
+ "last_day": "2025-10-30",
+ "districts": [
+  "Davanagere",
+  "Shimoga",
+  "Haveri",
+  "Chitradurga",
+  "Bellary",
+  "Gadag",
+  "Dharwad",
+  "Bangalore",
+  "Mysore"
+ ],
+ "states": [
+  "Karnataka",
+  "Telangana",
+  "Andhra Pradesh",
+  "Maharashtra",
+  "Madhya Pradesh",
+  "Bihar",
+  "Rajasthan",
+  "Tamil Nadu",
+  "Gujarat",
+  "Uttar Pradesh"
+ ]
+}

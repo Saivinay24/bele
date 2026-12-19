@@ -57,3 +57,24 @@ NO UI changes, NO deploy, NO change to what the live app shows until a phase pas
   (`data/national/maize/msp.csv`); NASA POWER daily rain at 7 district centres since 2005 (IMD has no working API);
   CEDA Ashoka district arrivals + 10 big-state prices and arrivals (fetching). All-India per-market fetch stopped at
   159/1640 pages (too slow, redundant with CEDA states); resumable.
+- **19 Dec 15:58, phase 2: FAIL (close).** `evidence/R-forecast-drivers_maize_20261219-1558.json`. Validation chose
+  "drivers" (4-week MAPE 6.95% vs persistence 7.65%, 9% better; price-only was worse than persistence). On test (2023
+  to 2026): 4.90% vs persistence 5.04%, only 2.8% better (bar 10%). Chronos 5.56%. Direction right 60% of the time
+  (price-only and coin flip: 50%). Ranges with phase 1's widening: 80.9% at 4 weeks (inside 78 to 82), 77.4% at 8 weeks
+  (just under). By year at 4 weeks, drivers vs persistence: 2023 4.51 vs 4.67, 2024 4.11 vs 4.63 (11% better), 2025
+  3.04 vs 3.35 (9%), **2026 7.43 vs 6.95 (worse)**. Data cause found before reading the result, logged here: the CEDA
+  mirror ends 2025-10-30, so every 2026 test row ran with no arrivals and no other-state prices. Not refitted, not
+  re-chosen.
+- **19 Dec 15:58, phase 3 (measurement).** Same file. Rupees per quintal against selling today, test window, after
+  storage, shrink and interest:
+
+  | Policy | 4 weeks | 8 weeks | holds that lost > Rs 50 (4w / 8w) |
+  |---|---|---|---|
+  | Always hold | +1.1 | -3.5 | 33% / 45% |
+  | Drivers model mid | **+11.7** | **+16.3** | 21% / 37% |
+  | Drivers model low end | 0 (never holds) | 0 | n/a |
+  | Chronos mid (today's app) | -3.9 | +2.5 | 47% / 43% |
+  | Perfect foresight (ceiling) | +59.0 | +85.1 | 0% |
+
+  Reading: the drivers model is the only policy that pays on both horizons, but the gain is small (about 20% of the
+  ceiling) and a third of its 8-week holds still lose. Not enough to tell a farmer "hold".

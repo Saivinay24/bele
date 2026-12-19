@@ -241,7 +241,11 @@ def main() -> None:
                 print(f"SMOKE {n:10} val h{h} model {v['mape_model']:.4f} persist {v['mape_persistence']:.4f} chronos {v['mape_chronos']:.4f} cov_raw {v['coverage_raw']:.3f} n {v['n']} train {v['train_rows']}")
         print("feature coverage:", coverage_of)
         return
-    for name in results:
+    for name in results:  # per year: CEDA arrivals and state prices end 2025-10-30, so 2026 rows run without them
+        results[name]["test_by_year"] = {str(h): {str(y): {"n": int(len(g)), "mape_model": round(float((abs(g.mid - g.y) / g.y).mean()), 4),
+                                                         "mape_persistence": round(float((abs(g.now - g.y) / g.y).mean()), 4)}
+                                                  for y, g in preds[(name, "test", h)].groupby(preds[(name, "test", h)].origin.dt.year)}
+                                         for h in HORIZONS}
         results[name]["test_rolling_cqr"] = {str(h): rolling_cqr(name, h) for h in HORIZONS}
     chosen = min(results, key=lambda n: results[n]["validation"]["4"]["mape_model"])
     t4 = results[chosen]["test"]["4"]
@@ -276,6 +280,7 @@ def main() -> None:
                 print(f"{n:10} {split:10} h{h}  model {v['mape_model']:.4f}  persist {v['mape_persistence']:.4f}  chronos {v['mape_chronos']:.4f}"
                       f"  dir {v['direction_hit']:.3f}  cov_raw {v['coverage_raw']:.3f}  n {v['n']}")
         print(f"{n:10} test rolling-CQR: {r['test_rolling_cqr']}")
+        print(f"{n:10} test by year h4: {r['test_by_year']['4']}")
     print("chosen:", chosen, "| pass:", passed)
     for h, r in rupees.items():
         print(f"rupees h{h} (n {r['n']}):", {k: v for k, v in r.items() if k != "n"})
