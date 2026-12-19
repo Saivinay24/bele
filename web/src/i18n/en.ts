@@ -219,7 +219,7 @@ const en = {
 
   // ---- farmer home and its menu
   nav_home: 'Home',
-  nav_sale: 'My sale',
+  nav_sale: "My sales",
   nav_ask: 'Ask',
   nav_me: 'Me',
   home_hello: 'Hello, {name}',
@@ -530,7 +530,7 @@ const en = {
   hs_example: "I have 50 quintal maize",
   hs_go: "Go",
   // ---- Call Bele from the app: a live voice-agent call (levels/voicecall)
-  vc_call: "Talk to Bele",
+  vc_call: "Call Bele",
   vc_hint: "A live call in your language. Bele explains and listens. Nothing is sold on the call.",
   vc_connecting: "Connecting…",
   vc_live: "On the call",
@@ -568,6 +568,13 @@ const en = {
   dur_s: "{n} sec",
   dur_m: "{n} min",
   proto_line: "Prototype: sample buyers and transport stand in for real ones, and time runs faster.",
+  home_sales_none: "No sales yet. Call Bele or type above to start one.",
+  sales_earlier: "Earlier sales",
+  sales_all: "See all my sales",
+  sales_new: "Sell something else",
+  pr_pin_note: "For calling Bele from any phone, even without the app. You type it on the keypad, you never say it.",
+  pr_pin_set: "Set or change my PIN",
+  sales_now: "On now",
 }
 
 export default en

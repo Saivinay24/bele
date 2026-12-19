@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { api, keys, offline, STAGE, STAGE_CLOCK, type Case } from './api'
-import { chosenLang, lotLang, metaFailed, setMeta, t, useI18n } from './i18n'
+import { canSwitch, chosenLang, lotLang, metaFailed, setMeta, t, TABLES, useI18n } from './i18n'
+import { Lang as LangIcon } from './icons'
 import { useRoleLang } from './i18n/roles'
 import Phone, { setVoiceAudible, stopVoice } from './Phone'
 import Call from './Call'
@@ -140,7 +141,10 @@ export default function App() {
         {stage ? <RoleSwitch role={shownRole} set={setRole} machines={machines} />
           : shownRole && !picking && <div className="top-acts">
             <button className="pill change-role" onClick={() => setPicking(true)}><span lang={hl}>{t(hl, 'hdr_change_role')}</span></button>
-            <button className="pill change-role" onClick={signOutAll}><span lang={hl}>{t(hl, 'hdr_sign_out')}</span></button>
+            {/* the farmer signs out from Me (his profile); in its place his language, one tap from any screen */}
+            {shownRole === 'farmer'
+              ? canSwitch(i18n) && keys.person() && <button className="pill change-role lang-pill" onClick={() => window.dispatchEvent(new Event('bele:pick-lang'))} aria-label={t(hl, 'change_language')}><LangIcon size={16} /><span lang={hl}>{TABLES[hl].self_name}</span></button>
+              : <button className="pill change-role" onClick={signOutAll}><span lang={hl}>{t(hl, 'hdr_sign_out')}</span></button>}
           </div>}
       </header>
       {(err || down) && <div className="toast" role="alert" onClick={() => { say(null); setDown(false) }}>{err || OFFLINE_MSG}</div>}

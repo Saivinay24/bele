@@ -9,6 +9,13 @@ import { errText, FallbackTag, L, Pane, useFT } from './FarmerKit'
 
 type QA = { q: string; a?: string; en?: string; mode?: string; model?: string; err?: string }
 
+// his questions and Bele's answers stay on this phone (per signed-in farmer), so he can read an earlier answer again.
+// Only answered ones are kept; the answers are built from his records, so nothing here is new to this phone.
+const ASK_KEEP = 30
+const askKey = () => { const me = keys.person(); return me ? `bele.ask.${me.last4}.${me.name}` : null }
+const loadAsk = (): QA[] => { try { const k = askKey(); return k ? JSON.parse(localStorage.getItem(k) || '[]') : [] } catch { return [] } }
+const saveAsk = (log: QA[]) => { try { const k = askKey(); if (k) localStorage.setItem(k, JSON.stringify(log.filter((x) => x.a).slice(-ASK_KEEP))) } catch { /* storage off: this visit only */ } }
+
 const b64 = (b: Blob) => new Promise<string>((ok, no) => {
   const r = new FileReader()
   r.onload = () => ok(String(r.result).split(',')[1] ?? '')
@@ -20,7 +27,8 @@ export default function FarmerAsk({ back }: { back: () => void }) {
   const { lang, tr } = useFT()
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
-  const [log, setLog] = useState<QA[]>([])
+  const [log, setLog] = useState<QA[]>(loadAsk)
+  useEffect(() => { saveAsk(log) }, [log])
   const rec = useRecorder()
   // talk mode: every answer is spoken in his language, then the mic opens again for the next question
   const [talk, setTalk] = useState(false)

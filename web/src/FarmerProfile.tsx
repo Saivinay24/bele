@@ -10,7 +10,7 @@ import { L, Pane, useFT } from './FarmerKit'
 
 const MANDIS = ['Davangere', 'Harihara', 'Honnali', 'Shimoga', 'Shikaripura', 'H.B. Halli', 'Harappana Halli']
 
-export default function FarmerProfile({ back, signOut, act }: { back: () => void; signOut: () => void; act: (p: Promise<any>) => Promise<any> }) {
+export default function FarmerProfile({ back, signOut, act, setPin }: { back: () => void; signOut: () => void; act: (p: Promise<any>) => Promise<any>; setPin?: () => void }) {
   const { lang, tr } = useFT()
   const i18n = useI18n()
   const me = keys.person()
@@ -38,6 +38,12 @@ export default function FarmerProfile({ back, signOut, act }: { back: () => void
         <label className="field"><L k="login_village" /><input value={p.village} maxLength={40} onChange={(e) => setP({ ...p, village: e.target.value })} /></label>
         <button className="btn" onClick={save}>{saved && <Check size={16} />}<span lang={lang}>{tr('ag_save')}</span></button>
       </section>
+      {/* the call PIN: set once, for calling Bele from any phone without the app (typed on the keypad, never said) */}
+      {setPin && <section className="card">
+        <h3><L k="call_pin_chip" /></h3>
+        <p className="muted small" lang={lang}><L k="pr_pin_note" /></p>
+        <button className="btn" onClick={setPin}><span lang={lang}>{tr('pr_pin_set')}</span></button>
+      </section>}
       {installable && <button className="big even" onClick={() => install()}><L k="pr_install" /></button>}
       <button className="big no signout" onClick={signOut}><L k="pr_signout" /></button>
       <p className="muted small center"><L k="pr_signout_note" /></p>

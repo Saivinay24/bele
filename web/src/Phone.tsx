@@ -6,6 +6,7 @@ import { SetPin } from './Call'
 import { Check, Harvester, Lang as LangIcon, Mic, Play, Stop, Store } from './icons'
 import { canSwitch, chosenLang, choose, cropName, gloss, LangCtx, lotLang, needsPick, offeredList, t, TABLES, useI18n, wire, type Key, type Lang, type Offered, type Vars } from './i18n'
 import { FarmerHome, TabBar, type View } from './FarmerHome'
+import { SalesPane } from './MySales'
 import { FarmerSignIn, OnboardFarmer } from './LoginFarmer'
 import FarmerSteps from './FarmerSteps'
 import FarmerBids, { BidsCard } from './FarmerBids'
@@ -325,6 +326,11 @@ export default function Phone({ c, voice, stage, act, onCreated, onNew, refresh,
     return () => window.removeEventListener('popstate', pop)
   }, [])
   const home = () => go('home')
+  useEffect(() => {
+    const pickLang = () => { if (view === 'sale') go('home'); setPicking(true) }
+    window.addEventListener('bele:pick-lang', pickLang)
+    return () => window.removeEventListener('bele:pick-lang', pickLang)
+  })
   const out = () => { hush(); keys.signOut(); setOwnNumber(true); setMe(null); setHasProfile(false); setView('home'); signOut?.() }
   // the server no longer knows this browser's number: show the one-time-code screen again
   useEffect(() => { const out = () => setMe(keys.person()); window.addEventListener('bele:signed-out', out); return () => window.removeEventListener('bele:signed-out', out) }, [])
@@ -364,16 +370,18 @@ export default function Phone({ c, voice, stage, act, onCreated, onNew, refresh,
   return (
     <LangCtx value={lang}>
     <section ref={box} className={'phone' + (typing ? ' typing' : '')} aria-label="Farmer's phone" onFocus={onFocus} onBlur={onBlur}>
-      <div className="phone-bar">
+      {/* the green bar only names the phone on the stage (five screens side by side) and before he signs in. Signed in,
+          his name is in Me, the language is in the header, the call PIN in Me: nothing here he needs every day */}
+      {(stage || !me) && <div className="phone-bar">
         <span>{me ? `${me.name} · ••••${me.last4}` : <T k="brand" />}</span>
         {(!c || view !== 'sale') && !asked && canSwitch(i18n) && <button className="lang-chip" onClick={() => setPicking(true)} aria-label={t(lang, 'change_language')}><LangIcon size={14} /><span lang={lang}>{TABLES[lang].self_name}</span></button>}
-        {me && !c && !asked && <button className="lang-chip" onClick={() => setPinOpen(true)}><span lang={lang}>{t(lang, 'call_pin_chip')}</span></button>}
-      </div>
+      </div>}
       {asked ? <Picker offered={offeredList(i18n)} current={i18n.chosen} pick={pick} />
         : !i18n.ready && !me ? <div className="screen" />
         : !me ? (stage && !ownNumber ? <div className="screen"><div className="working"><span className="dots"><i /><i /><i /></span>Registering the sample farmer by one-time code</div></div> : <FarmerSignIn act={act} sample={stage ? useSample : undefined} done={() => { setOwnNumber(false); setMe(keys.person()); setHasProfile(!!profile.get()) }} />)
         : !hasProfile ? <OnboardFarmer done={() => setHasProfile(true)} />
         : view === 'sale' ? (c ? <><SaleLangNote c={c} now={chosenLang(i18n)} /><Chat go={go} openDeal={() => go('deal')} openBids={() => go('bids')} openLot={onCreated} key={c.case_id} c={c} voice={voice} act={act} onNew={onNew} refresh={refresh} machines={machines} /></> : <Listing voice={voice} act={act} onCreated={onCreated} initial={draft} taken={() => setDraft(null)} />)
+        : view === 'sales' ? <SalesPane current={c} back={home} open={(x) => { onCreated(x); go('sale') }} sellMore={home} />
         : view === 'steps' && c ? <FarmerSteps c={c} back={home} />
         : view === 'receipt' && c ? <FarmerReceipt c={c} back={home} />
         : view === 'deal' && c ? <DealPane c={c} back={home} />
@@ -387,9 +395,9 @@ export default function Phone({ c, voice, stage, act, onCreated, onNew, refresh,
         : view === 'honesty' ? <FarmerHonesty back={home} />
         : view === 'gains' ? <FarmerGains back={home} />
         : view === 'statement' ? <FarmerStatement back={home} />
-        : view === 'profile' ? <FarmerProfile back={home} signOut={out} act={act} />
+        : view === 'profile' ? <FarmerProfile back={home} signOut={out} act={act} setPin={() => setPinOpen(true)} />
         : <FarmerHome c={c} name={me.name} go={go} openLot={(x) => { onCreated(x); go('sale') }} start={{ voice, act, created: (x) => { had.current = true; onCreated(x); go('bids') }, review: (x) => { justListed = x.case_id; had.current = true; onCreated(x); go('sale') }, toForm: (d) => { setDraft(d ?? blank()); if (c) onNew(); had.current = false; go('sale') } }} />}
-      {me && hasProfile && !asked && <TabBar view={view === 'sale' || view === 'ask' || view === 'profile' ? view : 'home'} go={go} turn={!!c && !c.terminal && !!c.pending && c.pending.kind !== 'waiting'} />}
+      {me && hasProfile && !asked && <TabBar view={view === 'sale' || view === 'sales' ? 'sales' : view === 'ask' || view === 'profile' ? view : 'home'} go={go} turn={!!c && !c.terminal && !!c.pending && c.pending.kind !== 'waiting'} />}
       {pinOpen && <SetPin close={() => setPinOpen(false)} />}
     </section>
     </LangCtx>

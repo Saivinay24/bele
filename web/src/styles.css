@@ -1030,3 +1030,43 @@ details.fold[open] > summary::before, .wts-fold[open] > summary::before { transf
 .vcall-end { display: inline-flex; align-items: center; gap: 8px; color: var(--rose); border-color: var(--rose); }
 @keyframes vcall-pulse { 50% { opacity: .35; } }
 @media (prefers-reduced-motion: reduce) { .vcall-dot { animation: none; } }
+
+/* Home start card, compact (half the old height): the call is the one big action, typing and the voice note share one
+   field with the mic inside it, the form is a quiet link. */
+.start-card.compact { gap: 10px; padding: 14px 14px 10px; }
+.start-card.compact .start-title { font-size: 17px; text-align: left; }
+.start-card.compact .vcall.idle { gap: 0; }
+.start-card.compact .vcall-go { min-height: 56px; border: 0; border-radius: var(--r); background: var(--leaf); color: #fff; font: inherit; font-size: 18px; font-weight: 700; box-shadow: 0 10px 22px -14px var(--leaf); cursor: pointer; }
+.start-card.compact .vcall-go svg { display: block; }
+.start-card.compact .vcall-go:active { transform: translateY(1px); }
+.type-row { display: flex; align-items: center; gap: 4px; min-height: 52px; border: 1px solid var(--line); border-radius: 999px; background: var(--field); padding: 4px 4px 4px 16px; }
+.type-row:focus-within { border-color: var(--leaf); background: var(--paper); }
+.type-row input { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 16px; color: var(--ink); padding: 8px 0; outline: none; }
+.type-live { flex: 1; display: inline-flex; align-items: center; gap: 8px; color: var(--rose); font-weight: 650; }
+.type-mic, .type-send { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 0; display: grid; place-items: center; cursor: pointer; }
+.type-mic { background: var(--leaf-soft); color: var(--leaf); }
+.type-mic.live { background: var(--rose); color: #fff; animation: pulse 1.2s infinite; }
+.type-send { background: var(--leaf); color: #fff; }
+.type-send:disabled { opacity: .45; }
+.type-mic:focus-visible, .type-send:focus-visible, .start-card.compact .vcall-go:focus-visible { outline: 3px solid var(--leaf-2); outline-offset: 2px; }
+.start-card .link { align-self: center; border: 0; background: none; color: var(--leaf); font: inherit; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; min-height: 36px; padding: 0 8px; cursor: pointer; }
+.lang-pill { display: inline-flex; align-items: center; gap: 6px; }
+
+/* His sales on Home and on the My sales tab: one row each, his turn marked with a dot. */
+.my-sales { display: flex; flex-direction: column; gap: 8px; }
+.my-sales h3 { margin: 0; font-size: 16px; }
+.my-sales-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.my-sales-h .link { border: 0; background: none; color: var(--leaf); font: inherit; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; min-height: 36px; cursor: pointer; }
+.sale-row { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; border: 1px solid var(--line); border-radius: var(--r); background: var(--paper); color: var(--ink); font: inherit; padding: 10px 12px; min-height: 60px; cursor: pointer; }
+.sale-row[aria-current] { border-color: var(--leaf); }
+.sale-row.wait { border-color: var(--leaf); background: var(--leaf-soft); }
+.sale-row.done { background: var(--field); }
+.sale-row.done .sale-row-icon { opacity: .6; }
+.sale-row-icon { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--leaf-soft); color: var(--leaf); }
+.sale-row-what { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.sale-row-what b { font-size: 16px; }
+.sale-row-state { color: var(--ink-2); font-size: 14px; display: inline-flex; align-items: center; gap: 6px; }
+.sale-row.wait .sale-row-state { color: var(--leaf); font-weight: 650; }
+.sale-row-state .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--rose); }
+.sale-row:focus-visible { outline: 3px solid var(--leaf-2); outline-offset: 2px; }
+.sales-new { flex: none !important; height: auto; min-height: 56px; }

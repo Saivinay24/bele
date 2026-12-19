@@ -112,8 +112,7 @@ export function CallBele({ onDraft }: { onDraft: (r: any) => void }) {
     <div className={'vcall ' + phase}>
       <div ref={sink} hidden />
       {phase === 'idle' && <>
-        <button className="big even vcall-go" onClick={start}><PhoneIcon /><L k="vc_call" /></button>
-        <span className="muted small" lang={lang}><L k="vc_hint" /></span>
+        <button className="vcall-go" onClick={start} title={tr('vc_hint')}><PhoneIcon size={24} /><L k="vc_call" /></button>
       </>}
       {phase === 'connecting' && <p className="muted" role="status"><L k="vc_connecting" /></p>}
       {(phase === 'live' || phase === 'ended') && lines.length > 0 && (

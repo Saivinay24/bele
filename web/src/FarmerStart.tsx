@@ -8,6 +8,8 @@ import { asciiDigits, BAG, KG, OWES, QTY_AT, TONNE } from './i18n/words'
 import { L, useFT } from './FarmerKit'
 import { useRecorder } from './recorder'
 import { Check, Mic, Stop } from './icons'
+
+const Send = ({ size = 20 }: { size?: number }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" /></svg>
 // the live call pulls in the WebRTC client; it loads only when Home shows the card, not with the first page
 const CallBele = lazy(() => import('./CallBele').then((m) => ({ default: m.CallBele })))
 
@@ -107,25 +109,24 @@ export function FarmerStart({ voice, act, created, review, toForm }: { voice: bo
       </div>
     </section>
   )
+  // One card, half the old height: the call is the one big button; typing and the voice note share one field (the
+  // mic sits inside it, as in any chat app); the form is a quiet link. Recording swaps the field for a "listening" bar.
   return (
-    <section className="start-card">
+    <section className="start-card compact">
       <b className="start-title"><L k="hs_title" /></b>
-      {voice && <>
-        <button className={'mic' + (rec.on ? ' live' : '')} disabled={busy} onClick={rec.on ? spoken : rec.start} aria-label={rec.on ? tr('aria_mic_stop') : tr('aria_mic_record')}>
-          {rec.on ? <Stop size={30} /> : <Mic size={30} />}
-        </button>
-        <span className="mic-label">{busy ? <L k="listening" /> : rec.on ? <L k="tap_to_send" /> : <L k="tap_speak" />}</span>
-        {rec.error && <p className="hint"><L k="hs_no_mic" /></p>}
-      </>}
       <Suspense fallback={null}><CallBele onDraft={called} /></Suspense>
-      <form className="start-type" onSubmit={(e) => { e.preventDefault(); if (text.trim()) typed() }}>
-        <label><span className="muted"><L k={voice ? 'hs_or_type' : 'hs_type'} /></span>
-          <input lang={lang} value={text} maxLength={160} enterKeyHint="go" placeholder={tr('hs_example')} onChange={(e) => { setText(e.target.value); setMiss(false) }} />
-        </label>
-        <button className="big even" disabled={busy || !text.trim()}><L k="hs_go" /></button>
+      <form className="type-row" onSubmit={(e) => { e.preventDefault(); if (text.trim()) typed() }}>
+        {rec.on || busy
+          ? <span className="type-live" role="status" lang={lang}><span className="vcall-dot" aria-hidden="true" />{busy ? tr('listening') : tr('tap_to_send')}</span>
+          : <input lang={lang} value={text} maxLength={160} enterKeyHint="go" aria-label={tr(voice ? 'hs_or_type' : 'hs_type')} placeholder={tr('hs_example')} onChange={(e) => { setText(e.target.value); setMiss(false) }} />}
+        {voice && !text.trim() && <button type="button" className={'type-mic' + (rec.on ? ' live' : '')} disabled={busy} onClick={rec.on ? spoken : rec.start} aria-label={rec.on ? tr('aria_mic_stop') : tr('aria_mic_record')}>
+          {rec.on ? <Stop size={20} /> : <Mic size={20} />}
+        </button>}
+        {(!voice || text.trim()) && <button className="type-send" disabled={busy || !text.trim()} aria-label={tr('hs_go')}><Send size={20} /></button>}
       </form>
+      {rec.error && <p className="hint"><L k="hs_no_mic" /></p>}
       {miss && <p className="hint" role="alert" lang={lang}>{tr('hs_miss', { example: tr('hs_example') })}</p>}
-      <button className="ghost" disabled={busy} onClick={() => toForm(null)}><L k="fill_form" /></button>
+      <button className="link" disabled={busy} onClick={() => toForm(null)}><L k="fill_form" /></button>
     </section>
   )
 }
