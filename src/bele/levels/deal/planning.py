@@ -112,7 +112,7 @@ def mount(app: Any, ctx: Any) -> None:
                 "note": "; ".join(notes) or None}
 
     @app.get("/api/farmer/prices")
-    def prices(request: Request, crop: str = Query(max_length=20), quantity_qtl: float = Query(gt=0, le=10000),
+    def prices(request: Request, crop: str = Query(max_length=20), quantity_qtl: float = Query(20.0, gt=0, le=10000),
                mandi: str = Query("Davangere", max_length=40)):
         farmer_of(request)
         crop_mandi(crop, mandi)

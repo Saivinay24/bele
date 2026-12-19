@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { api, type Case } from './api'
 import { type Key } from './i18n'
-import { VisitRequests } from './FarmerDeal'
+import { TodayPrices, VisitRequests } from './FarmerDeal'
 import { BidsCard } from './FarmerBids'
 import { AdvisorIcon, AskIcon, BookIcon, CalendarIcon, HomeIcon, L, MeIcon, PlanIcon, ReceiptIcon, SaleIcon, StepsIcon, useFT } from './FarmerKit'
 
@@ -45,6 +45,8 @@ export function FarmerHome({ c, name, go, openLot, start }: { c: Case | null; na
         <h2 className="hello"><L k="home_hello" v={{ name }} /></h2>
         {/* first view: the start card (half height) and, right under it, his sales. A second lot can be started while
             one is under way, and each sale is one tap from here */}
+        {/* the first thing he sees: today's mandi prices, so he need not phone around */}
+        <TodayPrices c={c} open={() => go('prices')} />
         {start && <FarmerStart {...start} />}
         {openLot && <MySales current={c} open={openLot} all={() => go('sales')} />}
         <BidsCard c={c} open={() => go('bids')} />

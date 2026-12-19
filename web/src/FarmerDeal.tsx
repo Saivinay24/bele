@@ -173,41 +173,69 @@ function CropPick({ crop, set }: { crop: string; set: (c: string) => void }) {
   )
 }
 
-/** Where his crop fetches the most after truck hire, from the price snapshot. He opens it; nothing is pushed. */
+/** How old a price report is, in his words: today, yesterday, n days ago. */
+export function whenOf(iso: string | undefined, tr: (k: Key, v?: Record<string, string | number>) => string) {
+  if (!iso) return ''
+  const days = Math.round((new Date(new Date().toDateString()).getTime() - new Date(iso.slice(0, 10) + 'T00:00:00').getTime()) / 86400000)
+  return days <= 0 ? tr('pz_today') : days === 1 ? tr('pz_yday') : tr('pz_days', { n: days })
+}
+
+/** Today's price at every mandi near him, from the government's daily reports, so he need not phone around. It opens
+ * at once; quintals only change the truck cost, so they are optional (a 20 quintal lot until he says otherwise). */
 export function PricesPane({ c, back }: { c: Case | null; back: () => void }) {
   const { lang, tr } = useFT()
   const mandi = profile.get()?.mandi || c?.lot?.home_mandi || 'Davangere'
   const [crop, setCrop] = useState(c?.lot?.crop || 'maize')
-  const [qty, setQty] = useState(String(c?.lot?.quantity_qtl ?? ''))
-  const [ask, setAsk] = useState({ crop, qty: Number(qty) || 0 })
-  const { data, err } = useLoad(() => (ask.qty > 0 ? api.farmerPrices(ask.crop, ask.qty, mandi) : Promise.resolve(null)), [ask.crop, ask.qty])
+  const [qty, setQty] = useState(String(c?.lot?.quantity_qtl ?? 20))
+  const [ask, setAsk] = useState({ crop, qty: Number(qty) || 20 })
+  const { data, err } = useLoad(() => api.farmerPrices(ask.crop, ask.qty, mandi), [ask.crop, ask.qty])
   return (
     <Pane title="home_prices" back={back}>
       <p className="pane-sub"><L k="pz_sub" /></p>
       <div className="card form-row">
-        <CropPick crop={crop} set={(x) => { setCrop(x); setAsk({ crop: x, qty: Number(qty) || 0 }) }} />
-        <label className="field"><L k="quintals" /><input inputMode="decimal" value={qty} onChange={(e) => setQty(asciiDigits(e.target.value).replace(',', '.').replace(/[^0-9.]/g, ''))} /></label>
-        <button className="big even" disabled={!(Number(qty) > 0)} onClick={() => setAsk({ crop, qty: Number(qty) })}><L k="pz_show" /></button>
+        <CropPick crop={crop} set={(x) => { setCrop(x); setAsk({ crop: x, qty: Number(qty) || 20 }) }} />
+        <label className="field"><L k="quintals" /><input inputMode="decimal" value={qty}
+          onChange={(e) => setQty(asciiDigits(e.target.value).replace(',', '.').replace(/[^0-9.]/g, ''))}
+          onBlur={() => Number(qty) > 0 && setAsk({ crop, qty: Number(qty) })} /></label>
       </div>
       <ErrLine e={err} />
-      {ask.qty > 0 && !data && !err && <Loading />}
-      {data && <>
-        {data.as_of && <p className="muted"><L k="pz_asof" v={{ date: dayOf(data.as_of, lang), days: data.age_days ?? 0 }} /></p>}
-        {data.rows.length === 0 ? <p className="muted" lang={lang}>{lang === 'en' ? data.note || tr('pz_none') : tr('pz_none')}</p> : (
-          <ol className="price-rows">
-            {data.rows.map((r) => (
-              <li key={r.market}>
-                <span className="pr-what"><b lang={lang}>{place(lang, r.market)}</b><small lang={lang}>{tr('pz_line', { p: rs(r.price_per_qtl), f: rs(r.freight_per_qtl), km: Math.round(r.distance_km) })}</small></span>
-                <span className="pr-hand"><b lang={lang}>{tr('pz_hand', { amt: rs(r.net_to_hand_rupees) })}</b>{r.estimate && <small className="est" lang={lang}>{tr('pz_est')}</small>}</span>
-              </li>
-            ))}
-          </ol>
-        )}
-        {/* the server's note is an English sentence: in his own language the same two facts are the date line above and
-            this line about the truck figure */}
-        {data.rows.length > 0 && (lang === 'en' ? data.note && <p className="muted" lang="en">{data.note}</p> : <p className="muted" lang={lang}>{tr('rc_freight_note')}</p>)}
-      </>}
+      {!data && !err && <Loading />}
+      {data && (data.rows.length === 0 ? <p className="muted" lang={lang}>{tr('pz_none')}</p> : <>
+        <ol className="price-rows pz-rows">
+          {data.rows.map((r) => (
+            <li key={r.market}>
+              <span className="pr-what"><b lang={lang}>{place(lang, r.market)}</b>
+                <small lang={lang}>{tr('pz_meta', { km: Math.round(r.distance_km), when: whenOf(r.price_as_of, tr) })}</small></span>
+              <span className="pr-hand"><b lang={lang}>{rs(r.price_per_qtl)}</b>
+                <small lang={lang}>{tr('pz_after', { amt: rs(r.net_per_qtl) })}</small></span>
+            </li>
+          ))}
+        </ol>
+        <p className="muted small" lang={lang}>{tr('pz_foot')}</p>
+      </>)}
     </Pane>
+  )
+}
+
+/** The first card on his home: today's price at his own mandi and the two that leave the most in hand. */
+export function TodayPrices({ c, open }: { c: Case | null; open: () => void }) {
+  const { lang, tr } = useFT()
+  const mandi = profile.get()?.mandi || c?.lot?.home_mandi || 'Davangere'
+  const crop = c?.lot?.crop || 'maize'
+  const { data } = useLoad(() => api.farmerPrices(crop, c?.lot?.quantity_qtl || 20, mandi), [crop, mandi])
+  if (!data || data.rows.length === 0) return null
+  const home = data.rows.find((r) => r.market === mandi)
+  const top = [...(home ? [home] : []), ...data.rows.filter((r) => r !== home)].slice(0, 3)
+  return (
+    <button className="card today-prices" onClick={open}>
+      <span className="tp-h" lang={lang}>{tr('home_today', { crop: cropName(crop, lang) })}</span>
+      <ul>
+        {top.map((r) => (
+          <li key={r.market}><span lang={lang}>{place(lang, r.market)}<small lang={lang}>{whenOf(r.price_as_of, tr)}</small></span><b>{rs(r.price_per_qtl)}</b></li>
+        ))}
+      </ul>
+      <span className="tp-all" lang={lang}>{tr('home_today_all', { n: data.rows.length })}</span>
+    </button>
   )
 }
 
@@ -247,11 +275,10 @@ export function OutlookPane({ c, back }: { c: Case | null; back: () => void }) {
               <span className="ol-when" lang={lang}>{tr('ol_in', { w: f.weeks })}</span>
               <div className="ol-mid"><b lang={lang}>{tr('ol_about', { p: rs(f.mid) })}</b>{m && <em className={'ol-move ' + m.cls} lang={lang}>{m.text}</em>}</div>
               <span lang={lang}>{tr('ol_between', { low: rs(f.low), high: rs(f.high) })}</span>
-              <small lang={lang}>{tr('ol_right', { k: Math.floor(f.held_out_coverage * 10) })}</small>
             </section>
           )
         })}
-        {data.forecast.length > 0 && <p className="ol-note muted" lang={lang}>{tr(drivers ? 'ol_made' : 'ol_made_old')} {tr('ol_sub')}</p>}
+        {data.forecast.length > 0 && <p className="ol-note muted" lang={lang}>{tr(drivers ? 'ol_made' : 'ol_made_old')}</p>}
         {data.seasonal.length > 0 && <details className="card ol-past">
           <summary lang={lang}>{tr('ol_past')}</summary>
           <ul className="deal-list season">
