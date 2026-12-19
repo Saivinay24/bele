@@ -217,33 +217,43 @@ export function OutlookPane({ c, back }: { c: Case | null; back: () => void }) {
   const mandi = profile.get()?.mandi || c?.lot?.home_mandi || 'Davangere'
   const [crop, setCrop] = useState(c?.lot?.crop || 'maize')
   const { data, err } = useLoad(() => api.farmerOutlook(crop, mandi), [crop])
-  const [ev, setEv] = useState<any>(null)
-  useEffect(() => { api.evidence().then(setEv).catch(() => {}) }, [])
-  const how = data && String(data.source?.forecast ?? '').includes('driver model') && ev?.data && ev?.forecast_test ? ev : null
   const month = (m: number) => new Date(2000, m - 1, 1).toLocaleDateString(lang + '-IN', { month: 'long' })
   const empty = data && data.forecast.length === 0 && data.seasonal.length === 0
+  const drivers = data && String(data.source?.forecast ?? '').includes('driver model')
+  // the move from this week's price to the most likely price, in plain words; within 2% is "about the same"
+  const move = (mid: number) => {
+    if (!data?.today) return null
+    const d = mid - data.today
+    if (Math.abs(d) < 0.02 * data.today) return { cls: 'same', text: tr('ol_same') }
+    const amt = rs(Math.round(Math.abs(d) / 10) * 10)
+    return d > 0 ? { cls: 'up', text: tr('ol_up', { d: amt }) } : { cls: 'down', text: tr('ol_down', { d: amt }) }
+  }
   return (
     <Pane title="home_outlook" back={back}>
-      <p className="pane-sub"><L k="ol_sub" /></p>
       <div className="card"><CropPick crop={crop} set={setCrop} /></div>
       <ErrLine e={err} />
       {!data && !err && <Loading />}
       {empty && <p className="muted"><L k="ol_none" /></p>}
       {data && !empty && <>
-        {data.as_of && <p className="muted"><L k="ol_asof" v={{ date: dayOf(data.as_of, lang) }} /></p>}
-        {data.forecast.map((f) => (
-          <section key={f.weeks} className="card outlook-range">
-            <b lang={lang}>{tr('ol_range', { w: f.weeks, low: rs(f.low), high: rs(f.high) })}</b>
-            <small lang={lang}>{tr('ol_cov', { pct: Math.round(f.held_out_coverage * 100), n: f.n })}</small>
-          </section>
-        ))}
-        {how && <section className="card outlook-how">
-          <b><L k="ol_how" /></b>
-          <small lang={lang}>{tr('ol_data', { from: how.data.price_years.slice(0, 4), date: dayOf(how.data.arrivals_to, lang) })}</small>
-          <small lang={lang}>{tr('ol_test', { n: how.forecast_test.rows, pct: Math.round(how.forecast_test.mape_4w * 1000) / 10, dir: Math.round(how.forecast_test.direction_4w * 100) })}</small>
+        {data.today != null && <section className="card ol-today">
+          <span lang={lang}>{tr('ol_today', { mandi: place(lang, data.mandi) })}</span>
+          <b>{rs(data.today)}</b>
+          {data.as_of && <small lang={lang}>{tr('ol_today_sub', { date: dayOf(data.as_of, lang) })}</small>}
         </section>}
-        {data.seasonal.length > 0 && <section className="card">
-          <b><L k="ol_hist" /></b>
+        {data.forecast.map((f) => {
+          const m = move(f.mid)
+          return (
+            <section key={f.weeks} className="card ol-ahead">
+              <span className="ol-when" lang={lang}>{tr('ol_in', { w: f.weeks })}</span>
+              <div className="ol-mid"><b lang={lang}>{tr('ol_about', { p: rs(f.mid) })}</b>{m && <em className={'ol-move ' + m.cls} lang={lang}>{m.text}</em>}</div>
+              <span lang={lang}>{tr('ol_between', { low: rs(f.low), high: rs(f.high) })}</span>
+              <small lang={lang}>{tr('ol_right', { k: Math.floor(f.held_out_coverage * 10) })}</small>
+            </section>
+          )
+        })}
+        {data.forecast.length > 0 && <p className="ol-note muted" lang={lang}>{tr(drivers ? 'ol_made' : 'ol_made_old')} {tr('ol_sub')}</p>}
+        {data.seasonal.length > 0 && <details className="card ol-past">
+          <summary lang={lang}>{tr('ol_past')}</summary>
           <ul className="deal-list season">
             {data.seasonal.map((s) => (
               <li key={s.month}>
@@ -252,7 +262,7 @@ export function OutlookPane({ c, back }: { c: Case | null; back: () => void }) {
               </li>
             ))}
           </ul>
-        </section>}
+        </details>}
       </>}
     </Pane>
   )

@@ -1083,5 +1083,21 @@ details.fold[open] > summary::before, .wts-fold[open] > summary::before { transf
 .ask-try { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin: 8px 0 16px; }
 .ask-try .chip { background: var(--leaf-soft); border-color: transparent; color: var(--leaf); font-size: 15px; min-height: 44px; }
 
-.outlook-how{display:flex;flex-direction:column;gap:6px}
-.outlook-how small{font-size:14px;color:var(--ink-2);line-height:1.45}
+/* price outlook for farmers: today's price first, then one plain card per horizon, no charts */
+.ol-today{display:flex;flex-direction:column;gap:2px;background:var(--maize-soft);border-color:var(--maize)}
+.ol-today>span{font-size:15px;color:var(--ink-2)}
+.ol-today>b{font-size:34px;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums}
+.ol-today>small{font-size:14px;color:var(--ink-2)}
+.ol-ahead{display:flex;flex-direction:column;gap:6px}
+.ol-when{font-size:15px;font-weight:600;color:var(--ink-2)}
+.ol-mid{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.ol-mid b{font-size:26px;line-height:1.15;font-variant-numeric:tabular-nums}
+.ol-move{font-style:normal;font-size:14px;font-weight:600;padding:3px 10px;border-radius:999px}
+.ol-move.up{background:var(--leaf-soft);color:var(--leaf)}
+.ol-move.down{background:var(--rose-soft);color:var(--rose)}
+.ol-move.same{background:var(--field);color:var(--ink-2);border:1px solid var(--line)}
+.ol-ahead>span{font-size:16px}
+.ol-ahead>small{font-size:14px;color:var(--ink-2)}
+.ol-note{font-size:13.5px;line-height:1.45;margin:2px 4px}
+.ol-past summary{cursor:pointer;font-weight:600;font-size:15px}
+.ol-past[open] summary{margin-bottom:8px}

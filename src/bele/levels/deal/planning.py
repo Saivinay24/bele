@@ -2,7 +2,8 @@
 his crop would fetch the most after freight. Read only. Real data only, each figure with its date and source; nothing
 is invented when there is no data (empty lists and a note).
 
-  GET /api/farmer/outlook?crop=&mandi=          the calibrated Chronos-2 range at 4 and 8 weeks (forecast/service.py,
+  GET /api/farmer/outlook?crop=&mandi=          the last price ("today") and the range with its middle at 4 and 8 weeks:
+                                                the driver model where its file covers the yard, else calibrated Chronos-2 (forecast/service.py,
                                                 with the held-out coverage and n from the backtest evidence file), and
                                                 the observed monthly history from the downloaded Agmarknet rows
                                                 (data/raw/<crop>, forecast/data.py), labelled "history, not a forecast"
@@ -79,15 +80,16 @@ def mount(app: Any, ctx: Any) -> None:
         farmer_of(request)
         crop_mandi(crop, mandi)
         fr = ctx.ranges.ranges(crop, mandi) if ctx.ranges is not None else None
-        forecast, as_of, model = [], None, None
+        forecast, as_of, model, today = [], None, None, None
         if fr:
             rngs, meta = fr
+            today = meta.get("last_price")
             bt = latest_backtest(ctx.evidence, crop) or {}
             by = bt.get("by_horizon_weeks") or {}
             as_of, model = meta.get("as_of"), meta.get("model")
             for r in rngs:
                 w = r.horizon_days // 7
-                forecast.append({"weeks": w, "low": round(r.low, 1), "high": round(r.high, 1),
+                forecast.append({"weeks": w, "low": round(r.low, 1), "mid": round(r.mid, 1), "high": round(r.high, 1),
                                  "held_out_coverage": r.measured_coverage,
                                  "n": (meta.get("coverage_n") or {}).get(w, (by.get(str(w)) or {}).get("n")),
                                  "coverage_measured_on": meta.get("coverage_measured_on"),
@@ -99,7 +101,8 @@ def mount(app: Any, ctx: Any) -> None:
             notes.append(f"no calibrated forecast for {crop} at {mandi}")
         if not season:
             notes.append(f"no downloaded price history for {crop} at {mandi}")
-        return {"crop": crop, "mandi": mandi, "as_of": as_of, "forecast": forecast, "seasonal": season,
+        return {"crop": crop, "mandi": mandi, "as_of": as_of, "today": round(today, 1) if today else None,
+                "forecast": forecast, "seasonal": season,
                 "labels": {"forecast": FORECAST_LABEL, "seasonal": HISTORY_LABEL},
                 "source": {"forecast": (f"{model}, calibrated on the backtest evidence file" if model else None),
                            "seasonal": (("Agmarknet modal price: public mirror to June 2017, data.gov.in after it; daily rows"

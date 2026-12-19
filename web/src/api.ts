@@ -409,7 +409,7 @@ export type DealCase = {
   multi_load?: any; forfeits_to_you_paise?: number; ledger?: DealLine[]; simulated_note?: string
 }
 export type FarmerPrices = { crop: string; mandi: string; quantity_qtl: number; as_of: string | null; age_days: number | null; rows: { market: string; distance_km: number; price_per_qtl: number; price_as_of?: string; freight_per_qtl: number; net_per_qtl: number; net_to_hand_rupees: number; estimate: boolean; price_estimated?: boolean }[]; source?: any; note?: string }
-export type Outlook = { crop: string; mandi: string; as_of: string | null; forecast: { weeks: number; low: number; high: number; held_out_coverage: number; n: number }[]; seasonal: { month: number; low: number; median: number; high: number; years: number }[]; labels: { forecast: string; seasonal: string }; source?: any; note?: string }
+export type Outlook = { crop: string; mandi: string; as_of: string | null; today?: number | null; forecast: { weeks: number; low: number; mid: number; high: number; held_out_coverage: number; n: number }[]; seasonal: { month: number; low: number; median: number; high: number; years: number }[]; labels: { forecast: string; seasonal: string }; source?: any; note?: string }
 
 export const rs = (x: number) => '₹' + Math.round(x).toLocaleString('en-IN')
 export const rsPaise = (p: number) => rs(p / 100)
