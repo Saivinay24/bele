@@ -111,17 +111,45 @@ class Meter:
                 "audio_seconds": round(sum(x["audio_seconds"] for x in by), 2), "by": by}
 
 
+def session_id(level: str, purpose: str, case_id: str | None) -> str:
+    """The Lyzr session for a call: long enough for Lyzr (it answers "Session not found" to short ids such as a
+    9-character case id) and never the case id itself, which stays on this server."""
+    import hashlib
+
+    tail = hashlib.sha256(f"{case_id or purpose}".encode()).hexdigest()[:16]
+    return f"bele-{level}-{tail}"
+
+
 class AI:
-    def __init__(self, meter: Meter, gemini: Any | None) -> None:
-        self.meter, self.gemini = meter, gemini
+    def __init__(self, meter: Meter, gemini: Any | None, lyzr: Any | None = None) -> None:
+        self.meter, self.gemini, self.lyzr = meter, gemini, lyzr
 
     @property
     def available(self) -> bool:
-        return self.gemini is not None
+        return self.gemini is not None or self.lyzr is not None
 
     def status(self) -> dict[str, Any]:
-        return {"mode": "live" if self.available else "fallback", "provider": "gemini" if self.available else None,
-                "note": None if self.available else FALLBACK_NOTE}
+        provider = "gemini" if self.gemini is not None else ("lyzr" if self.lyzr is not None else None)
+        out: dict[str, Any] = {"mode": "live" if self.available else "fallback", "provider": provider,
+                               "note": None if self.available else FALLBACK_NOTE}
+        if self.lyzr is not None:
+            out["lyzr"] = self.lyzr.status()
+        return out
+
+    def _ask_lyzr(self, level: str, purpose: str, prompt: str, schema: dict, case_id: str | None) -> AIResult | None:
+        """The Lyzr agent for this level, when this purpose is routed there. None on any failure (the failure is one
+        meter row), and the caller then asks Gemini exactly as before."""
+        t0 = time.monotonic()
+        try:
+            a = self.lyzr.ask(level, prompt, schema, session=session_id(level, purpose, case_id))
+        except Exception as e:  # noqa: BLE001  any Lyzr failure goes back to the Gemini path
+            self.meter.record(level, purpose, "lyzr", None, "fallback", seconds=time.monotonic() - t0,
+                              case_id=case_id)
+            self.last_lyzr_error = str(e)[:160]
+            return None
+        self.meter.record(level, purpose, "lyzr", a.model, "live", tokens_in=a.tokens_in, tokens_out=a.tokens_out,
+                          seconds=a.seconds, case_id=case_id)
+        return AIResult(a.data, "live", "lyzr:" + a.model, a.tokens_in, a.tokens_out, a.seconds)
 
     def ask_json(self, level: str, purpose: str, prompt: str, schema: dict, *,
                  images: list[tuple[bytes, str]] | tuple = (), audio: tuple[bytes, str] | None = None,
@@ -129,6 +157,10 @@ class AI:
         """One model call that must answer in JSON matching `schema` (Gemini response schema). Images and audio are
         (bytes, mime type). Returns mode "fallback" with data None when there is no key or the call fails; it never
         raises and never makes anything up."""
+        if self.lyzr is not None and not audio and not images and self.lyzr.routes(level, purpose):
+            res = self._ask_lyzr(level, purpose, prompt, schema, case_id)
+            if res is not None:
+                return res
         t0 = time.monotonic()
         if self.gemini is None:
             self.meter.record(level, purpose, "none", None, "fallback", case_id=case_id)
@@ -166,7 +198,9 @@ def attach(app: Any, ctx: Any) -> AI:
     for client in (ctx.voice, ctx.speaker):
         if client is not None and hasattr(client, "on_usage"):
             client.on_usage = meter.on_usage
-    ai = AI(meter, ctx.voice)
+    from bele.levels._lyzr import Lyzr
+
+    ai = AI(meter, ctx.voice, Lyzr.from_env() if getattr(app.state, "ai_enabled", True) else None)
     ctx.ai = ai
     app.state.ai = ai
 

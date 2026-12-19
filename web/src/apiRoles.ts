@@ -211,6 +211,15 @@ export const roles = {
   qualityResolve: (id: number, decision: string, note?: string) => send<{ status: string }>(`/api/quality/review/${id}/resolve`, 'operator', { decision, note: note || undefined }),
   escrowSummary: () => get<EscrowSummary>('/api/escrow/summary', 'operator'),
   aiUsage: () => get<AiUsage>('/api/ai/usage', 'operator'),
+  // the Cafe's agent flows (levels/flows): each step a Lyzr agent (or Gemini), checked by code, a code rule behind it
+  flowMorning: () => send<FlowRun>('/api/flows/morning-run', 'operator'),
+  flowHold: () => send<FlowRun>('/api/flows/sell-or-hold', 'operator'),
+  flowRecovery: (cid: string) => send<FlowRun>(`/api/flows/recovery/${cid}`, 'operator'),
+  flowRing: (id: number) => send<FlowRun>(`/api/flows/ring-note/${id}`, 'operator'),
+  calls: () => get<{ calls: CallRow[] }>('/api/flows/calls', 'operator'),
+  callFarmer: (case_id: string, reason = 'sale') => send<{ call_id: number }>('/api/flows/calls', 'operator', { case_id, reason }),
+  callDone: (id: number) => send<{ status: string }>(`/api/flows/calls/${id}/done`, 'operator'),
+  buyerCallMe: (reason = 'other') => send<{ call_id: number; lang: string }>('/api/flows/calls', 'buyer', { reason }),
   aiStatus: () => fetch('/api/ai/status').then(read<AiStatus>),
   researchStatus: () => fetch('/api/research/status').then(read<ResearchStatus>),
   researchRun: () => send<{ runs: { crop: string; day: string | null; days_run: number; already_run: boolean | null }[] }>('/api/research/run', 'operator', {}),
@@ -218,3 +227,7 @@ export const roles = {
   stageJobs: () => get<{ block_hours: number; jobs: JobM[] }>('/api/transporter/schedule', 'transporter'),
   noShow: (job_id: string) => send<{ job_id: string; no_show: true; lots: number }>('/api/demo/escrow/no-show', 'demo', { job_id }),
 }
+
+export type FlowStep = { step: string; agent: string; by: string; model_tried: string | null; seconds: number; refused: string[] | null; fell_back: string | null }
+export type FlowRun = { flow: string; run_id: number; at: string; steps: FlowStep[]; by_model: number; by_rule: number; proposals: any[]; headline?: string; price_notes?: { crop: string; mandi: string; trend: string; line: string }[] }
+export type CallRow = { id: number; role: 'farmer' | 'buyer'; name: string | null; phone_last4: string | null; lang: string | null; reason: string; case_id: string | null; asked_by: string; at: string; status: string }

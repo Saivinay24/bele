@@ -1012,3 +1012,21 @@ details.fold[open] > summary::before, .wts-fold[open] > summary::before { transf
 .tk-step { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11.5px; line-height: 1.15; color: var(--ink-2); text-align: center; padding: 2px; }
 .tk.next .tk-step { opacity: .55; }
 .confirm-next { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+
+/* Call Bele from the app: a live voice-agent call on the Home sale card */
+.vcall { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+.vcall-go { display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
+.vcall.live, .vcall.ended { border: 1px solid var(--line); border-radius: var(--r); padding: 10px; background: var(--field); }
+.vcall-log { max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+.vline { margin: 0; padding: 6px 10px; border-radius: var(--r-sm); line-height: 1.4; max-width: 92%; }
+.vline b { font-size: 12px; margin-right: 4px; opacity: .75; }
+.vline.bele { background: var(--paper); align-self: flex-start; }
+.vline.you { background: var(--leaf-soft); align-self: flex-end; }
+.vcall .start-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.vcall-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--leaf); animation: vcall-pulse 1.4s ease-in-out infinite; }
+.vcall-state { flex: 1; }
+.vcall .ghost { display: inline-flex; align-items: center; gap: 6px; }
+.vcall .ghost.on { background: var(--leaf-soft); color: var(--leaf); border-color: var(--leaf); }
+.vcall-end { display: inline-flex; align-items: center; gap: 8px; color: var(--rose); border-color: var(--rose); }
+@keyframes vcall-pulse { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .vcall-dot { animation: none; } }

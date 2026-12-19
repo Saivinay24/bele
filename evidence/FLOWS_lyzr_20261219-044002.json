@@ -1,0 +1,537 @@
+{
+ "label": "lyzr",
+ "runs": {
+  "morning_run": {
+   "flow": "morning_run",
+   "steps": [
+    {
+     "step": "price analyst: today's prices against the 30-day average",
+     "agent": "bele-flow_prices",
+     "by": "lyzr:openai/gpt-4o",
+     "model_tried": "lyzr:openai/gpt-4o",
+     "seconds": 2.19,
+     "refused": null,
+     "fell_back": null
+    },
+    {
+     "step": "case triager: one offered action per lot, ranked",
+     "agent": "bele-flow_triage",
+     "by": "lyzr:openai/gpt-4o",
+     "model_tried": "lyzr:openai/gpt-4o",
+     "seconds": 2.57,
+     "refused": null,
+     "fell_back": null
+    },
+    {
+     "step": "plan writer: the operator's lines for today",
+     "agent": "bele-flow_writer",
+     "by": "lyzr:openai/gpt-4o",
+     "model_tried": "lyzr:openai/gpt-4o",
+     "seconds": 2.33,
+     "refused": null,
+     "fell_back": null
+    }
+   ],
+   "state": {
+    "prices": {
+     "notes": [
+      {
+       "crop": "maize",
+       "mandi": "Davangere",
+       "trend": "unknown",
+       "line": "Maize from Davangere on June 25, 2017, had a modal price of 1596 per quintal. There is no 30-day average available for comparison."
+      }
+     ]
+    },
+    "triage": {
+     "items": [
+      {
+       "ref": "L2",
+       "action": "relist",
+       "priority": 3,
+       "why": "Crop in warehouse with sell window rule."
+      },
+      {
+       "ref": "L3",
+       "action": "call_farmer",
+       "priority": 2,
+       "why": "Farmer's choice pending after offers read out for 16 hours."
+      }
+     ]
+    },
+    "plan": {
+     "headline": "Plan for Managing Today's Pending Crop Actions",
+     "lines": [
+      {
+       "ref": "L2",
+       "text": "Relist items due to crop in warehouse with sell window rule."
+      },
+      {
+       "ref": "L3",
+       "text": "Call farmer as choice pending after offers read for 16 hours."
+      }
+     ]
+    }
+   },
+   "facts_sent": {
+    "lots": [
+     {
+      "ref": "L1",
+      "crop": "maize",
+      "quantity_qtl": 12.0,
+      "mandi": "Davangere",
+      "stage": "offers read out, waiting for the farmer's choice",
+      "hours_in_stage": 0,
+      "needs_cafe": null,
+      "allowed_actions": [
+       "none"
+      ],
+      "farmer_language": "kn"
+     },
+     {
+      "ref": "L2",
+      "crop": "maize",
+      "quantity_qtl": 35.0,
+      "mandi": "Davangere",
+      "stage": "crop in the warehouse",
+      "hours_in_stage": 10,
+      "needs_cafe": null,
+      "allowed_actions": [
+       "relist",
+       "call_farmer",
+       "none"
+      ],
+      "farmer_language": "kn",
+      "storage": {
+       "rule_says": "sell_window",
+       "horizon_days": 28,
+       "store_low_per_qtl": 1373,
+       "store_mid_per_qtl": 1523
+      }
+     },
+     {
+      "ref": "L3",
+      "crop": "maize",
+      "quantity_qtl": 20.0,
+      "mandi": "Davangere",
+      "stage": "offers read out, waiting for the farmer's choice",
+      "hours_in_stage": 16,
+      "needs_cafe": null,
+      "allowed_actions": [
+       "call_farmer",
+       "none"
+      ],
+      "farmer_language": "kn"
+     }
+    ],
+    "prices": [
+     {
+      "crop": "maize",
+      "mandi": "Davangere",
+      "per_qtl": 1596,
+      "as_of": "2017-06-25",
+      "avg_30d_per_qtl": null,
+      "change_pct": null,
+      "trend": "unknown",
+      "avg_window_days": 30,
+      "source": "agmarknet_snapshot"
+     }
+    ],
+    "actions": {
+     "cosign": "sign as witness of the loan (only after the farmer's own yes)",
+     "relist": "put the stored crop in front of buyers again (the sale still needs his yes)",
+     "call_farmer": "add the farmer to the Cafe's call list",
+     "run_recovery": "run the recovery flow on this sale",
+     "open_case": "open the lot on the Cafe desk",
+     "none": "nothing today"
+    }
+   },
+   "by_model": 3,
+   "by_rule": 0,
+   "proposals": [
+    {
+     "ref": "L2",
+     "case_id": "L4DA0336E",
+     "crop": "maize",
+     "quantity_qtl": 35.0,
+     "action": "relist",
+     "priority": 3,
+     "why": "Crop in warehouse with sell window rule.",
+     "text": "Relist items due to crop in warehouse with sell window rule."
+    },
+    {
+     "ref": "L3",
+     "case_id": "L9C6E4912",
+     "crop": "maize",
+     "quantity_qtl": 20.0,
+     "action": "call_farmer",
+     "priority": 2,
+     "why": "Farmer's choice pending after offers read out for 16 hours.",
+     "text": "Call farmer as choice pending after offers read for 16 hours."
+    }
+   ],
+   "headline": "Plan for Managing Today's Pending Crop Actions",
+   "price_notes": [
+    {
+     "crop": "maize",
+     "mandi": "Davangere",
+     "trend": "unknown",
+     "line": "Maize from Davangere on June 25, 2017, had a modal price of 1596 per quintal. There is no 30-day average available for comparison."
+    }
+   ],
+   "run_id": 1,
+   "at": "2026-12-20T03:59:49",
+   "wall_seconds": 7.09
+  },
+  "sell_or_hold": {
+   "flow": "sell_or_hold",
+   "steps": [
+    {
+     "step": "storage reader: the sell-or-store rule on today's price",
+     "agent": "bele-flow_prices",
+     "by": "lyzr:openai/gpt-4o",
+     "model_tried": "lyzr:openai/gpt-4o",
+     "seconds": 2.18,
+     "refused": null,
+     "fell_back": null
+    },
+    {
+     "step": "call script: what to tell the farmer",
+     "agent": "bele-flow_writer",
+     "by": "lyzr:openai/gpt-4o",
+     "model_tried": "lyzr:openai/gpt-4o",
+     "seconds": 2.15,
+     "refused": null,
+     "fell_back": null
+    }
+   ],
+   "state": {
+    "reads": {
+     "reads": [
+      {
+       "ref": "L1",
+       "rule_says": "sell_window",
+       "note": "Today's price of maize is 1596 per qtl. This is above the storage rule's range of 1373 to 1523 per qtl."
+      }
+     ]
+    },
+    "scripts": {
+     "scripts": [
+      {
+       "ref": "L1",
+       "points": [
+        "The rule says it's a good time to sell maize.",
+        "You have the choice to decide if you want to sell now.",
+        "Re-listing just asks buyers again; your yes is still needed to sell."
+       ]
+      }
+     ]
+    }
+   },
+   "facts_sent": {
+    "lots": [
+     {
+      "ref": "L1",
+      "crop": "maize",
+      "quantity_qtl": 35.0,
+      "mandi": "Davangere",
+      "stage": "crop in the warehouse",
+      "hours_in_stage": 10,
+      "needs_cafe": null,
+      "allowed_actions": [
+       "relist",
+       "call_farmer",
+       "none"
+      ],
+      "farmer_language": "kn",
+      "storage": {
+       "rule_says": "sell_window",
+       "horizon_days": 28,
+       "store_low_per_qtl": 1373,
+       "store_mid_per_qtl": 1523
+      }
+     }
+    ],
+    "prices": [
+     {
+      "crop": "maize",
+      "mandi": "Davangere",
+      "per_qtl": 1596,
+      "as_of": "2017-06-25",
+      "avg_30d_per_qtl": null,
+      "change_pct": null,
+      "trend": "unknown",
+      "avg_window_days": 30,
+      "source": "agmarknet_snapshot"
+     }
+    ],
+    "actions": {
+     "cosign": "sign as witness of the loan (only after the farmer's own yes)",
+     "relist": "put the stored crop in front of buyers again (the sale still needs his yes)",
+     "call_farmer": "add the farmer to the Cafe's call list",
+     "run_recovery": "run the recovery flow on this sale",
+     "open_case": "open the lot on the Cafe desk",
+     "none": "nothing today"
+    }
+   },
+   "by_model": 2,
+   "by_rule": 0,
+   "proposals": [
+    {
+     "ref": "L1",
+     "case_id": "L4DA0336E",
+     "crop": "maize",
+     "quantity_qtl": 35.0,
+     "rule_says": "sell_window",
+     "note": "Today's price of maize is 1596 per qtl. This is above the storage rule's range of 1373 to 1523 per qtl.",
+     "talk": [
+      "The rule says it's a good time to sell maize.",
+      "You have the choice to decide if you want to sell now.",
+      "Re-listing just asks buyers again; your yes is still needed to sell."
+     ],
+     "actions": [
+      "relist",
+      "call_farmer"
+     ]
+    }
+   ],
+   "run_id": 2,
+   "at": "2026-12-20T03:59:53",
+   "wall_seconds": 4.34
+  },
+  "recovery": {
+   "flow": "recovery",
+   "steps": [
+    {
+     "step": "diagnosis: what broke, from the timeline",
+     "agent": "bele-flow_recovery",
+     "by": "lyzr:openai/gpt-4o",
+     "model_tried": "lyzr:openai/gpt-4o",
+     "seconds": 2.26,
+     "refused": null,
+     "fell_back": null
+    },
+    {
+     "step": "next step: what the Cafe can do now",
+     "agent": "bele-flow_recovery",
+     "by": "lyzr:openai/gpt-4o",
+     "model_tried": "lyzr:openai/gpt-4o",
+     "seconds": 2.4,
+     "refused": null,
+     "fell_back": null
+    }
+   ],
+   "state": {
+    "diagnosis": {
+     "cause": "farmer_not_answering",
+     "evidence": [
+      "Options were presented 16 hours ago, but still waiting for the farmer's choice.",
+      "No recovery attempts were made, indicating potential communication issues.",
+      "Standby bids are active with no further action taken."
+     ]
+    },
+    "next": {
+     "step": "call_farmer",
+     "why": "The farmer has not responded for 16 hours.",
+     "say_to_farmer": "Your sale is on hold until we have your decision. Let us know your choice at your earliest convenience."
+    }
+   },
+   "facts_sent": {
+    "lots": [
+     {
+      "ref": "L1",
+      "crop": "maize",
+      "quantity_qtl": 20.0,
+      "stage": "offers read out, waiting for the farmer's choice",
+      "hours_in_stage": 16,
+      "needs_cafe": null
+     }
+    ],
+    "timeline": [
+     {
+      "event": "bid_received",
+      "hours_ago": 23,
+      "by": "buyer"
+     },
+     {
+      "event": "bid_received",
+      "hours_ago": 23,
+      "by": "buyer"
+     },
+     {
+      "event": "bid_received",
+      "hours_ago": 23,
+      "by": "buyer"
+     },
+     {
+      "event": "bid_received",
+      "hours_ago": 23,
+      "by": "buyer"
+     },
+     {
+      "event": "bid_received",
+      "hours_ago": 23,
+      "by": "buyer"
+     },
+     {
+      "event": "said",
+      "hours_ago": 23,
+      "by": "agent"
+     },
+     {
+      "event": "plan",
+      "hours_ago": 23,
+      "by": "agent"
+     },
+     {
+      "event": "ranked",
+      "hours_ago": 16,
+      "by": "agent"
+     },
+     {
+      "event": "outreach_logged",
+      "hours_ago": 16,
+      "by": "agent"
+     },
+     {
+      "event": "options_presented",
+      "hours_ago": 16,
+      "by": "agent"
+     },
+     {
+      "event": "said",
+      "hours_ago": 16,
+      "by": "agent"
+     },
+     {
+      "event": "plan",
+      "hours_ago": 16,
+      "by": "agent"
+     }
+    ],
+    "counts": {
+     "recovery_attempts": 0,
+     "payment_chases": 0,
+     "standby_bids": 5,
+     "truck_booked": false,
+     "picked_up": false
+    },
+    "possible_causes": [
+     "farmer_not_answering",
+     "farmer_unsure",
+     "too_early_to_tell"
+    ],
+    "possible_steps": {
+     "call_farmer": "call the farmer and explain where the sale stands",
+     "wait": "wait: Bele's own timers are still running"
+    }
+   },
+   "by_model": 2,
+   "by_rule": 0,
+   "proposals": [
+    {
+     "case_id": "L9C6E4912",
+     "cause": "farmer_not_answering",
+     "evidence": [
+      "Options were presented 16 hours ago, but still waiting for the farmer's choice.",
+      "No recovery attempts were made, indicating potential communication issues.",
+      "Standby bids are active with no further action taken."
+     ],
+     "step": "call_farmer",
+     "step_means": "call the farmer and explain where the sale stands",
+     "why": "The farmer has not responded for 16 hours.",
+     "say_to_farmer": "Your sale is on hold until we have your decision. Let us know your choice at your earliest convenience."
+    }
+   ],
+   "run_id": 3,
+   "at": "2026-12-20T03:59:58",
+   "wall_seconds": 4.67
+  },
+  "ring_note": {
+   "flow": "ring_note",
+   "steps": [
+    {
+     "step": "pattern reader: what the flag means",
+     "agent": "bele-flow_rings",
+     "by": "lyzr:openai/gpt-4o",
+     "model_tried": "lyzr:openai/gpt-4o",
+     "seconds": 2.42,
+     "refused": null,
+     "fell_back": null
+    },
+    {
+     "step": "note writer: the reviewer's note and questions",
+     "agent": "bele-flow_rings",
+     "by": "lyzr:openai/gpt-4o",
+     "model_tried": "lyzr:openai/gpt-4o",
+     "seconds": 2.46,
+     "refused": null,
+     "fell_back": null
+    }
+   ],
+   "state": {
+    "read": {
+     "plain": "The pattern shows that B1 consistently won by the same margin in multiple rounds.",
+     "evidence": [
+      "B1 topped 3 closed rounds.",
+      "Each win had a consistent step of 5 rupees.",
+      "Wins were within 1 rupee precision of the step."
+     ]
+    },
+    "note": {
+     "note": "B1 consistently won by 5 rupees in 3 rounds.",
+     "questions": [
+      "What is the usual margin for other buyers?",
+      "Is B1's account flagged for other reasons?",
+      "Are there any recent rule changes?"
+     ],
+     "suggest": "look_closer"
+    }
+   },
+   "facts_sent": {
+    "pattern": "fixed_step_winner",
+    "rule": "a buyer who topped at least 3 closed rounds, each time beating the next highest price by the same step (within 1 rupee a quintal, step above zero) (assumed thresholds)",
+    "buyers": [
+     {
+      "ref": "B1"
+     }
+    ],
+    "lots_count": 3,
+    "measures": {
+     "wins": 3,
+     "step_rupees": 5,
+     "seeded_for_live_check": true
+    }
+   },
+   "by_model": 2,
+   "by_rule": 0,
+   "proposals": [
+    {
+     "flag_id": 1,
+     "plain": "The pattern shows that Sri Lakshmi Traders consistently won by the same margin in multiple rounds.",
+     "evidence": [
+      "Sri Lakshmi Traders topped 3 closed rounds.",
+      "Each win had a consistent step of 5 rupees.",
+      "Wins were within 1 rupee precision of the step."
+     ],
+     "note": "Sri Lakshmi Traders consistently won by 5 rupees in 3 rounds.",
+     "questions": [
+      "What is the usual margin for other buyers?",
+      "Is Sri Lakshmi Traders's account flagged for other reasons?",
+      "Are there any recent rule changes?"
+     ],
+     "suggest": "look_closer",
+     "decides": "the person reviewing; a flag never blocks a bid or a buyer"
+    }
+   ],
+   "run_id": 4,
+   "at": "2026-12-20T04:00:02",
+   "wall_seconds": 4.89
+  }
+ },
+ "seeded": {
+  "waiting": "awaiting_farmer",
+  "stored": "stored",
+  "fresh": "awaiting_farmer"
+ }
+}

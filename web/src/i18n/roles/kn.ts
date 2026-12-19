@@ -436,6 +436,10 @@ const kn: RTable = {
 
   // ---- JanAI Cafe: accounts, ring flags, quality review, held payments, AI, research, stage no-show (L7; the Cafe screen shows English today)
   ct_lots: 'ಲಾಟ್',
+  ct_agents: 'ಏಜೆಂಟ್‌ಗಳು',
+  b_call_me: 'ನನಗೆ ಒಬ್ಬರು ಕರೆ ಮಾಡಲಿ',
+  b_call_open: 'ಜನ್‌ಎಐ ಕೆಫೆಯ ಒಬ್ಬರು ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲೇ ಕರೆ ಮಾಡುತ್ತಾರೆ.',
+  b_call_err: 'ಈಗ ಕರೆ ಕೇಳಲು ಆಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
   ct_people: 'ಖಾತೆಗಳು',
   ct_review: 'ಪರಿಶೀಲನೆ',
   ct_system: 'ಹಣ, AI',

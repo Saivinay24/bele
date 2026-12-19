@@ -115,6 +115,69 @@ def intent_prompt(question: str, lang: str = "kn") -> str:
                                   choose=L.listen["choose"], cancel=L.listen["cancel"])
 
 
+CALL_LISTING_TEMPLATE = """Below, between <<< and >>>, is what a small farmer in {region} said on a call to his selling
+assistant, as the call transcribed it. He may speak {language}, a {language} dialect, or mix {language} with {mix}
+words. Put that text unchanged in transcript. Then fill the fields from what HE said. For every field you fill, copy
+into its *_span field the exact words from that text it came from (character for character). If he did not say
+something, leave the field null and the span empty. Never guess a number he did not say. Interest: {interest} style
+rates mean rupees per 100 per month (2 per month = 24 per year; {half} is two and a half = 30 per year). Units:
+quintal = 100 kg; a tonne = 10 quintal. If he counts in bags ({bag}) and does not say the weight of a bag, leave bag_kg
+null. If he says what his own trader offered per quintal, put it in trader_quote_per_qtl. The minimum he wants is a
+different thing and goes in reserve_price_per_qtl.
+
+<<<{said}>>>"""
+
+
+def call_listing_prompt(said: str, lang: str = "kn") -> str:
+    """The same listening rules as a voice note, over the farmer's own lines from a voice-agent call (text, not audio)."""
+    L = get(lang)
+    return CALL_LISTING_TEMPLATE.format(region=L.region, language=L.name_en, mix=L.mix, interest=L.listen["interest"],
+                                        half=L.listen["half"], bag=L.listen["bag"], said=said)
+
+
+def listing_checks(raw: dict, tr: str, lang: str = "kn") -> list["FieldCheck"]:
+    """Every filled field's span must be in the transcript `tr`, and every figure in its span. For a call, `tr` is
+    the farmer's own lines as Bele received them, never the model's copy of them."""
+    checks = [
+        ground(tr, "crop", raw.get("crop"), raw.get("crop_span", ""), False, lang),
+        ground(tr, "quantity", raw.get("quantity"), raw.get("quantity_span", ""), True, lang),
+        ground(tr, "ready_when", raw.get("ready_when"), raw.get("ready_span", ""), False, lang),
+    ]
+    if raw.get("has_dues"):
+        checks += [ground(tr, "trader_name", raw.get("trader_name"), raw.get("trader_span", ""), False, lang),
+                   ground(tr, "dues_rupees", raw.get("dues_rupees"), raw.get("dues_span", ""), True, lang)]
+        checks += rate_check(raw, tr, lang)
+    if raw.get("trader_quote_per_qtl"):
+        checks.append(ground(tr, "trader_quote_per_qtl", raw.get("trader_quote_per_qtl"),
+                             raw.get("trader_quote_span", ""), True, lang))
+    if raw.get("reserve_price_per_qtl"):
+        checks.append(ground(tr, "reserve_price_per_qtl", raw.get("reserve_price_per_qtl"),
+                             raw.get("reserve_span", ""), True, lang))
+    return checks + plausibility(raw, lang)
+
+
+def draft_of(raw: dict, unconfirmed: list[str], home_mandi: str, village_cluster: str) -> tuple[dict, dict | None, list[str]]:
+    """The lot and dues drafts the listing form opens with, from what was heard. Months and rates are never assumed:
+    a dues figure said without them leaves those fields empty and asked."""
+    draft: dict = {"crop": raw.get("crop"), "quantity_qtl": qty_quintal(raw), "ready_date": raw.get("ready_when"),
+                   "home_mandi": home_mandi, "village_cluster": village_cluster,
+                   "reserve_price_per_qtl": raw.get("reserve_price_per_qtl"),
+                   "trader_quote_per_qtl": raw.get("trader_quote_per_qtl"), "moisture_pct": raw.get("moisture_pct")}
+    dues = None
+    unconfirmed = list(unconfirmed)
+    if raw.get("has_dues") and raw.get("dues_rupees"):
+        months = raw.get("dues_months")
+        rate = raw.get("interest_rate_pct_per_year")
+        dues = {"trader_id": "T01", "trader_name": raw.get("trader_name") or "trader",
+                "principal_rupees": raw["dues_rupees"], "rate_pa": rate / 100 if rate else None,
+                "days_outstanding": int(round(months * 30)) if months else None}
+        if not months:
+            unconfirmed.append("dues_months")
+        if not rate:
+            unconfirmed.append("interest_rate")
+    return draft, dues, unconfirmed
+
+
 LISTING_SCHEMA = listing_schema("kn")
 LISTING_PROMPT = listing_prompt("kn")
 INTENT_PROMPT = intent_prompt("{question}", "kn")
@@ -330,23 +393,7 @@ class Gemini:
     def hear_listing(self, audio: bytes, mime: str = "audio/wav", lang: str = "kn") -> Heard:
         raw = self._json(audio, mime, listing_prompt(lang), listing_schema(lang))
         tr = raw.get("transcript", "")
-        checks = [
-            ground(tr, "crop", raw.get("crop"), raw.get("crop_span", ""), False, lang),
-            ground(tr, "quantity", raw.get("quantity"), raw.get("quantity_span", ""), True, lang),
-            ground(tr, "ready_when", raw.get("ready_when"), raw.get("ready_span", ""), False, lang),
-        ]
-        if raw.get("has_dues"):
-            checks += [ground(tr, "trader_name", raw.get("trader_name"), raw.get("trader_span", ""), False, lang),
-                       ground(tr, "dues_rupees", raw.get("dues_rupees"), raw.get("dues_span", ""), True, lang)]
-            checks += rate_check(raw, tr, lang)
-        if raw.get("trader_quote_per_qtl"):
-            checks.append(ground(tr, "trader_quote_per_qtl", raw.get("trader_quote_per_qtl"),
-                                 raw.get("trader_quote_span", ""), True, lang))
-        if raw.get("reserve_price_per_qtl"):
-            checks.append(ground(tr, "reserve_price_per_qtl", raw.get("reserve_price_per_qtl"),
-                                 raw.get("reserve_span", ""), True, lang))
-        checks += plausibility(raw, lang)
-        return Heard(tr, raw.get("english", ""), raw, checks)
+        return Heard(tr, raw.get("english", ""), raw, listing_checks(raw, tr, lang))
 
     def hear_intent(self, audio: bytes, question: str, mime: str = "audio/wav", lang: str = "kn") -> dict:
         raw = self._json(audio, mime, intent_prompt(question, lang), INTENT_SCHEMA)

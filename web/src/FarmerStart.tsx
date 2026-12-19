@@ -1,13 +1,15 @@
 // The farmer's first action on Home: say or type what he wants to sell. Bele reads it back in one line and his Yes
 // lists the lot and sends it to buyers in one step; he lands on the Bids page. Anything Bele is not sure of (a debt,
 // a quantity with no crop, a figure the voice check doubts) opens the full form with what was understood filled in.
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { api, CROP_EN, profile, type Case } from './api'
 import { cropName, wire, type Lang } from './i18n'
 import { asciiDigits, BAG, KG, OWES, QTY_AT, TONNE } from './i18n/words'
 import { L, useFT } from './FarmerKit'
 import { useRecorder } from './recorder'
 import { Check, Mic, Stop } from './icons'
+// the live call pulls in the WebRTC client; it loads only when Home shows the card, not with the first page
+const CallBele = lazy(() => import('./CallBele').then((m) => ({ default: m.CallBele })))
 
 // the same bands as the listing form (src/bele/constants.py LOT_QTL_*)
 const USUAL_MIN = 2, USUAL_MAX = 500, HARD_MIN = 0.5, HARD_MAX = 10000, TRUCK_QTL = 70
@@ -56,10 +58,15 @@ export function FarmerStart({ voice, act, created, review, toForm }: { voice: bo
     if (sure && CROP_EN[x.draft_lot.crop] && Number(x.draft_lot.quantity_qtl) > 0 && !x.draft_dues) setD(x)
     else toForm(x)
   }
-  const typed = () => {
-    const r = readSale(text)
-    if (!r.crop || !r.qty) { if (!r.crop && !r.qty) { setMiss(true); return } toForm({ transcript: text.trim(), draft_lot: { ...base(), crop: r.crop || 'maize', quantity_qtl: r.qty ?? '' }, draft_dues: null, unconfirmed: [r.crop ? 'quantity' : 'crop'] }); return }
-    take({ transcript: text.trim(), draft_lot: { ...base(), crop: r.crop, quantity_qtl: r.qty }, draft_dues: null, unconfirmed: [] }, !r.owes)
+  const typed = (line: string = text) => {
+    const r = readSale(line)
+    if (!r.crop || !r.qty) { if (!r.crop && !r.qty) { setMiss(true); return } toForm({ transcript: line.trim(), draft_lot: { ...base(), crop: r.crop || 'maize', quantity_qtl: r.qty ?? '' }, draft_dues: null, unconfirmed: [r.crop ? 'quantity' : 'crop'] }); return }
+    take({ transcript: line.trim(), draft_lot: { ...base(), crop: r.crop, quantity_qtl: r.qty }, draft_dues: null, unconfirmed: [] }, !r.owes)
+  }
+  /** a sale heard on a live call: the server's checked draft, or (no model) the same typed-line reader over his words */
+  const called = (r: any) => {
+    if (r?.draft_lot) { take({ ...r, draft_lot: { ...base(), ...r.draft_lot }, unconfirmed: r.unconfirmed || [] }, (r.unconfirmed || []).length === 0); return }
+    typed(String(r?.transcript || ''))
   }
   const spoken = async () => {
     const blob = await rec.stop()
@@ -110,6 +117,7 @@ export function FarmerStart({ voice, act, created, review, toForm }: { voice: bo
         <span className="mic-label">{busy ? <L k="listening" /> : rec.on ? <L k="tap_to_send" /> : <L k="tap_speak" />}</span>
         {rec.error && <p className="hint"><L k="hs_no_mic" /></p>}
       </>}
+      <Suspense fallback={null}><CallBele onDraft={called} /></Suspense>
       <form className="start-type" onSubmit={(e) => { e.preventDefault(); if (text.trim()) typed() }}>
         <label><span className="muted"><L k={voice ? 'hs_or_type' : 'hs_type'} /></span>
           <input lang={lang} value={text} maxLength={160} enterKeyHint="go" placeholder={tr('hs_example')} onChange={(e) => { setText(e.target.value); setMiss(false) }} />

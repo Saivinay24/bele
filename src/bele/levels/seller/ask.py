@@ -15,19 +15,33 @@ from bele.lang import LANGUAGES, en_messages, get
 from bele.levels.seller.wording import fmt_time
 from bele.market import load_snapshot
 
-INTENTS = ("best_offer", "status", "price_today", "forecast", "dues", "payment", "demand")
+# questions about his own sale: code builds the answer from his records
+OWN = ("best_offer", "status", "price_today", "forecast", "dues", "payment", "demand")
+# questions about how Bele works (19 Dec): the model only picks which one; the answer is a fixed, reviewed sentence in
+# his language (seller_faq_*), with no figure in it. Free model text in Kannada or Telugu was measured unsafe
+# (docs/LYZR_FIT_2026-12-19.md section 8), so it never reaches a farmer.
+FAQ = ("faq_modal", "faq_how_sale", "faq_deposit", "faq_in_hand", "faq_sealed", "faq_cafe", "faq_outside")
+INTENTS = OWN + FAQ
 KW = {"best_offer": "seller_kw_best", "status": "seller_kw_status", "price_today": "seller_kw_price",
       "forecast": "seller_kw_forecast", "dues": "seller_kw_dues", "payment": "seller_kw_paid",
-      "demand": "seller_kw_demand"}
+      "demand": "seller_kw_demand"}  # the keyword fallback knows only his own-sale questions
 DESCRIBE = {"best_offer": "the best offer or bid on his lot", "status": "where his sale stands now",
-            "price_today": "the market price at his mandi", "forecast": "where the price may go in the coming weeks",
-            "dues": "what he owes his lender", "payment": "whether he has been paid", "demand": "who needs his crop"}
+            "price_today": "the market price figure at his mandi today",
+            "forecast": "where the price may go in the coming weeks",
+            "dues": "what he owes his lender", "payment": "whether he has been paid", "demand": "who needs his crop",
+            "faq_modal": "what a market price or modal price MEANS, or whether it is what he will get (not the figure)",
+            "faq_how_sale": "how selling on Bele works, the steps of a sale",
+            "faq_deposit": "the buyer's deposit, or what happens if a buyer does not pay",
+            "faq_in_hand": "why offers are shown as money in hand, or truck cost and freight",
+            "faq_sealed": "what a sealed bid round is, or whether buyers can see or fix each other's bids",
+            "faq_cafe": "what the JanAI Cafe or its operator can do for him",
+            "faq_outside": "anything Bele does not handle: crop disease, pesticide, weather, loans, schemes, other"}
 
 
 def by_keywords(question: str) -> str:
     q = question.lower()
     tables = [L.messages for L in LANGUAGES.values()] + [en_messages()]
-    score = {i: sum(1 for t in tables for w in t[KW[i]].split() if w and w.lower() in q) for i in INTENTS}
+    score = {i: sum(1 for t in tables for w in t[KW[i]].split() if w and w.lower() in q) for i in KW}
     best = max(score.values())
     winners = [i for i, s in score.items() if s == best]
     return winners[0] if best > 0 and len(winners) == 1 else "unknown"
@@ -56,6 +70,8 @@ def answer(ctx: Any, v: CaseView | None, intent: str, lang: str) -> tuple[str, d
         return "seller_ans_hear_fallback", {}, {}
     if intent == "unknown":
         return "seller_ans_unknown", {}, {}
+    if intent in FAQ:  # how Bele works: the same reviewed sentence for everyone, no lot needed, no figure in it
+        return "seller_" + intent, {}, {"explains": intent[4:]}
     if v is None:
         return "seller_ans_no_lot", {}, {}
     if intent == "status":

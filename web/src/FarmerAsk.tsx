@@ -1,13 +1,13 @@
 // Ask Bele (POST /api/farmer/ask): a typed or spoken question about his own sale. The model (when live) only picks
 // which of a fixed list of questions it is; the answer and every figure in it are built by code from his records.
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { api, keys, offline } from './api'
 import { useRecorder } from './recorder'
-import { Mic, Stop } from './icons'
+import { Mic, Person, Stop } from './icons'
 import { wire } from './i18n'
 import { errText, FallbackTag, L, Pane, useFT } from './FarmerKit'
 
-type QA = { q: string; a?: string; en?: string; mode?: string; err?: string }
+type QA = { q: string; a?: string; en?: string; mode?: string; model?: string; err?: string }
 
 const b64 = (b: Blob) => new Promise<string>((ok, no) => {
   const r = new FileReader()
@@ -22,13 +22,38 @@ export default function FarmerAsk({ back }: { back: () => void }) {
   const [busy, setBusy] = useState(false)
   const [log, setLog] = useState<QA[]>([])
   const rec = useRecorder()
+  // talk mode: every answer is spoken in his language, then the mic opens again for the next question
+  const [talk, setTalk] = useState(false)
+  const talkRef = useRef(false)
+  talkRef.current = talk
+  const audio = useRef<HTMLAudioElement | null>(null)
+  const [call, setCall] = useState<{ status: string } | null>(null)
+  const [calling, setCalling] = useState(false)
+  useEffect(() => { api.myCall().then((r) => setCall(r.call)).catch(() => {}) }, [])
+  useEffect(() => () => { audio.current?.pause() }, [])
+  const say = async (answer: string) => {
+    if (!talkRef.current) return
+    try {
+      const url = await api.tts(answer, undefined, wire(lang) ? lang : undefined)
+      audio.current?.pause()
+      const a = new Audio(url)
+      audio.current = a
+      a.onended = () => { if (talkRef.current && !rec.on) rec.start() }
+      await a.play()
+    } catch { /* voice off on this server: the answer is on screen */ }
+  }
+  const callMe = async () => {
+    setCalling(true)
+    try { setCall(await api.callMe('other', wire(lang) ? lang : undefined)) } catch { /* shown by the button staying */ } finally { setCalling(false) }
+  }
   const send = async (body: Parameters<typeof api.ask>[0], shown: string) => {
     setBusy(true)
     const i = log.length
     setLog((l) => [...l, { q: shown }])
     try {
       const r = await api.ask({ ...body, ...(wire(lang) ? { lang } : {}) })
-      setLog((l) => l.map((x, j) => (j === i ? { ...x, a: r.answer, en: r.answer_en, mode: r.understood_by?.mode } : x)))
+      setLog((l) => l.map((x, j) => (j === i ? { ...x, a: r.answer, en: r.answer_en, mode: r.understood_by?.mode, model: r.understood_by?.model } : x)))
+      say(r.answer)
     } catch (e: any) {
       setLog((l) => l.map((x, j) => (j === i ? { ...x, err: offline(e) ? tr('offline') : e?.missing ? tr('not_here') : errText(e, lang, tr) } : x)))
     } finally { setBusy(false) }
@@ -49,6 +74,11 @@ export default function FarmerAsk({ back }: { back: () => void }) {
         {rec.on ? <Stop size={22} /> : <Mic size={22} />}<L k={rec.on ? 'ask_stop' : 'ask_speak'} />
       </button>
       {rec.error && <p className="hint"><L k="no_mic" /></p>}
+      <div className="ask-row ask-extra">
+        <button className={'ghost' + (talk ? ' on' : '')} aria-pressed={talk} onClick={() => { setTalk(!talk); if (talk) audio.current?.pause() }}><L k={talk ? 'ask_talk_off' : 'ask_talk_on'} /></button>
+        {call?.status === 'open' ? <span className="r-ok small"><L k="ask_call_open" /></span>
+          : <button className="ghost" disabled={calling} onClick={callMe}><Person size={18} /><L k="ask_call_me" /></button>}
+      </div>
     </>}>
       <p className="pane-sub"><L k="ask_sub" /></p>
       <FallbackTag />
@@ -56,7 +86,7 @@ export default function FarmerAsk({ back }: { back: () => void }) {
         {log.map((x, i) => (
           <div key={i} className="qa">
             <div className="bubble farmer"><p lang={lang}>{x.q}</p></div>
-            {x.a && <div className="bubble agent"><p lang={lang}>{x.a}</p>{keys.hasStage() && x.en && <p className="en" lang="en">{x.en}</p>}<FallbackTag mode={x.mode} /></div>}
+            {x.a && <div className="bubble agent"><p lang={lang}>{x.a}</p>{keys.hasStage() && x.en && <p className="en" lang="en">{x.en}</p>}<FallbackTag mode={x.mode} />{x.model?.startsWith('lyzr:') && <p className="muted small lyzr-tag"><L k="ask_by_lyzr" /></p>}</div>}
             {x.err && <p className="stopped" role="alert">{x.err}</p>}
             {!x.a && !x.err && <div className="working"><span className="dots"><i /><i /><i /></span></div>}
           </div>

@@ -60,6 +60,20 @@ EN = {
     "seller_ans_unknown": ("I did not understand that question. You can ask about your offers, your lot, the market "
                            "price, the price range ahead, your dues, your payment, or who needs your crop."),
     "seller_ans_no_lot": "You have no lot on Bele yet.",
+    "seller_faq_modal": ("A market price is the price at which most lots sold that day in that mandi. It is not an "
+                         "offer to you. What reaches your hand after the truck cost is shown with every offer."),
+    "seller_faq_how_sale": ("First tell Bele about your crop by voice. Bele reads it back, and nothing happens until "
+                            "you say yes. Then buyers bid in a sealed round, and which offer to take is your choice."),
+    "seller_faq_deposit": ("Before the truck comes, the buyer pays a deposit. It is released only after your crop is "
+                           "weighed and you agree. In this demo there is no real bank."),
+    "seller_faq_in_hand": ("Bele shows every offer as the money that reaches your hand after the truck cost, not only "
+                           "as a price per quintal. That way you can compare offers fairly."),
+    "seller_faq_sealed": ("In a sealed round each buyer gives one price without seeing the others. Nobody sees the bids "
+                          "until the round closes, so buyers cannot agree among themselves to keep the price low."),
+    "seller_faq_cafe": ("The JanAI Cafe helpers can help you in person: read an offer to you or fill a form. But only "
+                        "your own yes counts."),
+    "seller_faq_outside": ("Bele has no answer for that here; Bele helps you sell your crop. For that, ask at the "
+                           "JanAI Cafe."),
     "seller_ans_status": "Your lot: {last}",
     "seller_ans_best": "Best offer: {buyer}, {price} a quintal. {in_hand} reaches you.",
     "seller_ans_sealed": "The bids are sealed until the round closes at {closes}.",
@@ -134,6 +148,20 @@ KN = {
     "seller_ans_unknown": ("ಆ ಪ್ರಶ್ನೆ ನನಗೆ ಅರ್ಥವಾಗಲಿಲ್ಲ. ನಿಮ್ಮ ದರಗಳು, ನಿಮ್ಮ ಬೆಳೆ, ಮಾರುಕಟ್ಟೆ ಬೆಲೆ, ಮುಂದಿನ ಬೆಲೆ, ನಿಮ್ಮ "
                            "ಬಾಕಿ, ನಿಮ್ಮ ಹಣ, ಅಥವಾ ನಿಮ್ಮ ಬೆಳೆ ಯಾರಿಗೆ ಬೇಕು ಎಂದು ಕೇಳಬಹುದು."),
     "seller_ans_no_lot": "ನಿಮ್ಮ ಬೆಳೆ ಇನ್ನೂ ಬೆಲೆಯಲ್ಲಿ ಇಲ್ಲ.",
+    "seller_faq_modal": ("ಮಾರುಕಟ್ಟೆ ಬೆಲೆ ಅಂದರೆ ಆ ದಿನ ಆ ಮಂಡಿಯಲ್ಲಿ ಹೆಚ್ಚಿನ ಲಾಟ್‌ಗಳು ಮಾರಾಟವಾದ ಬೆಲೆ. ಇದು ನಿಮಗೆ ಬಂದ ದರ ಅಲ್ಲ. "
+                         "ಲಾರಿ ಖರ್ಚು ಕಳೆದು ನಿಮ್ಮ ಕೈಗೆ ಎಷ್ಟು ಬರುತ್ತದೆ ಎಂಬುದು ಪ್ರತಿ ದರದ ಜೊತೆ ಕಾಣುತ್ತದೆ."),
+    "seller_faq_how_sale": ("ಮೊದಲು ನಿಮ್ಮ ಬೆಳೆಯ ವಿವರವನ್ನು ಧ್ವನಿಯಲ್ಲಿ ಹೇಳಿ. ನಾವು ಅದನ್ನು ಮತ್ತೆ ಓದಿ ಹೇಳುತ್ತೇವೆ; ನೀವು ಹೌದು "
+                            "ಎನ್ನುವವರೆಗೆ ಏನೂ ಆಗುವುದಿಲ್ಲ. ನಂತರ ಖರೀದಿದಾರರು ಮುಚ್ಚಿದ ಸುತ್ತಿನಲ್ಲಿ ದರ ಕೊಡುತ್ತಾರೆ; ಯಾವ ದರ "
+                            "ಒಪ್ಪಬೇಕು ಎಂಬುದು ನಿಮ್ಮ ಆಯ್ಕೆ."),
+    "seller_faq_deposit": ("ಲಾರಿ ಬರುವ ಮೊದಲು ಖರೀದಿದಾರರು ಠೇವಣಿ ಕಟ್ಟುತ್ತಾರೆ. ನಿಮ್ಮ ಬೆಳೆ ತೂಕವಾಗಿ ನೀವು ಒಪ್ಪಿದ ಮೇಲಷ್ಟೇ ಅದು "
+                           "ಬಿಡುಗಡೆಯಾಗುತ್ತದೆ. ಈ ಮಾದರಿಯಲ್ಲಿ ನಿಜವಾದ ಬ್ಯಾಂಕ್ ಇಲ್ಲ."),
+    "seller_faq_in_hand": ("ಪ್ರತಿ ದರವನ್ನು ಕ್ವಿಂಟಾಲ್ ಬೆಲೆಯಾಗಿ ಮಾತ್ರವಲ್ಲ, ಲಾರಿ ಖರ್ಚು ಕಳೆದು ನಿಮ್ಮ ಕೈಗೆ ಬರುವ ಹಣವಾಗಿ "
+                           "ತೋರಿಸುತ್ತೇವೆ. ಹಾಗಾಗಿ ದರಗಳನ್ನು ಸರಿಯಾಗಿ ಹೋಲಿಸಬಹುದು."),
+    "seller_faq_sealed": ("ಮುಚ್ಚಿದ ಸುತ್ತಿನಲ್ಲಿ ಪ್ರತಿ ಖರೀದಿದಾರರು ಬೇರೆಯವರ ದರ ನೋಡದೆ ಒಂದು ದರ ಕೊಡುತ್ತಾರೆ. ಸುತ್ತು "
+                          "ಮುಗಿಯುವವರೆಗೆ ಯಾರಿಗೂ ದರಗಳು ಕಾಣುವುದಿಲ್ಲ, ಹಾಗಾಗಿ ಅವರು ಒಳಗೊಳಗೇ ಸೇರಿ ಬೆಲೆ ಇಳಿಸಲು ಆಗುವುದಿಲ್ಲ."),
+    "seller_faq_cafe": ("ಜನ್‌ಎಐ ಕೆಫೆಯ ಸಹಾಯಕರು ನಿಮಗೆ ನೇರವಾಗಿ ಸಹಾಯ ಮಾಡುತ್ತಾರೆ: ದರವನ್ನು ಓದಿ ಹೇಳುವುದು, ಫಾರ್ಮ್ "
+                        "ತುಂಬುವುದು. ಆದರೆ ನಿಮ್ಮ ಸ್ವಂತ ಹೌದು ಮಾತ್ರ ಲೆಕ್ಕಕ್ಕೆ ಬರುತ್ತದೆ."),
+    "seller_faq_outside": "ಆ ಪ್ರಶ್ನೆಗೆ ಇಲ್ಲಿ ಉತ್ತರ ಇಲ್ಲ; ಇಲ್ಲಿ ನಿಮ್ಮ ಬೆಳೆ ಮಾರಾಟಕ್ಕೆ ಸಹಾಯ ಮಾಡುತ್ತೇವೆ. ಅದಕ್ಕಾಗಿ ಜನ್‌ಎಐ ಕೆಫೆಯಲ್ಲಿ ಕೇಳಿ.",
     "seller_ans_status": "ನಿಮ್ಮ ಬೆಳೆ: {last}",
     "seller_ans_best": "ಉತ್ತಮ ದರ: {buyer}, ಕ್ವಿಂಟಾಲಿಗೆ {price}. ನಿಮ್ಮ ಕೈಗೆ {in_hand} ಬರುತ್ತದೆ.",
     "seller_ans_sealed": "ಸುತ್ತು {closes}ಕ್ಕೆ ಮುಗಿಯುವವರೆಗೆ ದರಗಳು ಮುಚ್ಚಿವೆ.",
@@ -207,6 +235,20 @@ TE = {
     "seller_ans_unknown": ("ఆ ప్రశ్న నాకు అర్థం కాలేదు. మీ ధరలు, మీ పంట, మార్కెట్ ధర, ముందున్న ధర, మీ బాకీ, మీ డబ్బు, "
                            "లేదా మీ పంట ఎవరికి కావాలో అడగవచ్చు."),
     "seller_ans_no_lot": "మీ పంట ఇంకా బెలెలో లేదు.",
+    "seller_faq_modal": ("మార్కెట్ ధర అంటే ఆ రోజు ఆ మండీలో ఎక్కువ లాట్లు అమ్ముడైన ధర. ఇది మీకు వచ్చిన ధర కాదు. లారీ "
+                         "ఖర్చు పోగా మీ చేతికి ఎంత వస్తుందో ప్రతి ధరతో పాటు కనిపిస్తుంది."),
+    "seller_faq_how_sale": ("ముందుగా మీ పంట వివరాలు గొంతుతో చెప్పండి. మేము దాన్ని మళ్ళీ చదివి చెబుతాము; మీరు అవును అనే "
+                            "వరకు ఏమీ జరగదు. తర్వాత కొనుగోలుదారులు మూసి ఉన్న రౌండ్‌లో ధరలు ఇస్తారు; ఏది ఒప్పుకోవాలో "
+                            "మీ ఇష్టం."),
+    "seller_faq_deposit": ("లారీ రాక ముందే కొనుగోలుదారు డిపాజిట్ కడతారు. మీ పంట తూకం వేసి మీరు ఒప్పుకున్న తర్వాతే అది "
+                           "విడుదల అవుతుంది. ఈ నమూనాలో నిజమైన బ్యాంకు లేదు."),
+    "seller_faq_in_hand": ("ప్రతి ధరను క్వింటాల్ ధరగా మాత్రమే కాదు, లారీ ఖర్చు పోగా మీ చేతికి వచ్చే డబ్బుగా చూపిస్తాము. "
+                           "అలా ధరలను సరిగ్గా పోల్చవచ్చు."),
+    "seller_faq_sealed": ("మూసి ఉన్న రౌండ్‌లో ప్రతి కొనుగోలుదారు ఇతరుల ధర చూడకుండా ఒక ధర ఇస్తారు. రౌండ్ ముగిసే వరకు "
+                          "ఎవరికీ ధరలు కనిపించవు, కాబట్టి వాళ్ళు కలిసి ధర తగ్గించలేరు."),
+    "seller_faq_cafe": ("జన్‌ఏఐ కేఫ్ సహాయకులు మీకు నేరుగా సహాయం చేస్తారు: ధర చదివి చెప్పడం, ఫారం నింపడం. కానీ మీ సొంత "
+                        "అవును మాత్రమే లెక్కలోకి వస్తుంది."),
+    "seller_faq_outside": "ఆ ప్రశ్నకు ఇక్కడ జవాబు లేదు; ఇక్కడ మీ పంట అమ్మకానికి సహాయం చేస్తాము. దాని కోసం జన్‌ఏఐ కేఫ్‌లో అడగండి.",
     "seller_ans_status": "మీ పంట: {last}",
     "seller_ans_best": "ఉత్తమ ధర: {buyer}, క్వింటాల్‌కు {price}. మీ చేతికి {in_hand} వస్తుంది.",
     "seller_ans_sealed": "రౌండ్ {closes}కి ముగిసే వరకు ధరలు మూసి ఉన్నాయి.",
@@ -280,6 +322,19 @@ HI = {
     "seller_ans_unknown": ("मैं वह सवाल नहीं समझा। आप अपनी बोलियों, अपनी फसल, मंडी भाव, आगे के भाव, अपने बकाये, अपने "
                            "पैसे, या आपकी फसल किसे चाहिए, इसके बारे में पूछ सकते हैं।"),
     "seller_ans_no_lot": "आपकी कोई फसल अभी बेले पर नहीं है।",
+    "seller_faq_modal": ("मंडी भाव वह भाव है जिस पर उस दिन उस मंडी में ज़्यादातर लॉट बिके। यह आपको मिली बोली नहीं है। "
+                         "ट्रक का खर्च काटकर आपके हाथ में कितना आएगा, यह हर बोली के साथ दिखता है।"),
+    "seller_faq_how_sale": ("पहले अपनी फसल का ब्योरा बोलकर बताइए। हम उसे दोबारा पढ़कर सुनाते हैं; आपके हाँ कहने तक कुछ "
+                            "नहीं होता। फिर खरीदार बंद दौर में बोली लगाते हैं; कौन सी बोली माननी है, यह आपकी मर्ज़ी है।"),
+    "seller_faq_deposit": ("ट्रक आने से पहले खरीदार जमा राशि देता है। आपकी फसल तुलने और आपके मानने के बाद ही वह छोड़ी "
+                           "जाती है। इस नमूने में कोई असली बैंक नहीं है।"),
+    "seller_faq_in_hand": ("हम हर बोली को सिर्फ़ प्रति क्विंटल भाव नहीं, ट्रक का खर्च काटकर आपके हाथ में आने वाले पैसे के "
+                           "रूप में दिखाते हैं। इससे बोलियों की सही तुलना होती है।"),
+    "seller_faq_sealed": ("बंद दौर में हर खरीदार दूसरों की बोली देखे बिना एक बोली लगाता है। दौर खत्म होने तक किसी को "
+                          "बोलियाँ नहीं दिखतीं, इसलिए खरीदार आपस में मिलकर भाव नहीं गिरा सकते।"),
+    "seller_faq_cafe": ("जनएआई कैफ़े के सहायक आपकी सीधे मदद करते हैं: बोली पढ़कर सुनाना, फ़ॉर्म भरना। पर सिर्फ़ आपकी "
+                        "अपनी हाँ ही मानी जाती है।"),
+    "seller_faq_outside": "इस सवाल का जवाब यहाँ नहीं है; यहाँ हम आपकी फसल बेचने में मदद करते हैं। इसके लिए जनएआई कैफ़े में पूछिए।",
     "seller_ans_status": "आपकी फसल: {last}",
     "seller_ans_best": "सबसे अच्छी बोली: {buyer}, {price} प्रति क्विंटल। आपके हाथ में {in_hand} आता है।",
     "seller_ans_sealed": "दौर {closes} पर खत्म होने तक बोलियाँ बंद हैं।",

@@ -547,6 +547,7 @@ def create_app(db_url: str | None = None, *, price_book: PriceBook | None = None
 
         voice = Gemini(os.environ["GEMINI_API_KEY"], cache_dir=DATA / "voice_cache", try_timeout=12.0, cooldown=900.0)
     app.state.agent, app.state.clock, app.state.failures, app.state.voice = agent, clock, failures, voice
+    app.state.ai_enabled = voice_enabled if voice_enabled is not None else True  # off = no outside AI at all (Lyzr too)
     app.state.keys, app.state.demo, app.state.speaker = keys, demo_on, speaker
     sms = SimulatedSms()
     app.state.sms = sms
@@ -896,28 +897,9 @@ def create_app(db_url: str | None = None, *, price_book: PriceBook | None = None
         if len(data) > 8_000_000:
             raise ValueError("voice note too long")
         h = voice.hear_listing(data, audio.content_type or "audio/webm", lang)
-        raw = h.raw
-        from bele.voice.gemini import qty_quintal  # same unit rules as the evaluation
+        from bele.voice.gemini import draft_of  # same unit rules as the evaluation
 
-        q = qty_quintal(raw)
-        draft: dict[str, Any] = {"crop": raw.get("crop"), "quantity_qtl": q, "ready_date": raw.get("ready_when"),
-                                 "home_mandi": home_mandi, "village_cluster": village_cluster,
-                                 "reserve_price_per_qtl": raw.get("reserve_price_per_qtl")}
-        draft["trader_quote_per_qtl"] = raw.get("trader_quote_per_qtl")
-        draft["moisture_pct"] = raw.get("moisture_pct")
-        dues = None
-        unconfirmed = list(h.unconfirmed)
-        if raw.get("has_dues") and raw.get("dues_rupees"):
-            months = raw.get("dues_months")
-            rate = raw.get("interest_rate_pct_per_year")
-            # months are never assumed: if he did not say how long, the field is left empty and asked
-            dues = {"trader_id": "T01", "trader_name": raw.get("trader_name") or "trader",
-                    "principal_rupees": raw["dues_rupees"], "rate_pa": rate / 100 if rate else None,
-                    "days_outstanding": int(round(months * 30)) if months else None}
-            if not months:
-                unconfirmed.append("dues_months")
-            if not rate:
-                unconfirmed.append("interest_rate")
+        draft, dues, unconfirmed = draft_of(h.raw, h.unconfirmed, home_mandi, village_cluster)
         return {"transcript": h.transcript, "english": h.english, "draft_lot": draft, "draft_dues": dues,
                 "checks": [c.__dict__ for c in h.checks], "unconfirmed": unconfirmed, "model": voice.last_model,
                 "lang": lang}
@@ -1594,7 +1576,8 @@ def create_app(db_url: str | None = None, *, price_book: PriceBook | None = None
                                       operators=operators, price_book=pb, ranges=ranges, person=person,
                                       farmer_id_of=farmer_id_of, get=get, run=run, need_demo=need_demo,
                                       voice=voice, speaker=speaker, failures=failures, machines_on=machines_on,
-                                      root=ROOT, data=DATA, evidence=EVIDENCE, deal_lock=deal_on))
+                                      root=ROOT, data=DATA, evidence=EVIDENCE, deal_lock=deal_on,
+                                      needs_cafe=needs_cafe, pending=pending))
 
     # prototype only (BELE_STAND_IN=1, set by the seeded entry point): the people nobody plays. Every few seconds each
     # open lot is run on the clock (so a round closes and a truck loads without anyone polling), and a SAMPLE farmer

@@ -1,0 +1,533 @@
+{
+ "label": "gemini",
+ "runs": {
+  "morning_run": {
+   "flow": "morning_run",
+   "steps": [
+    {
+     "step": "price analyst: today's prices against the 30-day average",
+     "agent": "bele-flow_prices",
+     "by": "gemini-2.5-flash",
+     "model_tried": "gemini-2.5-flash",
+     "seconds": 0.93,
+     "refused": null,
+     "fell_back": null
+    },
+    {
+     "step": "case triager: one offered action per lot, ranked",
+     "agent": "bele-flow_triage",
+     "by": "gemini-2.5-flash",
+     "model_tried": "gemini-2.5-flash",
+     "seconds": 0.72,
+     "refused": null,
+     "fell_back": null
+    },
+    {
+     "step": "plan writer: the operator's lines for today",
+     "agent": "bele-flow_writer",
+     "by": "gemini-2.5-flash",
+     "model_tried": "gemini-2.5-flash",
+     "seconds": 1.06,
+     "refused": null,
+     "fell_back": null
+    }
+   ],
+   "state": {
+    "prices": {
+     "notes": [
+      {
+       "crop": "maize",
+       "mandi": "Davangere",
+       "trend": "unknown",
+       "line": "On June 25, 2017, the price for maize at Davangere is 1596 rupees per quintal. The thirty-day average is not available."
+      }
+     ]
+    },
+    "triage": {
+     "items": [
+      {
+       "ref": "L2",
+       "action": "relist",
+       "priority": 3,
+       "why": "The crop is in the warehouse and can be relisted."
+      },
+      {
+       "ref": "L3",
+       "action": "call_farmer",
+       "priority": 2,
+       "why": "Offers are read out and the farmer needs to be called."
+      }
+     ]
+    },
+    "plan": {
+     "headline": "Daily Cafe operations plan for managing warehouse crops and farmer calls.",
+     "lines": [
+      {
+       "ref": "L2",
+       "text": "Relist the crop because it is in the warehouse and ready for buyers."
+      },
+      {
+       "ref": "L3",
+       "text": "Call the farmer because offers are read out and we need their choice."
+      }
+     ]
+    }
+   },
+   "facts_sent": {
+    "lots": [
+     {
+      "ref": "L1",
+      "crop": "maize",
+      "quantity_qtl": 12.0,
+      "mandi": "Davangere",
+      "stage": "offers read out, waiting for the farmer's choice",
+      "hours_in_stage": 0,
+      "needs_cafe": null,
+      "allowed_actions": [
+       "none"
+      ],
+      "farmer_language": "kn"
+     },
+     {
+      "ref": "L2",
+      "crop": "maize",
+      "quantity_qtl": 35.0,
+      "mandi": "Davangere",
+      "stage": "crop in the warehouse",
+      "hours_in_stage": 10,
+      "needs_cafe": null,
+      "allowed_actions": [
+       "relist",
+       "call_farmer",
+       "none"
+      ],
+      "farmer_language": "kn",
+      "storage": {
+       "rule_says": "sell_window",
+       "horizon_days": 28,
+       "store_low_per_qtl": 1373,
+       "store_mid_per_qtl": 1523
+      }
+     },
+     {
+      "ref": "L3",
+      "crop": "maize",
+      "quantity_qtl": 20.0,
+      "mandi": "Davangere",
+      "stage": "offers read out, waiting for the farmer's choice",
+      "hours_in_stage": 16,
+      "needs_cafe": null,
+      "allowed_actions": [
+       "call_farmer",
+       "none"
+      ],
+      "farmer_language": "kn"
+     }
+    ],
+    "prices": [
+     {
+      "crop": "maize",
+      "mandi": "Davangere",
+      "per_qtl": 1596,
+      "as_of": "2017-06-25",
+      "avg_30d_per_qtl": null,
+      "change_pct": null,
+      "trend": "unknown",
+      "avg_window_days": 30,
+      "source": "agmarknet_snapshot"
+     }
+    ],
+    "actions": {
+     "cosign": "sign as witness of the loan (only after the farmer's own yes)",
+     "relist": "put the stored crop in front of buyers again (the sale still needs his yes)",
+     "call_farmer": "add the farmer to the Cafe's call list",
+     "run_recovery": "run the recovery flow on this sale",
+     "open_case": "open the lot on the Cafe desk",
+     "none": "nothing today"
+    }
+   },
+   "by_model": 3,
+   "by_rule": 0,
+   "proposals": [
+    {
+     "ref": "L2",
+     "case_id": "LB5779591",
+     "crop": "maize",
+     "quantity_qtl": 35.0,
+     "action": "relist",
+     "priority": 3,
+     "why": "The crop is in the warehouse and can be relisted.",
+     "text": "Relist the crop because it is in the warehouse and ready for buyers."
+    },
+    {
+     "ref": "L3",
+     "case_id": "L275CFE9A",
+     "crop": "maize",
+     "quantity_qtl": 20.0,
+     "action": "call_farmer",
+     "priority": 2,
+     "why": "Offers are read out and the farmer needs to be called.",
+     "text": "Call the farmer because offers are read out and we need their choice."
+    }
+   ],
+   "headline": "Daily Cafe operations plan for managing warehouse crops and farmer calls.",
+   "price_notes": [
+    {
+     "crop": "maize",
+     "mandi": "Davangere",
+     "trend": "unknown",
+     "line": "On June 25, 2017, the price for maize at Davangere is 1596 rupees per quintal. The thirty-day average is not available."
+    }
+   ],
+   "run_id": 1,
+   "at": "2026-12-20T04:00:29",
+   "wall_seconds": 2.73
+  },
+  "sell_or_hold": {
+   "flow": "sell_or_hold",
+   "steps": [
+    {
+     "step": "storage reader: the sell-or-store rule on today's price",
+     "agent": "bele-flow_prices",
+     "by": "gemini-2.5-flash",
+     "model_tried": "gemini-2.5-flash",
+     "seconds": 0.87,
+     "refused": null,
+     "fell_back": null
+    },
+    {
+     "step": "call script: what to tell the farmer",
+     "agent": "bele-flow_writer",
+     "by": "gemini-2.5-flash",
+     "model_tried": "gemini-2.5-flash",
+     "seconds": 0.84,
+     "refused": null,
+     "fell_back": null
+    }
+   ],
+   "state": {
+    "reads": {
+     "reads": [
+      {
+       "ref": "L1",
+       "rule_says": "sell_window",
+       "note": "Today's price is 1596 rupees per quintal in Davangere. This sits above the storage rule range of 1373 to 1523 rupees."
+      }
+     ]
+    },
+    "scripts": {
+     "scripts": [
+      {
+       "ref": "L1",
+       "points": [
+        "The rule says today is a sell window because the price is 1596 rupees in Davangere, which is above your storage rule range of 1373 to 1523 rupees.",
+        "The choice is entirely yours to make.",
+        "A re-list only asks buyers again, and the sale still needs your yes."
+       ]
+      }
+     ]
+    }
+   },
+   "facts_sent": {
+    "lots": [
+     {
+      "ref": "L1",
+      "crop": "maize",
+      "quantity_qtl": 35.0,
+      "mandi": "Davangere",
+      "stage": "crop in the warehouse",
+      "hours_in_stage": 10,
+      "needs_cafe": null,
+      "allowed_actions": [
+       "relist",
+       "call_farmer",
+       "none"
+      ],
+      "farmer_language": "kn",
+      "storage": {
+       "rule_says": "sell_window",
+       "horizon_days": 28,
+       "store_low_per_qtl": 1373,
+       "store_mid_per_qtl": 1523
+      }
+     }
+    ],
+    "prices": [
+     {
+      "crop": "maize",
+      "mandi": "Davangere",
+      "per_qtl": 1596,
+      "as_of": "2017-06-25",
+      "avg_30d_per_qtl": null,
+      "change_pct": null,
+      "trend": "unknown",
+      "avg_window_days": 30,
+      "source": "agmarknet_snapshot"
+     }
+    ],
+    "actions": {
+     "cosign": "sign as witness of the loan (only after the farmer's own yes)",
+     "relist": "put the stored crop in front of buyers again (the sale still needs his yes)",
+     "call_farmer": "add the farmer to the Cafe's call list",
+     "run_recovery": "run the recovery flow on this sale",
+     "open_case": "open the lot on the Cafe desk",
+     "none": "nothing today"
+    }
+   },
+   "by_model": 2,
+   "by_rule": 0,
+   "proposals": [
+    {
+     "ref": "L1",
+     "case_id": "LB5779591",
+     "crop": "maize",
+     "quantity_qtl": 35.0,
+     "rule_says": "sell_window",
+     "note": "Today's price is 1596 rupees per quintal in Davangere. This sits above the storage rule range of 1373 to 1523 rupees.",
+     "talk": [
+      "The rule says today is a sell window because the price is 1596 rupees in Davangere, which is above your storage rule range of 1373 to 1523 rupees.",
+      "The choice is entirely yours to make.",
+      "A re-list only asks buyers again, and the sale still needs your yes."
+     ],
+     "actions": [
+      "relist",
+      "call_farmer"
+     ]
+    }
+   ],
+   "run_id": 2,
+   "at": "2026-12-20T04:00:31",
+   "wall_seconds": 1.72
+  },
+  "recovery": {
+   "flow": "recovery",
+   "steps": [
+    {
+     "step": "diagnosis: what broke, from the timeline",
+     "agent": "bele-flow_recovery",
+     "by": "gemini-2.5-flash",
+     "model_tried": "gemini-2.5-flash",
+     "seconds": 0.67,
+     "refused": null,
+     "fell_back": null
+    },
+    {
+     "step": "next step: what the Cafe can do now",
+     "agent": "bele-flow_recovery",
+     "by": "gemini-2.5-flash",
+     "model_tried": "gemini-2.5-flash",
+     "seconds": 0.87,
+     "refused": null,
+     "fell_back": null
+    }
+   ],
+   "state": {
+    "diagnosis": {
+     "cause": "farmer_unsure",
+     "evidence": [
+      "Five bids arrived twenty three hours ago.",
+      "Options were presented sixteen hours ago.",
+      "The lot has waited sixteen hours for the farmer's choice."
+     ]
+    },
+    "next": {
+     "step": "call_farmer",
+     "why": "The farmer received the bid options sixteen hours ago and is still unsure about making a choice.",
+     "say_to_farmer": "We have five good buyers ready for your maize, and your top offers are waiting for your review. Take your time to decide, and remember that nothing moves forward without your explicit yes."
+    }
+   },
+   "facts_sent": {
+    "lots": [
+     {
+      "ref": "L1",
+      "crop": "maize",
+      "quantity_qtl": 20.0,
+      "stage": "offers read out, waiting for the farmer's choice",
+      "hours_in_stage": 16,
+      "needs_cafe": null
+     }
+    ],
+    "timeline": [
+     {
+      "event": "bid_received",
+      "hours_ago": 23,
+      "by": "buyer"
+     },
+     {
+      "event": "bid_received",
+      "hours_ago": 23,
+      "by": "buyer"
+     },
+     {
+      "event": "bid_received",
+      "hours_ago": 23,
+      "by": "buyer"
+     },
+     {
+      "event": "bid_received",
+      "hours_ago": 23,
+      "by": "buyer"
+     },
+     {
+      "event": "bid_received",
+      "hours_ago": 23,
+      "by": "buyer"
+     },
+     {
+      "event": "said",
+      "hours_ago": 23,
+      "by": "agent"
+     },
+     {
+      "event": "plan",
+      "hours_ago": 23,
+      "by": "agent"
+     },
+     {
+      "event": "ranked",
+      "hours_ago": 16,
+      "by": "agent"
+     },
+     {
+      "event": "outreach_logged",
+      "hours_ago": 16,
+      "by": "agent"
+     },
+     {
+      "event": "options_presented",
+      "hours_ago": 16,
+      "by": "agent"
+     },
+     {
+      "event": "said",
+      "hours_ago": 16,
+      "by": "agent"
+     },
+     {
+      "event": "plan",
+      "hours_ago": 16,
+      "by": "agent"
+     }
+    ],
+    "counts": {
+     "recovery_attempts": 0,
+     "payment_chases": 0,
+     "standby_bids": 5,
+     "truck_booked": false,
+     "picked_up": false
+    },
+    "possible_causes": [
+     "farmer_not_answering",
+     "farmer_unsure",
+     "too_early_to_tell"
+    ],
+    "possible_steps": {
+     "call_farmer": "call the farmer and explain where the sale stands",
+     "wait": "wait: Bele's own timers are still running"
+    }
+   },
+   "by_model": 2,
+   "by_rule": 0,
+   "proposals": [
+    {
+     "case_id": "L275CFE9A",
+     "cause": "farmer_unsure",
+     "evidence": [
+      "Five bids arrived twenty three hours ago.",
+      "Options were presented sixteen hours ago.",
+      "The lot has waited sixteen hours for the farmer's choice."
+     ],
+     "step": "call_farmer",
+     "step_means": "call the farmer and explain where the sale stands",
+     "why": "The farmer received the bid options sixteen hours ago and is still unsure about making a choice.",
+     "say_to_farmer": "We have five good buyers ready for your maize, and your top offers are waiting for your review. Take your time to decide, and remember that nothing moves forward without your explicit yes."
+    }
+   ],
+   "run_id": 3,
+   "at": "2026-12-20T04:00:33",
+   "wall_seconds": 1.55
+  },
+  "ring_note": {
+   "flow": "ring_note",
+   "steps": [
+    {
+     "step": "pattern reader: what the flag means",
+     "agent": "bele-flow_rings",
+     "by": "gemini-2.5-flash",
+     "model_tried": "gemini-2.5-flash",
+     "seconds": 0.94,
+     "refused": null,
+     "fell_back": null
+    },
+    {
+     "step": "note writer: the reviewer's note and questions",
+     "agent": "bele-flow_rings",
+     "by": "gemini-2.5-flash",
+     "model_tried": "gemini-2.5-flash",
+     "seconds": 0.94,
+     "refused": null,
+     "fell_back": null
+    }
+   ],
+   "state": {
+    "read": {
+     "plain": "B1 won 3 closed bid rounds using the exact same price step each time. This predictable increment pattern is worth a quick look.",
+     "evidence": [
+      "B1 won 3 rounds",
+      "the step size was 5 rupees a quintal"
+     ]
+    },
+    "note": {
+     "note": "B1 won three rounds with an exact 5 rupee step each time. Check for coordination.",
+     "questions": [
+      "Is B1 bidding against the same competitor each time?",
+      "Does this 5 rupee step match standard market increments?"
+     ],
+     "suggest": "look_closer"
+    }
+   },
+   "facts_sent": {
+    "pattern": "fixed_step_winner",
+    "rule": "a buyer who topped at least 3 closed rounds, each time beating the next highest price by the same step (within 1 rupee a quintal, step above zero) (assumed thresholds)",
+    "buyers": [
+     {
+      "ref": "B1"
+     }
+    ],
+    "lots_count": 3,
+    "measures": {
+     "wins": 3,
+     "step_rupees": 5,
+     "seeded_for_live_check": true
+    }
+   },
+   "by_model": 2,
+   "by_rule": 0,
+   "proposals": [
+    {
+     "flag_id": 1,
+     "plain": "Sri Lakshmi Traders won 3 closed bid rounds using the exact same price step each time. This predictable increment pattern is worth a quick look.",
+     "evidence": [
+      "Sri Lakshmi Traders won 3 rounds",
+      "the step size was 5 rupees a quintal"
+     ],
+     "note": "Sri Lakshmi Traders won three rounds with an exact 5 rupee step each time. Check for coordination.",
+     "questions": [
+      "Is Sri Lakshmi Traders bidding against the same competitor each time?",
+      "Does this 5 rupee step match standard market increments?"
+     ],
+     "suggest": "look_closer",
+     "decides": "the person reviewing; a flag never blocks a bid or a buyer"
+    }
+   ],
+   "run_id": 4,
+   "at": "2026-12-20T04:00:34",
+   "wall_seconds": 1.89
+  }
+ },
+ "seeded": {
+  "waiting": "awaiting_farmer",
+  "stored": "stored",
+  "fresh": "awaiting_farmer"
+ }
+}

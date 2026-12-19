@@ -1,0 +1,419 @@
+{
+ "label": "gpt-4o-mini",
+ "lyzr_model": "openai/gpt-4o-mini",
+ "results": {
+  "lyzr": [
+   {
+    "kind": "intent",
+    "input": "ನನ್ನ ಮೆಕ್ಕೆಜೋಳಕ್ಕೆ ಈಗ ಅತಿ ಹೆಚ್ಚು ಬೆಲೆ ಯಾರು ಕೊಟ್ಟಿದ್ದಾರೆ?",
+    "lang": "kn",
+    "gold": "best_offer",
+    "got": "best_offer",
+    "live": true,
+    "ok": true,
+    "secs": 2.94
+   },
+   {
+    "kind": "intent",
+    "input": "ದಾವಣಗೆರೆ ಮಂಡಿಯಲ್ಲಿ ಇವತ್ತಿನ ದರ ಎಷ್ಟು?",
+    "lang": "kn",
+    "gold": "price_today",
+    "got": "price_today",
+    "live": true,
+    "ok": true,
+    "secs": 3.05
+   },
+   {
+    "kind": "intent",
+    "input": "ನನಗೆ ಹಣ ಬಂತಾ?",
+    "lang": "kn",
+    "gold": "payment",
+    "got": "payment",
+    "live": true,
+    "ok": true,
+    "secs": 2.95
+   },
+   {
+    "kind": "intent",
+    "input": "ಮುಂದಿನ ತಿಂಗಳು ಬೆಲೆ ಏರುತ್ತಾ?",
+    "lang": "kn",
+    "gold": "forecast",
+    "got": "forecast",
+    "live": true,
+    "ok": true,
+    "secs": 2.86
+   },
+   {
+    "kind": "intent",
+    "input": "ಟೊಮೆಟೊ ಗಿಡಕ್ಕೆ ಯಾವ ಔಷಧಿ ಹೊಡೆಯಬೇಕು?",
+    "lang": "kn",
+    "gold": "unknown",
+    "got": "unknown",
+    "live": true,
+    "ok": true,
+    "secs": 1.55
+   },
+   {
+    "kind": "intent",
+    "input": "నా అమ్మకం ఎక్కడ వరకు వచ్చింది?",
+    "lang": "te",
+    "gold": "status",
+    "got": "status",
+    "live": true,
+    "ok": true,
+    "secs": 1.76
+   },
+   {
+    "kind": "intent",
+    "input": "నేను వ్యాపారికి ఇంకా ఎంత బాకీ ఉన్నాను?",
+    "lang": "te",
+    "gold": "dues",
+    "got": "dues",
+    "live": true,
+    "ok": true,
+    "secs": 1.58
+   },
+   {
+    "kind": "intent",
+    "input": "నా మొక్కజొన్న ఎవరికి కావాలి?",
+    "lang": "te",
+    "gold": "demand",
+    "got": "demand",
+    "live": true,
+    "ok": true,
+    "secs": 1.7
+   },
+   {
+    "kind": "intent",
+    "input": "ఈరోజు మార్కెట్ ధర ఎంత?",
+    "lang": "te",
+    "gold": "price_today",
+    "got": "price_today",
+    "live": true,
+    "ok": true,
+    "secs": 1.56
+   },
+   {
+    "kind": "intent",
+    "input": "मेरी फसल पर सबसे अच्छी बोली कितनी है?",
+    "lang": "hi",
+    "gold": "best_offer",
+    "got": "best_offer",
+    "live": true,
+    "ok": true,
+    "secs": 2.14
+   },
+   {
+    "kind": "intent",
+    "input": "क्या मेरा पैसा आ गया?",
+    "lang": "hi",
+    "gold": "payment",
+    "got": "payment",
+    "live": true,
+    "ok": true,
+    "secs": 1.54
+   },
+   {
+    "kind": "intent",
+    "input": "अगले हफ्ते भाव बढ़ेगा क्या?",
+    "lang": "hi",
+    "gold": "forecast",
+    "got": "forecast",
+    "live": true,
+    "ok": true,
+    "secs": 1.64
+   },
+   {
+    "kind": "intent",
+    "input": "how much do I still owe the trader",
+    "lang": "en",
+    "gold": "dues",
+    "got": "dues",
+    "live": true,
+    "ok": true,
+    "secs": 1.59
+   },
+   {
+    "kind": "intent",
+    "input": "what is the weather tomorrow",
+    "lang": "en",
+    "gold": "unknown",
+    "got": "unknown",
+    "live": true,
+    "ok": true,
+    "secs": 2.92
+   },
+   {
+    "kind": "vehicle",
+    "input": "I have a Tata Ace LCV, 15 quintal, based at Davangere, 22 rupees per km, minimum fare 800",
+    "gold": {
+     "kind": "LCV",
+     "capacity_qtl": 15,
+     "mandi": "Davangere",
+     "rate_per_km_rupees": 22,
+     "min_fare_rupees": 800
+    },
+    "got": {
+     "kind": "LCV",
+     "capacity_qtl": 15.0,
+     "mandi": "Davangere",
+     "rate_per_km_rupees": 22.0,
+     "min_fare_rupees": 800.0
+    },
+    "live": true,
+    "ok": true,
+    "wrong": [],
+    "secs": 4.3
+   },
+   {
+    "kind": "vehicle",
+    "input": "ನನ್ನ ಹತ್ತಿರ ಟ್ರ್ಯಾಕ್ಟರ್ ಟ್ರಾಲಿ ಇದೆ, 3 ಟನ್, ಹೊನ್ನಾಳಿ, ಕಿಲೋಮೀಟರ್‌ಗೆ 18 ರೂಪಾಯಿ",
+    "gold": {
+     "kind": "tractor trolley",
+     "capacity_qtl": 30,
+     "mandi": "Honnali",
+     "rate_per_km_rupees": 18,
+     "min_fare_rupees": null
+    },
+    "got": {
+     "kind": "tractor trolley",
+     "capacity_qtl": 30.0,
+     "mandi": "Honnali",
+     "rate_per_km_rupees": 18.0,
+     "min_fare_rupees": null
+    },
+    "live": true,
+    "ok": true,
+    "wrong": [],
+    "secs": 4.03
+   },
+   {
+    "kind": "vehicle",
+    "input": "मेरे पास 10 टन का ट्रक है, शिमोगा में, 35 रुपये प्रति किलोमीटर, कम से कम 2000 रुपये",
+    "gold": {
+     "kind": "truck",
+     "capacity_qtl": 100,
+     "mandi": "Shimoga",
+     "rate_per_km_rupees": 35,
+     "min_fare_rupees": 2000
+    },
+    "got": {
+     "kind": "truck",
+     "capacity_qtl": 100.0,
+     "mandi": "Shimoga",
+     "rate_per_km_rupees": 35.0,
+     "min_fare_rupees": 2000.0
+    },
+    "live": true,
+    "ok": true,
+    "wrong": [],
+    "secs": 2.15
+   },
+   {
+    "kind": "vehicle",
+    "input": "నా దగ్గర పికప్ ఉంది, 12 క్వింటాల్, హరిహర, కిలోమీటర్‌కి 20 రూపాయలు",
+    "gold": {
+     "kind": "pickup",
+     "capacity_qtl": 12,
+     "mandi": "Harihara",
+     "rate_per_km_rupees": 20,
+     "min_fare_rupees": null
+    },
+    "got": {
+     "kind": "pickup",
+     "capacity_qtl": 12.0,
+     "mandi": "Harihara",
+     "rate_per_km_rupees": 20.0,
+     "min_fare_rupees": null
+    },
+    "live": true,
+    "ok": true,
+    "wrong": [],
+    "secs": 2.18
+   },
+   {
+    "kind": "need",
+    "input": "I need 50 quintal maize next week",
+    "lang": "en",
+    "gold": {
+     "crop": "maize",
+     "quantity_qtl": 50,
+     "weeks_from_now": 1
+    },
+    "got": {
+     "crop": "maize",
+     "quantity_qtl": 50.0,
+     "weeks_from_now": 1.0
+    },
+    "live": true,
+    "ok": true,
+    "wrong": [],
+    "secs": 1.99
+   },
+   {
+    "kind": "need",
+    "input": "ಈ ವಾರ 30 ಕ್ವಿಂಟಾಲ್ ಈರುಳ್ಳಿ ಬೇಕು, ಬೆಲೆ 2000",
+    "lang": "kn",
+    "gold": {
+     "crop": "onion",
+     "quantity_qtl": 30,
+     "weeks_from_now": 0
+    },
+    "got": {
+     "crop": "onion",
+     "quantity_qtl": 30.0,
+     "weeks_from_now": 0.0
+    },
+    "live": true,
+    "ok": true,
+    "wrong": [],
+    "secs": 2.22
+   },
+   {
+    "kind": "need",
+    "input": "दो हफ्ते बाद 80 क्विंटल मक्का चाहिए",
+    "lang": "hi",
+    "gold": {
+     "crop": "maize",
+     "quantity_qtl": 80,
+     "weeks_from_now": 2
+    },
+    "got": {
+     "crop": "maize",
+     "quantity_qtl": 80.0,
+     "weeks_from_now": 2.0
+    },
+    "live": true,
+    "ok": true,
+    "wrong": [],
+    "secs": 1.84
+   },
+   {
+    "kind": "need",
+    "input": "వచ్చే వారం 25 క్వింటాల్ టమోటా కావాలి",
+    "lang": "te",
+    "gold": {
+     "crop": "tomato",
+     "quantity_qtl": 25,
+     "weeks_from_now": 1
+    },
+    "got": {
+     "crop": "tomato",
+     "quantity_qtl": 25.0,
+     "weeks_from_now": 1.0
+    },
+    "live": true,
+    "ok": true,
+    "wrong": [],
+    "secs": 1.9
+   },
+   {
+    "kind": "wording",
+    "input": "seller_outreach_msg",
+    "lang": "kn",
+    "got": "ಬೆಲೆ, Honnali ಹತ್ತಿರದ ರೈತನಿಗಾಗಿ: maize, 40 ಕ್ವಿಂಟಲ್ ಮಾರಾಟಕ್ಕೆ. ಮುಚ್ಚುವ ಗಡಿ 19/12 18:00 දರವೋಜಿದ bid. ಬೆಲೆಗೆ ಪ್ರತಿಯೊಬ್ಬ ಕ್ವಿಂಟಲ್ ಬೆಲೆ ತಿಳಿಸಿ, ಅಥವಾ ಈ ಸಂದೇಶಕ್ಕೆ ಉತ್ತರಿಸಿ.",
+    "live": true,
+    "ok": true,
+    "note": null,
+    "secs": 2.17
+   },
+   {
+    "kind": "wording",
+    "input": "seller_bargain_msg",
+    "lang": "kn",
+    "got": "ಬೆಲೆ, Honnali ಹತ್ತಿರದ 40 ಕ್ವಿಂಟಾಲ್ maize ಬಗ್ಗೆ: ನಿಮ್ಮ ದರ ರೈತರ ದರಕ್ಕಿಂತ ಕಡಿಮೆ ಇದೆ. ಕ್ವಿಂಟಾಲಿಗೆ 1,650ಗೆ ಏರಿಸಬಹುದೇ? ಹೌದು ಅಥವಾ ನಿಮ್ಮ ಅತ್ಯುತ್ತಮ ದರ ಕಳಿಸಿ. ಇದು ಒಂದೇ ಕೇಳಿಕೆ.",
+    "live": true,
+    "ok": false,
+    "note": "the model's text failed the code check (the text carries a number written in words; figures come from code only), so the template was sent",
+    "secs": 3.47
+   },
+   {
+    "kind": "wording",
+    "input": "seller_outreach_msg",
+    "lang": "te",
+    "got": "బెలె, Honnali దగ్గర ఒక రైతు కోసం: maize, 40 క్వింటాల్ అమ్మకానికి ఉంది. మూసిన ధరలు 19/12 18:00కి ముగుస్తాయి. క్వింటాల్‌కు మీ ధరను బెలెలో పంపండి, లేదా ఈ సందేశానికి జవాబు ఇవ్వండి.",
+    "live": true,
+    "ok": false,
+    "note": "the model's text failed the code check (the text carries a number written in words; figures come from code only), so the template was sent",
+    "secs": 2.95
+   },
+   {
+    "kind": "wording",
+    "input": "seller_bargain_msg",
+    "lang": "te",
+    "got": "బెలె, Honnali దగ్గర 40 క్వింటాల్ maize గురించి: మీ ధర రైతు ధర కంటే తక్కువగా ఉంది. క్వింటాల్‌కు 1,650కి పెంచగలరా? అవును అని, లేదా మీ మంచి ధర పంపండి. ఇది ఒక్కసారే అడుగుతున్నాం.",
+    "live": true,
+    "ok": false,
+    "note": "the model's text failed the code check (the text carries a number written in words; figures come from code only), so the template was sent",
+    "secs": 2.27
+   },
+   {
+    "kind": "wording",
+    "input": "seller_outreach_msg",
+    "lang": "hi",
+    "got": "बेले, Honnali के पास एक किसान के लिए: maize, 40 क्विंटल बिक्री के लिए है। बंद बोली 19/12 18:00 पर खत्म होगी। प्रति क्विंटल अपना भाव बेले पर भेजें, या इस संदेश का जवाब दें।",
+    "live": true,
+    "ok": false,
+    "note": "the model's text failed the code check (the text carries a number written in words; figures come from code only), so the template was sent",
+    "secs": 3.08
+   },
+   {
+    "kind": "wording",
+    "input": "seller_bargain_msg",
+    "lang": "hi",
+    "got": "बेले, Honnali के पास 40 क्विंटल maize के बारे में: आपकी बोली किसान के भाव से कम है। क्या आप 1,650 प्रति क्विंटल तक आ सकते हैं? हाँ लिखें, या अपना सबसे अच्छा भाव भेजें। यह एक ही बार पूछा जा रहा है।",
+    "live": true,
+    "ok": false,
+    "note": "the model's text failed the code check (the text carries a number written in words; figures come from code only), so the template was sent",
+    "secs": 2.45
+   },
+   {
+    "kind": "wording",
+    "input": "seller_outreach_msg",
+    "lang": "en",
+    "got": "Bele, for a farmer near Honnali: maize, 40 quintal for sale. Sealed bids close at 19/12 18:00. Send your price per quintal on Bele, or reply to this message.",
+    "live": true,
+    "ok": true,
+    "note": null,
+    "secs": 2.15
+   },
+   {
+    "kind": "wording",
+    "input": "seller_bargain_msg",
+    "lang": "en",
+    "got": "Bele, about the maize lot of 40 quintal near Honnali: your bid is below the farmer's price. Can you come up to 1,650 a quintal? Reply yes, or with your best price. This is the only ask.",
+    "live": true,
+    "ok": true,
+    "note": null,
+    "secs": 2.09
+   },
+   {
+    "kind": "proposal",
+    "input": "buyers_proposal",
+    "lang": "kn",
+    "got": "ಲಾಟ್ L7: ನಿಮ್ಮ ಸ್ವಂತ ವಾಹನದೊಂದಿಗೆ ಕ್ವಿಂಟಾಲಿಗೆ ₹1,620 ಬಿಡ್. ನಿಮ್ಮ ಮಂಡಿಗೆ ಲಾರಿ ವೆಚ್ಚ (ಕ್ವಿಂಟಾಲಿಗೆ ₹85) ಸೇರಿ ₹1,705 ಆಗುತ್ತದೆ, ನಿಮ್ಮ ಮಿತಿಯೊಳಗೆ. ಹಾಕಲು ಒತ್ತಿ; ಬೆಲೆ ಆ್ಯಪ್ ತಾನಾಗಿ ಬಿಡ್ ಮಾಡುವುದಿಲ್ಲ.",
+    "live": true,
+    "ok": true,
+    "secs": 2.35
+   },
+   {
+    "kind": "proposal",
+    "input": "buyers_proposal",
+    "lang": "te",
+    "got": "లాటు L7: మీ సొంత వాహనంతో క్వింటాలుకు ₹1,620 బిడ్. మీ మండీకి లారీ ఖర్చు (క్వింటాలుకు ₹85) కలిపి ₹1,705 అవుతుంది, మీ పరిమితిలోపే. వేయడానికి నొక్కండి; బెలె తనంతట తానుగా బిడ్ వేయదు.",
+    "live": true,
+    "ok": true,
+    "secs": 2.32
+   },
+   {
+    "kind": "proposal",
+    "input": "buyers_proposal",
+    "lang": "hi",
+    "got": "लॉट L7: अपनी गाड़ी से ₹1,620 प्रति क्विंटल की बोली। आपकी मंडी तक ट्रक का खर्च (₹85 प्रति क्विंटल) जोड़कर ₹1,705 पड़ता है, आपकी सीमा के अंदर। लगाने के लिए दबाइए; बेले अपने आप बोली नहीं लगाता।",
+    "live": true,
+    "ok": true,
+    "secs": 2.8
+   }
+  ]
+ }
+}

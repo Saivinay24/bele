@@ -287,6 +287,13 @@ export const api = {
   receipt: (id: string) => fetch(`/api/cases/${id}/receipt`, { headers: auth(K.farmer[id]) }).then(jn<any>),
   honesty: () => fetch('/api/honesty').then(jn<any>),
   ask: (body: { text?: string; audio_b64?: string; mime?: string; lang?: Lang }) => asPerson(() => post('/api/farmer/ask', undefined, body, true).then(jn<any>)),
+  // "ask a person to call me": the JanAI Cafe's call list (levels/flows), in his language
+  callMe: (reason: string, lang?: Lang) => asPerson(() => post('/api/flows/calls', undefined, { reason, ...(lang ? { lang } : {}) }, true).then(jn<{ call_id: number; status: string; lang: string }>)),
+  // Call Bele from the app (levels/voicecall): the server starts the voice agent call for him; the key stays there
+  voiceCallStart: () => asPerson(() => post('/api/voicecall/session', undefined, {}, true).then(jn<{ room: string; url: string; token: string; lang: string; minutes: number }>)),
+  voiceCallEnd: (room: string) => asPerson(() => post('/api/voicecall/end', undefined, { room }, true).then(jn<{ ended: boolean }>)),
+  voiceCallListing: (said: string, home_mandi: string, lang?: Lang) => asPerson(() => post('/api/voicecall/listing', undefined, { said, home_mandi, ...(lang ? { lang } : {}) }, true).then(jn<any>)),
+  myCall: () => asPerson(() => fetch('/api/flows/calls/mine', { headers: auth(undefined, false, true) }).then(jn<{ call: { id: number; status: string; at: string } | null }>)),
   qualityGet: (id: string) => fetch(`/api/quality/${id}`, { headers: auth(K.farmer[id]) }).then(jn<any>),
   qualityStart: (id: string, bags_total: number) => post(`/api/quality/${id}/start`, K.farmer[id], { bags_total }).then(jn<any>),
   qualityPhoto: (id: string, f: { kind: string; nonce: string; lat: number; lon: number; accuracy: number; image: Blob }) => {

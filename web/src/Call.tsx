@@ -31,7 +31,7 @@ const personH = (): Record<string, string> => { const p = keys.person(); return 
 const setPin = (pin: string, code?: string) =>
   fetch('/api/farmers/call-pin', { method: 'POST', headers: { 'content-type': 'application/json', ...personH() }, body: JSON.stringify(code ? { pin, code } : { pin }) }).then(j<any>)
 
-const PhoneIcon = ({ size = 22, down = false }: { size?: number; down?: boolean }) => (
+export const PhoneIcon = ({ size = 22, down = false }: { size?: number; down?: boolean }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" style={down ? { transform: 'rotate(135deg)' } : undefined} aria-hidden="true">
     <path d="M5 4h3.5l1.5 4-2 1.5a11 11 0 0 0 6.5 6.5l1.5-2 4 1.5V19a1.5 1.5 0 0 1-1.5 1.5A16.5 16.5 0 0 1 3.5 5.5 1.5 1.5 0 0 1 5 4z" />
   </svg>

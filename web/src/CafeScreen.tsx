@@ -6,10 +6,11 @@ import { asciiDigits } from './i18n/words'
 import { api, keys, type Case, type MachineKind } from './api'
 import { cropName } from './i18n'
 import { KeyGate, NotHere, RoleHead, useOnce } from './RoleKit'
-import { Clock, Leaf, Shield, Users } from './icons'
+import { Bolt, Clock, Leaf, Shield, Users } from './icons'
 import { RoleTabs, useTab } from './RoleBits'
 import { tr } from './i18n/roles'
 import { CafeAccounts, CafeQuality, CafeRings, CafeSystem, StageNoShow } from './CafeDesk'
+import { CafeCalls, CafeFlows, RecoveryButton } from './CafeFlows'
 
 type Act = (p: Promise<any>) => Promise<any>
 type Props = { stage: boolean; active: boolean; c: Case | null; act: Act; select: (id: string | null) => void }
@@ -33,7 +34,7 @@ export default function CafeScreen({ stage, active, c, act, select }: Props) {
   )
 }
 
-const CTABS = ['lots', 'people', 'review', 'system'] as const
+const CTABS = ['lots', 'agents', 'people', 'review', 'system'] as const
 /** The desk in four parts, one on show at a time, picked from the bar at the bottom edge. */
 function CafeTabs({ stage, active, c, act, select }: Props) {
   const [tab, setTab] = useTab('operator', CTABS, 'lots')
@@ -41,6 +42,8 @@ function CafeTabs({ stage, active, c, act, select }: Props) {
   const [reviews, setReviews] = useState(0)
   const onWaiting = useCallback((n: number) => setWaiting(n), [])
   const onReviews = useCallback((n: number) => setReviews(n), [])
+  const [calls, setCalls] = useState(0)
+  const onCalls = useCallback((n: number) => setCalls(n), [])
   // harvest machines are switched off unless the server says otherwise (features.harvest_machines)
   const [machines, setMachines] = useState(false)
   useEffect(() => { api.meta().then((m) => setMachines(!!m?.features?.harvest_machines)).catch(() => {}) }, [])
@@ -48,6 +51,10 @@ function CafeTabs({ stage, active, c, act, select }: Props) {
     <div className="r-pane" hidden={tab !== 'lots'}>
       <p className="muted">The village JanAI Cafe operator helps when Bele stops, witnesses a loan after the farmer's own yes, and onboards buyers and transporters. His view of a lot has no debts, no bids and no farmer id, and he cannot say yes for a farmer.</p>
       <Desk c={c} act={act} select={select} active={active && tab === 'lots'} />
+    </div>
+    <div className="r-pane" hidden={tab !== 'agents'}>
+      <CafeFlows select={select} active={active && tab === 'agents'} />
+      <CafeCalls active={active} select={select} onCount={onCalls} />
     </div>
     <div className="r-pane" hidden={tab !== 'people'}>
       <CafeAccounts active={active} onCount={onWaiting} />
@@ -66,6 +73,7 @@ function CafeTabs({ stage, active, c, act, select }: Props) {
     </div>
     <RoleTabs label="JanAI Cafe" tab={tab} set={setTab} tabs={[
       { id: 'lots', label: tr('en', 'ct_lots'), icon: Leaf },
+      { id: 'agents', label: tr('en', 'ct_agents'), icon: Bolt, badge: calls },
       { id: 'people', label: tr('en', 'ct_people'), icon: Users, badge: waiting },
       { id: 'review', label: tr('en', 'ct_review'), icon: Shield, badge: reviews },
       { id: 'system', label: tr('en', 'ct_system'), icon: Clock },
@@ -106,6 +114,7 @@ function Desk({ c, act, select, active }: { c: Case | null; act: Act; select: Pr
         <button className="btn" disabled={busy} onClick={() => once(() => act(api.relist(c.case_id)))}>Re-list from storage</button>
       </div>
     )}
+    {c && c.state !== 'paid' && <div className="cosign quiet-card"><b>Lot open: {c.lot ? `${cropName(c.lot.crop, 'en')}, ${c.lot.quantity_qtl} quintal` : c.case_id}</b><RecoveryButton key={c.case_id} cid={c.case_id} /></div>}
     <div className="role-block">
       <h3>Lots at this Cafe</h3>
       <ul className="cases">

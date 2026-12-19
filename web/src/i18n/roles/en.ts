@@ -445,6 +445,10 @@ const en = {
 
   // ---- JanAI Cafe: accounts, ring flags, quality review, held payments, AI, research, stage no-show (L7; the Cafe screen shows English today)
   ct_lots: 'Lots',
+  ct_agents: 'Agents',
+  b_call_me: 'Ask a person to call me',
+  b_call_open: 'A person at the JanAI Cafe will call you in your language.',
+  b_call_err: 'Could not ask for a call just now. Please try again.',
   ct_people: 'Accounts',
   ct_review: 'Review',
   ct_system: 'Money, AI',

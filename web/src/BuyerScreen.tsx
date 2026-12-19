@@ -99,6 +99,7 @@ function BuyerTabs({ lang, active, act, me }: { lang: RLang; active: boolean; ac
     <div className="r-pane" hidden={tab !== 'lots'}><Near lang={lang} active={active && tab === 'lots'} act={act} home={me?.mandi} deals={dealLock ? deals : null} /></div>
     <div className="r-pane" hidden={tab !== 'agent'}>
       <BuyerNeedVoice lang={lang} done={() => setNeedsBump((x) => x + 1)} />
+      <BuyerCallMe lang={lang} />
       <Needs lang={lang} act={act} crops={crops} bump={needsBump} posted={() => setNeedsBump((x) => x + 1)} />
       <BuyerAgentView deals={dealLock ? deals : null} lang={lang} active={active && tab === 'agent'} act={act} bump={needsBump} />
     </div>
@@ -476,6 +477,21 @@ function WonHarvest({ lang, w, act }: { lang: RLang; w: Won; act: Act }) {
         )}
         <p className="muted">{tr(lang, 'w_book_pay')}</p>
       </>}
+    </div>
+  )
+}
+
+/** "Ask a person to call me": the JanAI Cafe's call list, in the buyer's language. No machine places the call. */
+function BuyerCallMe({ lang }: { lang: RLang }) {
+  const [state, setState] = useState<'idle' | 'busy' | 'open' | 'err'>('idle')
+  if (state === 'open') return <p className="r-ok small">{tr(lang, 'b_call_open')}</p>
+  return (
+    <div className="r-row">
+      <button className="ghost" disabled={state === 'busy'} onClick={async () => {
+        setState('busy')
+        try { await roles.buyerCallMe('other'); setState('open') } catch { setState('err') }
+      }}><Person size={18} />{tr(lang, 'b_call_me')}</button>
+      {state === 'err' && <span className="small stopped-soft">{tr(lang, 'b_call_err')}</span>}
     </div>
   )
 }

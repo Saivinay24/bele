@@ -7,6 +7,7 @@ import { tr, type RKey } from './i18n/roles'
 import { roles, type AiStatus, type AiUsage, type EscrowSummary, type JobM, type PendingAccount, type QualityReview, type ResearchStatus, type RingFlag } from './apiRoles'
 import { dmy, errText, paise, Refusal, usePoll, word } from './RoleBits'
 import { useOnce } from './RoleKit'
+import { RingNote } from './CafeFlows'
 
 const L = (k: RKey, v?: Record<string, string | number>) => tr('en', k, v)
 const when = (iso?: string | null) => (iso ? `${iso.slice(0, 10)} ${iso.slice(11, 16)}` : '')
@@ -86,6 +87,7 @@ export function CafeRings({ active }: { active: boolean }) {
           {x.lots?.length ? <span className="muted">{L('cr_lots', { lots: x.lots.join(', ') })}</span> : null}
           {evidence(x.evidence) && <span className="muted">{evidence(x.evidence)}</span>}
           {x.rule && <span className="muted">{x.rule}</span>}
+          <RingNote id={x.id} onSaved={f} />
           <div className="r-row">
             <button className="btn" disabled={busy} onClick={() => review(x.id, 'no_ring')}>{L('cr_o_none')}</button>
             <button className="btn" disabled={busy} onClick={() => review(x.id, 'watch')}>{L('cr_o_watch')}</button>

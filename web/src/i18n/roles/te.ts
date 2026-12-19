@@ -446,6 +446,10 @@ const te: RTable = {
 
   // ---- JanAI Cafe: accounts, ring flags, quality review, held payments, AI, research, stage no-show (L7; the Cafe screen shows English today)
   ct_lots: 'లాట్లు',
+  ct_agents: 'ఏజెంట్లు',
+  b_call_me: 'ఎవరైనా నాకు కాల్ చేయాలి',
+  b_call_open: 'జన్‌ఏఐ కేఫ్ నుంచి ఒకరు మీ భాషలోనే కాల్ చేస్తారు.',
+  b_call_err: 'ఇప్పుడు కాల్ అడగలేకపోయాం. మళ్ళీ ప్రయత్నించండి.',
   ct_people: 'ఖాతాలు',
   ct_review: 'పరిశీలన',
   ct_system: 'డబ్బు, AI',
