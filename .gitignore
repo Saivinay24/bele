@@ -13,3 +13,4 @@ data/live/
 data/national/pages/
 data/national/*/daily.csv.gz
 data/national/ceda_pages/
+.venv-fm/

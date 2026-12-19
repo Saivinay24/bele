@@ -78,3 +78,47 @@ NO UI changes, NO deploy, NO change to what the live app shows until a phase pas
 
   Reading: the drivers model is the only policy that pays on both horizons, but the gain is small (about 20% of the
   ceiling) and a third of its 8-week holds still lose. Not enough to tell a farmer "hold".
+
+## Phase 2b: off-the-shelf models (rules written 19 Dec, before any of them ran)
+
+Asked for by Vinay ("Both"). Same scored rows, same validation / test split, same bar as phase 2.
+**Disclosure:** the test window was already scored once, by phase 2. Phase 2b adds candidates and scores the test
+window a second time, so its result counts as weaker evidence than a first look; it is reported as such.
+
+| Candidate | What goes in | Weights |
+|---|---|---|
+| `tirex2` | price only, last 156 reporting weeks (the context the app gives Chronos) | NX-AI/TiRex-2, Apache 2.0 |
+| `toto2` | price only, same context | Datadog/Toto-2.0-313m, Apache 2.0 (largest size that runs on the M4 CPU in reasonable time; fixed before running) |
+| `tirex2_cov` | same context + past covariates on the same weeks: Karnataka median price, district arrivals (log), Maharashtra, MP and Andhra state prices, rain over the last 4 weeks | NX-AI/TiRex-2 |
+| `chronos2_cov` | same context + the same covariates | amazon/chronos-2 (already cached) |
+| `ens` | mean of the LightGBM drivers mid and the mid of whichever of the four above has the lowest validation 4-week MAPE; band = mean of the two bands | none |
+
+Covariates: value on or before each context week (no look-ahead), forward-filled within the window, any gap left filled
+with that window's mean. Each model's 10/50/90 at weeks 4 and 8 are used as returned; ranges widened with phase 1's
+rolling 52-week method. Choice: lowest validation 4-week MAPE among all five plus phase 2's LightGBM. Test scored once
+with that choice. Pass: 4-week MAPE at least 10% below persistence and coverage 78% to 82% at both horizons.
+
+## Phase 2c (waits on data)
+
+Rerun phase 2 and 2b unchanged once 2026 arrivals exist. CEDA ends 2025-10-30. Agmarknet 2.0
+(api.agmarknet.gov.in/v1) serves per-market arrivals from 2021 to today, but its report sits behind a CAPTCHA, and its
+other reports need a login token. We do not go around either. Ways in: Vinay downloads the Karnataka plus state maize
+"price and arrivals" CSVs from agmarknet.gov.in by hand (one per year since 2021), or requests API access.
+- **19 Dec 16:25, phase 2b: FAIL.** `evidence/R-forecast-fm_maize_20261219-1625.json` (second look at the test window,
+  see disclosure). One change from the rules, made before scoring: Toto needs a context length divisible by 32, so the
+  156 weeks were left-padded to 160 with the 4 padded weeks masked as missing.
+
+  | Model | Val 4w | Test 4w | Test 8w | Range cover 4w / 8w |
+  |---|---|---|---|---|
+  | Persistence | 7.65% | 5.04% | 7.55% | n/a |
+  | LightGBM drivers (phase 2) | 6.95% | 4.90% | 7.26% | 80.9% / 77.4% |
+  | TiRex-2 | 7.50% | 5.28% | 7.92% | 78.6% / 71.6% |
+  | Toto 2.0 313m | 7.56% | 5.20% | 7.97% | 77.6% / 69.3% |
+  | TiRex-2 + covariates | 7.50% | 5.23% | 7.87% | 77.2% / 70.6% |
+  | Chronos-2 + covariates | 6.88% | 5.33% | 7.85% | 79.2% / 72.0% |
+  | **Ensemble LightGBM + Chronos-2 cov (chosen)** | 6.69% | 4.92% | 7.30% | 80.5% / 76.0% |
+
+  Reading: every off-the-shelf model loses to persistence on the test years, with or without covariates, which matches
+  the IISc mandi benchmark ("negligible" for maize). The ensemble wins validation but on test it equals LightGBM alone
+  (2.4% better than persistence; bar 10%). By year (ensemble, 4w): 2023 4.22 vs 4.67, 2024 4.34 vs 4.63, 2025 3.46
+  vs 3.35, 2026 7.39 vs 6.95. Model choice is not the bottleneck; missing 2026 drivers are (phase 2c).

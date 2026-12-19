@@ -86,7 +86,7 @@ def ratio_vs_last_year(s: pd.Series, t: pd.Timestamp, weeks: int = 4):
     return lr(now, ly)
 
 
-def main() -> None:
+def main():
     import lightgbm as lgb
 
     os.environ["BELE_LIVE_PRICES"] = "1"
@@ -234,6 +234,8 @@ def main() -> None:
             wid.append((hi - lo) / r.mid)
         return {"n": len(ins), "coverage": round(float(np.mean(ins)), 4), "width": round(float(np.mean(wid)), 4)}
 
+    if os.environ.get("DRIVERS_RETURN_PREDS") == "1":  # phase 2b reuses these rows; nothing printed or saved
+        return preds
     if smoke:
         for n, r in results.items():
             for h in HORIZONS:
