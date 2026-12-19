@@ -1070,3 +1070,15 @@ details.fold[open] > summary::before, .wts-fold[open] > summary::before { transf
 .sale-row-state .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--rose); }
 .sale-row:focus-visible { outline: 3px solid var(--leaf-2); outline-offset: 2px; }
 .sales-new { flex: none !important; height: auto; min-height: 56px; }
+
+/* Ask: the same field as Home, two small chips under it, example questions when nothing is asked yet */
+.ask-foot { display: flex; flex-direction: column; gap: 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; text-align: left; }
+.chip.on { background: var(--leaf); border-color: var(--leaf); color: #fff; }
+.chip:disabled { opacity: .5; }
+.chip:focus-visible { outline: 3px solid var(--leaf-2); outline-offset: 2px; }
+.ask-called { display: flex; align-items: flex-start; gap: 6px; margin: 0; color: var(--leaf); }
+.ask-called svg { flex: none; margin-top: 3px; }
+.ask-try { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin: 8px 0 16px; }
+.ask-try .chip { background: var(--leaf-soft); border-color: transparent; color: var(--leaf); font-size: 15px; min-height: 44px; }

@@ -3,7 +3,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { api, keys, offline } from './api'
 import { useRecorder } from './recorder'
-import { Mic, Person, Stop } from './icons'
+import { Check, Mic, Person, Stop } from './icons'
+
+const Send = ({ size = 20 }: { size?: number }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" /></svg>
+const Speaker = ({ size = 16 }: { size?: number }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" /><path d="M16.5 8.5a5 5 0 0 1 0 7" /></svg>
 import { wire } from './i18n'
 import { errText, FallbackTag, L, Pane, useFT } from './FarmerKit'
 
@@ -66,30 +69,37 @@ export default function FarmerAsk({ back }: { back: () => void }) {
       setLog((l) => l.map((x, j) => (j === i ? { ...x, err: offline(e) ? tr('offline') : e?.missing ? tr('not_here') : errText(e, lang, tr) } : x)))
     } finally { setBusy(false) }
   }
-  const typed = () => { const q = text.trim(); if (!q) return; setText(''); send({ text: q }, q) }
+  const typed = () => { const q = text.trim(); if (!q || busy) return; setText(''); send({ text: q }, q) }
   const spoken = async () => {
     const blob = await rec.stop()
     if (!blob) return
     send({ audio_b64: await b64(blob), mime: (blob.type || 'audio/webm').slice(0, 40) }, tr('voice_reply_sending'))
   }
   return (
-    <Pane title="home_ask" back={back} foot={<>
-      <div className="ask-row">
-        <input value={text} lang={lang} placeholder={tr('ask_placeholder')} aria-label={tr('ask_placeholder')} maxLength={500} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') typed() }} />
-        <button className="btn" disabled={busy || !text.trim()} onClick={typed}><span lang={lang}>{tr('ask_send')}</span></button>
-      </div>
-      <button className={'mic-wide' + (rec.on ? ' live' : '')} disabled={busy} onClick={rec.on ? spoken : rec.start}>
-        {rec.on ? <Stop size={22} /> : <Mic size={22} />}<L k={rec.on ? 'ask_stop' : 'ask_speak'} />
-      </button>
+    // one field like Home's: the mic sits inside it and becomes a send arrow once he types; under it two small chips
+    // (answers read aloud, a person at the Cafe to call him). A call already asked for is one quiet line instead.
+    <Pane title="home_ask" back={back} className="ask-pane" foot={<div className="ask-foot">
+      <form className="type-row" onSubmit={(e) => { e.preventDefault(); typed() }}>
+        {rec.on
+          ? <span className="type-live" role="status" lang={lang}><span className="vcall-dot" aria-hidden="true" />{tr('ask_stop')}</span>
+          : <input value={text} lang={lang} placeholder={tr('ask_placeholder')} aria-label={tr('ask_placeholder')} maxLength={500} enterKeyHint="send" onChange={(e) => setText(e.target.value)} />}
+        {text.trim() && !rec.on
+          ? <button className="type-send" disabled={busy} aria-label={tr('ask_send')}><Send size={20} /></button>
+          : <button type="button" className={'type-mic' + (rec.on ? ' live' : '')} disabled={busy} onClick={rec.on ? spoken : rec.start} aria-label={tr(rec.on ? 'ask_stop' : 'ask_speak')}>{rec.on ? <Stop size={20} /> : <Mic size={20} />}</button>}
+      </form>
       {rec.error && <p className="hint"><L k="no_mic" /></p>}
-      <div className="ask-row ask-extra">
-        <button className={'ghost' + (talk ? ' on' : '')} aria-pressed={talk} onClick={() => { setTalk(!talk); if (talk) audio.current?.pause() }}><L k={talk ? 'ask_talk_off' : 'ask_talk_on'} /></button>
-        {call?.status === 'open' ? <span className="r-ok small"><L k="ask_call_open" /></span>
-          : <button className="ghost" disabled={calling} onClick={callMe}><Person size={18} /><L k="ask_call_me" /></button>}
+      <div className="chips">
+        <button className={'chip' + (talk ? ' on' : '')} aria-pressed={talk} onClick={() => { setTalk(!talk); if (talk) audio.current?.pause() }}><Speaker size={16} /><L k={talk ? 'ask_talk_off' : 'ask_talk_on'} /></button>
+        {call?.status !== 'open' && <button className="chip" disabled={calling} onClick={callMe}><Person size={16} /><L k="ask_call_me" /></button>}
       </div>
-    </>}>
+      {call?.status === 'open' && <p className="ask-called small" lang={lang}><Check size={14} /><L k="ask_call_open" /></p>}
+    </div>}>
       <p className="pane-sub"><L k="ask_sub" /></p>
       <FallbackTag />
+      {log.length === 0 && <div className="ask-try">
+        <span className="muted small"><L k="ask_try" /></span>
+        {(['ask_ex1', 'ask_ex2', 'ask_ex3'] as const).map((k) => <button key={k} className="chip" disabled={busy} onClick={() => send({ text: tr(k) }, tr(k))}><span lang={lang}>{tr(k)}</span></button>)}
+      </div>}
       <div className="thread inline">
         {log.map((x, i) => (
           <div key={i} className="qa">

@@ -314,8 +314,8 @@ const en = {
   ask_you: 'You asked',
   ask_from_code: 'Every figure in the answer comes from your own records, by code.',
   ask_by_lyzr: 'A Lyzr AI agent understood the question. The answer comes from Bele.',
-  ask_talk_on: 'Talk mode: hear every answer',
-  ask_talk_off: 'Talk mode is on: tap to stop',
+  ask_talk_on: "Hear answers aloud",
+  ask_talk_off: "Stop hearing answers",
   ask_call_me: 'Ask a person to call me',
   ask_call_open: 'A person at the JanAI Cafe will call you in your language.',
 
@@ -575,6 +575,10 @@ const en = {
   pr_pin_note: "For calling Bele from any phone, even without the app. You type it on the keypad, you never say it.",
   pr_pin_set: "Set or change my PIN",
   sales_now: "On now",
+  ask_ex1: "When will I get my money?",
+  ask_ex2: "Where is my truck?",
+  ask_ex3: "What bids do I have?",
+  ask_try: "You can ask",
 }
 
 export default en
