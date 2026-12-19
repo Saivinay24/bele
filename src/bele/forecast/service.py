@@ -40,15 +40,52 @@ def recent_coverage(evidence_dir: Path, crop: str) -> dict | None:
     return json.loads(files[-1].read_text()) if files else None
 
 
+DRIVERS_MAX_AGE_DAYS = 14
+"""[ours] The driver model's ranges are built by a script (scripts/forecast_live_drivers.py); older than two weeks they
+are stale and the Chronos-2 ranges are used instead."""
+
+
+def driver_ranges(path: Path | None, crop: str, mandi: str) -> dict | None:
+    """This yard's ranges from the driver model's file, or None (no file, other crop, yard not in it, or stale)."""
+    from datetime import datetime, timezone
+
+    if path is None or crop != "maize" or not path.is_file():
+        return None
+    d = json.loads(path.read_text())
+    built = datetime.fromisoformat(d["built_at_utc"])
+    if (datetime.now(timezone.utc) - built).days > DRIVERS_MAX_AGE_DAYS or mandi not in d["yards"]:
+        return None
+    return {**d["yards"][mandi], "model": d["model"], "coverage_measured_on": d["coverage_measured_on"],
+            "tested_on": d["tested_on"], "built_at_utc": d["built_at_utc"]}
+
+
 class ChronosRanges:
-    def __init__(self, df_by_crop: dict, evidence_dir: Path, state: str = "Karnataka") -> None:
-        self.df_by_crop, self.evidence_dir, self.state = df_by_crop, evidence_dir, state
+    def __init__(self, df_by_crop: dict, evidence_dir: Path, state: str = "Karnataka", drivers_file: Path | None = None) -> None:
+        self.df_by_crop, self.evidence_dir, self.state, self.drivers_file = df_by_crop, evidence_dir, state, drivers_file
 
     @lru_cache(maxsize=64)
     def ranges(self, crop: str, mandi: str):
         from bele.forecast import live
         from bele.forecast.data import market_series
 
+        dr = driver_ranges(self.drivers_file, crop, mandi)
+        if dr is not None:
+            df = self.df_by_crop.get(crop)
+            k = df[(df["state"] == self.state) & (df["market"] == mandi)] if df is not None else None
+            as_of = min(dr["as_of"], str(k["date"].max().date())) if k is not None and len(k) else dr["as_of"]
+            try:
+                series = market_series(df, self.state, mandi).dropna().iloc[-52:]
+            except (KeyError, AttributeError, TypeError):
+                series = pd.Series(dtype=float)
+            out = [PriceRange(h * 7, r["low"], r["mid"], r["high"], measured_coverage=r["coverage_measured"])
+                   for h in HORIZON_WEEKS for r in [dr["ranges"][str(h)]]]
+            meta = {"model": dr["model"], "as_of": as_of, "last_price": dr["last_price"], "history_weeks": len(series),
+                    "series": [float(x) for x in np.round(series.to_numpy(), 1)],
+                    "calibrated_on": "misses of the last 52 weeks", "coverage_measured_on": dr["coverage_measured_on"],
+                    "coverage_held_out": {h: dr["ranges"][str(h)]["coverage_measured"] for h in HORIZON_WEEKS},
+                    "coverage_n": {h: dr["ranges"][str(h)]["coverage_n"] for h in HORIZON_WEEKS},
+                    "tested_on": dr["tested_on"]}
+            return out, meta
         df = self.df_by_crop.get(crop)
         bt = latest_backtest(self.evidence_dir, crop)
         if df is None or bt is None:

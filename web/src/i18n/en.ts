@@ -484,6 +484,9 @@ const en = {
   ol_month: '{low} to {high}, middle {mid} ({years} years)',
   ol_asof: 'Price data up to {date}',
   ol_none: 'No outlook for this crop here: no price data downloaded.',
+  ol_how: 'How this range is made',
+  ol_data: 'Learned from maize arrivals at every market in Karnataka, Maharashtra, Madhya Pradesh, Andhra Pradesh and Tamil Nadu, prices since {from}, rainfall and MSP. Data up to {date}.',
+  ol_test: 'Tested on {n} forecasts for 2023 to 2026 it never saw: {pct}% off on average at 4 weeks, direction right {dir} times in 100.',
 
   // ---- the bids card and page (FarmerBids.tsx)
   bd_title: "Bids",

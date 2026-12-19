@@ -151,7 +151,7 @@ def _price_book_and_ranges():
         try:
             from bele.forecast.service import ChronosRanges
 
-            ranges = ChronosRanges({"maize": df}, EVIDENCE)
+            ranges = ChronosRanges({"maize": df}, EVIDENCE, drivers_file=DATA / "live" / "forecast_drivers_maize.json")
         except Exception as e:  # forecast extra not installed
             log.warning("forecast disabled: %s", e)
             ranges = _NoRanges()
@@ -1689,6 +1689,8 @@ def evidence_summary(folder: Path) -> dict:
                  "what_happened": {k: sum(r.get("what_happened", {}).get(k, 0) for r in runs)
                                    for k in sorted({k for r in runs for k in r.get("what_happened", {})})}}
     return {"forecast": {"file": f_name, "by_horizon_weeks": f and f["by_horizon_weeks"]},
+            "data": data_summary(folder.parent / "data"),
+            "forecast_test": forecast_test_summary(folder),
             "where": {"file": w_name, **({k: w["where"][k] for k in ("mean_gain_per_qtl", "median_gain_per_qtl",
                                                                     "mean_gain_per_lot", "share_weeks_better_elsewhere",
                                                                     "farmer_weeks")} if w else {})},
@@ -1702,6 +1704,48 @@ def evidence_summary(folder: Path) -> dict:
             "voice": {"file": v_name, **({k: vv.get(k) for k in ("n", "errors", "completed", "lots_fully_correct",
                                                                 "wrong_fields", "wrong_fields_flagged_by_checker", "field_counts")}
                                          if vv else {})}}
+
+
+def data_summary(data: Path) -> dict | None:
+    """What the forecast is trained and tested on, read from each dataset's own SOURCE file (none is typed by hand)."""
+    import json
+
+    def read(p: Path):
+        return json.loads(p.read_text()) if p.is_file() else None
+
+    arr, prices, rain = (read(data / "national" / "maize" / "ARRIVALS_SOURCE.json"),
+                         read(data / "recent" / "maize" / "SOURCE.json"), read(data / "national" / "maize" / "RAIN_SOURCE.json"))
+    if not arr:
+        return None
+    msp = data / "national" / "maize" / "msp.csv"
+    msp_years = [ln.split(",")[0] for ln in msp.read_text().splitlines()[1:]] if msp.is_file() else []
+    old_files = sorted((data / "raw" / "maize").glob("*.csv"))
+    return {"crop": "maize",
+            "states": ["Karnataka", "Maharashtra", "Madhya Pradesh", "Andhra Pradesh", "Tamil Nadu"],
+            "arrival_rows": arr["agmarknet"]["rows"], "arrivals_from": "2008", "arrivals_to": arr["agmarknet"]["last_day"],
+            "price_years": f"{old_files[0].stem if old_files else '2008'} to {prices['last_day'][:4] if prices else ''}",
+            "price_yards": len(prices["per_yard"]) if prices else None, "price_to": prices and prices["last_day"],
+            "rain_points": len(rain["points"]) if rain else 0, "msp_seasons": f"{msp_years[0]} to {msp_years[-1]}" if msp_years else None,
+            "sources": ["Agmarknet 2.0 (agmarknet.gov.in)", "data.gov.in (own key)", "CEDA Ashoka", "NASA POWER rainfall",
+                        "Agriculture Ministry MSP"]}
+
+
+def forecast_test_summary(folder: Path) -> dict | None:
+    """The newest driver-model backtest on the full data (phase 2c), as written by eval/forecast_drivers.py."""
+    import json
+
+    files = sorted(folder.glob("R-forecast-drivers2c_maize_*.json"))
+    if not files:
+        return None
+    r = json.loads(files[-1].read_text())
+    m = r["results"][r["chosen_on_validation"]]
+    t4, t8 = m["test"]["4"], m["test"]["8"]
+    return {"file": files[-1].name, "test_years": "2023 to 2026", "rows": t4["n"],
+            "mape_4w": t4["mape_model"], "mape_persistence_4w": t4["mape_persistence"],
+            "mape_8w": t8["mape_model"], "mape_persistence_8w": t8["mape_persistence"], "mape_chronos_4w": t4["mape_chronos"],
+            "direction_4w": t4["direction_hit"], "coverage": {h: m["test_rolling_cqr"][h]["coverage"] for h in ("4", "8")},
+            "by_year_4w": m.get("test_by_year", {}).get("4"), "passed_bar": r["pass"],
+            "rupees_hold_rule": {h: r["phase3_rupees_vs_sell_today"][h]["model_mid"] for h in ("4", "8")}}
 
 
 def _safe(fn):

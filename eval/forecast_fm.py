@@ -25,14 +25,15 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / "evidence" / "cache"
-INPUTS = CACHE / "fm_inputs.pkl"
+SUFFIX = "" if os.environ.get("FORECAST_DATA", "2") == "2" else "_" + os.environ["FORECAST_DATA"]
+INPUTS = CACHE / f"fm_inputs{SUFFIX}.pkl"
 H, HORIZONS = 8, (4, 8)
 CTX = 156
 COVS = ("ka_median", "district_arrivals_log", "maharashtra", "mp", "ap", "rain_4w")
 
 
 def raw_path(name: str) -> Path:
-    return CACHE / f"fm_raw_{name}.pkl"
+    return CACHE / f"fm_raw_{name}{SUFFIX}.pkl"
 
 
 # ------------------------------------------------------------------ prep (app env)
@@ -60,8 +61,8 @@ def prep() -> None:
         except KeyError:
             pass
     ka_med = pd.concat(wk.values(), axis=1, sort=True).median(axis=1, skipna=True)
-    state = {n: D.weekly_mean(D.ceda("prices", s, None)) for s, n in ((27, "maharashtra"), (23, "mp"), (28, "ap"))}
-    dist = {d: D.weekly_sum(D.ceda("quantities", 29, d)) for d in set(D.YARD_DISTRICT.values())}
+    state = {n: D.state_price_series(s) for s, n in ((27, "maharashtra"), (23, "mp"), (28, "ap"))}
+    dist = {d: D.arrivals("district", d) for d in set(D.YARD_DISTRICT.values())}
     rain = pd.read_csv(D.NAT / "rain_daily.csv", parse_dates=["date"])
     rain_w = {d: rain[rain.district == n].set_index("date").rain_mm.resample("W").sum().rolling(4).sum()
               for d, n in D.DISTRICT_RAIN.items()}
@@ -240,7 +241,7 @@ def score() -> None:
     out = {"protocol": "docs/FORECAST_PLAN_2026-12-19.md, phase 2b", "best_fm_on_validation": best_fm,
            "chosen_on_validation": chosen, "validation_h4_mape": {k: round(v, 4) for k, v in val4.items()}, "pass": bool(passed),
            "results": res}
-    path = ROOT / "evidence" / f"R-forecast-fm_maize_{datetime.now().strftime('%Y%m%d-%H%M')}.json"
+    path = ROOT / "evidence" / f"R-forecast-fm{SUFFIX.strip('_')}_maize_{datetime.now().strftime('%Y%m%d-%H%M')}.json"
     path.write_text(json.dumps(out, indent=1, default=str))
     for n in names:
         r = res[n]

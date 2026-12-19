@@ -1,0 +1,24 @@
+{
+ "what": "weekly maize arrivals (tonnes), 3 cluster districts, 5 states, and their sum",
+ "up_to_2020": "CEDA, Ashoka University (agmarknet.ceda.ashoka.edu.in), scripts/fetch_ceda_arrivals.py",
+ "from_2021": "Agmarknet 2.0 Daily Arrival Report (agmarknet.gov.in), downloaded by hand behind its CAPTCHA",
+ "rules": "docs/FORECAST_PLAN_2026-12-19.md, Phase 2c rules 1 to 3",
+ "agmarknet": {
+  "files": [
+   "Daily Arrival Report-01-01-2021 to 31-12-2021 for Multiple State.csv",
+   "Daily Arrival Report-01-01-2022 to 31-12-2022 for Multiple State.csv",
+   "Daily Arrival Report-01-01-2023 to 31-12-2023 for Multiple State.csv",
+   "Daily Arrival Report-01-01-2024 to 31-12-2024 for Multiple State.csv",
+   "Daily Arrival Report-01-01-2025 to 31-12-2025 for Multiple State.csv",
+   "Daily Arrival Report-01-01-2026 to 19-12-2026 for Multiple State.csv"
+  ],
+  "rows": 251656,
+  "first_day": "2021-01-01",
+  "last_day": "2026-12-19",
+  "slip_days_capped": 25,
+  "slip_tonnes_removed": 47739,
+  "tonnes_after_cap": 35768440
+ },
+ "built_at_utc": "2026-12-19T11:12:04+00:00",
+ "last_week": "2026-12-20"
+}

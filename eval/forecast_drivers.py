@@ -62,6 +62,43 @@ def weekly_sum(s: pd.Series) -> pd.Series:
 def weekly_mean(s: pd.Series) -> pd.Series:
     return s.resample("W").mean()
 
+DATA = os.environ.get("FORECAST_DATA", "2")  # "2": phase 2 data (CEDA only); "2c": phase 2c (plan, Phase 2c rules)
+DGI_STATE = {27: "Maharashtra", 23: "Madhya Pradesh", 28: "Andhra Pradesh"}
+
+
+def arrivals(kind: str, ident: int) -> pd.Series:
+    """Weekly arrivals: kind "state" or "district" (Census 2011 id), or "national"."""
+    if DATA == "2c":
+        a = pd.read_csv(NAT / "arrivals_weekly.csv", parse_dates=["week"])
+        key = "national5" if kind == "national" else f"{kind}_{ident}"
+        s = a[a.series == key].set_index("week").tonnes
+        return s.sort_index()
+    if kind == "district":
+        return weekly_sum(ceda("quantities", 29, ident))
+    if kind == "state":
+        return weekly_sum(ceda("quantities", ident, None))
+    parts = [weekly_sum(ceda("quantities", s, None)) for s in ALL_STATES]
+    return pd.concat([v for v in parts if not v.empty], axis=1, sort=True).sum(axis=1, min_count=1)
+
+
+STATE_PRICE_SCALE: dict = {}
+
+
+def state_price_series(sid: int) -> pd.Series:
+    """Weekly state maize price: CEDA, and under 2c continued after 2025-10-30 by data.gov.in (level-checked)."""
+    c = weekly_mean(ceda("prices", sid, None))
+    if DATA != "2c" or sid not in DGI_STATE:
+        return c
+    g = pd.read_csv(NAT / "state_prices_datagovin.csv", parse_dates=["date"])
+    g = g[g.state == DGI_STATE[sid]].set_index("date").modal_median.resample("W").mean()
+    both = pd.concat([c, g], axis=1, keys=["c", "g"]).loc["2025-08-01":"2025-10-26"].dropna()
+    r = float((both.c / both.g).median()) if len(both) >= 4 else 1.0
+    scale = r if abs(r - 1) > 0.02 else 1.0
+    STATE_PRICE_SCALE[DGI_STATE[sid]] = {"overlap_weeks": int(len(both)), "median_ratio_ceda_over_dgi": round(r, 4), "scale_applied": round(scale, 4)}
+    tail = g[g.index > c.dropna().index.max()] * scale
+    return pd.concat([c.dropna(), tail]).sort_index()
+
+
 
 def lr(a, b):
     return np.log(a / b) if a and b and a > 0 and b > 0 and np.isfinite(a) and np.isfinite(b) else np.nan
@@ -103,10 +140,10 @@ def main():
         except KeyError:
             pass
     ka_med = pd.concat(weekly.values(), axis=1, sort=True).median(axis=1, skipna=True)
-    state_price = {s: weekly_mean(ceda("prices", s, None)) for s in OTHER_STATES}
-    state_arr = {s: weekly_sum(ceda("quantities", s, None)) for s in ALL_STATES}
-    nat_arr = pd.concat([v for v in state_arr.values() if not v.empty], axis=1, sort=True).sum(axis=1, min_count=1)
-    dist_arr = {d: weekly_sum(ceda("quantities", 29, d)) for d in set(YARD_DISTRICT.values())}
+    state_price = {s: state_price_series(s) for s in OTHER_STATES}
+    state_arr = {29: arrivals("state", 29)}
+    nat_arr = arrivals("national", 0)
+    dist_arr = {d: arrivals("district", d) for d in set(YARD_DISTRICT.values())}
     rain = pd.read_csv(NAT / "rain_daily.csv", parse_dates=["date"])
     rain_by = {d: rain[rain.district == n].set_index("date").rain_mm for d, n in DISTRICT_RAIN.items()}
     msp = pd.read_csv(NAT / "msp.csv", parse_dates=["effective_from"]).sort_values("effective_from")
@@ -236,6 +273,8 @@ def main():
 
     if os.environ.get("DRIVERS_RETURN_PREDS") == "1":  # phase 2b reuses these rows; nothing printed or saved
         return preds
+    if os.environ.get("DRIVERS_RETURN_ALL") == "1":  # scripts/forecast_live_drivers.py: the live forecast
+        return {"preds": preds, "X": X, "features": drivers, "params": PARAMS}
     if smoke:
         for n, r in results.items():
             for h in HORIZONS:
@@ -271,9 +310,9 @@ def main():
                               "worst_hold_rs_qtl": round(float(gain[r].min()), 1) if r.any() else None}
                           for k, r in rules.items()}
         rupees[str(h)]["n"] = int(len(d))
-    out = {"phase3_rupees_vs_sell_today": rupees, "protocol": __doc__.split("Usage")[0].strip(), "params": PARAMS, "features": {"price_only": price_only, "drivers": drivers},
+    out = {"data": DATA, "state_price_join": STATE_PRICE_SCALE, "phase3_rupees_vs_sell_today": rupees, "protocol": __doc__.split("Usage")[0].strip(), "params": PARAMS, "features": {"price_only": price_only, "drivers": drivers},
            "feature_coverage": coverage_of, "chosen_on_validation": chosen, "pass": bool(passed), "results": results}
-    path = ROOT / "evidence" / f"R-forecast-drivers_maize_{datetime.now().strftime('%Y%m%d-%H%M')}.json"
+    path = ROOT / "evidence" / f"R-forecast-drivers{'' if DATA == '2' else DATA}_maize_{datetime.now().strftime('%Y%m%d-%H%M')}.json"
     path.write_text(json.dumps(out, indent=1, default=str))
     for n, r in results.items():
         for split in ("validation", "test"):

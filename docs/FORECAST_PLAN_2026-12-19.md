@@ -122,3 +122,35 @@ other reports need a login token. We do not go around either. Ways in: Vinay dow
   the IISc mandi benchmark ("negligible" for maize). The ensemble wins validation but on test it equals LightGBM alone
   (2.4% better than persistence; bar 10%). By year (ensemble, 4w): 2023 4.22 vs 4.67, 2024 4.34 vs 4.63, 2025 3.46
   vs 3.35, 2026 7.39 vs 6.95. Model choice is not the bottleneck; missing 2026 drivers are (phase 2c).
+
+### Phase 2c rules (written 19 Dec, after the data arrived and before any rerun)
+
+Data: Agmarknet 2.0 "Daily Arrival Report", maize, Karnataka + Maharashtra + MP + Andhra + Tamil Nadu, every market,
+2021-01-01 to 2026-12-19, downloaded by Vinay by hand (CAPTCHA), files kept as downloaded in
+`data/national/agmarknet_manual/`. Check against CEDA 2021 to Sep 2025: monthly median ratio 1.000 in all five states
+and in Davangere and Shivamogga districts (same underlying data); CEDA is missing most of Jun to Sep 2024 and 2025 for
+Karnataka, which Agmarknet 2.0 has.
+
+1. **Slip cap (looks only backwards):** a market's day above 15 x the 95th percentile of that market's own previous
+   365 days, and above 500 t, is a data-entry slip and is capped to that 95th percentile x 15. Markets with fewer than
+   60 earlier reporting days are not capped. (Example: Sira, 10 Jul 2024, 9,486 t against a typical 8 t.)
+2. **Join:** arrivals up to 2020-12-31 from CEDA, from 2021-01-01 from Agmarknet 2.0. District mapping to phase 2's
+   Census 2011 districts: Davanagere = Agmarknet "Davangere"; Shimoga = "Shivamogga"; Bellary = "Bellary" +
+   "Vijayanagara" (carved out in 2021).
+3. **National arrivals** = the five states above in both sources (was ten states in phase 2), so the year-on-year
+   ratio compares like with like across the join.
+4. **Neighbour-state prices** (Maharashtra, MP, Andhra): CEDA up to 2025-10-30, then data.gov.in daily median of
+   market modal prices (`scripts/fetch_state_prices_recent.py`), level-checked on the Aug to Oct 2025 overlap (amended before any rerun: Mondays and Thursdays only, because one call per date ran at about 20 calls a minute) and
+   scaled by the overlap's median ratio if it differs by more than 2%. Telangana and Bihar stay CEDA-only.
+5. Everything else unchanged: same features, same fixed LightGBM settings, same rows, same choice rule and bar. Phase
+   2b's ensemble is rerun on the new data too. Third look at the test window; reported as such.
+- **19 Dec 17:05, phase 2c: FAIL (third look at test).** `evidence/R-forecast-drivers2c_maize_20261219-1705.json`,
+  `evidence/R-forecast-fm2c_maize_20261219-1709.json`. Data: `scripts/build_arrivals.py` (25 slip days capped, 47,739 t
+  of 35.8 million), state prices joined with no scaling (overlap ratios 0.985 to 1.008). LightGBM drivers, test:
+  4-week 4.90% vs persistence 5.04% (2.8% better, bar 10%); 8-week 7.07% vs 7.55% (6.4% better); direction right 63% /
+  64%; range cover 81.2% / 75.3%; hold rule +Rs 16.7 / +21.3 a quintal (ceiling 59 / 85). By year at 4 weeks: 2023
+  4.42 vs 4.67, 2024 4.05 vs 4.63, 2025 3.19 vs 3.35, 2026 7.54 vs 6.95. With full 2026 arrivals and state prices,
+  2026 is still worse than persistence: the 2026 moves were not visible in these drivers either. Phase 2b on the same
+  data: every off-the-shelf model still loses to persistence; the rule picks the ensemble (4.92% / 7.22%), within
+  0.02 points of LightGBM at 4 weeks. The app's Measured panel shows the LightGBM drivers model (it is the one with
+  the rupee backtest and needs no foundation model), with its real numbers and the persistence comparison beside them.

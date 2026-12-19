@@ -217,6 +217,9 @@ export function OutlookPane({ c, back }: { c: Case | null; back: () => void }) {
   const mandi = profile.get()?.mandi || c?.lot?.home_mandi || 'Davangere'
   const [crop, setCrop] = useState(c?.lot?.crop || 'maize')
   const { data, err } = useLoad(() => api.farmerOutlook(crop, mandi), [crop])
+  const [ev, setEv] = useState<any>(null)
+  useEffect(() => { api.evidence().then(setEv).catch(() => {}) }, [])
+  const how = data && String(data.source?.forecast ?? '').includes('driver model') && ev?.data && ev?.forecast_test ? ev : null
   const month = (m: number) => new Date(2000, m - 1, 1).toLocaleDateString(lang + '-IN', { month: 'long' })
   const empty = data && data.forecast.length === 0 && data.seasonal.length === 0
   return (
@@ -234,6 +237,11 @@ export function OutlookPane({ c, back }: { c: Case | null; back: () => void }) {
             <small lang={lang}>{tr('ol_cov', { pct: Math.round(f.held_out_coverage * 100), n: f.n })}</small>
           </section>
         ))}
+        {how && <section className="card outlook-how">
+          <b><L k="ol_how" /></b>
+          <small lang={lang}>{tr('ol_data', { from: how.data.price_years.slice(0, 4), date: dayOf(how.data.arrivals_to, lang) })}</small>
+          <small lang={lang}>{tr('ol_test', { n: how.forecast_test.rows, pct: Math.round(how.forecast_test.mape_4w * 1000) / 10, dir: Math.round(how.forecast_test.direction_4w * 100) })}</small>
+        </section>}
         {data.seasonal.length > 0 && <section className="card">
           <b><L k="ol_hist" /></b>
           <ul className="deal-list season">

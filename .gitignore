@@ -14,3 +14,4 @@ data/national/pages/
 data/national/*/daily.csv.gz
 data/national/ceda_pages/
 .venv-fm/
+data/national/state_price_pages/

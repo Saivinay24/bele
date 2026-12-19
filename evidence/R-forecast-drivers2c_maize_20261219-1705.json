@@ -1,0 +1,388 @@
+{
+ "data": "2c",
+ "state_price_join": {
+  "Maharashtra": {
+   "overlap_weeks": 12,
+   "median_ratio_ceda_over_dgi": 1.0077,
+   "scale_applied": 1.0
+  },
+  "Madhya Pradesh": {
+   "overlap_weeks": 12,
+   "median_ratio_ceda_over_dgi": 0.9852,
+   "scale_applied": 1.0
+  },
+  "Andhra Pradesh": {
+   "overlap_weeks": 12,
+   "median_ratio_ceda_over_dgi": 0.9911,
+   "scale_applied": 1.0
+  }
+ },
+ "phase3_rupees_vs_sell_today": {
+  "4": {
+   "always_hold": {
+    "mean_rs_qtl": 1.1,
+    "hold_share": 1.0,
+    "holds_losing_over_50": 0.333,
+    "worst_hold_rs_qtl": -840.4
+   },
+   "model_mid": {
+    "mean_rs_qtl": 16.7,
+    "hold_share": 0.389,
+    "holds_losing_over_50": 0.186,
+    "worst_hold_rs_qtl": -258.3
+   },
+   "model_low": {
+    "mean_rs_qtl": 0.0,
+    "hold_share": 0.0,
+    "holds_losing_over_50": null,
+    "worst_hold_rs_qtl": null
+   },
+   "chronos_mid": {
+    "mean_rs_qtl": -3.9,
+    "hold_share": 0.125,
+    "holds_losing_over_50": 0.474,
+    "worst_hold_rs_qtl": -840.4
+   },
+   "perfect_foresight": {
+    "mean_rs_qtl": 59.0,
+    "hold_share": 0.439,
+    "holds_losing_over_50": 0.0,
+    "worst_hold_rs_qtl": 0.4
+   },
+   "n": 303
+  },
+  "8": {
+   "always_hold": {
+    "mean_rs_qtl": -3.5,
+    "hold_share": 1.0,
+    "holds_losing_over_50": 0.446,
+    "worst_hold_rs_qtl": -903.3
+   },
+   "model_mid": {
+    "mean_rs_qtl": 21.3,
+    "hold_share": 0.27,
+    "holds_losing_over_50": 0.312,
+    "worst_hold_rs_qtl": -374.3
+   },
+   "model_low": {
+    "mean_rs_qtl": 0.0,
+    "hold_share": 0.0,
+    "holds_losing_over_50": null,
+    "worst_hold_rs_qtl": null
+   },
+   "chronos_mid": {
+    "mean_rs_qtl": 2.5,
+    "hold_share": 0.071,
+    "holds_losing_over_50": 0.429,
+    "worst_hold_rs_qtl": -368.6
+   },
+   "perfect_foresight": {
+    "mean_rs_qtl": 85.1,
+    "hold_share": 0.439,
+    "holds_losing_over_50": 0.0,
+    "worst_hold_rs_qtl": 1.9
+   },
+   "n": 296
+  }
+ },
+ "protocol": "Phase 2 of docs/FORECAST_PLAN_2026-12-19.md: does a model that sees the drivers beat \"price stays as last week\"?\n\nRules (pre-registered in the plan before this script first ran):\n- Scored rows: exactly phase 1's (7 cluster yards, app-eligible origins on the 2W grid; validation 2019-2022, test\n  2023 on), joined on (market, origin, h), so Chronos, persistence and this model are judged on the same rows.\n- Every feature at an origin uses only data dated on or before that origin. Targets: log(price at last+h / price now).\n- Model: LightGBM quantile regression (10/50/90), one per horizon. Hyper-parameters fixed below before any run, never\n  tuned. Two feature sets: \"price_only\" and \"drivers\" (price_only + Karnataka-wide price, other states, arrivals, rain,\n  MSP). Validation picks the set (lower 4-week MAPE). For validation the model trains on targets up to 2018-12-31;\n  for test it is retrained on targets up to 2022-12-31. The test window is never used to fit or choose.\n- Ranges: the raw 10-90 band, and the band widened by phase 1's chosen method (rolling 52-week split conformal).\n- Pass bar on test: 4-week MAPE at least 10% below persistence, and range coverage 78% to 82% at both horizons.\nWrites evidence/R-forecast-drivers_maize_<time>.json.",
+ "params": {
+  "n_estimators": 400,
+  "learning_rate": 0.03,
+  "num_leaves": 15,
+  "min_child_samples": 40,
+  "subsample": 0.8,
+  "subsample_freq": 1,
+  "colsample_bytree": 0.8,
+  "reg_lambda": 1.0,
+  "verbose": -1
+ },
+ "features": {
+  "price_only": [
+   "woy_sin",
+   "woy_cos",
+   "r1",
+   "r4",
+   "r8",
+   "r13",
+   "r26",
+   "ly4",
+   "ly8",
+   "vol13"
+  ],
+  "drivers": [
+   "woy_sin",
+   "woy_cos",
+   "r1",
+   "r4",
+   "r8",
+   "r13",
+   "r26",
+   "ly4",
+   "ly8",
+   "vol13",
+   "ka_gap",
+   "ka_r4",
+   "telangana_gap",
+   "maharashtra_gap",
+   "mp_gap",
+   "bihar_gap",
+   "ap_gap",
+   "msp_gap",
+   "telangana_r4",
+   "maharashtra_r4",
+   "mp_r4",
+   "bihar_r4",
+   "ap_r4",
+   "arr_dist_r4",
+   "arr_dist_ly",
+   "arr_ka_ly",
+   "arr_nat_ly",
+   "rain_season",
+   "rain_4w"
+  ]
+ },
+ "feature_coverage": {
+  "woy_sin": 1.0,
+  "woy_cos": 1.0,
+  "r1": 0.995,
+  "r4": 0.981,
+  "r8": 0.98,
+  "r13": 0.978,
+  "r26": 0.969,
+  "ly4": 0.941,
+  "ly8": 0.937,
+  "vol13": 1.0,
+  "ka_gap": 1.0,
+  "ka_r4": 1.0,
+  "telangana_gap": 0.628,
+  "maharashtra_gap": 1.0,
+  "mp_gap": 1.0,
+  "bihar_gap": 0.3,
+  "ap_gap": 0.982,
+  "msp_gap": 1.0,
+  "telangana_r4": 0.619,
+  "maharashtra_r4": 1.0,
+  "mp_r4": 1.0,
+  "bihar_r4": 0.263,
+  "ap_r4": 0.976,
+  "arr_dist_r4": 0.999,
+  "arr_dist_ly": 0.999,
+  "arr_ka_ly": 1.0,
+  "arr_nat_ly": 1.0,
+  "rain_season": 1.0,
+  "rain_4w": 1.0
+ },
+ "chosen_on_validation": "drivers",
+ "pass": false,
+ "results": {
+  "price_only": {
+   "validation": {
+    "4": {
+     "n": 571,
+     "train_rows": 3352,
+     "mape_model": 0.0802,
+     "mape_persistence": 0.0765,
+     "mape_chronos": 0.0762,
+     "direction_hit": 0.4991,
+     "coverage_raw": 0.5289,
+     "width_raw": 0.1419
+    },
+    "8": {
+     "n": 575,
+     "train_rows": 3335,
+     "mape_model": 0.1088,
+     "mape_persistence": 0.105,
+     "mape_chronos": 0.1063,
+     "direction_hit": 0.5434,
+     "coverage_raw": 0.4557,
+     "width_raw": 0.1616
+    }
+   },
+   "test": {
+    "4": {
+     "n": 303,
+     "train_rows": 4508,
+     "mape_model": 0.0571,
+     "mape_persistence": 0.0504,
+     "mape_chronos": 0.0556,
+     "direction_hit": 0.5276,
+     "coverage_raw": 0.6403,
+     "width_raw": 0.1284
+    },
+    "8": {
+     "n": 296,
+     "train_rows": 4515,
+     "mape_model": 0.0907,
+     "mape_persistence": 0.0755,
+     "mape_chronos": 0.0834,
+     "direction_hit": 0.5018,
+     "coverage_raw": 0.5372,
+     "width_raw": 0.1656
+    }
+   },
+   "test_by_year": {
+    "4": {
+     "2023": {
+      "n": 100,
+      "mape_model": 0.055,
+      "mape_persistence": 0.0467
+     },
+     "2024": {
+      "n": 95,
+      "mape_model": 0.0445,
+      "mape_persistence": 0.0463
+     },
+     "2025": {
+      "n": 36,
+      "mape_model": 0.035,
+      "mape_persistence": 0.0335
+     },
+     "2026": {
+      "n": 72,
+      "mape_model": 0.0877,
+      "mape_persistence": 0.0695
+     }
+    },
+    "8": {
+     "2023": {
+      "n": 98,
+      "mape_model": 0.0726,
+      "mape_persistence": 0.0623
+     },
+     "2024": {
+      "n": 96,
+      "mape_model": 0.0629,
+      "mape_persistence": 0.0659
+     },
+     "2025": {
+      "n": 29,
+      "mape_model": 0.0503,
+      "mape_persistence": 0.0443
+     },
+     "2026": {
+      "n": 73,
+      "mape_model": 0.1675,
+      "mape_persistence": 0.1182
+     }
+    }
+   },
+   "test_rolling_cqr": {
+    "4": {
+     "n": 303,
+     "coverage": 0.8383,
+     "width": 0.1942
+    },
+    "8": {
+     "n": 296,
+     "coverage": 0.7365,
+     "width": 0.2738
+    }
+   }
+  },
+  "drivers": {
+   "validation": {
+    "4": {
+     "n": 571,
+     "train_rows": 3352,
+     "mape_model": 0.0691,
+     "mape_persistence": 0.0765,
+     "mape_chronos": 0.0762,
+     "direction_hit": 0.6351,
+     "coverage_raw": 0.5744,
+     "width_raw": 0.1303
+    },
+    "8": {
+     "n": 575,
+     "train_rows": 3335,
+     "mape_model": 0.094,
+     "mape_persistence": 0.105,
+     "mape_chronos": 0.1063,
+     "direction_hit": 0.5965,
+     "coverage_raw": 0.4991,
+     "width_raw": 0.149
+    }
+   },
+   "test": {
+    "4": {
+     "n": 303,
+     "train_rows": 4508,
+     "mape_model": 0.049,
+     "mape_persistence": 0.0504,
+     "mape_chronos": 0.0556,
+     "direction_hit": 0.6345,
+     "coverage_raw": 0.6535,
+     "width_raw": 0.1073
+    },
+    "8": {
+     "n": 296,
+     "train_rows": 4515,
+     "mape_model": 0.0707,
+     "mape_persistence": 0.0755,
+     "mape_chronos": 0.0834,
+     "direction_hit": 0.6421,
+     "coverage_raw": 0.6081,
+     "width_raw": 0.1485
+    }
+   },
+   "test_by_year": {
+    "4": {
+     "2023": {
+      "n": 100,
+      "mape_model": 0.0442,
+      "mape_persistence": 0.0467
+     },
+     "2024": {
+      "n": 95,
+      "mape_model": 0.0405,
+      "mape_persistence": 0.0463
+     },
+     "2025": {
+      "n": 36,
+      "mape_model": 0.0319,
+      "mape_persistence": 0.0335
+     },
+     "2026": {
+      "n": 72,
+      "mape_model": 0.0754,
+      "mape_persistence": 0.0695
+     }
+    },
+    "8": {
+     "2023": {
+      "n": 98,
+      "mape_model": 0.0619,
+      "mape_persistence": 0.0623
+     },
+     "2024": {
+      "n": 96,
+      "mape_model": 0.0484,
+      "mape_persistence": 0.0659
+     },
+     "2025": {
+      "n": 29,
+      "mape_model": 0.0515,
+      "mape_persistence": 0.0443
+     },
+     "2026": {
+      "n": 73,
+      "mape_model": 0.1196,
+      "mape_persistence": 0.1182
+     }
+    }
+   },
+   "test_rolling_cqr": {
+    "4": {
+     "n": 303,
+     "coverage": 0.8119,
+     "width": 0.1602
+    },
+    "8": {
+     "n": 296,
+     "coverage": 0.7534,
+     "width": 0.2511
+    }
+   }
+  }
+ }
+}
