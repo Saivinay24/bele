@@ -79,8 +79,10 @@ def market_answer(ctx: Any, intent: str, crop: str, mandi: str, lang: str) -> tu
         res = RP._research_rows(store.engine, crop, mandi) if store is not None else []
         if res:
             day = str(res[-1]["day"])[:10]
-            return ("seller_ans_price_day", {"mandi": mandi_said, "crop": crop_said, "price": MSG.rs(res[-1]["modal"]),
-                                             "day": day},
+            said_day = f"{day[8:10]}/{day[5:7]}/{day[:4]}"  # 20/12/2026: read the same way in all four languages
+            # an estimate (the mandi did not report that day; filled from reporting neighbours) is said to be one
+            key = "seller_ans_price_est" if res[-1]["estimate"] else "seller_ans_price_day"
+            return (key, {"mandi": mandi_said, "crop": crop_said, "price": MSG.rs(res[-1]["modal"]), "day": said_day},
                     {"market": mandi, "crop": crop, "modal_price_per_qtl": res[-1]["modal"], "day": day,
                      "source": f"research store ({res[-1]['source']})", "estimate": bool(res[-1]["estimate"])})
         snap = load_snapshot(crop)
@@ -172,7 +174,7 @@ def respond(ctx: Any, views: list[CaseView], question: str | None, audio: tuple[
         en_fill["last"] = v.last_message_en or ""
     if "crop" in fill:
         en_fill["crop"] = data.get("crop") or (v.lot.crop if v is not None else fill["crop"])
-    if key in ("seller_ans_price", "seller_ans_price_day"):
+    if key in ("seller_ans_price", "seller_ans_price_day", "seller_ans_price_est"):
         en_fill["mandi"] = data["market"]
     return {"intent": intent, "answer": MSG.names(get(lang).messages[key].format(**fill), lang),
             "answer_en": en_messages()[key].format(**en_fill), "lang": lang, "case_id": v.case_id if v else None,

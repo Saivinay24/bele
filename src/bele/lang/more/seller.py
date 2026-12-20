@@ -78,7 +78,9 @@ EN = {
                          "you a bank loan on it, so your trader is paid and you are not forced to sell. Bele offers this "
                          "next to your offers, only when even the low end of the price range beats today after all costs. "
                          "In this demo the warehouse and the bank are simulated."),
-    "seller_ans_price_day": "{crop} at {mandi}: {price} a quintal, last reported on {day}.",
+    "seller_ans_price_day": "Price of {crop} at {mandi}: {price} a quintal, reported on {day}.",
+    "seller_ans_price_est": ("Price of {crop} at {mandi}: about {price} a quintal on {day}. {mandi} did not report that "
+                             "day, so this is worked out from nearby mandis."),
     "seller_ans_status": "Your lot: {last}",
     "seller_ans_best": "Best offer: {buyer}, {price} a quintal. {in_hand} reaches you.",
     "seller_ans_sealed": "The bids are sealed until the round closes at {closes}.",
@@ -172,6 +174,8 @@ KN = {
                          "ಅಂದಾಜು ಬೆಲೆ ಇಂದಿಗಿಂತ ಹೆಚ್ಚಿದ್ದರೆ ಮಾತ್ರ ಈ ಆಯ್ಕೆ ನಿಮ್ಮ ಆಫರ್‌ಗಳ ಜೊತೆ ಬರುತ್ತದೆ. ಈ ಮಾದರಿಯಲ್ಲಿ ಗೋದಾಮು "
                          "ಮತ್ತು ಬ್ಯಾಂಕ್ ನಿಜವಲ್ಲ."),
     "seller_ans_price_day": "{mandi} ಮಾರುಕಟ್ಟೆಯಲ್ಲಿ {crop} ಬೆಲೆ: ಕ್ವಿಂಟಾಲಿಗೆ {price}, {day} ರಂದು ವರದಿಯಾದದ್ದು.",
+    "seller_ans_price_est": ("{mandi} ಮಾರುಕಟ್ಟೆಯಲ್ಲಿ {crop} ಬೆಲೆ: {day} ರಂದು ಕ್ವಿಂಟಾಲಿಗೆ ಸುಮಾರು {price}. ಆ ದಿನ ಈ ಮಂಡಿಯ ವರದಿ "
+                             "ಬಂದಿಲ್ಲ, ಹತ್ತಿರದ ಮಂಡಿಗಳಿಂದ ಅಂದಾಜು ಮಾಡಲಾಗಿದೆ."),
     "seller_ans_status": "ನಿಮ್ಮ ಬೆಳೆ: {last}",
     "seller_ans_best": "ಉತ್ತಮ ದರ: {buyer}, ಕ್ವಿಂಟಾಲಿಗೆ {price}. ನಿಮ್ಮ ಕೈಗೆ {in_hand} ಬರುತ್ತದೆ.",
     "seller_ans_sealed": "ಸುತ್ತು {closes}ಕ್ಕೆ ಮುಗಿಯುವವರೆಗೆ ದರಗಳು ಮುಚ್ಚಿವೆ.",
@@ -264,6 +268,8 @@ TE = {
                          "తర్వాత కూడా తక్కువ అంచనా ధర ఈరోజు కంటే ఎక్కువైతేనే ఈ ఎంపిక మీ ఆఫర్లతో వస్తుంది. ఈ నమూనాలో "
                          "గోదాము, బ్యాంకు నిజమైనవి కావు."),
     "seller_ans_price_day": "{mandi} మార్కెట్‌లో {crop} ధర: క్వింటాల్‌కు {price}, {day} నాటి నివేదిక.",
+    "seller_ans_price_est": ("{mandi} మార్కెట్‌లో {crop} ధర: {day} న క్వింటాల్‌కు సుమారు {price}. ఆ రోజు ఈ మండీ నివేదిక "
+                             "రాలేదు, దగ్గరి మండీల నుండి అంచనా వేశాము."),
     "seller_ans_status": "మీ పంట: {last}",
     "seller_ans_best": "ఉత్తమ ధర: {buyer}, క్వింటాల్‌కు {price}. మీ చేతికి {in_hand} వస్తుంది.",
     "seller_ans_sealed": "రౌండ్ {closes}కి ముగిసే వరకు ధరలు మూసి ఉన్నాయి.",
@@ -355,6 +361,8 @@ HI = {
                          "आपके ऑफ़र के साथ तभी आता है जब सारे खर्च के बाद भी कम से कम अनुमानित भाव आज से ज़्यादा हो। "
                          "इस डेमो में गोदाम और बैंक असली नहीं हैं।"),
     "seller_ans_price_day": "{mandi} मंडी में {crop} का भाव: {price} प्रति क्विंटल, {day} की रिपोर्ट।",
+    "seller_ans_price_est": ("{mandi} मंडी में {crop} का भाव: {day} को लगभग {price} प्रति क्विंटल। उस दिन इस मंडी की रिपोर्ट "
+                             "नहीं आई, पास की मंडियों से अनुमान लगाया है।"),
     "seller_ans_status": "आपकी फसल: {last}",
     "seller_ans_best": "सबसे अच्छी बोली: {buyer}, {price} प्रति क्विंटल। आपके हाथ में {in_hand} आता है।",
     "seller_ans_sealed": "दौर {closes} पर खत्म होने तक बोलियाँ बंद हैं।",
