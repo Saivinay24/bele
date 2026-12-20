@@ -83,7 +83,7 @@ def test_buyers_are_told_the_rules_before_they_bid(tmp_path):
     assert t == {"pay_before_pickup": True, "weighed_at_farm_gate": True, "moisture_base_pct": 14.0,
                  "moisture_cut_per_point": C.MOISTURE_CUT_PER_POINT, "moisture_reject_pct": 18.0,
                  "moisture_at_listing_pct": 13.0, "grade": None,
-                 "last_look": {"possible_on_any_lot": True, "beat_by_per_qtl": 10.0}, "buyer_fee_per_qtl": 5.0,
+                 "last_look": {"possible_on_any_lot": True, "beat_by_per_qtl": 10.0}, "buyer_fee_per_qtl": 10.0,
                  "gate_tolerance": {"weight_pct": 0.5, "moisture_points": 1.0}, "no_payin_cooldown_days": 30}
     # a lot with a lender and a lot without one show a buyer the same last-look rule: the debt does not leak
     c2 = a.new_case("F2", LOT, None)

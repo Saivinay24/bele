@@ -99,7 +99,7 @@ more per quintal than the best open bid does. A straight match lets him see the 
 outside buyers to stay away; a beat pays the farmer for the look. Rs 10 is one bid increment; to agree with
 buyers and lenders before a pilot."""
 
-BUYER_FEE_PER_QTL = 5.0
+BUYER_FEE_PER_QTL = 10.0
 """[assumed] What the winning buyer pays Bele per quintal he wins (docs/BUSINESS.md). Shown on every lot before he
 bids, so it is priced into the bid and never taken from the farmer. Not charged in the prototype's settlement."""
 

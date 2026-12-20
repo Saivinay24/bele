@@ -1,9 +1,8 @@
 # Business model
 
 **Finale update, 16 Dec 2026.** The finale's model, with measured costs per sale and every rate sourced and dated, is
-the project's `docs/BUSINESS_MODEL.md` (outside this repo). Two changes from this file: the farmer still pays nothing
-for prices, advice or the agent, but pays a success fee (10% of the gain, capped, assumed) **only** when the agent beats
-his own trader's quote; and the per-sale costs are now counted from the app's meter (`eval/cost_per_sale.py`,
+the project's `docs/BUSINESS_MODEL.md` (outside this repo). Two changes from this file: the buyer fee is now ₹10 a
+quintal (20 Dec 2026; a farmer success fee tried on 16 Dec was dropped, so the farmer pays nothing, ever); and the per-sale costs are now counted from the app's meter (`eval/cost_per_sale.py`,
 `evidence/C-cost_20261216-165247.json`): the language model is about Rs 1 a sale, Kannada speech about Rs 4, and the
 phone network (outreach SMS and the call line) is the cost that decides break-even. This file stays the record for the
 prototype round.
@@ -15,8 +14,8 @@ Inputs are marked **[S]** sourced (link), **[M]** measured by us (evidence file)
 | Party | Why they pay | Fee |
 |---|---|---|
 | Farmer | Never pays. The whole point is that more reaches him | ₹0 |
-| Winning buyer | Gets weighed, consented supply from many farmers, a supply calendar and fixed rules. Commission on grain is commonly 2 to 3% of the sale **[S]** ([Scroll](https://scroll.in/article/828159/scroll_in)) | ₹5 per quintal won **[A]**, about 0.3% of a ₹1,600/qtl sale |
-| Processor or retailer (feed mill, starch works, store) | Same reasons as any buyer. Processors already bid in the same sealed round and send their own truck; retailers (stores) are a buyer kind added for the finale. Either can post what it needs this week (crop, quantity, week, never a price), and the farmer hears how many buyers need his crop before he lists | Same planned fee: ₹5 per quintal won **[A]**. No separate price list, no listing fee |
+| Winning buyer | Gets weighed, consented supply from many farmers, a supply calendar and fixed rules. Commission on grain is commonly 2 to 3% of the sale **[S]** ([Scroll](https://scroll.in/article/828159/scroll_in)) | ₹10 per quintal won **[A]**, about 0.6% of a ₹1,600/qtl sale |
+| Processor or retailer (feed mill, starch works, store) | Same reasons as any buyer. Processors already bid in the same sealed round and send their own truck; retailers (stores) are a buyer kind added for the finale. Either can post what it needs this week (crop, quantity, week, never a price), and the farmer hears how many buyers need his crop before he lists | Same planned fee: ₹10 per quintal won **[A]**. No separate price list, no listing fee |
 | Warehouse lender / bank | A pre-checked borrower with an electronic receipt and a co-signing local operator. eNWR pledge finance was ₹4,271.61 cr in FY25 **[S]** ([WDRA Annual Report 2024-25](https://wdra.gov.in/documents/d/wdra/wdra_englsih-an_24-25-final-to-print-compressed)) | 0.5% of the loan sourced **[A]** (no public source for sourcing fees; to confirm with a lender) |
 
 ## One lot, worked through (20 quintal maize)
@@ -25,12 +24,12 @@ Inputs are marked **[S]** sourced (link), **[M]** measured by us (evidence file)
 |---|---|---|
 | Extra the farmer keeps vs selling at the home mandi, from choosing where to sell | **₹1,995** in a week when a better buyer exists within 60 km (6 weeks in 10); ₹1,212 averaged over every week | **[M]** `R-where-when_maize_20261210-0923.json`, `where_variants.within_60km` (₹99.8 and ₹60.6 per qtl × 20) |
 | Extra from selling free of the debt | ₹2,800 in the demo lot (lender quoted ₹1,480, open bid ₹1,620) | Illustration on a simulated lot. Each real lot logs the lender's quote beside the best bid, so this is measured from day one of a pilot |
-| Buyer fee | ₹100 | [A] ₹5 × 20 qtl |
+| Buyer fee | ₹200 | [A] ₹10 × 20 qtl |
 | Loan sourcing fee, only on lots that are stored | ₹110 on a ₹22,000 loan | [A] 0.5%; loan = 70% of lot value (20 × ₹1,560 × 0.7) |
-| Cafe operator's share | ₹40 per lot | [A] 40% of the buyer fee |
-| Bele keeps | ₹60 to ₹170 per lot | buyer fee minus operator share, plus sourcing fee when stored |
+| Cafe operator's share | ₹80 per lot | [A] 40% of the buyer fee |
+| Bele keeps | ₹120 to ₹230 per lot | buyer fee minus operator share, plus sourcing fee when stored |
 
-Choosing the place is worth ₹1,212 a lot on average and ₹1,995 in the weeks a better buyer exists, 12 to 20 times the buyer fee, and it is the smaller half of the story. The larger half is the debt: what a farmer gives up by selling where he owes. No public dataset has that number, so Bele logs the lender's quote beside the best bid on every lot and measures it from the first real sale.
+Choosing the place is worth ₹1,212 a lot on average and ₹1,995 in the weeks a better buyer exists, 6 to 10 times the buyer fee, and it is the smaller half of the story. The larger half is the debt: what a farmer gives up by selling where he owes. No public dataset has that number, so Bele logs the lender's quote beside the best bid on every lot and measures it from the first real sale.
 
 ## Why each side finishes the sale on Bele
 
@@ -81,7 +80,7 @@ Status words are what is true today: built and simulated in the prototype, measu
 | The transporter | A full truck from one village, and no trip before the buyer has paid | Built as a cost model, not a field result |
 | The JanAI Cafe operator | A per lot income in his own village, about ₹400 a day in harvest weeks | Planned figure, an assumption |
 | The bank or society | A borrower with a dated record of sales and repayments, shown with his yes | Built, bank simulated |
-| Bele | ₹5 a quintal from the winning buyer. Nothing from the farmer | Planned fee, an assumption; not charged in the prototype settlement |
+| Bele | ₹10 a quintal from the winning buyer. Nothing from the farmer, ever | Planned fee, an assumption; not charged in the prototype settlement |
 
 Nobody is removed. The lender is paid first, the yard is a bidder, the processor can plan, and the farmer keeps the difference. Measured results are on maize only; there is no money figure for tomato, onion or any perishable crop.
 
@@ -109,7 +108,7 @@ Each JanAI Cafe operator earns per lot handled. At 10 lots a day in harvest week
 |---|---|---|
 | 30-lot pilot with one Cafe | Farmers' take-home beats their own lender's quote on the same day, net of everything; lenders record their next advance on Bele | Lenders refuse to confirm dues, or stop advancing inputs to farmers who used Bele |
 | Firm bids on small lots | Buyers bid on a 20 quintal lot or a 60 quintal village load from a farm-gate reading and pay in before lifting | Buyers only bid on truckloads they have seen |
-| Buyer fee | ≥ 3 buyers accept ₹5/qtl after 5 lots | Buyers only bid when the fee is zero |
+| Buyer fee | ≥ 3 buyers accept ₹10/qtl after 5 lots | Buyers only bid when the fee is zero |
 | Lender | One eNWR lender accepts co-signed small lots | Minimum lot size above what a farmer stores |
 
 ## Who carries which risk

@@ -107,7 +107,7 @@ def test_buyer_sees_what_is_coming_up_and_nothing_about_who(b):
     assert d["listed"] and d["listed"][0]["crop"] == "maize" and d["listed"][0]["lots"] == 2
     assert d["listed"][0]["quantity_qtl"] == 40.0 and d["listed"][0]["villages"] == 1
     assert d["your_standing"] == {"won": 0, "paid_on_time": 0, "paid_late": 0, "never_paid": 0}
-    assert d["rules"] == {"no_payin_cooldown_days": 30, "fee_per_qtl": 5.0}
+    assert d["rules"] == {"no_payin_cooldown_days": 30, "fee_per_qtl": 10.0}
     blob = s.text
     for secret in ("Kanakappa", PHONE, "9855566677", "47321", v2["case_id"], "Mayakonda"):
         assert secret not in blob
@@ -127,7 +127,7 @@ def test_each_lot_carries_the_unnamed_sellers_record(b):
     lot = b.c.get("/api/buyer/lots", headers=b.buyer).json()[0]
     rec = lot["seller_record"]
     assert rec["lots_loaded"] == 1 and rec["not_loaded"] == 0 and 0 <= rec["weight_as_said"] <= 1
-    assert lot["terms"]["buyer_fee_per_qtl"] == 5.0 and lot["terms"]["gate_tolerance"] == {"weight_pct": 0.5, "moisture_points": 1.0}
+    assert lot["terms"]["buyer_fee_per_qtl"] == 10.0 and lot["terms"]["gate_tolerance"] == {"weight_pct": 0.5, "moisture_points": 1.0}
 
 
 def _view(*evs):

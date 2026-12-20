@@ -631,9 +631,13 @@ def _digest(v):
                                      sort_keys=True, default=str).encode()).hexdigest()
 
 
-def test_with_no_transporter_a_seeded_lot_is_byte_for_byte_what_it_was_at_810f18a(tmp_path):
+def test_with_no_transporter_a_seeded_lot_is_byte_for_byte_what_it_was_at_810f18a(tmp_path, monkeypatch):
     """Digests of every event (type, actor, data, simulated flag, time) of two seeded lots, recorded at 810f18a
-    before this change: a sold lot with dues, and a sold lot whose truck was cancelled and rebooked."""
+    before this change: a sold lot with dues, and a sold lot whose truck was cancelled and rebooked. The buyer fee
+    shown on the lot was Rs 5 a quintal then (Rs 10 from 20 Dec 2026); it is pinned to 5 so the digests still compare
+    every other byte against 810f18a."""
+    from bele import constants as _C
+    monkeypatch.setattr(_C, "BUYER_FEE_PER_QTL", 5.0)
     a = make_agent(tmp_path, db="a.db")
     cid = a.new_case("F1", LOT, DUES)
     agent_consent(a, cid)
