@@ -14,7 +14,7 @@ Inputs are marked **[S]** sourced (link), **[M]** measured by us (evidence file)
 | Party | Why they pay | Fee |
 |---|---|---|
 | Farmer | Never pays. The whole point is that more reaches him | ₹0 |
-| Winning buyer | Gets weighed, consented supply from many farmers, a supply calendar and fixed rules. Commission on grain is commonly 2 to 3% of the sale **[S]** ([Scroll](https://scroll.in/article/828159/scroll_in)) | ₹10 per quintal won **[A]**, about 0.6% of a ₹1,600/qtl sale |
+| Winning buyer | Gets weighed, consented supply from many farmers, a supply calendar and fixed rules. Commission on grain is commonly 2 to 3% of the sale **[S]** ([Scroll](https://scroll.in/article/828159/scroll_in)) | ₹10 per quintal won **[A]**, about 0.3% of a ₹3,150/qtl sale (0.6% at the ₹1,600 prices of the prototype round) |
 | Processor or retailer (feed mill, starch works, store) | Same reasons as any buyer. Processors already bid in the same sealed round and send their own truck; retailers (stores) are a buyer kind added for the finale. Either can post what it needs this week (crop, quantity, week, never a price), and the farmer hears how many buyers need his crop before he lists | Same planned fee: ₹10 per quintal won **[A]**. No separate price list, no listing fee |
 | Warehouse lender / bank | A pre-checked borrower with an electronic receipt and a co-signing local operator. eNWR pledge finance was ₹4,271.61 cr in FY25 **[S]** ([WDRA Annual Report 2024-25](https://wdra.gov.in/documents/d/wdra/wdra_englsih-an_24-25-final-to-print-compressed)) | 0.5% of the loan sourced **[A]** (no public source for sourcing fees; to confirm with a lender) |
 
@@ -27,7 +27,7 @@ Inputs are marked **[S]** sourced (link), **[M]** measured by us (evidence file)
 | Buyer fee | ₹200 | [A] ₹10 × 20 qtl |
 | Loan sourcing fee, only on lots that are stored | ₹110 on a ₹22,000 loan | [A] 0.5%; loan = 70% of lot value (20 × ₹1,560 × 0.7) |
 | Cafe operator's share | ₹80 per lot | [A] 40% of the buyer fee |
-| Bele keeps | ₹120 to ₹230 per lot | buyer fee minus operator share, plus sourcing fee when stored |
+| Bele keeps | ₹120 per lot, about ₹152 with the transporter fee | buyer fee minus operator share, plus the transporter fee when Bele books the lorry; the finale model is in the project's `docs/BUSINESS_MODEL.md` |
 
 Choosing the place is worth ₹1,212 a lot on average and ₹1,995 in the weeks a better buyer exists, 6 to 10 times the buyer fee, and it is the smaller half of the story. The larger half is the debt: what a farmer gives up by selling where he owes. No public dataset has that number, so Bele logs the lender's quote beside the best bid on every lot and measures it from the first real sale.
 
@@ -64,7 +64,7 @@ For one taluk:
 lots a month to break even = monthly running cost of one taluk / what Bele keeps per lot
 ```
 
-Neither input is measured yet. What Bele keeps per lot is ₹60 to ₹170 on the planned fees above **[A]**. The monthly running cost (speech, call minutes, servers, the operator's support) is measured in the 30-lot pilot. No break-even number is claimed before then.
+Neither input is measured yet. What Bele keeps per lot is ₹120 to about ₹152 on the planned fees above **[A]**. The monthly running cost (speech, call minutes, servers, the operator's support) is measured in the 30-lot pilot. No break-even number is claimed before then.
 
 ## Benefit to everyone in the sale
 

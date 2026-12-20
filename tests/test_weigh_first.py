@@ -179,3 +179,25 @@ def test_switch_off_leaves_the_old_flow(tmp_path):
         v = st.view(cid)
         assert v.state.value == "awaiting_funds" and v.weighing is None
         assert "quantity_qtl" not in v.funds and "on_weight" not in v.funds
+
+
+def test_a_buyer_who_will_not_pay_after_the_crop_is_weighed_loses_his_deposit(wf):
+    """The hold-up at the field: the crop is cut and weighed, and the buyer wants a lower rate. The rate was fixed at
+    the farmer's yes and no screen can change it; the buyer can only pay rate x agreed weight or not pay. Not paying
+    costs him his deposit, to the farmer, and the next offer is put to him."""
+    st = wf
+    cid, pid, other = chosen(st, with_rival=True)
+    here(st, pid, st.buyer)
+    farmer(st, cid, {"intent": "here"})
+    net = st.view(cid).weighing["slip"]["net_qtl"]
+    farmer(st, cid, {"intent": "weight", "net_qtl": net})
+    weight(st, pid, st.buyer, net)
+    assert st.view(cid).state.value == "awaiting_funds"
+    st.advance(60 * 24 * 10)  # past the due day and every payment reminder, nothing paid in
+    v = st.view(cid)
+    lost = [e.data for e in v.events if e.type == "deal_forfeited"]
+    assert lost and lost[0]["why"] == "buyer_no_funds" and lost[0]["deposit_paise"] == earnest(MY_PRICE, 20)
+    assert lost[0]["to"] == "farmer"
+    # the next offer is put to him, or, when the offers have gone stale over the reminder days, buyers are asked again
+    assert v.state.value in ("awaiting_farmer", "bidding")
+    assert not [e for e in v.events if e.type == "funds_received"]

@@ -176,3 +176,18 @@ Buyers bid a rate per quintal. Nothing is asked on the farmer's estimate: it set
 Gaps: the lorry is booked after the weighbridge, not at harvest scheduling (a real lorry has to be at the field to
 carry the crop to the weighbridge); the seeded transporter jobs are therefore seeded on the pay-first path. The
 weighbridge slip is simulated. The new kn/te/hi sentences are machine drafted (docs/LANG_REVIEW.md).
+
+Hold-up at the field (tested, `test_a_buyer_who_will_not_pay_after_the_crop_is_weighed_loses_his_deposit`): the rate is
+fixed at the farmer's yes and nothing can change it; after the weight is agreed the buyer pays rate x weight or does not
+pay, and not paying sends his deposit to the farmer (`deal_forfeited`, why `buyer_no_funds`) and the crop to the next
+offer, or to fresh bids when the offers have gone stale.
+
+Parked (from `docs/BUSINESS_MODEL_REVIEW_2026-12-20.md`, not built):
+- slip photo with weighbridge id, time and GPS, a list of legal-metrology-stamped weighbridges, a flag when the agreed
+  weight is far from the estimate or the lorry's size (two parties agreeing a fake low weight cheats the lender);
+- GPS on the "I am here" tap; a farmer-side commitment (standing and first-call priority lost if he sells around an
+  accepted deal);
+- book the lorry at harvest scheduling, default to the buyer's own;
+- Cafe share paid only after the slip clears, clawed back on a proven dispute; a Cafe operator may not buy or lend on lots
+  he onboards;
+- the "yard pays more" rule: put MSP or a state scheme first when it beats the best bid (needs a scheme feed).
