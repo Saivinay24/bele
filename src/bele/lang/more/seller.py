@@ -74,6 +74,11 @@ EN = {
                         "your own yes counts."),
     "seller_faq_outside": ("Bele has no answer for that here; Bele helps you sell your crop. For that, ask at the "
                            "JanAI Cafe."),
+    "seller_faq_store": ("If waiting looks worth it, Bele can put your crop in a government-registered warehouse and get "
+                         "you a bank loan on it, so your trader is paid and you are not forced to sell. Bele offers this "
+                         "next to your offers, only when even the low end of the price range beats today after all costs. "
+                         "In this demo the warehouse and the bank are simulated."),
+    "seller_ans_price_day": "{crop} at {mandi}: {price} a quintal, last reported on {day}.",
     "seller_ans_status": "Your lot: {last}",
     "seller_ans_best": "Best offer: {buyer}, {price} a quintal. {in_hand} reaches you.",
     "seller_ans_sealed": "The bids are sealed until the round closes at {closes}.",
@@ -162,6 +167,11 @@ KN = {
     "seller_faq_cafe": ("ಜನ್‌ಎಐ ಕೆಫೆಯ ಸಹಾಯಕರು ನಿಮಗೆ ನೇರವಾಗಿ ಸಹಾಯ ಮಾಡುತ್ತಾರೆ: ದರವನ್ನು ಓದಿ ಹೇಳುವುದು, ಫಾರ್ಮ್ "
                         "ತುಂಬುವುದು. ಆದರೆ ನಿಮ್ಮ ಸ್ವಂತ ಹೌದು ಮಾತ್ರ ಲೆಕ್ಕಕ್ಕೆ ಬರುತ್ತದೆ."),
     "seller_faq_outside": "ಆ ಪ್ರಶ್ನೆಗೆ ಇಲ್ಲಿ ಉತ್ತರ ಇಲ್ಲ; ಇಲ್ಲಿ ನಿಮ್ಮ ಬೆಳೆ ಮಾರಾಟಕ್ಕೆ ಸಹಾಯ ಮಾಡುತ್ತೇವೆ. ಅದಕ್ಕಾಗಿ ಜನ್‌ಎಐ ಕೆಫೆಯಲ್ಲಿ ಕೇಳಿ.",
+    "seller_faq_store": ("ಕಾಯುವುದು ಲಾಭ ಎನಿಸಿದರೆ, ಬೆಲೆ ನಿಮ್ಮ ಬೆಳೆಯನ್ನು ಸರ್ಕಾರಿ ನೋಂದಾಯಿತ ಗೋದಾಮಿನಲ್ಲಿ ಇಟ್ಟು, ಅದರ ಮೇಲೆ ಬ್ಯಾಂಕ್ ಸಾಲ "
+                         "ಕೊಡಿಸುತ್ತದೆ. ಹೀಗೆ ವ್ಯಾಪಾರಿಗೆ ಹಣ ಸಿಗುತ್ತದೆ, ನೀವು ಒತ್ತಾಯದಿಂದ ಮಾರಬೇಕಿಲ್ಲ. ಎಲ್ಲಾ ಖರ್ಚಿನ ನಂತರವೂ ಕಡಿಮೆ "
+                         "ಅಂದಾಜು ಬೆಲೆ ಇಂದಿಗಿಂತ ಹೆಚ್ಚಿದ್ದರೆ ಮಾತ್ರ ಈ ಆಯ್ಕೆ ನಿಮ್ಮ ಆಫರ್‌ಗಳ ಜೊತೆ ಬರುತ್ತದೆ. ಈ ಮಾದರಿಯಲ್ಲಿ ಗೋದಾಮು "
+                         "ಮತ್ತು ಬ್ಯಾಂಕ್ ನಿಜವಲ್ಲ."),
+    "seller_ans_price_day": "{mandi} ಮಾರುಕಟ್ಟೆಯಲ್ಲಿ {crop} ಬೆಲೆ: ಕ್ವಿಂಟಾಲಿಗೆ {price}, {day} ರಂದು ವರದಿಯಾದದ್ದು.",
     "seller_ans_status": "ನಿಮ್ಮ ಬೆಳೆ: {last}",
     "seller_ans_best": "ಉತ್ತಮ ದರ: {buyer}, ಕ್ವಿಂಟಾಲಿಗೆ {price}. ನಿಮ್ಮ ಕೈಗೆ {in_hand} ಬರುತ್ತದೆ.",
     "seller_ans_sealed": "ಸುತ್ತು {closes}ಕ್ಕೆ ಮುಗಿಯುವವರೆಗೆ ದರಗಳು ಮುಚ್ಚಿವೆ.",
@@ -249,6 +259,11 @@ TE = {
     "seller_faq_cafe": ("జన్‌ఏఐ కేఫ్ సహాయకులు మీకు నేరుగా సహాయం చేస్తారు: ధర చదివి చెప్పడం, ఫారం నింపడం. కానీ మీ సొంత "
                         "అవును మాత్రమే లెక్కలోకి వస్తుంది."),
     "seller_faq_outside": "ఆ ప్రశ్నకు ఇక్కడ జవాబు లేదు; ఇక్కడ మీ పంట అమ్మకానికి సహాయం చేస్తాము. దాని కోసం జన్‌ఏఐ కేఫ్‌లో అడగండి.",
+    "seller_faq_store": ("వేచి ఉండటం లాభమనిపిస్తే, బెలె మీ పంటను ప్రభుత్వ నమోదిత గోదాములో ఉంచి, దానిపై బ్యాంకు రుణం "
+                         "ఇప్పిస్తుంది. దీంతో వ్యాపారికి డబ్బు అందుతుంది, మీరు బలవంతంగా అమ్మాల్సిన పనిలేదు. అన్ని ఖర్చుల "
+                         "తర్వాత కూడా తక్కువ అంచనా ధర ఈరోజు కంటే ఎక్కువైతేనే ఈ ఎంపిక మీ ఆఫర్లతో వస్తుంది. ఈ నమూనాలో "
+                         "గోదాము, బ్యాంకు నిజమైనవి కావు."),
+    "seller_ans_price_day": "{mandi} మార్కెట్‌లో {crop} ధర: క్వింటాల్‌కు {price}, {day} నాటి నివేదిక.",
     "seller_ans_status": "మీ పంట: {last}",
     "seller_ans_best": "ఉత్తమ ధర: {buyer}, క్వింటాల్‌కు {price}. మీ చేతికి {in_hand} వస్తుంది.",
     "seller_ans_sealed": "రౌండ్ {closes}కి ముగిసే వరకు ధరలు మూసి ఉన్నాయి.",
@@ -335,6 +350,11 @@ HI = {
     "seller_faq_cafe": ("जनएआई कैफ़े के सहायक आपकी सीधे मदद करते हैं: बोली पढ़कर सुनाना, फ़ॉर्म भरना। पर सिर्फ़ आपकी "
                         "अपनी हाँ ही मानी जाती है।"),
     "seller_faq_outside": "इस सवाल का जवाब यहाँ नहीं है; यहाँ हम आपकी फसल बेचने में मदद करते हैं। इसके लिए जनएआई कैफ़े में पूछिए।",
+    "seller_faq_store": ("अगर रुकना फ़ायदेमंद लगे, तो बेले आपकी फसल सरकारी पंजीकृत गोदाम में रखवाकर उस पर बैंक कर्ज़ "
+                         "दिलाता है। इससे व्यापारी का पैसा चुकता होता है और आपको मजबूरी में बेचना नहीं पड़ता। यह विकल्प "
+                         "आपके ऑफ़र के साथ तभी आता है जब सारे खर्च के बाद भी कम से कम अनुमानित भाव आज से ज़्यादा हो। "
+                         "इस डेमो में गोदाम और बैंक असली नहीं हैं।"),
+    "seller_ans_price_day": "{mandi} मंडी में {crop} का भाव: {price} प्रति क्विंटल, {day} की रिपोर्ट।",
     "seller_ans_status": "आपकी फसल: {last}",
     "seller_ans_best": "सबसे अच्छी बोली: {buyer}, {price} प्रति क्विंटल। आपके हाथ में {in_hand} आता है।",
     "seller_ans_sealed": "दौर {closes} पर खत्म होने तक बोलियाँ बंद हैं।",

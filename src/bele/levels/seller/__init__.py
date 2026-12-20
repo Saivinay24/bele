@@ -39,6 +39,7 @@ class AskIn(BaseModel):
     audio_b64: str | None = Field(default=None, max_length=2_000_000)
     mime: str = Field(default="audio/webm", max_length=40)
     lang: str | None = Field(default=None, max_length=5)
+    mandi: str | None = Field(default=None, max_length=40)  # his home mandi, kept on his phone
 
 
 def install(agent: Any, ai: Any, server: Any, price_book: Any) -> None:
@@ -129,9 +130,10 @@ def mount(app: Any, ctx: Any) -> None:
         views = ctx.agent.views_of(fid)
         from bele.lang import get as get_lang
 
-        lang = body.lang or (views[-1].lang if views else None) or f.get("lang") or "kn"
+        lang = body.lang or (views[0].lang if views else None) or f.get("lang") or "kn"  # views: newest first
         try:
             get_lang(lang)
         except ValueError as e:
             raise HTTPException(422, {"code": "INVALID_INPUT", "message": str(e)})
-        return ASK.respond(ctx, views, body.text.strip() if body.text else None, audio, lang, ctx.clock.now())
+        return ASK.respond(ctx, views, body.text.strip() if body.text else None, audio, lang, ctx.clock.now(),
+                           mandi=body.mandi)

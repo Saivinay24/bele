@@ -295,7 +295,8 @@ export const api = {
   bids: (id: string) => fetch(`/api/cases/${id}/bids`, { headers: auth(K.farmer[id]) }).then(jn<any>),
   receipt: (id: string) => fetch(`/api/cases/${id}/receipt`, { headers: auth(K.farmer[id]) }).then(jn<any>),
   honesty: () => fetch('/api/honesty').then(jn<any>),
-  ask: (body: { text?: string; audio_b64?: string; mime?: string; lang?: Lang }) => asPerson(() => post('/api/farmer/ask', undefined, body, true).then(jn<any>)),
+  // his home mandi rides along: today's price and the range ahead are answered for it even before he lists a lot
+  ask: (body: { text?: string; audio_b64?: string; mime?: string; lang?: Lang }) => asPerson(() => post('/api/farmer/ask', undefined, { ...body, ...(profile.get()?.mandi ? { mandi: profile.get()!.mandi } : {}) }, true).then(jn<any>)),
   // "ask a person to call me": the JanAI Cafe's call list (levels/flows), in his language
   callMe: (reason: string, lang?: Lang) => asPerson(() => post('/api/flows/calls', undefined, { reason, ...(lang ? { lang } : {}) }, true).then(jn<{ call_id: number; status: string; lang: string }>)),
   // Call Bele from the app (levels/voicecall): the server starts the voice agent call for him; the key stays there
