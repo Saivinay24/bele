@@ -48,7 +48,9 @@ export function MySales({ current, open, all }: { current: Case | null; open: (c
       {going.length === 0
         ? (earlier > 0 ? null : <p className="muted small"><L k="home_sales_none" /></p>)
         : going.map((c) => <Row key={c.case_id} c={c} open={open} now={c.case_id === current?.case_id} />)}
-      {going.length === 0 && earlier > 0 && rows.filter(done).slice(0, 2).map((c) => <Row key={c.case_id} c={c} open={open} now={false} />)}
+      {/* the newest finished sale stays on Home under the open ones, so a sale he just finished does not vanish from
+          the screen when another lot is still open (all of them: See all my sales) */}
+      {rows.filter(done).slice(0, going.length === 0 ? 2 : 1).map((c) => <Row key={c.case_id} c={c} open={open} now={false} />)}
     </section>
   )
 }
