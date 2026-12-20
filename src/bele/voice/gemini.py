@@ -73,7 +73,9 @@ Never guess a number he did not say. Interest: {interest} style rates mean rupee
 (2 per month = 24 per year; {half} is two and a half = 30 per year). Units: quintal = 100 kg; a tonne = 10
 quintal. If he counts in bags ({bag}) and does not say the weight of a bag, leave bag_kg null: do not assume one.
 If he says what his own trader offered per quintal, put it in trader_quote_per_qtl. The minimum he wants is a
-different thing and goes in reserve_price_per_qtl."""
+different thing and goes in reserve_price_per_qtl. If he owes money, put the name of the
+person he owes it to (his trader or lender, e.g. "I owe Manjunath") in trader_name, and the exact words that name him in
+trader_span; leave it null only if no name was said."""
 
 INTENT_SCHEMA = {
     "type": "OBJECT",
@@ -123,7 +125,9 @@ something, leave the field null and the span empty. Never guess a number he did 
 rates mean rupees per 100 per month (2 per month = 24 per year; {half} is two and a half = 30 per year). Units:
 quintal = 100 kg; a tonne = 10 quintal. If he counts in bags ({bag}) and does not say the weight of a bag, leave bag_kg
 null. If he says what his own trader offered per quintal, put it in trader_quote_per_qtl. The minimum he wants is a
-different thing and goes in reserve_price_per_qtl.
+different thing and goes in reserve_price_per_qtl. If he owes money, put the name of the
+person he owes it to (his trader or lender, e.g. "I owe Manjunath") in trader_name, and the exact words that name him in
+trader_span; leave it null only if no name was said.
 
 <<<{said}>>>"""
 

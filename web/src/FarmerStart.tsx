@@ -40,7 +40,7 @@ export function readSale(text: string): { crop: string | null; qty: number | nul
   return { crop, qty, owes: OWES.test(s) && !NO_DUES.test(s) }
 }
 
-type Draft = { transcript: string; english?: string; draft_lot: any; draft_dues: any; unconfirmed: string[] }
+type Draft = { transcript: string; english?: string; draft_lot: any; draft_dues: any; unconfirmed: string[]; full?: boolean }
 
 export function FarmerStart({ voice, act, created, review, toForm }: { voice: boolean; act: (p: Promise<any>) => Promise<any>; created: (c: Case) => void; review: (c: Case) => void; toForm: (d: Draft | null) => void }) {
   const { lang, tr } = useFT()
@@ -60,6 +60,14 @@ export function FarmerStart({ voice, act, created, review, toForm }: { voice: bo
     if (sure && CROP_EN[x.draft_lot.crop] && Number(x.draft_lot.quantity_qtl) > 0 && !x.draft_dues) setD(x)
     else toForm(x)
   }
+  /** a sale heard on a call or in a voice note: everything Bele heard on one card, so he need not type. Each line he
+   * did not clearly say is marked; Yes stays off until the marked lines are checked on the form. Nothing is listed
+   * without his Yes, and a debt still gets its own read-back and Yes on the sale. */
+  const takeHeard = (x: Draft) => {
+    setMiss(false); setAsked(null); setNote(null)
+    if (!x.draft_lot?.crop && !(Number(x.draft_lot?.quantity_qtl) > 0)) { toForm(x); return }
+    setD({ ...x, full: true })
+  }
   const typed = (line: string = text) => {
     const r = readSale(line)
     if (!r.crop || !r.qty) { if (!r.crop && !r.qty) { setMiss(true); return } toForm({ transcript: line.trim(), draft_lot: { ...base(), crop: r.crop || 'maize', quantity_qtl: r.qty ?? '' }, draft_dues: null, unconfirmed: [r.crop ? 'quantity' : 'crop'] }); return }
@@ -67,7 +75,7 @@ export function FarmerStart({ voice, act, created, review, toForm }: { voice: bo
   }
   /** a sale heard on a live call: the server's checked draft, or (no model) the same typed-line reader over his words */
   const called = (r: any) => {
-    if (r?.draft_lot) { take({ ...r, draft_lot: { ...base(), ...r.draft_lot }, unconfirmed: r.unconfirmed || [] }, (r.unconfirmed || []).length === 0); return }
+    if (r?.draft_lot) { takeHeard({ ...r, draft_lot: { ...base(), ...r.draft_lot }, unconfirmed: r.unconfirmed || [] }); return }
     typed(String(r?.transcript || ''))
   }
   const spoken = async () => {
@@ -77,7 +85,7 @@ export function FarmerStart({ voice, act, created, review, toForm }: { voice: bo
     const r = await act(api.listingVoice(blob, p?.mandi || 'Davangere', wire(lang)))
     setBusy(false)
     if (!r?.draft_lot) { setMiss(true); return }
-    take({ ...r, unconfirmed: r.unconfirmed || [] }, (r.unconfirmed || []).length === 0)
+    takeHeard({ ...r, draft_lot: { ...base(), ...r.draft_lot }, unconfirmed: r.unconfirmed || [] })
   }
   const yes = async () => {
     if (!d) return
@@ -87,7 +95,9 @@ export function FarmerStart({ voice, act, created, review, toForm }: { voice: bo
     if ((q > USUAL_MAX || q < USUAL_MIN) && asked !== q) { setAsked(q); setNote(q > USUAL_MAX ? tr('qty_ask_big', { n: Math.ceil(q / TRUCK_QTL), qty: q.toLocaleString('en-IN') }) : tr('qty_ask_small', { qty: q })); return }
     setBusy(true)
     const lot = { ...d.draft_lot, quantity_qtl: q }
-    const r = await act(api.create({ lot, dues: null, utterance: d.transcript, ...(wire(lang) ? { lang } : {}) }))
+    const du = d.full ? d.draft_dues : null
+    const dues = du ? { ...du, principal_rupees: Number(du.principal_rupees), days_outstanding: Number(du.days_outstanding) } : null
+    const r = await act(api.create({ lot, dues, utterance: d.transcript, ...(wire(lang) ? { lang } : {}) }))
     // a debt Bele already holds for him (an advance or a lender's claim written down at the Cafe) is put on the lot
     // by the server. The line he said yes to here told him he owes nothing, so that yes cannot be spent on it: he is
     // taken to the sale, where Bele reads the debt to him and waits for his own yes or no
@@ -98,6 +108,37 @@ export function FarmerStart({ voice, act, created, review, toForm }: { voice: bo
     if (v?.case_id) created(v)
   }
 
+  if (d?.full) {
+    const lot = d.draft_lot, du = d.draft_dues, un = d.unconfirmed || []
+    const known = !!CROP_EN[lot.crop], q = Number(lot.quantity_qtl), quote = Number(lot.trader_quote_per_qtl)
+    const mark = (...k: string[]) => (k.some((x) => un.includes(x)) ? ' unsure' : '')
+    const duesOk = !du || (Number(du.principal_rupees) > 0 && du.days_outstanding != null && du.days_outstanding !== '')
+    const ok = known && q > 0 && un.length === 0 && duesOk
+    const rate = du?.rate_pa != null ? Math.round(du.rate_pa * 10000 / 12) / 100 : null
+    const months = du?.days_outstanding != null && du.days_outstanding !== '' ? Math.round(Number(du.days_outstanding) / 3) / 10 : null
+    return (
+      <section className="start-card readback review" aria-live="polite">
+        <b className="start-title" lang={lang}>{tr('rv_title')}</b>
+        <dl className="rv">
+          <div className={'rv-row' + mark('crop') + (known ? '' : ' unsure')}><dt><L k="crop" /></dt>
+            <dd lang={lang}>{known ? cropName(lot.crop, lang) : lot.crop ? tr('rv_crop_unknown', { crops: Object.keys(CROP_EN).map((k) => cropName(k, lang)).join(', ') }) : tr('rv_not_said')}</dd></div>
+          <div className={'rv-row' + mark('quantity', 'quantity_qtl')}><dt><L k="quintals" /></dt>
+            <dd>{q > 0 ? q.toLocaleString('en-IN') : tr('rv_not_said')}</dd></div>
+          {lot.ready_date && <div className={'rv-row' + mark('ready_date')}><dt lang={lang}>{tr('rv_ready')}</dt><dd>{String(lot.ready_date)}</dd></div>}
+          {quote > 0 && <div className={'rv-row' + mark('trader_quote_per_qtl')}><dt lang={lang}>{tr('rv_quote')}</dt><dd>₹{quote.toLocaleString('en-IN')}</dd></div>}
+          <div className={'rv-row' + mark('dues', 'dues_rupees', 'dues_months', 'interest_rate', 'trader_name')}><dt lang={lang}>{tr('rv_owes')}</dt>
+            <dd lang={lang}>{du ? <>{tr('rv_owes_line', { amount: Number(du.principal_rupees || 0).toLocaleString('en-IN'), name: un.includes('trader_name') ? '?' : String(du.trader_name || '') })}
+              <small>{tr('rv_owes_terms', { rate: rate == null ? '?' : String(rate), months: months == null ? '?' : String(months) })}</small></> : tr('no_dues_any')}</dd></div>
+        </dl>
+        {!ok && <p className="hint" role="status" lang={lang}>{tr('rv_check')}</p>}
+        {note && <p className="hint" role="alert" lang={lang}>{note}</p>}
+        <button className="big yes" disabled={busy || !ok} onClick={yes}><Check /><L k="hs_yes" /></button>
+        <div className="start-row">
+          <button className="ghost" disabled={busy} onClick={() => toForm({ ...d, full: undefined })}><L k="hs_change" /></button>
+        </div>
+      </section>
+    )
+  }
   if (d) return (
     <section className="start-card readback" aria-live="polite">
       <p className="start-heard" lang={lang}>{tr('hs_readback', { qty: Number(d.draft_lot.quantity_qtl).toLocaleString('en-IN'), crop: cropName(d.draft_lot.crop, lang) })}</p>

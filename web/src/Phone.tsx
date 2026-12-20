@@ -749,7 +749,7 @@ function Chat({ go, openDeal, openBids, openLot, c, voice, act, onNew, refresh, 
       {heardNote && <p className="hint">{heardNote}</p>}
       <div className="actions">
         {voice && mine && <VoiceLine />}
-        {p && p.kind !== 'waiting' && voice && (
+        {p && p.kind !== 'waiting' && p.kind !== 'weigh' && voice && (
           <div className="voice-row">
             <button className={'mic small' + (rec.on ? ' live' : '')} disabled={busy} onClick={rec.on ? voiceReply : rec.start} aria-label={tr('aria_answer_voice')}>
               {rec.on ? <Stop size={20} /> : <Mic size={20} />}
@@ -837,16 +837,15 @@ function Chat({ go, openDeal, openBids, openLot, c, voice, act, onNew, refresh, 
                 <b lang={lang}>{p.buyer_name}</b>
                 <span className="amt">{rsPaise(p.price_per_qtl * 100)}<small lang={lang}>{tr('wg_about', { rate: rsPaise(p.price_per_qtl * 100), amt: rsPaise(p.estimated_gross_paise) })}</small></span>
               </div>
+              {!p.farmer_here && (
+                <button className="big yes" disabled={busy} onClick={(e) => reply(e, { intent: 'here' })}><Check /><T k="wg_here" />{keys.hasStage() && <small lang="en">{gl('wg_here')}</small>}</button>
+              )}
               {!both && (
                 <p className="wait-note" lang={lang} role="status">
                   {p.farmer_here ? tr('wg_you_here') : tr('wg_wait_buyer', { buyer: p.buyer_name, at })}
                   {p.buyer_here ? ' ' + tr('wg_buyer_here', { buyer: p.buyer_rep || p.buyer_name }) : ''}
                 </p>
               )}
-              {!p.farmer_here && (
-                <button className="big yes" disabled={busy} onClick={(e) => reply(e, { intent: 'here' })}><Check /><T k="wg_here" />{keys.hasStage() && <small lang="en">{gl('wg_here')}</small>}</button>
-              )}
-              {both && <p className="wait-note" lang={lang} role="status">{tr('wg_cut_now')}</p>}
               {both && p.mismatches > 0 && p.farmer_entered == null && <p className="wait-note late" lang={lang} role="alert">{tr('wg_mismatch')}</p>}
               {both && p.slip && p.farmer_entered == null && (
                 <form className="wg-form" onSubmit={(e) => { e.preventDefault(); send() }}>
@@ -856,8 +855,9 @@ function Chat({ go, openDeal, openBids, openLot, c, voice, act, onNew, refresh, 
                   <button className="big yes" type="submit" disabled={busy || !(net > 0)}><Check /><T k="wg_send" />{keys.hasStage() && <small lang="en">{gl('wg_send')}</small>}</button>
                 </form>
               )}
-              {both && p.farmer_entered != null && <p className="wait-note" lang={lang} role="status">{tr('wg_sent', { q: p.farmer_entered })}</p>}
               {both && p.slip && <small id="wg-slip" className="wg-slip" lang={lang}>{tr('wg_slip_sim', { q: p.slip.net_qtl })}</small>}
+              {both && <p className="wait-note" lang={lang} role="status">{tr('wg_cut_now')}</p>}
+              {both && p.farmer_entered != null && <p className="wait-note" lang={lang} role="status">{tr('wg_sent', { q: p.farmer_entered })}</p>}
               {p.can_cancel && <button className="ghost danger" disabled={busy} onClick={(e) => reply(e, { intent: 'cancel' })}><L k="cancel_sale" /></button>}
             </>
           )
