@@ -264,6 +264,35 @@ export function BuyerPrices({ lang, crops, home }: { lang: RLang; crops: string[
   )
 }
 
+/** The first card on his Lots tab, as on the farmer's home: today's price at his base mandi and the two nearest, from
+ * the same researched prices as the Prices tab, so a buyer bids knowing what the yards paid. A tap opens Prices. */
+export function BuyerTodayPrices({ lang, crops, home, open }: { lang: RLang; crops: string[]; home?: string; open: () => void }) {
+  const c = crops.includes('maize') || crops.length === 0 ? 'maize' : crops[0]
+  const [p, setP] = useState<Prices | null>(null)
+  useEffect(() => {
+    let current = true
+    roles.prices('buyer', c, home, 100).catch((e) => { if (e?.status === 422) return roles.prices('buyer', c); throw e })
+      .then((r) => { if (current) setP(r) }).catch(() => { /* no card without data; the Prices tab says why */ })
+    return () => { current = false }
+  }, [c, home])
+  const rows = (p?.markets ?? []).filter((m) => m.latest)
+  if (rows.length === 0) return null
+  const mine = rows.find((m) => m.market === home)
+  const near = rows.filter((m) => m !== mine).sort((a, b) => (a.distance_km ?? 1e9) - (b.distance_km ?? 1e9))
+  const top = [...(mine ? [mine] : []), ...near].slice(0, 3)
+  return (
+    <button className="card today-prices" onClick={open}>
+      <span className="tp-h">{tr(lang, 'bp_today', { crop: crop(lang, c) })}</span>
+      <ul>
+        {top.map((m) => (
+          <li key={m.market}><span>{place(lang, m.market)}<small>{tr(lang, 'bp_on', { date: dmy(lang, m.latest!.obs_date) })}{m.latest!.estimate ? ' · ' + tr(lang, 'est') : ''}</small></span><b>{rupees(m.latest!.modal_price_per_qtl)}</b></li>
+        ))}
+      </ul>
+      <span className="tp-all">{tr(lang, 'bp_all', { n: n(rows.length) })}</span>
+    </button>
+  )
+}
+
 // ---------------------------------------------------------------- held payment on a won lot
 
 /** His money on one won lot: paid in, any refund, compensation, the drop confirm, and a cancel whose charge is

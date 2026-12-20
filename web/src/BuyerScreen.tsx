@@ -13,7 +13,7 @@ import { NotHere, RoleHead, useOnce } from './RoleKit'
 import { RoleSignIn } from './Login'
 import { Bolt, Harvester, Leaf, Person, Rupee, Truck } from './icons'
 import { KIND } from './MachineScreen'
-import { BuyerAgentView, BuyerIdentity, BuyerNeedVoice, BuyerPrices, HeldPayment } from './BuyerAgent'
+import { BuyerAgentView, BuyerIdentity, BuyerNeedVoice, BuyerPrices, BuyerTodayPrices, HeldPayment } from './BuyerAgent'
 import { DealLot, MyDeals, useDealRows, VisitTag, type DealRows } from './BuyerDeal'
 import { asciiDigits } from './i18n/words'
 import { paise as rsPaise, decimal, validDays, acresOf, RoleTabs, useTab } from './RoleBits'
@@ -96,7 +96,7 @@ function BuyerTabs({ lang, active, act, me }: { lang: RLang; active: boolean; ac
   const deals = useDealRows(active && dealLock && (tab === 'lots' || tab === 'won' || tab === 'agent'))
   const crops: string[] = me?.crops ?? []
   return <>
-    <div className="r-pane" hidden={tab !== 'lots'}><Near lang={lang} active={active && tab === 'lots'} act={act} home={me?.mandi} deals={dealLock ? deals : null} /></div>
+    <div className="r-pane" hidden={tab !== 'lots'}><BuyerTodayPrices lang={lang} crops={crops} home={me?.mandi} open={() => setTab('prices')} /><Near lang={lang} active={active && tab === 'lots'} act={act} home={me?.mandi} deals={dealLock ? deals : null} /></div>
     <div className="r-pane" hidden={tab !== 'agent'}>
       <BuyerNeedVoice lang={lang} done={() => setNeedsBump((x) => x + 1)} />
       <BuyerCallMe lang={lang} />

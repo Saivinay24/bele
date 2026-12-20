@@ -350,6 +350,8 @@ const en = {
   bq_src_ai: 'read from the meter photo',
   bq_src_cafe: 'settled by the Cafe',
   bp_head: 'Prices near you',
+  bp_today: 'Today\'s {crop} prices',
+  bp_all: 'See all {n} mandis',
   bp_asof: 'Prices of {date}. Age in days: {age}',
   bp_none_run: 'No research run yet',
   bp_km: '{km} km',
