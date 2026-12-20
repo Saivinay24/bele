@@ -158,6 +158,16 @@ WEIGH_TOLERANCE_PCT = 0.02
 refunded to the buyer and the slip is recomputed. More than this far below the declared quantity and the agent
 stops and asks the farmer first."""
 
+HARVEST_ARRIVE_HOURS = 24
+"""[ours] Weigh first: after the farmer's yes the buyer has this long to be at the field, himself or a man he sends,
+for the harvest. The farmer does not cut until the buyer has tapped "here". Not there in time: his earnest deposit
+goes to the farmer (deal lock) and the farmer hears the next offers. His crop is still standing, so nothing is lost.
+Shorter than BID_VALID_HOURS (48) on purpose: when a buyer does not come, the next offer must still be standing."""
+
+WEIGHT_MATCH_QTL = 0.01
+"""[ours] Weigh first: the two net weights typed from the weighbridge slip must agree to the kilogram (0.01 quintal)
+before the sale total is fixed. Anything else and both type it again; the paper slip settles it."""
+
 OTP_TTL_MINUTES = 10
 """[ours] A one-time code sent to the farmer's number is valid for 10 minutes and 5 tries."""
 

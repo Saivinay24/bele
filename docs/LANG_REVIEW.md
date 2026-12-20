@@ -409,6 +409,28 @@ These words are also written to the case file as what he said.
 | `seller_kw_demand` | need needs demand who wants | ఎవరికి కావాలి డిమాండ్ |
 | `seller_draft_no` | Nothing has gone to any buyer. Fix what is wrong below, and I will read it back to you again. | ఏ కొనుగోలుదారుకూ ఏమీ వెళ్ళలేదు. కింద తప్పుగా ఉన్నదాన్ని సరిచేయండి, నేను మళ్ళీ చదివి చెబుతాను. |
 
+### 12. On a phone call (Call Bele; the telephone line is simulated)
+
+| key | English meaning | draft |
+|---|---|---|
+| `call_weigh_app` | ` At the field, tapping I am here and typing the slip weight happen in the Bele app or at the JanAI Cafe. Goodbye.` | ` పొలంలో 'నేను ఇక్కడ ఉన్నాను' నొక్కడం, చీటీ బరువు టైప్ చేయడం బెలె యాప్‌లో లేదా జన్‌ఏఐ కెఫేలో. నమస్కారం.` |
+
+### 5b. Harvest day: both at the field, the weighbridge, the agreed weight (weigh first)
+
+| key | English meaning | draft |
+|---|---|---|
+| `weigh_tap_here` | I am here | నేను ఇక్కడ ఉన్నాను |
+| `weigh_tap_weight` | Send the weight | బరువు పంపండి |
+| `weigh_scheduled` | Sale agreed with {buyer} at {rate} a quintal. Do not cut yet. {buyer} or his man has to come to your field {when}. When he is there, both of you tap I am here, then cut, load and go to the weighbridge together. The money is fixed on the weighbridge weight: about {about} if your estimate is right. | {buyer} వాళ్ళతో క్వింటాల్‌కు {rate}కు అమ్మకం కుదిరింది. ఇప్పుడే కోయకండి. {buyer} గారు లేదా వారి మనిషి {when} మీ పొలానికి రావాలి. వారు వచ్చాక ఇద్దరూ 'నేను ఇక్కడ ఉన్నాను' నొక్కండి, తర్వాత కోసి, లోడ్ చేసి, కలిసి వేబ్రిడ్జికి వెళ్ళండి. డబ్బు వేబ్రిడ్జి తూకం మీదే నిర్ణయం అవుతుంది: మీ అంచనా సరైతే సుమారు {about}. |
+| `weigh_when_h` | within {n} hours | {n} గంటల లోపు |
+| `weigh_when_m` | within {n} minutes | {n} నిమిషాల లోపు |
+| `weigh_buyer_here` | {buyer} is at your field. Once you tap I am here too, you can cut and load. | {buyer} గారు మీ పొలానికి వచ్చారు. మీరు కూడా 'నేను ఇక్కడ ఉన్నాను' నొక్కాక కోసి లోడ్ చేయవచ్చు. |
+| `weigh_no_show` | {buyer} did not come for the harvest. Your crop is still standing and nothing is lost. Here are the other offers again; you choose. | {buyer} గారు కోతకు రాలేదు. మీ పంట ఇంకా పొలంలోనే ఉంది, ఏమీ నష్టం లేదు. మిగిలిన దారులు మళ్ళీ చెప్తాను, మీరే ఎంచుకోండి. |
+| `weigh_slip_ready` | The lorry is weighed. Type the net weight printed on the weighbridge slip; the buyer types it on his phone too. | లారీ తూకం అయ్యింది. వేబ్రిడ్జి చీటీ మీద ఉన్న నికర బరువు టైప్ చేయండి; కొనేవారు కూడా తమ ఫోన్‌లో టైప్ చేస్తారు. |
+| `weigh_mismatch` | The two weights do not match: you typed {a} quintal, the buyer typed {b}. Look at the slip together and both type it again. | రెండు బరువులు కలవలేదు: మీరు {a} క్వింటాల్, కొనేవారు {b} క్వింటాల్ అని టైప్ చేశారు. చీటీని కలిసి చూసి ఇద్దరూ మళ్ళీ టైప్ చేయండి. |
+| `weigh_agreed` | Both of you typed {q} quintal. The sale total is {amount}. {buyer} pays it into the sale account now; the lorry leaves only after that. | ఇద్దరూ {q} క్వింటాల్ అని టైప్ చేశారు. అమ్మకం మొత్తం {amount}. {buyer} గారు ఇప్పుడు దాన్ని అమ్మకపు ఖాతాలో కడతారు; ఆ తర్వాతే లారీ బయలుదేరుతుంది. |
+| `weigh_truck_leaves` | The money is in the sale account. The lorry can leave now. | డబ్బు అమ్మకపు ఖాతాలో పడింది. ఇప్పుడు లారీ బయలుదేరవచ్చు. |
+
 ### Crop names
 
 | crop | draft |
@@ -956,6 +978,28 @@ These words are also written to the case file as what he said.
 | `seller_kw_paid` | paid payment money account payout | पैसा भुगतान खाता |
 | `seller_kw_demand` | need needs demand who wants | किसे चाहिए माँग |
 | `seller_draft_no` | Nothing has gone to any buyer. Fix what is wrong below, and I will read it back to you again. | किसी भी खरीदार को कुछ नहीं गया है। नीचे जो गलत है उसे ठीक कीजिए, मैं फिर से पढ़कर सुनाऊंगा। |
+
+### 12. On a phone call (Call Bele; the telephone line is simulated)
+
+| key | English meaning | draft |
+|---|---|---|
+| `call_weigh_app` | ` At the field, tapping I am here and typing the slip weight happen in the Bele app or at the JanAI Cafe. Goodbye.` | ` खेत पर 'मैं यहाँ हूँ' दबाना और पर्ची का वज़न टाइप करना बेले ऐप में या जनएआई कैफ़े पर होगा। नमस्ते।` |
+
+### 5b. Harvest day: both at the field, the weighbridge, the agreed weight (weigh first)
+
+| key | English meaning | draft |
+|---|---|---|
+| `weigh_tap_here` | I am here | मैं यहाँ हूँ |
+| `weigh_tap_weight` | Send the weight | वज़न भेजें |
+| `weigh_scheduled` | Sale agreed with {buyer} at {rate} a quintal. Do not cut yet. {buyer} or his man has to come to your field {when}. When he is there, both of you tap I am here, then cut, load and go to the weighbridge together. The money is fixed on the weighbridge weight: about {about} if your estimate is right. | {buyer} के साथ {rate} प्रति क्विंटल पर बिक्री तय हो गई है। अभी कटाई मत कीजिए। {buyer} या उनका आदमी {when} आपके खेत पर आना चाहिए। उनके आने पर दोनों 'मैं यहाँ हूँ' दबाइए, फिर कटाई करके लोड कीजिए और साथ में धर्मकांटे पर जाइए। पैसा धर्मकांटे के वज़न पर तय होगा: आपका अंदाज़ा सही हो तो लगभग {about}। |
+| `weigh_when_h` | within {n} hours | {n} घंटे के अंदर |
+| `weigh_when_m` | within {n} minutes | {n} मिनट के अंदर |
+| `weigh_buyer_here` | {buyer} is at your field. Once you tap I am here too, you can cut and load. | {buyer} आपके खेत पर आ गए हैं। आप भी 'मैं यहाँ हूँ' दबाएँ, फिर कटाई और लोडिंग कर सकते हैं। |
+| `weigh_no_show` | {buyer} did not come for the harvest. Your crop is still standing and nothing is lost. Here are the other offers again; you choose. | {buyer} कटाई पर नहीं आए। आपकी फसल अभी खेत में ही खड़ी है, कुछ नुकसान नहीं हुआ। बाकी भाव फिर से बताता हूँ, आप ही चुनिए। |
+| `weigh_slip_ready` | The lorry is weighed. Type the net weight printed on the weighbridge slip; the buyer types it on his phone too. | लॉरी का वज़न हो गया। धर्मकांटे की पर्ची पर छपा शुद्ध वज़न टाइप कीजिए; खरीदार भी अपने फ़ोन पर टाइप करेंगे। |
+| `weigh_mismatch` | The two weights do not match: you typed {a} quintal, the buyer typed {b}. Look at the slip together and both type it again. | दोनों वज़न मेल नहीं खाते: आपने {a} क्विंटल, खरीदार ने {b} क्विंटल टाइप किया। पर्ची साथ में देखकर दोनों फिर से टाइप कीजिए। |
+| `weigh_agreed` | Both of you typed {q} quintal. The sale total is {amount}. {buyer} pays it into the sale account now; the lorry leaves only after that. | दोनों ने {q} क्विंटल टाइप किया। बिक्री की कुल रकम {amount} है। {buyer} अभी यह बिक्री खाते में जमा करेंगे; उसके बाद ही लॉरी निकलेगी। |
+| `weigh_truck_leaves` | The money is in the sale account. The lorry can leave now. | पैसा बिक्री खाते में आ गया है। अब लॉरी निकल सकती है। |
 
 ### Crop names
 

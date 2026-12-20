@@ -302,6 +302,38 @@ def sale_agreed(buyer: str, delay_days: float, lang: str = "kn") -> tuple[str, s
     return _s(lang, "sale_agreed", buyer=buyer, by=by_s), _e("sale_agreed", buyer=buyer, by=by_e)
 
 
+def harvest_scheduled(buyer: str, rate: float, about: float, minutes: float, lang: str = "kn") -> tuple[str, str]:
+    """Weigh first: the sale is agreed on the rate; the money is fixed later, on the weighbridge weight."""
+    key, n = ("weigh_when_m", int(round(minutes))) if minutes < 120 else ("weigh_when_h", int(round(minutes / 60)))
+    w_s, w_e = _pair(lang, key, n=n)
+    return (_s(lang, "weigh_scheduled", buyer=buyer, rate=rs(rate), about=rs(about), when=w_s),
+            _e("weigh_scheduled", buyer=buyer, rate=rs(rate), about=rs(about), when=w_e))
+
+
+def buyer_here(buyer: str, lang: str = "kn") -> tuple[str, str]:
+    return _pair(lang, "weigh_buyer_here", buyer=buyer)
+
+
+def buyer_no_show(buyer: str, lang: str = "kn") -> tuple[str, str]:
+    return _pair(lang, "weigh_no_show", buyer=buyer)
+
+
+def slip_ready(lang: str = "kn") -> tuple[str, str]:
+    return _pair(lang, "weigh_slip_ready")
+
+
+def weight_mismatch(a: float, b: float, lang: str = "kn") -> tuple[str, str]:
+    return _pair(lang, "weigh_mismatch", a=qtl(a), b=qtl(b))
+
+
+def weight_agreed(q: float, amount: float, buyer: str, lang: str = "kn") -> tuple[str, str]:
+    return _pair(lang, "weigh_agreed", q=qtl(q), amount=rs(amount), buyer=buyer)
+
+
+def truck_leaves(lang: str = "kn") -> tuple[str, str]:
+    return _pair(lang, "weigh_truck_leaves")
+
+
 def funds_in(buyer: str, lang: str = "kn") -> tuple[str, str]:
     return _pair(lang, "funds_in", buyer=buyer)
 

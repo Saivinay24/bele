@@ -204,6 +204,9 @@ def mount_call(app: FastAPI, x: Any) -> None:
         if kind == "loan_payout" or (kind == "confirm" and p["action"] == "store") or v.state is State.STORED:
             return say(row, lang, [*lead, line(lang, "call_not_on_call")], "none", "end",
                        end="storage is not on the call", **end)
+        if kind == "weigh":  # weigh first: "I am here" and the slip weight are typed in the app or at the Cafe
+            return say(row, lang, [*lead, said, line(lang, "call_weigh_app")], "none", "end",
+                       end="harvest day: weighed in the app", **end)
         if v.state is State.PAID:
             return say(row, lang, [*lead, said, line(lang, "call_goodbye")], "none", "end", end="paid", **end)
         if v.state is State.STOPPED:

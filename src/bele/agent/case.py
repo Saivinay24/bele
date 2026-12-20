@@ -20,6 +20,7 @@ class State(StrEnum):
     BIDDING = "bidding"  # sealed bid round open
     MATCH_WINDOW = "match_window"  # trader who advanced inputs has a last look
     AWAITING_FARMER = "awaiting_farmer"  # options read out, waiting for his choice
+    WEIGHING = "weighing"  # weigh first: harvest day, both at the field, weighbridge, both enter the net weight
     AWAITING_FUNDS = "awaiting_funds"  # sale agreed; no truck until the buyer's money is in settlement
     SELL_ARRANGING = "sell_arranging"  # money is in; truck booked, waiting for pickup
     SETTLING = "settling"  # weighed and loaded; the slip is being drawn up
@@ -130,6 +131,8 @@ class CaseView(BaseModel):
     last_message_en: str | None = None
     stop_reason: str | None = None
     harvest: dict[str, Any] | None = None  # the latest harvest machine booking on this lot; never moves the state
+    # weigh first (BELE_WEIGH_FIRST=1): who is at the field, the weighbridge slip, each side's entry, the agreed weight
+    weighing: dict[str, Any] | None = None
     events: list[Event] = Field(default_factory=list)
 
 
@@ -162,7 +165,7 @@ def fold(case_id: str, farmer_id: str, events: list[Event]) -> CaseView:
                 # old bids, choice and slip no longer apply
                 v.bids, v.ranking, v.chosen, v.recommendation = [], [], None, None
                 v.truck, v.settlement, v.match = None, None, None
-                v.picked, v.funds, v.pickup, v.payout_held = None, None, None, False
+                v.picked, v.funds, v.pickup, v.payout_held, v.weighing = None, None, None, False, None
             v.state = State.BIDDING
             v.invite_round = d["round"]
             v.bid_round_closes_at = datetime.fromisoformat(d["closes_at"])
@@ -204,6 +207,19 @@ def fold(case_id: str, farmer_id: str, events: list[Event]) -> CaseView:
         elif t == "farmer_chose":
             v.chosen = d
             v.picked = None
+        elif t == "harvest_scheduled":
+            v.state = State.WEIGHING
+            v.weighing = {**d, "here": {}, "slip": None, "entries": {}, "agreed_qtl": None, "mismatches": 0}
+        elif t == "arrived" and v.weighing is not None:
+            v.weighing = {**v.weighing, "here": {**v.weighing["here"], d["who"]: {**d, "at": e.at.isoformat()}}}
+        elif t == "weighbridge_slip" and v.weighing is not None:
+            v.weighing = {**v.weighing, "slip": d}
+        elif t == "weight_entered" and v.weighing is not None:
+            v.weighing = {**v.weighing, "entries": {**v.weighing["entries"], d["who"]: float(d["net_qtl"])}}
+        elif t == "weight_mismatch" and v.weighing is not None:
+            v.weighing = {**v.weighing, "entries": {}, "mismatches": v.weighing["mismatches"] + 1}
+        elif t == "weight_agreed" and v.weighing is not None:
+            v.weighing = {**v.weighing, "agreed_qtl": float(d["net_qtl"])}
         elif t == "funds_requested":
             v.state = State.AWAITING_FUNDS
             v.funds = {**d, "received": False}
@@ -214,7 +230,7 @@ def fold(case_id: str, farmer_id: str, events: list[Event]) -> CaseView:
             v.funds = {**(v.funds or {}), "received": False, "refunded": True}
         elif t == "sale_cancelled":
             v.state = State.AWAITING_FARMER
-            v.chosen, v.truck, v.funds, v.picked = None, None, None, None
+            v.chosen, v.truck, v.funds, v.picked, v.weighing = None, None, None, None, None
         elif t == "truck_booked":
             v.state = State.SELL_ARRANGING
             v.truck = d
@@ -260,7 +276,7 @@ def fold(case_id: str, farmer_id: str, events: list[Event]) -> CaseView:
             v.recovery_attempts += 1
         elif t == "back_to_farmer":
             v.state = State.AWAITING_FARMER
-            v.chosen, v.picked, v.funds = None, None, None
+            v.chosen, v.picked, v.funds, v.weighing = None, None, None, None
             v.recommendation = d.get("recommendation", v.recommendation)
         elif t == "plan":
             v.plan = d["steps"]

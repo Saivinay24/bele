@@ -65,6 +65,16 @@ class TransporterIn(BaseModel):
         return v
 
 
+class HereIn(BaseModel):
+    """Weigh first: the buyer, or the man he sent, is at the farmer's field."""
+    rep_name: str | None = Field(None, max_length=60)
+    rep_phone: str | None = Field(None, pattern=r"^[6-9]\d{9}$")
+
+
+class WeightIn(BaseModel):
+    """Weigh first: the net weight read off the weighbridge slip, in quintals."""
+    net_qtl: float = Field(gt=0, le=100000)
+
 def stints(v: CaseView) -> list[dict]:
     """Each truck booking this lot has been on, in order, from its own events: the booking's data (hire re-split
     when a neighbour joined), who held it, and how it ended (cancelled, left, loaded, paid)."""
@@ -368,6 +378,8 @@ def mount_transport(app: FastAPI, ns: Any) -> None:
         truck = v.truck if still else None
         if not still:
             status = "settled" if v.settlement and v.settlement.get("buyer_paid") else "cancelled"
+        elif v.state is State.WEIGHING:
+            status = "weighing"  # weigh first: harvest day, nothing asked of him until the weight is agreed
         elif v.settlement:
             status = "settled"
         elif v.pickup or (truck or {}).get("picked_up"):
@@ -405,4 +417,48 @@ def mount_transport(app: FastAPI, ns: Any) -> None:
                 "harvest": ({"status": h["status"], "date": h.get("date"), "booked_by": h.get("booked_by")}
                             if (h := v.harvest) and h.get("status") in ("requested", "accepted", "done")
                             and status != "cancelled" else None),
-                "state": v.state.value}
+                "state": v.state.value,
+                # weigh first: be at the field by arrive_by (or send a man), then type the net weight from the slip
+                "weigh": weigh_view(v) if still and v.weighing else None}
+
+    def weigh_view(v: CaseView) -> dict:
+        w = v.weighing
+        return {"arrive_by": w["arrive_by"], "price_per_qtl": w["price_per_qtl"], "estimated_qtl": w["estimated_qtl"],
+                "estimated_gross_paise": w["estimated_gross_paise"], "farmer_here": "farmer" in w["here"],
+                "buyer_here": "buyer" in w["here"], "slip": w["slip"], "your_entry": w["entries"].get("buyer"),
+                "farmer_entered": "farmer" in w["entries"], "mismatches": w["mismatches"],
+                "agreed_qtl": w.get("agreed_qtl")}
+
+    def weighing_lot(lot_id: str, me: str) -> CaseView:
+        for cid, _f, _at in agent.store.list_cases():
+            if keys.public_lot_id(cid) == lot_id:
+                v = agent.view(cid)
+                if won_lot(v, me) is None or v.state is not State.WEIGHING:
+                    break
+                return v
+        raise HTTPException(404, {"code": "NOT_FOUND", "message": "no harvest of yours waiting with this lot id"})
+
+    @app.post("/api/buyer/lots/{lot_id}/weigh/here")
+    def buyer_here(lot_id: str, body: HereIn, request: Request):
+        """Weigh first: he (or the man he sent) is at the farmer's field. Nothing is cut before this."""
+        me, _b = ns.registered_buyer(request)
+        with lock:
+            v = weighing_lot(lot_id, me)
+            agent.weigh_here(v.case_id, "buyer", body.rep_name, body.rep_phone)
+            v = agent.run(v.case_id)
+        return {"ok": True, "weigh": weigh_view(v) if v.weighing else None, "state": v.state.value}
+
+    @app.post("/api/buyer/lots/{lot_id}/weigh/weight")
+    def buyer_weight(lot_id: str, body: WeightIn, request: Request):
+        """Weigh first: the net weight he reads on the weighbridge slip. When it matches the farmer's, the total is
+        fixed (his rate x that weight) and his pay-in falls due; the lorry leaves only once it is in."""
+        me, _b = ns.registered_buyer(request)
+        with lock:
+            v = weighing_lot(lot_id, me)
+            try:
+                agent.weigh_enter(v.case_id, "buyer", body.net_qtl)
+            except ValueError as e:
+                raise HTTPException(409, {"code": "NOT_NOW", "message": str(e)})
+            v = agent.run(v.case_id)
+        return {"ok": True, "state": v.state.value, "weigh": weigh_view(v) if v.weighing else None,
+                "amount_paise": int((v.funds or {}).get("amount_paise") or 0) or None}

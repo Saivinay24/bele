@@ -256,8 +256,9 @@ class ReplyIn(BaseModel):
     """A tap from the farmer's phone. The channel is always "tap" and the words logged are the button's own:
     a client cannot claim a voice yes or put words in his mouth (the voice route records what was heard)."""
 
-    intent: str  # yes | no | choose_option | store | cancel
+    intent: str  # yes | no | choose_option | store | cancel | here | weight (weigh first)
     option: int | None = None
+    net_qtl: float | None = Field(None, gt=0, le=100000)  # weigh first: the net weight typed from the weighbridge slip
 
 
 class OtpIn(BaseModel):
@@ -507,6 +508,14 @@ def create_app(db_url: str | None = None, *, price_book: PriceBook | None = None
             agent.payin_grace_minutes = min(max(float(os.environ["BELE_PAYIN_GRACE_MINUTES"]), 1.0), 24 * 60.0)
         except ValueError:
             log.warning("BELE_PAYIN_GRACE_MINUTES is not a number; a same-day payer has %s hours", C.SAME_DAY_PAYIN_HOURS)
+    # weigh first (20 Dec 2026): buyers bid a rate a quintal; the money is fixed on the weighbridge weight both people
+    # type, after the buyer (or his man) was at the field for the harvest. Off unless BELE_WEIGH_FIRST=1
+    agent.weigh_first = os.environ.get("BELE_WEIGH_FIRST") == "1"
+    if demo_on and os.environ.get("BELE_HARVEST_ARRIVE_MINUTES"):
+        try:
+            agent.harvest_arrive_minutes = min(max(float(os.environ["BELE_HARVEST_ARRIVE_MINUTES"]), 1.0), 7 * 24 * 60.0)
+        except ValueError:
+            log.warning("BELE_HARVEST_ARRIVE_MINUTES is not a number; the buyer has %s hours", C.HARVEST_ARRIVE_HOURS)
     if demo_on and os.environ.get("BELE_SIM_PAYIN_SECONDS"):
         try:
             agent.sim_payin_seconds = min(max(float(os.environ["BELE_SIM_PAYIN_SECONDS"]), 1.0), 86400.0)
@@ -955,6 +964,17 @@ def create_app(db_url: str | None = None, *, price_book: PriceBook | None = None
             return {"kind": "choose", "options": opts, "store": store,
                     "recommended": (v.recommendation or {}).get("action"),
                     "reserve_price_per_qtl": v.lot.reserve_price_per_qtl if v.lot else None}
+        if v.state is State.WEIGHING and v.chosen and v.weighing:
+            w = v.weighing
+            here = w["here"]
+            return {"kind": "weigh", "buyer_name": w["buyer_name"], "price_per_qtl": w["price_per_qtl"],
+                    "estimated_qtl": w["estimated_qtl"], "estimated_gross_paise": w["estimated_gross_paise"],
+                    "arrive_by": w["arrive_by"], "farmer_here": "farmer" in here, "buyer_here": "buyer" in here,
+                    "buyer_rep": (here.get("buyer") or {}).get("rep_name"),
+                    # the simulated slip, shown so a person trying the app can type what a real slip would say
+                    "slip": w["slip"], "farmer_entered": w["entries"].get("farmer"),
+                    "buyer_entered": "buyer" in w["entries"], "mismatches": w["mismatches"],
+                    "can_cancel": w["slip"] is None}
         if v.state in (State.AWAITING_FUNDS, State.SELL_ARRANGING) and v.chosen:
             shared = bool(v.truck and v.truck.get("shared_with"))
             return {"kind": "waiting", "for": "buyer_money" if v.state is State.AWAITING_FUNDS else "truck",
@@ -974,8 +994,8 @@ def create_app(db_url: str | None = None, *, price_book: PriceBook | None = None
         return None
 
     def apply_reply(cid: str, r: ReplyIn, channel: str, heard: str | None = None) -> CaseView:
-        if r.intent not in ("yes", "no", "choose_option", "store", "cancel"):
-            raise ValueError("answer yes, no, an option number, store, or cancel")
+        if r.intent not in ("yes", "no", "choose_option", "store", "cancel", "here", "weight"):
+            raise ValueError("answer yes, no, an option number, store, cancel, here, or the weight")
         v = get(cid)
         p = pending(v)
         if p is None:
@@ -984,6 +1004,8 @@ def create_app(db_url: str | None = None, *, price_book: PriceBook | None = None
         taps = get_lang(v.lang).tap_words  # a tap is logged as the button's own words, in the case's language
 
         def words(key: str) -> str:
+            if heard is None and key in ("here", "weight"):  # weigh first: its buttons live in lang/more/weigh.py
+                return get_lang(v.lang).messages[f"weigh_tap_{key}"]
             return heard if heard is not None else taps.get(key, key)
 
         def heard_line(key: str, en: str) -> None:
@@ -992,8 +1014,25 @@ def create_app(db_url: str | None = None, *, price_book: PriceBook | None = None
 
         with lock:
             kind = p["kind"]
+            if r.intent in ("here", "weight"):
+                if kind != "weigh":
+                    raise ValueError("there is no harvest waiting on this lot")
+                if r.intent == "here":
+                    heard_line("here", "farmer is at the field")
+                    agent.weigh_here(cid, "farmer")
+                else:
+                    if r.net_qtl is None:
+                        raise ValueError("type the net weight from the weighbridge slip")
+                    heard_line("weight", f"farmer typed {r.net_qtl:g} quintal from the slip")
+                    agent.weigh_enter(cid, "farmer", r.net_qtl)
+                return run(cid)
+            if kind == "weigh":
+                if r.intent != "cancel":
+                    raise ValueError("tap I am here when you are at the field, then type the weight from the slip")
+                if not p["can_cancel"]:
+                    raise ValueError("the crop is cut and weighed; call the JanAI Cafe to stop this sale")
             if r.intent == "cancel":
-                if kind != "waiting":
+                if kind not in ("waiting", "weigh"):
                     raise ValueError("there is no agreed sale to cancel right now")
                 deal_cancel = getattr(app.state, "deal_cancel", None)  # set only with BELE_DEAL_LOCK=1 (levels/deal)
                 if deal_cancel is not None:
@@ -1611,6 +1650,11 @@ def create_app(db_url: str | None = None, *, price_book: PriceBook | None = None
                         intent = ({"intent": "choose_option", "option": 1} if p.get("kind") == "choose" and p.get("options")
                                   else {"intent": "yes"} if (p.get("kind") == "confirm" and p.get("action") == "sell")
                                   or p.get("kind") == "payout" else None)
+                        if p.get("kind") == "weigh":
+                            # weigh first: the sample farmer is at his field once the buyer is, and types the slip's weight
+                            intent = ({"intent": "here"} if p["buyer_here"] and not p["farmer_here"] else
+                                      {"intent": "weight", "net_qtl": p["slip"]["net_qtl"]}
+                                      if p["slip"] and p["farmer_entered"] is None else None)
                         # only where a person is on the other side: his bid is among the offers, or he carries the load
                         human = any(e.type == "bid_received" and not e.simulated and e.actor not in sample_b
                                     and e.at > clock.now() - timedelta(days=2) for e in v.events) or bool((v.truck or {}).get("transporter_id"))

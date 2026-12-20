@@ -211,6 +211,8 @@ class Deal:
         """Truck by truck (cycle.py): a deal-locked lot of more than one truck, sold to a registered buyer."""
         if bid is None or bid.get("is_match") or not self.locked(v) or not self.registered(bid["buyer_id"]):
             return False
+        if getattr(self.agent, "weigh_first", False):
+            return False  # weigh first: he pays once, on the weight both agreed, after seeing all of it weighed
         return math.ceil(float(bid["quantity_qtl"]) / C.TRUCK_CAPACITY_QTL - 1e-9) > 1
 
     def loads(self, v: CaseView, buyer_id: str | None = None) -> list[dict]:
@@ -236,7 +238,7 @@ class Deal:
         cyc = self.cycles(v, bid)
         ev = cycle.load_events(v, fr.seq) if cyc else {}
         out: list[dict] = []
-        for n, of, q, a in load_plan(float(bid["quantity_qtl"]), int(fr.data["amount_paise"])):
+        for n, of, q, a in load_plan(float(fr.data.get("quantity_qtl") or bid["quantity_qtl"]), int(fr.data["amount_paise"])):
             ref = f"LD-{pid}-{fr.seq}-{n}"
             p = self.store.payment(ref)
             e = ev.get(n, {})
@@ -775,7 +777,7 @@ def mount(app: Any, ctx: Any) -> None:
             bid = deal.chosen_bid(v) if v is not None and deal.locked(v) else None
             if bid is None or bid["buyer_id"] != me:
                 raise _err(404, "NOT_FOUND", "no lot of yours with this id")
-            if v.state is State.AWAITING_FUNDS:
+            if v.state in (State.WEIGHING, State.AWAITING_FUNDS):
                 agent._recover_buyer(v, bid, "the buyer walked away before paying", what="buyer_walked")
             elif v.state is State.SELL_ARRANGING and not (v.truck or {}).get("picked_up"):
                 if (v.truck or {}).get("shared_with"):

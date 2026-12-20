@@ -130,4 +130,13 @@ CASES: list[tuple[str, str, tuple, dict]] = [
     ("need_approval", "need_approval", ("release payout",), {}),
     ("dues_not_covered", "dues_not_covered", ("Manjunath", 52000.0, 9000.0), {}),
     ("dues_not_covered/bank", "dues_not_covered", ("the bank", 52000.0, 9000.0), {}),
+    # weigh first (20 Dec 2026): added after the language layer, written into messages_kn.json as new entries only
+    ("harvest_scheduled/hours", "harvest_scheduled", ("Ravi Feeds", 2350.0, 117500.0, 2880.0), {}),
+    ("harvest_scheduled/minutes", "harvest_scheduled", ("Ravi Feeds", 2350.0, 117500.0, 10.0), {}),
+    ("buyer_here", "buyer_here", ("Ravi Feeds",), {}),
+    ("buyer_no_show", "buyer_no_show", ("Ravi Feeds",), {}),
+    ("slip_ready", "slip_ready", (), {}),
+    ("weight_mismatch", "weight_mismatch", (48.62, 48.26), {}),
+    ("weight_agreed", "weight_agreed", (48.62, 114257.0, "Ravi Feeds"), {}),
+    ("truck_leaves", "truck_leaves", (), {}),
 ]

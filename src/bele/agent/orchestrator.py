@@ -130,6 +130,8 @@ class Agent:
                             "farmer chooses"],
             State.MATCH_WINDOW: ["wait for the lender's answer", "read the best offer to the farmer"],
             State.AWAITING_FARMER: ["farmer names an offer or storage", "farmer confirms it", "buyer pays in, then truck"],
+            State.WEIGHING: ["buyer or his man at the field, both tap here", "cut, load, weighbridge together",
+                             "both type the net weight from the slip", "the total is fixed on that weight"],
             State.AWAITING_FUNDS: ["wait for the buyer's money in settlement", "remind him if late, drop him if he does not pay",
                                    "book the truck only after the money is in"],
             State.SELL_ARRANGING: ["weigh and read moisture at the farm gate", "load", "read the slip", "pay out"],
@@ -333,8 +335,10 @@ class Agent:
         the farmer is back at his offers. A truck already shared with a neighbour is not unpicked by code: the
         Cafe handles that one by phone."""
         v = self.view(case_id)
-        if v.state not in (State.AWAITING_FUNDS, State.SELL_ARRANGING) or not v.chosen:
+        if v.state not in (State.WEIGHING, State.AWAITING_FUNDS, State.SELL_ARRANGING) or not v.chosen:
             raise ValueError("nothing to cancel: the crop is either not sold yet or already loaded")
+        if v.state is State.WEIGHING and v.weighing and v.weighing.get("slip"):
+            raise ValueError("the crop is cut and weighed; call the JanAI Cafe to stop this sale")
         if v.truck and v.truck.get("shared_with"):
             raise ValueError("this truck is shared with a neighbour; call the JanAI Cafe to cancel")
         bid = next(r for r in v.ranking if r["bid_id"] == v.chosen["bid_id"])
@@ -374,7 +378,8 @@ class Agent:
         handler = {
             State.DRAFT: self._on_draft, State.ASK_TRADER: self._on_ask_trader,
             State.DUES_DISPUTE: self._on_dues_dispute, State.BIDDING: self._on_bidding, State.MATCH_WINDOW: self._on_match,
-            State.AWAITING_FARMER: self._on_awaiting_farmer, State.AWAITING_FUNDS: self._on_awaiting_funds,
+            State.AWAITING_FARMER: self._on_awaiting_farmer, State.WEIGHING: self._on_weighing,
+            State.AWAITING_FUNDS: self._on_awaiting_funds,
             State.SELL_ARRANGING: self._on_sell_arranging,
             State.SETTLING: self._on_settling, State.AWAITING_PAYOUT_OK: self._on_payout_ok,
             State.STORE_ARRANGING: self._on_store_arranging, State.AWAITING_LOAN_PAYOUT_OK: self._on_loan_payout_ok,
@@ -708,9 +713,27 @@ class Agent:
             conf = self.sys.network.confirm(v.case_id, bid["bid_id"], attempt)
             if not conf["confirmed"]:
                 return self._recover_buyer(v, bid, conf["reason"])
-        # no truck yet: the buyer's money has to be in settlement first. A lender who matched pays in the
-        # sale less the dues he is netting off.
-        gross = _paise(bid["price_per_qtl"] * bid["quantity_qtl"])
+        if getattr(self, "weigh_first", False):
+            # weigh first: no money is asked on the farmer's estimate. The buyer, or a man he sends, comes to the field
+            # on harvest day; the crop is cut only once he is there, weighed at the weighbridge with both present, and
+            # the total is fixed on the net weight both of them type from the slip (_on_weighing)
+            est = float(bid["quantity_qtl"])
+            arrive_by = self.clock.now() + self._arrive_lead()
+            said = MSG.at(v.lang).harvest_scheduled(bid["buyer_name"], bid["price_per_qtl"],
+                                                    _paise(bid["price_per_qtl"] * est) / 100,
+                                                    self._arrive_lead().total_seconds() / 60)
+            return self._emit(v, ("harvest_scheduled", "agent", {
+                "bid_id": bid["bid_id"], "buyer_id": bid["buyer_id"], "buyer_name": bid["buyer_name"],
+                "price_per_qtl": bid["price_per_qtl"], "estimated_qtl": est,
+                "estimated_gross_paise": _paise(bid["price_per_qtl"] * est), "arrive_by": arrive_by.isoformat()}),
+                self._say(v, said), self._sms(v, said), self._plan(v.model_copy(update={"state": State.WEIGHING})))
+        return self._request_funds(v, bid, float(bid["quantity_qtl"]))
+
+    def _request_funds(self, v: CaseView, bid: dict, qty: float, first: tuple = ()) -> CaseView:
+        """Ask the buyer for the sale money: on the bid quantity, or (weigh first) on the net weight both agreed. No
+        truck yet: the money has to be in settlement first. A lender who matched pays in the sale less the dues he is
+        netting off."""
+        gross = _paise(bid["price_per_qtl"] * qty)
         netted = bid["to_trader_paise"] if bid.get("is_match") else 0
         due = self.clock.now() + timedelta(days=float(bid["payment_delay_days"]))
         # prototype only (BELE_SIM_PAYIN_SECONDS): a SIMULATED buyer's money arrives after that many seconds instead of
@@ -725,12 +748,101 @@ class Agent:
             # a person who pays "the same day" gets time to do it (prototype: BELE_PAYIN_GRACE_MINUTES)
             grace = getattr(self, "payin_grace_minutes", None)
             due = self.clock.now() + (timedelta(minutes=float(grace)) if grace else timedelta(hours=C.SAME_DAY_PAYIN_HOURS))
-        said = MSG.at(v.lang).sale_agreed(bid["buyer_name"], bid["payment_delay_days"])
-        return self._emit(v, ("funds_requested", "agent", {"bid_id": bid["bid_id"], "buyer_id": bid["buyer_id"],
+        weighed = v.weighing is not None and v.weighing.get("agreed_qtl") is not None
+        said = (MSG.at(v.lang).weight_agreed(qty, (gross - netted) / 100, bid["buyer_name"]) if weighed
+                else MSG.at(v.lang).sale_agreed(bid["buyer_name"], bid["payment_delay_days"]))
+        return self._emit(v, *first, ("funds_requested", "agent", {"bid_id": bid["bid_id"], "buyer_id": bid["buyer_id"],
                                                            "amount_paise": gross - netted, "netted_dues_paise": netted,
-                                                           "gross_paise": gross, "due_at": due.isoformat()}, True),
+                                                           "gross_paise": gross, "due_at": due.isoformat(),
+                                                           # weigh first only, so a sale without it is unchanged byte for byte
+                                                           **({"quantity_qtl": qty, "on_weight": True} if weighed else {})},
+                           True),
                           self._say(v, said), self._sms(v, said),
                           self._plan(v.model_copy(update={"state": State.AWAITING_FUNDS})))
+
+    def _arrive_lead(self) -> timedelta:
+        """How long the buyer has to be at the field after the farmer's yes. Prototype only
+        (BELE_HARVEST_ARRIVE_MINUTES): a short window, so a person trying the app alone sees the no-show path."""
+        quick = getattr(self, "harvest_arrive_minutes", None)
+        return timedelta(minutes=float(quick)) if quick else timedelta(hours=C.HARVEST_ARRIVE_HOURS)
+
+    def _simulated_bid(self, v: CaseView, bid: dict) -> bool:
+        return any(e.type == "bid_received" and e.simulated and e.data.get("bid_id") == bid["bid_id"] for e in v.events)
+
+    def _on_weighing(self, v: CaseView) -> CaseView:
+        """Weigh first. Nothing is cut until the buyer (or his man) is at the field and both have tapped "here". They
+        load together and go to the weighbridge together; each types the net weight from the slip into his own phone.
+        Only when the two agree is the total fixed (rate x net weight) and the money asked. A buyer who does not come
+        by `arrive_by` loses his deposit to the farmer (deal lock) and the farmer hears the next offers; his crop is
+        still standing. A simulated buyer comes when the farmer says he is at the field, and types the slip's weight."""
+        w = v.weighing
+        bid = next(r for r in v.ranking if r["bid_id"] == v.chosen["bid_id"])
+        sim = self._simulated_bid(v, bid) or bool(bid.get("is_match"))
+        here = w["here"]
+        if "buyer" not in here:
+            if sim and "farmer" in here:
+                v = self._emit(v, ("arrived", f"buyer:{bid['buyer_id']}", {"who": "buyer", "rep_name": None,
+                                                                          "rep_phone": None}, True),
+                               self._say(v, MSG.at(v.lang).buyer_here(bid["buyer_name"])))
+                return v
+            if self.clock.now() >= datetime.fromisoformat(w["arrive_by"]):
+                return self._recover_buyer(v, bid, "the buyer did not come for the harvest", what="buyer_no_show",
+                                           said=MSG.at(v.lang).buyer_no_show(bid["buyer_name"]))
+            return v
+        if "farmer" not in here:
+            return v
+        if w["slip"] is None:
+            slip = self.sys.transport.weighbridge(v.case_id, float(w["estimated_qtl"]))
+            return self._emit(v, ("weighbridge_slip", "system:weighbridge", slip, True),
+                              self._say(v, MSG.at(v.lang).slip_ready()))
+        entries = w["entries"]
+        if sim and "buyer" not in entries:
+            return self._emit(v, ("weight_entered", f"buyer:{bid['buyer_id']}",
+                                  {"who": "buyer", "net_qtl": float(w["slip"]["net_qtl"])}, True))
+        if "buyer" not in entries or "farmer" not in entries:
+            return v
+        a, b = entries["farmer"], entries["buyer"]
+        if abs(a - b) > C.WEIGHT_MATCH_QTL + 1e-9:
+            return self._emit(v, ("weight_mismatch", "agent", {"farmer_qtl": a, "buyer_qtl": b}),
+                              self._say(v, MSG.at(v.lang).weight_mismatch(a, b)))
+        net = round(min(a, b), 2)
+        v = self._emit(v, ("weight_agreed", "agent", {"net_qtl": net, "slip_no": (w["slip"] or {}).get("slip_no"),
+                                                     "estimated_qtl": w["estimated_qtl"]}))
+        return self._request_funds(v, bid, net)
+
+    def weigh_here(self, case_id: str, who: str, rep_name: str | None = None, rep_phone: str | None = None) -> CaseView:
+        """Weigh first: the farmer, or the buyer (or the man he sent), says he is at the field."""
+        v = self.view(case_id)
+        if v.state is not State.WEIGHING or v.weighing is None:
+            raise ValueError("there is no harvest waiting on this lot")
+        if who not in ("farmer", "buyer"):
+            raise ValueError("who: farmer or buyer")
+        if who in v.weighing["here"]:
+            return v
+        bid = next(r for r in v.ranking if r["bid_id"] == v.chosen["bid_id"])
+        actor = "farmer" if who == "farmer" else f"buyer:{bid['buyer_id']}"
+        items: list = [("arrived", actor, {"who": who, "rep_name": rep_name, "rep_phone": rep_phone})]
+        if who == "buyer":
+            items.append(self._say(v, MSG.at(v.lang).buyer_here(rep_name or bid["buyer_name"])))
+        return self._emit(v, *items)
+
+    def weigh_enter(self, case_id: str, who: str, net_qtl: float) -> CaseView:
+        """Weigh first: one side types the net weight printed on the weighbridge slip."""
+        v = self.view(case_id)
+        if v.state is not State.WEIGHING or v.weighing is None:
+            raise ValueError("there is no weighing waiting on this lot")
+        w = v.weighing
+        if "farmer" not in w["here"] or "buyer" not in w["here"]:
+            raise ValueError("both of you have to be at the field first: nothing is cut or weighed before that")
+        if w["slip"] is None:
+            raise ValueError("the lorry has not been weighed yet")
+        if who in w["entries"]:
+            raise ValueError("your weight is already in; waiting for the other side")
+        if not (0 < float(net_qtl) <= float(w["estimated_qtl"]) * 3):
+            raise ValueError("type the net weight from the slip, in quintals")
+        bid = next(r for r in v.ranking if r["bid_id"] == v.chosen["bid_id"])
+        actor = "farmer" if who == "farmer" else f"buyer:{bid['buyer_id']}"
+        return self._emit(v, ("weight_entered", actor, {"who": who, "net_qtl": round(float(net_qtl), 2)}))
 
     @staticmethod
     def _sms(v: CaseView, pair: tuple[str, str]) -> tuple[str, str, dict, bool]:
@@ -773,23 +885,27 @@ class Agent:
         attempt = sum(1 for e in v.events if e.type == "recovery")
         v = self._emit(v, ("funds_received", f"buyer:{bid['buyer_id']}", {"utr": res["utr"],
                                                                          "amount_paise": int(v.funds["amount_paise"])}, True),
-                       self._say(v, MSG.at(v.lang).funds_in(bid["buyer_name"])))
+                       *(() if self._agreed_qtl(v) is not None else (self._say(v, MSG.at(v.lang).funds_in(bid["buyer_name"])),)))
         if bid["pickup_by_buyer"]:
-            pickup_at = self.clock.now() + self._pickup_lead()
+            wf = self._agreed_qtl(v) is not None  # weigh first: his lorry is loaded and weighed already; it leaves now
+            pickup_at = self.clock.now() + (timedelta(0) if wf else self._pickup_lead())
             return self._emit(v, ("truck_booked", "system:buyer", {"booking_id": "BUYER-PICKUP", "vehicle": "buyer's own truck",
                                                                    "transport_paise": 0, "shared_with": [],
                                                                    "pickup_at": pickup_at.isoformat()}, True),
-                              self._say(v, MSG.at(v.lang).truck_booked("buyer's own truck", 0, pickup_at)))
+                              self._say(v, MSG.at(v.lang).truck_leaves() if wf
+                                        else MSG.at(v.lang).truck_booked("buyer's own truck", 0, pickup_at)))
         return self._book_truck(v, bid, attempt)
 
     def _book_truck(self, v: CaseView, bid: dict, attempt: int) -> CaseView:
         """Book a truck for the next loading slot. Neighbours' lots from the same village cluster going to the
         same mandi and still waiting for that slot share it; the trip cost is split again by weight for every
         lot on the truck, so the lot that booked first is not left paying for the whole trip."""
-        qty = bid["quantity_qtl"]
+        agreed = self._agreed_qtl(v)
+        qty = agreed if agreed is not None else bid["quantity_qtl"]
         legs = [LotLeg(v.case_id, v.lot.village_cluster, bid["mandi"], qty, bid["distance_km"])]
         others: list[CaseView] = []
-        for cid, _f, _at in self.store.list_cases():
+        # weigh first: the lorry was loaded at the field and weighed already; no neighbour can join it now
+        for cid, _f, _at in ([] if agreed is not None else self.store.list_cases()):
             if cid == v.case_id:
                 continue
             o = self.view(cid)
@@ -810,7 +926,7 @@ class Agent:
 
         tb = self.sys.transport.book(v.case_id, bid["mandi"], qty, attempt)
         shared = mates(v.case_id)
-        pickup_at = self.clock.now() + self._pickup_lead()
+        pickup_at = self.clock.now() + (timedelta(0) if agreed is not None else self._pickup_lead())
         joined = next((o for o in others if o.case_id in shared), None)
         if joined is not None:  # ride the neighbour's truck at its slot
             tb = {**tb, "booking_id": joined.truck["booking_id"]}
@@ -825,7 +941,13 @@ class Agent:
         data = {**tb, "transport_paise": cost(v.case_id), "shared_with": shared, "distance_km": bid["distance_km"],
                 "pickup_at": pickup_at.isoformat()}
         return self._emit(v, ("truck_booked", "system:transport", data, True),
-                          self._say(v, MSG.at(v.lang).truck_booked(tb["vehicle"], len(shared), pickup_at)))
+                          self._say(v, MSG.at(v.lang).truck_leaves() if agreed is not None
+                                    else MSG.at(v.lang).truck_booked(tb["vehicle"], len(shared), pickup_at)))
+
+    @staticmethod
+    def _agreed_qtl(v: CaseView) -> float | None:
+        """Weigh first: the net weight both sides typed from the weighbridge slip, once they agreed. None otherwise."""
+        return None if v.weighing is None else v.weighing.get("agreed_qtl")
 
     def _recover_buyer(self, v: CaseView, bid: dict, reason: str, what: str = "buyer_backout",
                        said: tuple[str, str] | None = None) -> CaseView:
@@ -867,9 +989,18 @@ class Agent:
                     return self._cancel_booking(v.truck["booking_id"], st, "system:transport", True, first=v.case_id)
                 v = self._truck_cancelled(v, st, "system:transport", True)
                 return self._rebook(v)
+        bid = next(r for r in v.ranking if r["bid_id"] == v.chosen["bid_id"])
+        agreed = self._agreed_qtl(v)
+        if agreed is not None:
+            # weigh first: the weight is the one both typed from the weighbridge slip and the buyer paid on; quality and
+            # cuts were agreed at the field visit. Nothing is weighed again and nothing is cut at a gate later
+            return self._emit(v, ("picked_up", "system:transport", {
+                "weighment_qtl": agreed, "declared_qtl": v.weighing["estimated_qtl"], "moisture_pct": None,
+                "moisture_base_pct": None, "moisture_cut_pct": 0.0,
+                "where": "weighbridge, net weight typed by both farmer and buyer",
+                "slip_no": (v.weighing.get("slip") or {}).get("slip_no"), "sample_id": f"S-{v.case_id}"}, True))
         # weighed and metered at the farm gate, before loading, in front of the farmer: this reading, not a
         # claim made later at the buyer's gate, decides the slip
-        bid = next(r for r in v.ranking if r["bid_id"] == v.chosen["bid_id"])
         declared = bid["quantity_qtl"]
         w = self.sys.transport.weigh(v.case_id, v.lot.crop, declared, v.lot.moisture_pct)
         base, reject = C.MOISTURE_BASE_PCT.get(v.lot.crop), C.MOISTURE_REJECT_PCT.get(v.lot.crop)

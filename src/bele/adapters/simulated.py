@@ -244,6 +244,17 @@ class Transport:
         return {"simulated": True, "weighed_qtl": weighed, "moisture_pct": moisture,
                 "where": "farm gate, before loading (simulated weighbridge and moisture meter)"}
 
+    def weighbridge(self, case_id: str, estimated_qtl: float) -> dict:
+        """Weigh first: the slip from the nearest public weighbridge, the loaded lorry weighed with the farmer and the
+        buyer (or his man) both standing there. Simulated: the net comes in 0 to 4% under the farmer's estimate (an
+        estimate from the field, never exact), rounded to the kilogram, the same every time for the same lot. In real
+        use nobody reads this: both people type the net from the paper slip into their own phones."""
+        r = _rng(self.seed, case_id, "weighbridge")
+        net = round(estimated_qtl * (1 - r.uniform(0.0, 0.04)), 2)
+        tare = round(r.uniform(52.0, 68.0), 2)  # an empty 7 t lorry, in quintals
+        return {"simulated": True, "slip_no": f"WB{r.randrange(10**6):06d}", "gross_qtl": round(tare + net, 2),
+                "tare_qtl": tare, "net_qtl": net, "where": "nearest public weighbridge (simulated slip)"}
+
     def status(self, case_id: str, booking_id: str) -> dict:
         r = _rng(self.seed, case_id, "truck-status", booking_id)
         if self.failures.hit("truck_cancel", r, case_id):

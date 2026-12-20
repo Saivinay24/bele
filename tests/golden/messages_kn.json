@@ -328,5 +328,45 @@
   "kn": "ಗಮನಿಸಿ: the bank ಅವರಿಗೆ ಬಾಕಿ ₹52,000. ಈ ಮಾರಾಟದಿಂದ ಪೂರ್ತಿ ತೀರುವುದಿಲ್ಲ, ಸುಮಾರು ₹9,000 ಉಳಿಯುತ್ತದೆ.",
   "en": "Note: you owe the bank ₹52,000. This sale will not clear all of it; about ₹9,000 stays owed.",
   "kn_named": "ಗಮನಿಸಿ: the bank ಅವರಿಗೆ ಬಾಕಿ ₹52,000. ಈ ಮಾರಾಟದಿಂದ ಪೂರ್ತಿ ತೀರುವುದಿಲ್ಲ, ಸುಮಾರು ₹9,000 ಉಳಿಯುತ್ತದೆ."
+ },
+ "harvest_scheduled/hours": {
+  "kn": "Ravi Feeds ಜೊತೆ ಕ್ವಿಂಟಾಲ್‌ಗೆ ₹2,350ಗೆ ಮಾರಾಟ ಒಪ್ಪಿಗೆಯಾಗಿದೆ. ಈಗಲೇ ಕಟಾವು ಮಾಡಬೇಡಿ. Ravi Feeds ಅಥವಾ ಅವರ ಕಡೆಯವರು 48 ಗಂಟೆಗಳ ಒಳಗೆ ನಿಮ್ಮ ಹೊಲಕ್ಕೆ ಬರಬೇಕು. ಅವರು ಬಂದಾಗ ಇಬ್ಬರೂ 'ನಾನು ಇಲ್ಲಿದ್ದೇನೆ' ಒತ್ತಿ, ನಂತರ ಕಟಾವು ಮಾಡಿ, ಲೋಡ್ ಮಾಡಿ, ಒಟ್ಟಿಗೆ ವೇಬ್ರಿಡ್ಜ್‌ಗೆ ಹೋಗಿ. ಹಣ ವೇಬ್ರಿಡ್ಜ್ ತೂಕದ ಮೇಲೆ ನಿಗದಿಯಾಗುತ್ತದೆ: ನಿಮ್ಮ ಅಂದಾಜು ಸರಿ ಇದ್ದರೆ ಸುಮಾರು ₹1,17,500.",
+  "en": "Sale agreed with Ravi Feeds at ₹2,350 a quintal. Do not cut yet. Ravi Feeds or his man has to come to your field within 48 hours. When he is there, both of you tap I am here, then cut, load and go to the weighbridge together. The money is fixed on the weighbridge weight: about ₹1,17,500 if your estimate is right.",
+  "kn_named": "Ravi Feeds ಜೊತೆ ಕ್ವಿಂಟಾಲ್‌ಗೆ ₹2,350ಗೆ ಮಾರಾಟ ಒಪ್ಪಿಗೆಯಾಗಿದೆ. ಈಗಲೇ ಕಟಾವು ಮಾಡಬೇಡಿ. Ravi Feeds ಅಥವಾ ಅವರ ಕಡೆಯವರು 48 ಗಂಟೆಗಳ ಒಳಗೆ ನಿಮ್ಮ ಹೊಲಕ್ಕೆ ಬರಬೇಕು. ಅವರು ಬಂದಾಗ ಇಬ್ಬರೂ 'ನಾನು ಇಲ್ಲಿದ್ದೇನೆ' ಒತ್ತಿ, ನಂತರ ಕಟಾವು ಮಾಡಿ, ಲೋಡ್ ಮಾಡಿ, ಒಟ್ಟಿಗೆ ವೇಬ್ರಿಡ್ಜ್‌ಗೆ ಹೋಗಿ. ಹಣ ವೇಬ್ರಿಡ್ಜ್ ತೂಕದ ಮೇಲೆ ನಿಗದಿಯಾಗುತ್ತದೆ: ನಿಮ್ಮ ಅಂದಾಜು ಸರಿ ಇದ್ದರೆ ಸುಮಾರು ₹1,17,500."
+ },
+ "harvest_scheduled/minutes": {
+  "kn": "Ravi Feeds ಜೊತೆ ಕ್ವಿಂಟಾಲ್‌ಗೆ ₹2,350ಗೆ ಮಾರಾಟ ಒಪ್ಪಿಗೆಯಾಗಿದೆ. ಈಗಲೇ ಕಟಾವು ಮಾಡಬೇಡಿ. Ravi Feeds ಅಥವಾ ಅವರ ಕಡೆಯವರು 10 ನಿಮಿಷಗಳ ಒಳಗೆ ನಿಮ್ಮ ಹೊಲಕ್ಕೆ ಬರಬೇಕು. ಅವರು ಬಂದಾಗ ಇಬ್ಬರೂ 'ನಾನು ಇಲ್ಲಿದ್ದೇನೆ' ಒತ್ತಿ, ನಂತರ ಕಟಾವು ಮಾಡಿ, ಲೋಡ್ ಮಾಡಿ, ಒಟ್ಟಿಗೆ ವೇಬ್ರಿಡ್ಜ್‌ಗೆ ಹೋಗಿ. ಹಣ ವೇಬ್ರಿಡ್ಜ್ ತೂಕದ ಮೇಲೆ ನಿಗದಿಯಾಗುತ್ತದೆ: ನಿಮ್ಮ ಅಂದಾಜು ಸರಿ ಇದ್ದರೆ ಸುಮಾರು ₹1,17,500.",
+  "en": "Sale agreed with Ravi Feeds at ₹2,350 a quintal. Do not cut yet. Ravi Feeds or his man has to come to your field within 10 minutes. When he is there, both of you tap I am here, then cut, load and go to the weighbridge together. The money is fixed on the weighbridge weight: about ₹1,17,500 if your estimate is right.",
+  "kn_named": "Ravi Feeds ಜೊತೆ ಕ್ವಿಂಟಾಲ್‌ಗೆ ₹2,350ಗೆ ಮಾರಾಟ ಒಪ್ಪಿಗೆಯಾಗಿದೆ. ಈಗಲೇ ಕಟಾವು ಮಾಡಬೇಡಿ. Ravi Feeds ಅಥವಾ ಅವರ ಕಡೆಯವರು 10 ನಿಮಿಷಗಳ ಒಳಗೆ ನಿಮ್ಮ ಹೊಲಕ್ಕೆ ಬರಬೇಕು. ಅವರು ಬಂದಾಗ ಇಬ್ಬರೂ 'ನಾನು ಇಲ್ಲಿದ್ದೇನೆ' ಒತ್ತಿ, ನಂತರ ಕಟಾವು ಮಾಡಿ, ಲೋಡ್ ಮಾಡಿ, ಒಟ್ಟಿಗೆ ವೇಬ್ರಿಡ್ಜ್‌ಗೆ ಹೋಗಿ. ಹಣ ವೇಬ್ರಿಡ್ಜ್ ತೂಕದ ಮೇಲೆ ನಿಗದಿಯಾಗುತ್ತದೆ: ನಿಮ್ಮ ಅಂದಾಜು ಸರಿ ಇದ್ದರೆ ಸುಮಾರು ₹1,17,500."
+ },
+ "buyer_here": {
+  "kn": "Ravi Feeds ನಿಮ್ಮ ಹೊಲಕ್ಕೆ ಬಂದಿದ್ದಾರೆ. ನೀವೂ 'ನಾನು ಇಲ್ಲಿದ್ದೇನೆ' ಒತ್ತಿದ ಮೇಲೆ ಕಟಾವು ಮಾಡಿ ಲೋಡ್ ಮಾಡಬಹುದು.",
+  "en": "Ravi Feeds is at your field. Once you tap I am here too, you can cut and load.",
+  "kn_named": "Ravi Feeds ನಿಮ್ಮ ಹೊಲಕ್ಕೆ ಬಂದಿದ್ದಾರೆ. ನೀವೂ 'ನಾನು ಇಲ್ಲಿದ್ದೇನೆ' ಒತ್ತಿದ ಮೇಲೆ ಕಟಾವು ಮಾಡಿ ಲೋಡ್ ಮಾಡಬಹುದು."
+ },
+ "buyer_no_show": {
+  "kn": "Ravi Feeds ಕಟಾವಿಗೆ ಬರಲಿಲ್ಲ. ನಿಮ್ಮ ಬೆಳೆ ಇನ್ನೂ ಹೊಲದಲ್ಲೇ ಇದೆ, ಏನೂ ನಷ್ಟವಾಗಿಲ್ಲ. ಉಳಿದ ಆಯ್ಕೆಗಳನ್ನು ಮತ್ತೆ ಹೇಳುತ್ತೇನೆ, ನೀವೇ ಆರಿಸಿ.",
+  "en": "Ravi Feeds did not come for the harvest. Your crop is still standing and nothing is lost. Here are the other offers again; you choose.",
+  "kn_named": "Ravi Feeds ಕಟಾವಿಗೆ ಬರಲಿಲ್ಲ. ನಿಮ್ಮ ಬೆಳೆ ಇನ್ನೂ ಹೊಲದಲ್ಲೇ ಇದೆ, ಏನೂ ನಷ್ಟವಾಗಿಲ್ಲ. ಉಳಿದ ಆಯ್ಕೆಗಳನ್ನು ಮತ್ತೆ ಹೇಳುತ್ತೇನೆ, ನೀವೇ ಆರಿಸಿ."
+ },
+ "slip_ready": {
+  "kn": "ಲಾರಿಯ ತೂಕ ಆಯಿತು. ವೇಬ್ರಿಡ್ಜ್ ಚೀಟಿಯಲ್ಲಿರುವ ನಿವ್ವಳ ತೂಕವನ್ನು ಟೈಪ್ ಮಾಡಿ; ಖರೀದಿದಾರರೂ ಅವರ ಫೋನಿನಲ್ಲಿ ಟೈಪ್ ಮಾಡುತ್ತಾರೆ.",
+  "en": "The lorry is weighed. Type the net weight printed on the weighbridge slip; the buyer types it on his phone too.",
+  "kn_named": "ಲಾರಿಯ ತೂಕ ಆಯಿತು. ವೇಬ್ರಿಡ್ಜ್ ಚೀಟಿಯಲ್ಲಿರುವ ನಿವ್ವಳ ತೂಕವನ್ನು ಟೈಪ್ ಮಾಡಿ; ಖರೀದಿದಾರರೂ ಅವರ ಫೋನಿನಲ್ಲಿ ಟೈಪ್ ಮಾಡುತ್ತಾರೆ."
+ },
+ "weight_mismatch": {
+  "kn": "ಎರಡು ತೂಕಗಳು ಹೊಂದುತ್ತಿಲ್ಲ: ನೀವು 48.62 ಕ್ವಿಂಟಾಲ್, ಖರೀದಿದಾರರು 48.26 ಕ್ವಿಂಟಾಲ್ ಎಂದು ಟೈಪ್ ಮಾಡಿದ್ದೀರಿ. ಚೀಟಿಯನ್ನು ಒಟ್ಟಿಗೆ ನೋಡಿ ಇಬ್ಬರೂ ಮತ್ತೆ ಟೈಪ್ ಮಾಡಿ.",
+  "en": "The two weights do not match: you typed 48.62 quintal, the buyer typed 48.26. Look at the slip together and both type it again.",
+  "kn_named": "ಎರಡು ತೂಕಗಳು ಹೊಂದುತ್ತಿಲ್ಲ: ನೀವು 48.62 ಕ್ವಿಂಟಾಲ್, ಖರೀದಿದಾರರು 48.26 ಕ್ವಿಂಟಾಲ್ ಎಂದು ಟೈಪ್ ಮಾಡಿದ್ದೀರಿ. ಚೀಟಿಯನ್ನು ಒಟ್ಟಿಗೆ ನೋಡಿ ಇಬ್ಬರೂ ಮತ್ತೆ ಟೈಪ್ ಮಾಡಿ."
+ },
+ "weight_agreed": {
+  "kn": "ಇಬ್ಬರೂ 48.62 ಕ್ವಿಂಟಾಲ್ ಎಂದು ಟೈಪ್ ಮಾಡಿದ್ದೀರಿ. ಮಾರಾಟದ ಒಟ್ಟು ಮೊತ್ತ ₹1,14,257. Ravi Feeds ಈಗ ಅದನ್ನು ಮಾರಾಟದ ಖಾತೆಗೆ ಕಟ್ಟುತ್ತಾರೆ; ಅದರ ನಂತರವೇ ಲಾರಿ ಹೊರಡುತ್ತದೆ.",
+  "en": "Both of you typed 48.62 quintal. The sale total is ₹1,14,257. Ravi Feeds pays it into the sale account now; the lorry leaves only after that.",
+  "kn_named": "ಇಬ್ಬರೂ 48.62 ಕ್ವಿಂಟಾಲ್ ಎಂದು ಟೈಪ್ ಮಾಡಿದ್ದೀರಿ. ಮಾರಾಟದ ಒಟ್ಟು ಮೊತ್ತ ₹1,14,257. Ravi Feeds ಈಗ ಅದನ್ನು ಮಾರಾಟದ ಖಾತೆಗೆ ಕಟ್ಟುತ್ತಾರೆ; ಅದರ ನಂತರವೇ ಲಾರಿ ಹೊರಡುತ್ತದೆ."
+ },
+ "truck_leaves": {
+  "kn": "ಹಣ ಮಾರಾಟದ ಖಾತೆಗೆ ಬಂದಿದೆ. ಈಗ ಲಾರಿ ಹೊರಡಬಹುದು.",
+  "en": "The money is in the sale account. The lorry can leave now.",
+  "kn_named": "ಹಣ ಮಾರಾಟದ ಖಾತೆಗೆ ಬಂದಿದೆ. ಈಗ ಲಾರಿ ಹೊರಡಬಹುದು."
  }
 }

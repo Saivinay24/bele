@@ -27,6 +27,7 @@ STAGES = [
     ("3. Waiting for the bids", ("bids_open", "widened", "days_", "first_")),
     ("4. The offers", ("options_", "below_min", "village_load_", "quote_is_better", "dues_not_covered")),
     ("5. Choosing, and the yes to the sale", ("confirm_", "sale_agreed", "by_")),
+    ("5b. Harvest day: both at the field, the weighbridge, the agreed weight (weigh first)", ("weigh_",)),
     ("6. The buyer's money, and when a sale falls through",
      ("funds_in", "payment_chased", "buyer_", "sale_cancelled", "offers_expired")),
     ("7. The truck", ("clock_", "truck_")),
