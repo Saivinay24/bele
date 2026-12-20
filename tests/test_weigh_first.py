@@ -164,7 +164,10 @@ def test_a_simulated_buyer_comes_when_the_farmer_is_at_the_field(tmp_path, monke
         st.advance(60 * 24 * 8)
         v = st.view(cid)
         assert v.state.value == "awaiting_payout_ok" and v.pickup["weighment_qtl"] == net
-        assert v.truck["load_qtl"] == net  # the lorry carries what was weighed, not the estimate
+        if v.truck["booking_id"] == "BUYER-PICKUP":  # his own lorry: nothing booked, nothing charged for it
+            assert v.truck["transport_paise"] == 0
+        else:
+            assert v.truck["load_qtl"] == net  # Bele's lorry carries what was weighed, not the estimate
 
 
 def test_switch_off_leaves_the_old_flow(tmp_path):

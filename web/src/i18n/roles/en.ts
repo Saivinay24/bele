@@ -183,6 +183,21 @@ const en = {
   st_accepted: 'Transporter accepted',
   st_picked: 'Picked up',
   st_settled: 'Settled',
+  // weigh first: his harvest day on a lot he won
+  st_weigh: "Weighed",
+  bw_title: "Harvest day",
+  bw_be_there: "Be at the field by {when}, yourself or a man you send. The farmer cuts only after you tap I am at the field.",
+  bw_rep_name: "Name of the man you send (leave empty if you go)",
+  bw_rep_phone: "His mobile number",
+  bw_here: "I am at the field",
+  bw_wait_farmer: "You are at the field. Waiting for the farmer to tap I am here.",
+  bw_cut: "Both of you are here. Cut, load and go to the weighbridge together.",
+  bw_type: "Net weight on the weighbridge slip, in quintal",
+  bw_send: "Send the weight",
+  bw_sent: "Your weight, {qtl} quintal, is in. Waiting for the farmer.",
+  bw_mismatch: "The two weights did not match. Look at the slip together and type it again.",
+  bw_about: "You pay {rate} x the net weight. About {amt} on the farmer's estimate; nothing is due before the weight is agreed.",
+  bw_slip_sim: "Prototype: the simulated slip reads {qtl} quintal.",
 
   // ---- transporter: who he is and the jobs near him
   tp_base: 'Base: {mandi}',

@@ -439,11 +439,12 @@ def mount_transport(app: FastAPI, ns: Any) -> None:
         raise HTTPException(404, {"code": "NOT_FOUND", "message": "no harvest of yours waiting with this lot id"})
 
     @app.post("/api/buyer/lots/{lot_id}/weigh/here")
-    def buyer_here(lot_id: str, body: HereIn, request: Request):
+    def buyer_here(lot_id: str, request: Request, body: HereIn | None = None):
         """Weigh first: he (or the man he sent) is at the farmer's field. Nothing is cut before this."""
         me, _b = ns.registered_buyer(request)
         with lock:
             v = weighing_lot(lot_id, me)
+            body = body or HereIn()
             agent.weigh_here(v.case_id, "buyer", body.rep_name, body.rep_phone)
             v = agent.run(v.case_id)
         return {"ok": True, "weigh": weigh_view(v) if v.weighing else None, "state": v.state.value}

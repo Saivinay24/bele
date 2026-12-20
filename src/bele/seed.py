@@ -194,6 +194,7 @@ class Seeder:
                 n = next(o["n"] for o in v["pending"]["options"] if o["buyer_name"] == buyer["name"])
                 self.post(f"/api/cases/{cid}/reply", headers=fk, intent="choose_option", option=n)
                 self.post(f"/api/cases/{cid}/reply", headers=fk, intent="yes")
+                self.weigh(cid, pid, fk, buyer["key"])
                 row = next(r for r in self.c.get("/api/deal/buyer", headers=buyer["key"]).json() if r["lot_id"] == pid)
                 for load in row["loads"]:
                     self.post("/api/deal/pay", headers=buyer["key"], reference=load["reference"], method="neft",
@@ -209,6 +210,18 @@ class Seeder:
                 log.warning("seed: past sale for %s not finished: %s", name, str(e)[:200])
         clock.advance(-(clock.offset.total_seconds() / 60))  # back to now
 
+    def weigh(self, cid: str, pid: str, fk: dict, bk: dict) -> None:
+        """Weigh first (BELE_WEIGH_FIRST=1): a past sale goes through harvest day like a live one. The buyer and the
+        farmer tap here, and both type the net weight on the simulated slip. Nothing happens with the switch off."""
+        v = self.c.get(f"/api/cases/{cid}", headers=fk).json()
+        if (v.get("pending") or {}).get("kind") != "weigh":
+            return
+        self.post(f"/api/buyer/lots/{pid}/weigh/here", headers=bk)
+        self.post(f"/api/cases/{cid}/reply", headers=fk, intent="here")
+        net = self.c.get(f"/api/cases/{cid}", headers=fk).json()["pending"]["slip"]["net_qtl"]
+        self.post(f"/api/cases/{cid}/reply", headers=fk, intent="weight", net_qtl=net)
+        self.post(f"/api/buyer/lots/{pid}/weigh/weight", headers=bk, net_qtl=net)
+
     def loads(self) -> None:
         """Sales that are sold and paid for, waiting for a truck: the open jobs a transporter sees. Each is listed one
         bidding window ago, so the window closes exactly at now; its loading slot is booked for the lot's harvest day
@@ -216,6 +229,19 @@ class Seeder:
         from bele import constants as C
 
         clock, lead = self.app.state.clock, C.PICKUP_LEAD_HOURS
+        # these are lorries booked ahead for a harvest day. Weigh first books its lorry only after the weighbridge (the
+        # booking at harvest scheduling is not built yet: docs/GAPS), so the open jobs a transporter sees are seeded
+        # on the pay-first path and say so on their case file
+        agent = self.app.state.agent
+        wf, agent.weigh_first = getattr(agent, "weigh_first", False), False
+        try:
+            self._loads(clock, lead)
+        finally:
+            agent.weigh_first = wf
+
+    def _loads(self, clock, lead) -> None:
+        from bele import constants as C
+
         for phone, name, crop, qty, mandi, village, days, bi, price in LOADS:
             clock.advance(-(clock.offset.total_seconds() / 60) - BID_WINDOW_MINUTES)
             try:
@@ -315,6 +341,10 @@ def create_seeded_app():
         os.environ.setdefault("BELE_SIM_PAYIN_SECONDS", "15")
         os.environ.setdefault("BELE_PICKUP_LEAD_MINUTES", "0.5")
         os.environ.setdefault("BELE_PAYIN_GRACE_MINUTES", "15")
+        # weigh first (20 Dec 2026): the buyer bids a rate; the total is fixed on the weighbridge weight both type.
+        # A buyer has 15 minutes to be at the field in the prototype (24 hours in real use)
+        os.environ.setdefault("BELE_WEIGH_FIRST", "1")
+        os.environ.setdefault("BELE_HARVEST_ARRIVE_MINUTES", "15")
         os.environ.setdefault("BELE_STAND_IN", "1")
         os.environ.setdefault("BELE_LIVE_PRICES", "1")
     try:

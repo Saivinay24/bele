@@ -24,6 +24,7 @@ READABLE = {
     State.DRAFT: "lot heard, waiting for the farmer's yes", State.ASK_TRADER: "waiting for the farmer: may the lender be told",
     State.DUES_DISPUTE: "lender's figure differs, farmer to decide", State.BIDDING: "sealed bid round open",
     State.MATCH_WINDOW: "lender's last look", State.AWAITING_FARMER: "offers read out, waiting for the farmer's choice",
+    State.WEIGHING: "weigh first: buyer and farmer at the field, weighbridge, both type the net weight",
     State.AWAITING_FUNDS: "sale agreed, waiting for the buyer's money", State.SELL_ARRANGING: "money in, truck booked",
     State.SETTLING: "weighed, slip being drawn up", State.AWAITING_PAYOUT_OK: "slip read out, waiting for the farmer's yes",
     State.STORE_ARRANGING: "warehouse and loan in progress", State.AWAITING_LOAN_PAYOUT_OK: "loan slip waiting for his yes",
@@ -378,7 +379,8 @@ SELL_OR_HOLD = [
 CAUSES = {State.AWAITING_FUNDS: ["buyer_slow_to_pay", "buyer_gone", "too_early_to_tell"],
           State.SELL_ARRANGING: ["truck_late", "truck_no_show", "too_early_to_tell"],
           State.STOPPED: ["handed_back_to_a_person"],
-          State.SETTLING: ["slip_waiting", "too_early_to_tell"]}
+          State.SETTLING: ["slip_waiting", "too_early_to_tell"],
+          State.WEIGHING: ["buyer_not_at_field", "weights_disagree", "too_early_to_tell"]}
 for _s in WAITING_ON_FARMER:
     CAUSES[_s] = ["farmer_not_answering", "farmer_unsure", "too_early_to_tell"]
 STEPS = {"wait": "wait: Bele's own timers are still running",
@@ -388,7 +390,8 @@ STEPS = {"wait": "wait: Bele's own timers are still running",
          "open_case": "open the lot and read its steps"}
 NEXT = {State.AWAITING_FUNDS: ["call_buyer", "wait", "call_farmer"],
         State.SELL_ARRANGING: ["call_transporter", "wait", "call_farmer"],
-        State.STOPPED: ["call_farmer", "open_case"], State.SETTLING: ["wait", "open_case"]}
+        State.STOPPED: ["call_farmer", "open_case"], State.SETTLING: ["wait", "open_case"],
+        State.WEIGHING: ["call_buyer", "call_farmer", "wait"]}
 for _s in WAITING_ON_FARMER:
     NEXT[_s] = ["call_farmer", "wait"]
 SAFE_EVENTS = 40  # event types are code names (bids_invited, funds_in, ...); their data is never sent

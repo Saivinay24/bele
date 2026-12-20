@@ -23,12 +23,18 @@ export type Pending =
   | { kind: 'confirm'; action: 'sell'; option: Option; amount_paise: number }
   | { kind: 'confirm'; action: 'store'; store: StoreOffer; amount_paise: number }
   | { kind: 'waiting'; for: 'buyer_money' | 'truck'; due_at: string | null; pickup_at: string | null; can_cancel: boolean }
+  // weigh first: harvest day. Both at the field, the weighbridge slip (simulated), each side's net weight
+  | { kind: 'weigh'; buyer_name: string; price_per_qtl: number; estimated_qtl: number; estimated_gross_paise: number
+      arrive_by: string; farmer_here: boolean; buyer_here: boolean; buyer_rep: string | null
+      slip: { slip_no: string; net_qtl: number; gross_qtl: number; tare_qtl: number; simulated: boolean } | null
+      farmer_entered: number | null; buyer_entered: boolean; mismatches: number; can_cancel: boolean }
 
 export type Case = {
   case_id: string; farmer_id: string; state: string; terminal: boolean
   lot: { crop: string; quantity_qtl: number; home_mandi: string; village_cluster: string; ready_date?: string | null; reserve_price_per_qtl?: number | null; acres?: number | null } | null
   dues: { trader_name: string; principal_rupees: number; rate_pa: number | null; days_outstanding: number; agreed_total_rupees?: number | null; disputed_rupees?: number; source?: string } | null
   last_look?: string | null; trader_dues?: any; funds?: any; pickup?: any; payout_held?: boolean; trader_receipt?: any
+  weighing?: any  // weigh first: who is at the field, the weighbridge slip, both entries, the agreed weight
   assisted_by?: string | null; payee_name?: string | null; picked?: any
   ranking: Ranked[]; recommendation: any; settlement: any; loan: any; warehouse: any; truck: any
   match: any; plan: string[]; last_message_kn: string | null; last_message_en: string | null
@@ -245,6 +251,9 @@ export const api = {
   checkKey: (r: RoleKey, key: string) => fetch(r === 'buyer' ? '/api/buyer/me' : r === 'transporter' ? '/api/transporter/me' : r === 'machine' ? '/api/machine/me' : '/api/cases', { headers: auth(key.trim()) })
     .then(r === 'operator' ? j<any> : jn<any>),
   buyerWon: () => fetch('/api/buyer/won', { headers: auth(K.buyer) }).then(jn<Won[]>),
+  // weigh first: he (or his man) is at the field; the net weight he reads on the weighbridge slip
+  buyerHere: (lot: string, rep?: { rep_name?: string; rep_phone?: string }) => post(`/api/buyer/lots/${lot}/weigh/here`, K.buyer, rep ?? {}).then(jn<any>),
+  buyerWeight: (lot: string, net_qtl: number) => post(`/api/buyer/lots/${lot}/weigh/weight`, K.buyer, { net_qtl }).then(jn<any>),
   transporterMe: () => fetch('/api/transporter/me', { headers: auth(K.transporter) }).then(jn<TransporterMe>),
   transporterJobs: () => fetch('/api/transporter/jobs', { headers: auth(K.transporter) }).then(jn<{ within_km: number; of: string; block_hours: number; simulated_note?: string; jobs: Job[] }>),
   transporterSchedule: () => fetch('/api/transporter/schedule', { headers: auth(K.transporter) }).then(jn<{ block_hours: number; jobs: Job[] }>),
@@ -359,8 +368,15 @@ export type Won = {
   /** his own bid's delivery mandi (servers that send it) */
   delivery_mandi?: string | null
   payin: { due_at: string | null; received: boolean; received_at: string | null; simulated: true } | null
-  delivery: { status: 'awaiting_payin' | 'truck_booked' | 'truck_accepted' | 'picked_up' | 'settled' | 'cancelled'; pickup_at: string | null; weighed_qtl: number | null; moisture_pct: number | null; transporter: 'standby_simulated' | 'registered' | null } | null
+  delivery: { status: 'weighing' | 'awaiting_payin' | 'truck_booked' | 'truck_accepted' | 'picked_up' | 'settled' | 'cancelled'; pickup_at: string | null; weighed_qtl: number | null; moisture_pct: number | null; transporter: 'standby_simulated' | 'registered' | null } | null
   state: string
+  /** weigh first (servers with BELE_WEIGH_FIRST=1): his harvest day on this lot, null otherwise */
+  weigh?: WonWeigh | null
+}
+export type WonWeigh = {
+  arrive_by: string; price_per_qtl: number; estimated_qtl: number; estimated_gross_paise: number
+  farmer_here: boolean; buyer_here: boolean; slip: { slip_no: string; net_qtl: number; simulated: boolean } | null
+  your_entry: number | null; farmer_entered: boolean; mismatches: number; agreed_qtl: number | null
 }
 
 // ---- the market view (s.4.1). Distances in km, money in rupees here (the names say so); every figure an estimate.

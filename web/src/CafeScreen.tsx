@@ -18,7 +18,7 @@ type Props = { stage: boolean; active: boolean; c: Case | null; act: Act; select
 // what the Cafe operator reads for each lot, in plain words
 const STATE: Record<string, string> = {
   draft: 'being listed', ask_trader: 'lender question', dues_dispute: 'dues disputed', bidding: 'buyers are bidding', match_window: "lender's last look",
-  awaiting_farmer: 'waiting on the farmer', awaiting_funds: "waiting for the buyer's money", sell_arranging: 'truck on the way', store_arranging: 'going to the warehouse',
+  awaiting_farmer: 'waiting on the farmer', weighing: 'harvest day: both at the field, weighbridge', awaiting_funds: "waiting for the buyer's money", sell_arranging: 'truck on the way', store_arranging: 'going to the warehouse',
   settling: 'settling', awaiting_payout_ok: 'waiting on the farmer', awaiting_loan_payout_ok: 'waiting on the farmer',
 }
 

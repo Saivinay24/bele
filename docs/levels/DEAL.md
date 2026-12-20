@@ -154,3 +154,25 @@ sale's virtual account as "another person's account" for the cash limits is our 
 - `eval/deal_walk.py`: 9 of 9 checks held (`evidence/E-deal_20261216-195008.json`).
 - With the switch off, the agent harness on the five record seeds gives the same totals as the record: 557/557
   approval attacks refused, 153 paid, 35 stored, 12 stopped, 0 violations.
+
+## Weigh first (`BELE_WEIGH_FIRST=1`, 20 Dec 2026)
+
+Buyers bid a rate per quintal. Nothing is asked on the farmer's estimate: it sets only the earnest deposit and the
+"about Rs X" figure he hears.
+
+1. Farmer's yes: case goes to `weighing` (`harvest_scheduled`). The buyer, or a man he sends, must be at the field
+   within `HARVEST_ARRIVE_HOURS` (24; prototype `BELE_HARVEST_ARRIVE_MINUTES`, 15).
+2. Both tap "I am here" (`arrived`, farmer by reply intent `here`, buyer by `POST /api/buyer/lots/{lot}/weigh/here`).
+   The farmer cuts only after that.
+3. Loaded and weighed together. Each types the net weight from the slip (`weight` intent / `.../weigh/weight`).
+   A mismatch (more than 0.01 qtl) clears both entries (`weight_mismatch`). A match: `weight_agreed`, then
+   `funds_requested` = rate x agreed net (less dues a matching lender nets off).
+4. The buyer pays that exact total; the lorry leaves at once (no loading slot, no neighbour pooling); `picked_up`
+   carries the agreed weight, no re-weigh, no gate moisture cut. Then the slip: lender first.
+5. No-show: the deposit goes to the farmer (`buyer_no_show`) and the next offer is put to him, crop still standing.
+   The farmer can cancel until the slip exists. Truck by truck is off in this mode: one pay-in, after all of it is
+   weighed.
+
+Gaps: the lorry is booked after the weighbridge, not at harvest scheduling (a real lorry has to be at the field to
+carry the crop to the weighbridge); the seeded transporter jobs are therefore seeded on the pay-first path. The
+weighbridge slip is simulated. The new kn/te/hi sentences are machine drafted (docs/LANG_REVIEW.md).

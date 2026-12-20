@@ -603,6 +603,7 @@ function SaleLangNote({ c, now }: { c: Case; now: Lang }) {
 function Chat({ go, openDeal, openBids, openLot, c, voice, act, onNew, refresh, machines }: { go: (v: View) => void; openDeal: () => void; openBids: () => void; openLot: (c: Case) => void; c: Case; voice: boolean; act: Props['act']; onNew: () => void; refresh: () => void; machines: boolean }) {
   // the lot's own language (the provider above is set from c.lang)
   const { lang, tr, gl } = useT()
+  const [wgNet, setWgNet] = useState('')  // weigh first: the net weight he reads off the weighbridge slip
   const rec = useRecorder()
   const [heardNote, setHeardNote] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -825,6 +826,42 @@ function Chat({ go, openDeal, openBids, openLot, c, voice, act, onNew, refresh, 
               </div>
             </>
           ))}
+        {p?.kind === 'weigh' && (() => {
+          const both = p.farmer_here && p.buyer_here
+          const net = Number(asciiDigits(wgNet).replace(',', '.'))
+          const at = new Date(p.arrive_by).toLocaleString(lang + '-IN', { weekday: 'short', hour: 'numeric', minute: '2-digit' })
+          const send = () => { if (net > 0) { reply(null, { intent: 'weight', net_qtl: Math.round(net * 100) / 100 }); setWgNet('') } }
+          return (
+            <>
+              <div className="confirm-card">
+                <b lang={lang}>{p.buyer_name}</b>
+                <span className="amt">{rsPaise(p.price_per_qtl * 100)}<small lang={lang}>{tr('wg_about', { rate: rsPaise(p.price_per_qtl * 100), amt: rsPaise(p.estimated_gross_paise) })}</small></span>
+              </div>
+              {!both && (
+                <p className="wait-note" lang={lang} role="status">
+                  {p.farmer_here ? tr('wg_you_here') : tr('wg_wait_buyer', { buyer: p.buyer_name, at })}
+                  {p.buyer_here ? ' ' + tr('wg_buyer_here', { buyer: p.buyer_rep || p.buyer_name }) : ''}
+                </p>
+              )}
+              {!p.farmer_here && (
+                <button className="big yes" disabled={busy} onClick={(e) => reply(e, { intent: 'here' })}><Check /><T k="wg_here" />{keys.hasStage() && <small lang="en">{gl('wg_here')}</small>}</button>
+              )}
+              {both && <p className="wait-note" lang={lang} role="status">{tr('wg_cut_now')}</p>}
+              {both && p.mismatches > 0 && p.farmer_entered == null && <p className="wait-note late" lang={lang} role="alert">{tr('wg_mismatch')}</p>}
+              {both && p.slip && p.farmer_entered == null && (
+                <form className="wg-form" onSubmit={(e) => { e.preventDefault(); send() }}>
+                  <label lang={lang}>{tr('wg_type')}
+                    <input inputMode="decimal" value={wgNet} onChange={(e) => setWgNet(e.target.value)} aria-describedby="wg-slip" />
+                  </label>
+                  <button className="big yes" type="submit" disabled={busy || !(net > 0)}><Check /><T k="wg_send" />{keys.hasStage() && <small lang="en">{gl('wg_send')}</small>}</button>
+                </form>
+              )}
+              {both && p.farmer_entered != null && <p className="wait-note" lang={lang} role="status">{tr('wg_sent', { q: p.farmer_entered })}</p>}
+              {both && p.slip && <small id="wg-slip" className="wg-slip" lang={lang}>{tr('wg_slip_sim', { q: p.slip.net_qtl })}</small>}
+              {p.can_cancel && <button className="ghost danger" disabled={busy} onClick={(e) => reply(e, { intent: 'cancel' })}><L k="cancel_sale" /></button>}
+            </>
+          )
+        })()}
         {p?.kind === 'waiting' && (
           <>
             <WaitNote c={c} what={p.for === 'buyer_money' ? 'buyer_money' : 'truck'} />

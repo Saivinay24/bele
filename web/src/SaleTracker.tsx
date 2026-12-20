@@ -17,22 +17,35 @@ const AT: Record<string, number> = {
 }
 // the event that opens each step, for its time
 const OPENS = ['lot_drafted', 'bids_invited', 'ranked', 'approval', 'truck_booked', 'picked_up', 'paid_out']
+// weigh first: weighed at the weighbridge with both there BEFORE the buyer pays, and the lorry leaves after his money
+const STEPS_WF: { k: Key; to: View }[] = [
+  { k: 'tk_listed', to: 'sale' }, { k: 'tk_bids', to: 'bids' }, { k: 'tk_choose', to: 'sale' }, { k: 'tk_weighed', to: 'sale' },
+  { k: 'tk_pays', to: 'deal' }, { k: 'tk_truck', to: 'sale' }, { k: 'tk_money', to: 'statement' },
+]
+const AT_WF: Record<string, number> = { ...AT, weighing: 3, awaiting_funds: 4, sell_arranging: 5, settling: 5, awaiting_payout_ok: 6 }
+const OPENS_WF = ['lot_drafted', 'bids_invited', 'ranked', 'harvest_scheduled', 'funds_requested', 'truck_booked', 'paid_out']
+/** this sale is weighed first (BELE_WEIGH_FIRST): its harvest was scheduled on the case file */
+export const weighFirst = (c: Case | null): boolean => !!c && (c.state === 'weighing' || c.events.some((e) => e.type === 'harvest_scheduled'))
 
 /** the step a sale is on (7 when the money is in), or null for a lot off the selling path (stored, stopped) */
-export const saleStep = (c: Case | null): number | null => (c && c.state in AT ? AT[c.state] : null)
+export const saleStep = (c: Case | null): number | null => {
+  const at = weighFirst(c) ? AT_WF : AT
+  return c && c.state in at ? at[c.state] : null
+}
 
 export function SaleTracker({ c, go }: { c: Case | null; go: (v: View) => void }) {
   const { lang, tr } = useFT()
   const now = saleStep(c)
   if (!c || now === null) return null
+  const wf = weighFirst(c)
   const when = (i: number) => {
-    const type = OPENS[i]
+    const type = (wf ? OPENS_WF : OPENS)[i]
     const e = [...c.events].reverse().find((x) => x.type === type)
     return e?.at ? new Date(e.at).toLocaleTimeString(lang + '-IN', { hour: 'numeric', minute: '2-digit' }) : ''
   }
   return (
     <ol className="tracker" aria-label={tr('tk_label')}>
-      {STEPS.map((s, i) => {
+      {(wf ? STEPS_WF : STEPS).map((s, i) => {
         const state = i < now ? 'done' : i === now ? 'now' : 'next'
         const t = i <= now ? when(Math.min(i, 6)) : ''
         return (
@@ -78,7 +91,7 @@ export function WaitNote({ c, what }: { c: Case; what: 'buyer_money' | 'truck' }
   const late = !!usual && waited > usual * 2 + 20
   return (
     <p className={'wait-note' + (late ? ' late' : '')} lang={lang} role="status">
-      {tr(what === 'buyer_money' ? 'wait_money' : 'wait_truck')}
+      {tr(what === 'buyer_money' ? (weighFirst(c) ? 'wg_wait_money' : 'wait_money') : 'wait_truck')}
       {usual ? ' ' + tr('wait_eta', { t: span(tr, usual) }) : ''}
       {' '}{late ? tr('wait_long') : tr(what === 'buyer_money' ? 'wait_money_next' : 'wait_truck_next')}
     </p>

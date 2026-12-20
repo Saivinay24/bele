@@ -5,7 +5,7 @@
 // He never sees the farmer's name, village, phone, debts or anyone else's bid: the server does not send them. The
 // village of a lot reaches him only on a won lot, because the farmer chose him.
 import { useCallback, useEffect, useState } from 'react'
-import { api, CROP_EN, keys, type HarvestMachines, type NearbyLot, type Won } from './api'
+import { api, CROP_EN, keys, type HarvestMachines, type NearbyLot, type Won, type WonWeigh } from './api'
 import { cropName } from './i18n'
 import { place } from './i18n/places'
 import { count, day, RLOCALE, tr, useRoleLang, type RKey, type RLang } from './i18n/roles'
@@ -379,7 +379,12 @@ const STEPS_OWN = ['awaiting_payin', 'picked_up', 'settled'] as const
 // how many steps of the line are behind him for each delivery status (the next one is the one being waited on)
 const REACHED_BELE: Record<string, number> = { awaiting_payin: 0, truck_booked: 2, truck_accepted: 3, picked_up: 4, settled: 5 }
 const REACHED_OWN: Record<string, number> = { awaiting_payin: 0, truck_booked: 1, truck_accepted: 1, picked_up: 2, settled: 3 }
-const STEP_LABEL: Record<string, RKey> = { awaiting_payin: 'st_payin', truck_booked: 'st_booked', truck_accepted: 'st_accepted', picked_up: 'st_picked', settled: 'st_settled' }
+// weigh first: weighed at the weighbridge with the farmer BEFORE he pays; the lorry leaves after his money is in
+const STEPS_BELE_WF = ['weighing', ...STEPS_BELE] as const
+const STEPS_OWN_WF = ['weighing', ...STEPS_OWN] as const
+const REACHED_BELE_WF: Record<string, number> = { weighing: 0, awaiting_payin: 1, truck_booked: 3, truck_accepted: 4, picked_up: 5, settled: 6 }
+const REACHED_OWN_WF: Record<string, number> = { weighing: 0, awaiting_payin: 1, truck_booked: 2, truck_accepted: 2, picked_up: 3, settled: 4 }
+const STEP_LABEL: Record<string, RKey> = { weighing: 'st_weigh', awaiting_payin: 'st_payin', truck_booked: 'st_booked', truck_accepted: 'st_accepted', picked_up: 'st_picked', settled: 'st_settled' }
 
 function WonLots({ lang, active, act, machines, deal }: { lang: RLang; active: boolean; act: Act; machines: boolean; deal: boolean }) {
   const [won, setWon] = useState<Won[] | null>(null)
@@ -396,9 +401,10 @@ function WonLots({ lang, active, act, machines, deal }: { lang: RLang; active: b
       <h3>{tr(lang, deal ? 'md_track' : 'w_head')}</h3>
       {missing ? <NotHere lang={lang} /> : won === null ? <p className="muted">{tr(lang, 'loading')}</p> : won.length === 0 ? <p className="muted">{tr(lang, 'w_none')}</p> : won.map((w) => {
         const d = w.delivery
-        const steps = w.truck === 'own' ? STEPS_OWN : STEPS_BELE
+        const wf = !!w.weigh
+        const steps: readonly string[] = wf ? (w.truck === 'own' ? STEPS_OWN_WF : STEPS_BELE_WF) : (w.truck === 'own' ? STEPS_OWN : STEPS_BELE)
         // a Bele truck is held by the standby until a registered transporter accepts: "truck booked", then "accepted"
-        const reached = (w.truck === 'own' ? REACHED_OWN : REACHED_BELE)[d?.status ?? 'awaiting_payin'] ?? 0
+        const reached = (wf ? (w.truck === 'own' ? REACHED_OWN_WF : REACHED_BELE_WF) : (w.truck === 'own' ? REACHED_OWN : REACHED_BELE))[d?.status ?? 'awaiting_payin'] ?? 0
         const payin = w.payin
         return (
           <div key={w.lot_id} className="lot won">
@@ -423,11 +429,53 @@ function WonLots({ lang, active, act, machines, deal }: { lang: RLang; active: b
               : <ol className="mini-track" aria-label={tr(lang, 'w_head')}>
                   {steps.map((s, i) => <li key={s} className={i < reached ? 'done' : i === reached ? 'now' : ''}>{tr(lang, STEP_LABEL[s])}</li>)}
                 </ol>}
+            {w.weigh && d?.status === 'weighing' && <WonWeighing lang={lang} lot={w.lot_id} wg={w.weigh} act={act} reload={f} />}
             <HeldPayment lang={lang} lot={w.lot_id} m={money[w.lot_id]} act={act} reload={f} deal={deal} />
             {machines && d?.status !== 'cancelled' && d?.status !== 'picked_up' && d?.status !== 'settled' && <WonHarvest lang={lang} w={w} act={act} />}
           </div>
         )
       })}
+    </div>
+  )
+}
+
+/** Weigh first: his harvest day. He (or a man he sends) taps that he is at the field; the farmer cuts only after that;
+ * they weigh together and he types the net weight off the slip. When it matches the farmer's, his pay-in is due on
+ * that weight (rate x net), and the lorry leaves once it is in. */
+function WonWeighing({ lang, lot, wg, act, reload }: { lang: RLang; lot: string; wg: WonWeigh; act: Act; reload: () => void }) {
+  const [busy, once] = useOnce()
+  const [rep, setRep] = useState('')
+  const [phone, setPhone] = useState('')
+  const [net, setNet] = useState('')
+  const q = Number(asciiDigits(net).replace(',', '.'))
+  const both = wg.farmer_here && wg.buyer_here
+  const when = `${day(lang, wg.arrive_by)} ${new Date(wg.arrive_by).toLocaleTimeString(RLOCALE[lang], { hour: 'numeric', minute: '2-digit' })}`
+  const here = () => once(async () => {
+    await act(api.buyerHere(lot, { ...(rep.trim() ? { rep_name: rep.trim() } : {}), ...(/^[6-9]\d{9}$/.test(phone) ? { rep_phone: phone } : {}) }))
+    reload()
+  })
+  const send = () => once(async () => { if (q > 0) { await act(api.buyerWeight(lot, Math.round(q * 100) / 100)); setNet(''); reload() } })
+  return (
+    <div className="won-weigh">
+      <div className="won-line"><Harvester size={16} /><b>{tr(lang, 'bw_title')}</b></div>
+      <p className="muted">{tr(lang, 'bw_about', { rate: rsPaise(wg.price_per_qtl * 100), amt: rsPaise(wg.estimated_gross_paise) })}</p>
+      {!wg.buyer_here && <>
+        <p>{tr(lang, 'bw_be_there', { when })}</p>
+        <label>{tr(lang, 'bw_rep_name')}<input value={rep} maxLength={60} onChange={(e) => setRep(e.target.value)} /></label>
+        <label>{tr(lang, 'bw_rep_phone')}<input inputMode="numeric" value={phone} onChange={(e) => setPhone(asciiDigits(e.target.value).replace(/\D/g, '').slice(0, 10))} /></label>
+        <button className="primary" disabled={busy} onClick={here}>{tr(lang, 'bw_here')}</button>
+      </>}
+      {wg.buyer_here && !wg.farmer_here && <p className="muted" role="status">{tr(lang, 'bw_wait_farmer')}</p>}
+      {both && <p role="status">{tr(lang, 'bw_cut')}</p>}
+      {both && wg.mismatches > 0 && wg.your_entry == null && <p className="stopped" role="alert">{tr(lang, 'bw_mismatch')}</p>}
+      {both && wg.slip && wg.your_entry == null && (
+        <form onSubmit={(e) => { e.preventDefault(); send() }}>
+          <label>{tr(lang, 'bw_type')}<input inputMode="decimal" value={net} onChange={(e) => setNet(e.target.value)} /></label>
+          <button className="primary" type="submit" disabled={busy || !(q > 0)}>{tr(lang, 'bw_send')}</button>
+        </form>
+      )}
+      {both && wg.your_entry != null && <p className="muted" role="status">{tr(lang, 'bw_sent', { qtl: wg.your_entry })}</p>}
+      {both && wg.slip && <p className="muted"><span className="sim-tag">{tr(lang, 'sim')}</span> {tr(lang, 'bw_slip_sim', { qtl: wg.slip.net_qtl })}</p>}
     </div>
   )
 }
